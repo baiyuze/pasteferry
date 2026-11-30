@@ -1,65 +1,179 @@
 {
   "schema": 1,
-  "latest": "2.14.1",
-  "date": "2026-11-26",
+  "latest": "2.14.2",
+  "date": "2026-11-30",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.14.1/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.14.2/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.14.1/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.14.2/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 29443701,
-      "sha256": "4f07466ffd3054e6aff58ff94c40c6a782a7fa5727e60717d67ba7475ee5fe4f"
+      "size": 29442064,
+      "sha256": "431069f79c7b2692cebe0e81c550b731e79fb772cafc658721ef356c31adf322"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 31628087,
-      "sha256": "d2c3906a4f39e7936da17fb930d3a2b169d66d2bc4fe5100f63ffd3c546c08a9"
+      "size": 31631708,
+      "sha256": "9bcb8eeabe297f6d4a7364bcd3018c08c829aa83e45aac6733fe1d62bf96b1e1"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 57849069,
-      "sha256": "d4b908422227f4995f42b66da7e8eb5e985bd504c7334b78940749e5984f135f"
+      "size": 57842737,
+      "sha256": "be56760a0b0ff6227c68637afa3223eff0d898f4a1dd007984d6aaa4ac8f8d36"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 27552183,
-      "sha256": "cb38654d0e4d3c755b3e9fe73db47cb5161584f0dc144c36ab1f99ba5515ed6d"
+      "size": 27548027,
+      "sha256": "062984b454aa21ce1a1031dfdfa9c3bacea1e04d13fce46e9d3721ef686435cf"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 35562076,
-      "sha256": "b98fba688d4f6e4de9cc97eb33877d81deded3ba24c370ff6c7f44d0c0008a6a"
+      "size": 35563945,
+      "sha256": "199622b27c25f1ffe984052d72dba72ee1b4571730317398d77a5126a73bc118"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 26997172,
-      "sha256": "cef51da124091d98d542911790acb4312e41a60062289d82eff1c439f733a08c"
+      "size": 27001010,
+      "sha256": "e44fa7d0f5786945d4095da7a9e3fb5d3258ef9f2d86582e275a594686b1b84a"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 25330686,
-      "sha256": "e675ab208fb68a8bb35b73e5f0d1825fa8bdb4fbe941b15857a1a1db0834d374"
+      "size": 25334888,
+      "sha256": "9597871ab198424fae6f39d5f1f1b91e6aa85289cb49e28cae19fe2ac4a3d976"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 33084998,
-      "sha256": "120500d3bbf2c04ed312f9d0850e1d6a32fd7aa45cd7e979cd4bb38aa9b019ec"
+      "size": 33085423,
+      "sha256": "45bd9d0d20b2e7085b2c37f9a124c6e9a45c0b034dc1807ec674a8f9a7a911f6"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 31251763,
-      "sha256": "7b36a4a0c84f6cf5f4727bd082ad904af779d6a87a4434827d956df5e0020a72"
+      "size": 31253240,
+      "sha256": "16cfa576e20d1f444b809782019ae98b1b0bd6f05b27cb20c14e5f4f6f32d520"
     }
   },
   "releases": [
+    {
+      "version": "2.14.2",
+      "date": "2026-11-30",
+      "notes": {
+        "en": {
+          "fixes": [
+            "Official relay can start after the direct connection wait even if direct connection candidates are missing.",
+            "The desktop Send Files and Friends views show Connecting when a device is online but has no transfer connection."
+          ]
+        },
+        "zh-Hans": {
+          "fixes": [
+            "即使直连所需的候选地址没有到齐，等待直连的时间到后也能启动官方中转。",
+            "设备在线但尚未建立传输通道时，桌面版的隔空传送和好友界面显示「正在连接」。"
+          ]
+        },
+        "ja": {
+          "fixes": [
+            "直接接続の候補アドレスがそろわなくても、待機時間が過ぎると公式中継を開始できます。",
+            "デバイスがオンラインでも転送接続が未確立なら、デスクトップ版のファイル送信画面と友達画面に「接続中」と表示します。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "fixes": [
+            "即使直連所需的候選位址尚未到齊，等待時間一到仍可啟動官方中繼。",
+            "裝置在線上但尚未建立傳輸通道時，桌面版的隔空傳送和好友畫面會顯示「正在連線」。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "fixes": [
+            "即使直連所需的候選地址尚未齊備，等待時間一到仍可啟動官方中轉。",
+            "裝置在線但尚未建立傳輸通道時，桌面版的隔空傳送和好友畫面會顯示「正在連線」。"
+          ]
+        },
+        "ar": {
+          "fixes": [
+            "يمكن أن يبدأ الترحيل الرسمي بعد انتهاء مهلة الاتصال المباشر حتى إذا لم تصل عناوين الاتصال المباشر المرشحة.",
+            "تعرض صفحتا إرسال الملفات والأصدقاء على سطح المكتب حالة «جارٍ الاتصال» عندما يكون الجهاز متصلًا بالإنترنت ولم يُنشأ اتصال لنقل الملفات."
+          ]
+        },
+        "de": {
+          "fixes": [
+            "Das offizielle Relay kann nach der Wartezeit für die Direktverbindung starten, auch wenn Kandidaten für die Direktverbindung fehlen.",
+            "Die Desktop-Ansichten „Dateien senden“ und „Freunde“ zeigen „Verbindung wird hergestellt“, wenn ein Gerät online ist und noch keine Übertragungsverbindung besteht."
+          ]
+        },
+        "es": {
+          "fixes": [
+            "La retransmisión oficial puede iniciarse al terminar la espera de la conexión directa aunque falten direcciones candidatas.",
+            "Las vistas Enviar archivos y Amigos del escritorio muestran Conectando cuando un dispositivo está en línea y aún no tiene una conexión de transferencia."
+          ]
+        },
+        "fr": {
+          "fixes": [
+            "Le relais officiel peut démarrer après le délai d’attente de la connexion directe, même si des adresses candidates manquent.",
+            "Les vues d’envoi de fichiers et des amis sur ordinateur affichent « Connexion en cours » lorsqu’un appareil est en ligne sans connexion de transfert."
+          ]
+        },
+        "id": {
+          "fixes": [
+            "Relai resmi dapat dimulai setelah waktu tunggu koneksi langsung berakhir meski alamat kandidat belum tersedia.",
+            "Tampilan Kirim File dan Teman di desktop menampilkan Menghubungkan saat perangkat online tetapi belum memiliki koneksi transfer."
+          ]
+        },
+        "it": {
+          "fixes": [
+            "Il relay ufficiale può avviarsi al termine dell’attesa per la connessione diretta anche se mancano gli indirizzi candidati.",
+            "Le viste Invia file e Amici sul desktop mostrano Connessione in corso quando il dispositivo è online e la connessione di trasferimento deve ancora essere stabilita."
+          ]
+        },
+        "ko": {
+          "fixes": [
+            "직접 연결 후보 주소가 없어도 직접 연결 대기 시간이 지나면 공식 릴레이를 시작할 수 있습니다.",
+            "기기가 온라인이지만 전송 연결이 아직 없으면 데스크톱의 파일 보내기와 친구 화면에 연결 중으로 표시됩니다."
+          ]
+        },
+        "pl": {
+          "fixes": [
+            "Oficjalny przekaźnik może się uruchomić po upływie czasu oczekiwania na połączenie bezpośrednie, nawet jeśli brakuje adresów kandydackich.",
+            "Widoki wysyłania plików i znajomych na komputerze pokazują Łączenie, gdy urządzenie jest online, ale nie ma jeszcze połączenia do przesyłania."
+          ]
+        },
+        "pt-BR": {
+          "fixes": [
+            "O retransmissor oficial pode iniciar após o tempo de espera da conexão direta, mesmo que faltem endereços candidatos.",
+            "As telas Enviar arquivos e Amigos no computador exibem Conectando quando um dispositivo está online e ainda não tem conexão de transferência."
+          ]
+        },
+        "ru": {
+          "fixes": [
+            "Официальный ретранслятор может начать работу по истечении времени ожидания прямого соединения, даже если отсутствуют адреса-кандидаты.",
+            "На компьютере экраны отправки файлов и списка друзей показывают «Подключение», если устройство в сети, но соединение для передачи ещё не установлено."
+          ]
+        },
+        "tr": {
+          "fixes": [
+            "Doğrudan bağlantı için aday adresler eksik olsa bile bekleme süresi dolunca resmî aktarıcı başlatılabilir.",
+            "Masaüstündeki Dosya Gönder ve Arkadaşlar ekranlarında, cihaz çevrimiçiyken aktarım bağlantısı henüz kurulmadıysa Bağlanıyor gösterilir."
+          ]
+        },
+        "uk": {
+          "fixes": [
+            "Офіційний ретранслятор може запуститися після завершення очікування прямого з’єднання, навіть якщо бракує адрес-кандидатів.",
+            "На комп’ютері екрани надсилання файлів і друзів показують «Підключення», якщо пристрій онлайн, а з’єднання для передавання ще не встановлено."
+          ]
+        },
+        "vi": {
+          "fixes": [
+            "Kênh chuyển tiếp chính thức có thể khởi động sau khi hết thời gian chờ kết nối trực tiếp, kể cả khi thiếu địa chỉ ứng viên.",
+            "Màn hình Gửi tệp và Bạn bè trên máy tính hiển thị Đang kết nối khi thiết bị trực tuyến nhưng chưa có kết nối truyền tệp."
+          ]
+        }
+      }
+    },
     {
       "version": "2.14.1",
       "date": "2026-11-26",
@@ -1166,37 +1280,6 @@
           "fixes": [
             "手機網頁傳輸的二維碼在網絡地址變更後可能不斷更換、閃爍。現在產生邀請時會重新讀取目前地址，二維碼保持穩定，只在需要時更換。",
             "內置 Go 執行環境升級至 1.26.11，修正可能導致 HTTP/1 服務崩潰的漏洞 GO-2026-6859。"
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.11.1",
-      "date": "2026-11-10",
-      "notes": {
-        "en": {
-          "fixes": [
-            "The ‹ back link at the top of Settings pages often ignored clicks on Mac: its upper half sat in the window’s title bar, where a click moves the window. It now sits below the title bar, and the area around the text also responds to clicks."
-          ]
-        },
-        "zh-Hans": {
-          "fixes": [
-            "设置二级页顶部的「‹ 设置」返回链接在 Mac 上经常点了没反应：它的上半截落在窗口标题栏里，在那里点击会拖动窗口。现在它移到了标题栏下面，文字周围一圈也能点。"
-          ]
-        },
-        "ja": {
-          "fixes": [
-            "設定の各ページ上部にある「‹ 設定」の戻るリンクが、Mac ではクリックしても反応しないことがよくありました。上半分がウインドウのタイトルバーに重なり、そこでのクリックはウインドウの移動になっていたためです。タイトルバーの下に移し、文字のまわりもクリックできるようにしました。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "fixes": [
-            "設定二級頁面頂部的「‹ 設定」返回連結在 Mac 上常常點了沒反應：它的上半截落在視窗標題列裡，在那裡點按會拖動視窗。現在它移到了標題列下方，文字周圍一圈也能點。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "fixes": [
-            "設定二級頁面頂部的「‹ 設定」返回連結在 Mac 上經常按了沒反應：它的上半截落在視窗標題列裏，在那裏按下會拖動視窗。現在它移到了標題列下面，文字周圍一圈也能按。"
           ]
         }
       }
