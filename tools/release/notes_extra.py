@@ -9,19 +9,58 @@ EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "t
 
 EXTRA_NOTES = {
     "2.14.2": {
-        "ar": {"changes": [], "fixes": ["يمكن أن يبدأ الترحيل الرسمي بعد انتهاء مهلة الاتصال المباشر حتى إذا لم تصل عناوين الاتصال المباشر المرشحة.", "تعرض صفحتا إرسال الملفات والأصدقاء على سطح المكتب حالة «جارٍ الاتصال» عندما يكون الجهاز متصلًا بالإنترنت ولم يُنشأ اتصال لنقل الملفات."]},
-        "de": {"changes": [], "fixes": ["Das offizielle Relay kann nach der Wartezeit für die Direktverbindung starten, auch wenn Kandidaten für die Direktverbindung fehlen.", "Die Desktop-Ansichten „Dateien senden“ und „Freunde“ zeigen „Verbindung wird hergestellt“, wenn ein Gerät online ist und noch keine Übertragungsverbindung besteht."]},
-        "es": {"changes": [], "fixes": ["La retransmisión oficial puede iniciarse al terminar la espera de la conexión directa aunque falten direcciones candidatas.", "Las vistas Enviar archivos y Amigos del escritorio muestran Conectando cuando un dispositivo está en línea y aún no tiene una conexión de transferencia."]},
-        "fr": {"changes": [], "fixes": ["Le relais officiel peut démarrer après le délai d’attente de la connexion directe, même si des adresses candidates manquent.", "Les vues d’envoi de fichiers et des amis sur ordinateur affichent « Connexion en cours » lorsqu’un appareil est en ligne sans connexion de transfert."]},
-        "id": {"changes": [], "fixes": ["Relai resmi dapat dimulai setelah waktu tunggu koneksi langsung berakhir meski alamat kandidat belum tersedia.", "Tampilan Kirim File dan Teman di desktop menampilkan Menghubungkan saat perangkat online tetapi belum memiliki koneksi transfer."]},
-        "it": {"changes": [], "fixes": ["Il relay ufficiale può avviarsi al termine dell’attesa per la connessione diretta anche se mancano gli indirizzi candidati.", "Le viste Invia file e Amici sul desktop mostrano Connessione in corso quando il dispositivo è online e la connessione di trasferimento deve ancora essere stabilita."]},
-        "ko": {"changes": [], "fixes": ["직접 연결 후보 주소가 없어도 직접 연결 대기 시간이 지나면 공식 릴레이를 시작할 수 있습니다.", "기기가 온라인이지만 전송 연결이 아직 없으면 데스크톱의 파일 보내기와 친구 화면에 연결 중으로 표시됩니다."]},
-        "pl": {"changes": [], "fixes": ["Oficjalny przekaźnik może się uruchomić po upływie czasu oczekiwania na połączenie bezpośrednie, nawet jeśli brakuje adresów kandydackich.", "Widoki wysyłania plików i znajomych na komputerze pokazują Łączenie, gdy urządzenie jest online, ale nie ma jeszcze połączenia do przesyłania."]},
-        "pt-BR": {"changes": [], "fixes": ["O retransmissor oficial pode iniciar após o tempo de espera da conexão direta, mesmo que faltem endereços candidatos.", "As telas Enviar arquivos e Amigos no computador exibem Conectando quando um dispositivo está online e ainda não tem conexão de transferência."]},
-        "ru": {"changes": [], "fixes": ["Официальный ретранслятор может начать работу по истечении времени ожидания прямого соединения, даже если отсутствуют адреса-кандидаты.", "На компьютере экраны отправки файлов и списка друзей показывают «Подключение», если устройство в сети, но соединение для передачи ещё не установлено."]},
-        "tr": {"changes": [], "fixes": ["Doğrudan bağlantı için aday adresler eksik olsa bile bekleme süresi dolunca resmî aktarıcı başlatılabilir.", "Masaüstündeki Dosya Gönder ve Arkadaşlar ekranlarında, cihaz çevrimiçiyken aktarım bağlantısı henüz kurulmadıysa Bağlanıyor gösterilir."]},
-        "uk": {"changes": [], "fixes": ["Офіційний ретранслятор може запуститися після завершення очікування прямого з’єднання, навіть якщо бракує адрес-кандидатів.", "На комп’ютері екрани надсилання файлів і друзів показують «Підключення», якщо пристрій онлайн, а з’єднання для передавання ще не встановлено."]},
-        "vi": {"changes": [], "fixes": ["Kênh chuyển tiếp chính thức có thể khởi động sau khi hết thời gian chờ kết nối trực tiếp, kể cả khi thiếu địa chỉ ứng viên.", "Màn hình Gửi tệp và Bạn bè trên máy tính hiển thị Đang kết nối khi thiết bị trực tuyến nhưng chưa có kết nối truyền tệp."]},
+        "ar": {"changes": [], "fixes": [
+            "إذا كانت الخدمة الرسمية مفعّلة على الجهازين وتعذّر الاتصال المباشر، يحاول PasteFerry تلقائيًا توصيلهما عبر الخدمة.",
+            "على الكمبيوتر، يظهر «جارٍ الاتصال» في صفحتي إرسال الملفات والأصدقاء إذا كان الجهاز الآخر متصلًا بالإنترنت ولم يتصل الجهازان بعد.",
+        ]},
+        "de": {"changes": [], "fixes": [
+            "Ist der offizielle Dienst auf beiden Geräten aktiviert und klappt die direkte Verbindung nicht, versucht PasteFerry automatisch, die Geräte über den Dienst zu verbinden.",
+            "Auf dem Computer steht unter „Dateien senden“ und „Freunde“ jetzt „Verbindung wird hergestellt“, wenn das andere Gerät online ist und die Geräte noch nicht verbunden sind.",
+        ]},
+        "es": {"changes": [], "fixes": [
+            "Si el servicio oficial está activado en ambos dispositivos y no se pueden conectar directamente, PasteFerry intenta conectarlos automáticamente a través del servicio.",
+            "En el ordenador, Enviar archivos y Amigos muestran «Conectando…» si el otro dispositivo está en línea y los dos aún no se han conectado.",
+        ]},
+        "fr": {"changes": [], "fixes": [
+            "Si le service officiel est activé sur les deux appareils et qu’ils ne parviennent pas à se connecter directement, PasteFerry essaie automatiquement de les relier via ce service.",
+            "Sur ordinateur, les écrans d’envoi de fichiers et d’amis affichent « Connexion en cours » si l’autre appareil est en ligne et que les deux appareils ne sont pas encore connectés.",
+        ]},
+        "id": {"changes": [], "fixes": [
+            "Jika layanan resmi aktif di kedua perangkat dan keduanya tidak bisa terhubung langsung, PasteFerry otomatis mencoba menghubungkannya lewat layanan resmi.",
+            "Di komputer, halaman Kirim File dan Teman menampilkan “Menghubungkan” jika perangkat lain online dan kedua perangkat belum terhubung.",
+        ]},
+        "it": {"changes": [], "fixes": [
+            "Se il servizio ufficiale è attivo su entrambi i dispositivi e la connessione diretta non riesce, PasteFerry prova automaticamente a collegarli tramite il servizio.",
+            "Sul computer, le schermate Invia file e Amici mostrano «Connessione in corso» se l’altro dispositivo è online e i due dispositivi non si sono ancora collegati.",
+        ]},
+        "ko": {"changes": [], "fixes": [
+            "두 기기에서 공식 서비스를 켜 둔 상태로 직접 연결이 안 되면, PasteFerry가 공식 서비스를 통해 자동으로 연결을 시도합니다.",
+            "상대 기기가 온라인이지만 두 기기가 아직 연결되지 않았다면, 컴퓨터의 파일 보내기와 친구 화면에 ‘연결 중’으로 표시됩니다.",
+        ]},
+        "pl": {"changes": [], "fixes": [
+            "Jeśli oficjalna usługa jest włączona na obu urządzeniach, a połączenie bezpośrednie się nie uda, PasteFerry automatycznie spróbuje połączyć je przez tę usługę.",
+            "Na komputerze w widokach wysyłania plików i znajomych pojawia się „Łączenie…”, jeśli drugie urządzenie jest online, a oba urządzenia jeszcze się nie połączyły.",
+        ]},
+        "pt-BR": {"changes": [], "fixes": [
+            "Se o serviço oficial estiver ativado nos dois dispositivos e eles não conseguirem se conectar diretamente, o PasteFerry tenta conectá-los automaticamente pelo serviço.",
+            "No computador, as telas Enviar arquivos e Amigos mostram “Conectando…” se o outro dispositivo estiver online e os dois ainda não estiverem conectados.",
+        ]},
+        "ru": {"changes": [], "fixes": [
+            "Если на обоих устройствах включён официальный сервис и напрямую подключиться не удалось, PasteFerry автоматически попробует соединить их через этот сервис.",
+            "На компьютере в окне отправки файлов и в списке друзей появится «Подключение…», если другое устройство в сети, а соединение между устройствами ещё не установлено.",
+        ]},
+        "tr": {"changes": [], "fixes": [
+            "Resmî hizmet iki cihazda da açıksa ve cihazlar doğrudan bağlanamazsa PasteFerry onları hizmet üzerinden otomatik olarak bağlamayı dener.",
+            "Karşı cihaz çevrimiçiyse ve iki cihaz henüz bağlanmadıysa bilgisayardaki Dosya Gönder ve Arkadaşlar ekranlarında “Bağlanıyor…” yazar.",
+        ]},
+        "uk": {"changes": [], "fixes": [
+            "Якщо на обох пристроях увімкнено офіційну службу, а підключитися напряму не вдалося, PasteFerry автоматично спробує з’єднати їх через цю службу.",
+            "На комп’ютері у вікні надсилання файлів і в списку друзів з’явиться «Підключення…», якщо інший пристрій онлайн, а пристрої ще не з’єдналися.",
+        ]},
+        "vi": {"changes": [], "fixes": [
+            "Nếu cả hai thiết bị đã bật dịch vụ chính thức mà không kết nối trực tiếp được, PasteFerry sẽ tự động thử kết nối chúng qua dịch vụ này.",
+            "Trên máy tính, màn hình Gửi tệp và Bạn bè hiển thị “Đang kết nối…” nếu thiết bị kia đang trực tuyến và hai thiết bị chưa kết nối với nhau.",
+        ]},
     },
     "2.14.1": {
         "ar": {"changes": ["عناصر تحكم الخدمة: تظهر صفحة الخدمة دائمًا في الشريط الجانبي لسطح المكتب حتى عندما تكون الخدمة الرسمية متوقفة. يمكن تفعيلها من مفتاح أعلى الصفحة أو الزر في وسطها، ويظل مفتاح الإعدادات متاحًا."], "fixes": []},

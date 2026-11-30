@@ -2,19 +2,19 @@
 
 ## 2.14.2 — 2026-11-30
 
-Make official relay fallback more reliable and show the current connection state when sending files.
+This update helps devices connect through the official service and makes it clearer when a connection is still pending.
 
 ### Fixes
 
-- Official relay can start after the direct connection wait even if direct connection candidates are missing.
-- The desktop Send Files and Friends views show Connecting when a device is online but has no transfer connection.
+- If both devices have the official service on and cannot connect directly, PasteFerry now automatically tries to connect them through the service.
+- On your computer, Send Files and Friends show “Connecting…” if the other device is online and the two devices haven’t connected yet.
 
 ### Upgrade notes
 
-- **Mac, Windows and Linux apps**: recommended on both devices if a connection gets stuck. Pairings, history and settings are preserved.
-- **Android**: recommended when using the official service across networks.
+- **Mac, Windows and Linux apps**: If you get stuck connecting to another device, update both devices and try again. Updating keeps your pairings, history and settings.
+- **Android**: Update if you use the official service to connect devices on different networks.
 - **Server**: no update needed.
-- The device-to-device protocol is unchanged and compatible with existing releases.
+- Older app versions can still connect to this version.
 
 ## 2.14.1 — 2026-11-26
 

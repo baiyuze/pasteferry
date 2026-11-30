@@ -4,6 +4,8 @@
 台湾与香港的用词按当地写法：台湾写網路、中繼、軟體，香港写網絡、中轉、軟件。
 英文与 CHANGELOG.md、GitHub Release 正文的 Changes / Fixes 一致。
 其余 13 种界面语言的最新版本翻译在 notes_extra.py，条目数量与顺序和这里一致。
+用界面上的词和短句，先写用户遇到的情况，再写更新后能看到或做什么。
+说清功能的前提和用户需要做的操作，把实现细节留给技术文档。
 
 从新到旧排列；清单里只放最近 10 个版本（MAX_RELEASES）。2.3.0 是第一个能自动更新的版本，
 更早的版本没有更新功能，不需要写在这里。
@@ -15,16 +17,16 @@ RELEASES = [
 {'version': '2.14.2',
  'date': '2026-11-30',
  'changes': [],
- 'fixes': [('Official relay can start after the direct connection wait even if direct connection candidates are missing.',
-            '即使直连所需的候选地址没有到齐，等待直连的时间到后也能启动官方中转。',
-            '直接接続の候補アドレスがそろわなくても、待機時間が過ぎると公式中継を開始できます。',
-            '即使直連所需的候選位址尚未到齊，等待時間一到仍可啟動官方中繼。',
-            '即使直連所需的候選地址尚未齊備，等待時間一到仍可啟動官方中轉。'),
-           ('The desktop Send Files and Friends views show Connecting when a device is online but has no transfer connection.',
-            '设备在线但尚未建立传输通道时，桌面版的隔空传送和好友界面显示「正在连接」。',
-            'デバイスがオンラインでも転送接続が未確立なら、デスクトップ版のファイル送信画面と友達画面に「接続中」と表示します。',
-            '裝置在線上但尚未建立傳輸通道時，桌面版的隔空傳送和好友畫面會顯示「正在連線」。',
-            '裝置在線但尚未建立傳輸通道時，桌面版的隔空傳送和好友畫面會顯示「正在連線」。')]},
+ 'fixes': [('If both devices have the official service on and cannot connect directly, PasteFerry now automatically tries to connect them through the service.',
+            '两台设备都开启官方服务时，如果无法直接连上，隔空贴会自动尝试通过官方服务连接。',
+            '両方の端末で公式サービスを有効にしていて、直接つながらないときは、公式サービス経由で自動的に接続を試みます。',
+            '兩台裝置都開啟官方服務時，如果無法直連，隔空貼會自動嘗試透過官方服務連線。',
+            '兩部裝置都開啟官方服務時，如果無法直連，隔空貼會自動嘗試經官方服務連線。'),
+           ('On your computer, Send Files and Friends show “Connecting…” if the other device is online and the two devices haven’t connected yet.',
+            '好友在线但两台设备还没连上时，电脑版的「隔空传送」和「好友」会显示「正在连接…」。',
+            '相手がオンラインで、まだ端末同士がつながっていないときは、パソコン版のファイル送信画面と友達画面に「接続中」と表示します。',
+            '好友在線上、兩台裝置還沒連上時，電腦版的「隔空傳送」和「好友」會顯示「正在連線…」。',
+            '好友在線、兩部裝置仍未連上時，電腦版的「隔空傳送」和「好友」會顯示「正在連線…」。')]},
 {'version': '2.14.1',
  'date': '2026-11-26',
  'changes': [('Service controls: The Service page stays in the desktop sidebar while the official service is off. Enable it from the page header or the centered button; the existing control in Settings remains available.',
