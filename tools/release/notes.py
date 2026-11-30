@@ -12,6 +12,19 @@
 MAX_RELEASES = 10
 
 RELEASES = [
+{'version': '2.14.2',
+ 'date': '2026-11-30',
+ 'changes': [],
+ 'fixes': [('Official relay can start after the direct connection wait even if direct connection candidates are missing.',
+            '即使直连所需的候选地址没有到齐，等待直连的时间到后也能启动官方中转。',
+            '直接接続の候補アドレスがそろわなくても、待機時間が過ぎると公式中継を開始できます。',
+            '即使直連所需的候選位址尚未到齊，等待時間一到仍可啟動官方中繼。',
+            '即使直連所需的候選地址尚未齊備，等待時間一到仍可啟動官方中轉。'),
+           ('The desktop Send Files and Friends views show Connecting when a device is online but has no transfer connection.',
+            '设备在线但尚未建立传输通道时，桌面版的隔空传送和好友界面显示「正在连接」。',
+            'デバイスがオンラインでも転送接続が未確立なら、デスクトップ版のファイル送信画面と友達画面に「接続中」と表示します。',
+            '裝置在線上但尚未建立傳輸通道時，桌面版的隔空傳送和好友畫面會顯示「正在連線」。',
+            '裝置在線但尚未建立傳輸通道時，桌面版的隔空傳送和好友畫面會顯示「正在連線」。')]},
 {'version': '2.14.1',
  'date': '2026-11-26',
  'changes': [('Service controls: The Service page stays in the desktop sidebar while the official service is off. Enable it from the page header or the centered button; the existing control in Settings remains available.',

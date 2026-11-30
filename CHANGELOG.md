@@ -1,5 +1,21 @@
 # 更新记录 / Changelog
 
+## 2.14.2 — 2026-11-30
+
+Make official relay fallback more reliable and show the current connection state when sending files.
+
+### Fixes
+
+- Official relay can start after the direct connection wait even if direct connection candidates are missing.
+- The desktop Send Files and Friends views show Connecting when a device is online but has no transfer connection.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: recommended on both devices if a connection gets stuck. Pairings, history and settings are preserved.
+- **Android**: recommended when using the official service across networks.
+- **Server**: no update needed.
+- The device-to-device protocol is unchanged and compatible with existing releases.
+
 ## 2.14.1 — 2026-11-26
 
 Keep the Service page available when the official service is off.
