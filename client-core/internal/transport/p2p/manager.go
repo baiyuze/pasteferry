@@ -469,6 +469,7 @@ func (m *Manager) HandleSignal(ctx context.Context, from string, msg *pb.SignalM
 				if err := m.retryDirect(ctx, from); err != nil {
 					m.log.Debug("按对端要求重试直连失败", "peer", from, "err", err)
 				}
+				m.scheduleFallback(from)
 			}()
 		}
 		return nil
@@ -603,7 +604,6 @@ func (m *Manager) peer(deviceID string) (*Peer, error) {
 		UDPMux:          mux,
 		ExtraCandidates: m.advertisedCandidates,
 		RefreshEgress:   m.refreshEgress,
-		OnGathered:      func() { m.scheduleFallback(deviceID) },
 		SendSignal: func(ctx context.Context, msg *pb.SignalMessage) error {
 			msg.GatewayCapable = m.officialEnabled()
 			return m.sendSignal(ctx, deviceID, msg)
@@ -611,6 +611,8 @@ func (m *Manager) peer(deviceID string) (*Peer, error) {
 		OnState: func(s ConnState) {
 			if s == StateDirect {
 				m.stopOfficial(deviceID)
+			} else if s == StateConnecting || s == StateOffline {
+				m.scheduleFallback(deviceID)
 			}
 			m.mu.RLock()
 			if m.stateLocked(deviceID) == StateRelay {

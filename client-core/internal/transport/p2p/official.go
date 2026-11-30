@@ -80,21 +80,29 @@ func (m *Manager) scheduleFallback(id string) {
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if p := m.peers[id]; p == nil || !p.DirectAttemptReady() {
+	// A direct handshake can stall before gathering or receiving any candidates.
+	// The relay uses its own connection and can start without those candidates.
+	p := m.peers[id]
+	if p == nil || p.State() == StateDirect {
 		return
 	}
 	if !m.capable[id] || m.fallbackTimers[id] != nil {
 		return
 	}
-	m.fallbackTimers[id] = time.AfterFunc(officialDirectWait, func() {
+	var timer *time.Timer
+	timer = time.AfterFunc(officialDirectWait, func() {
 		m.mu.Lock()
+		if m.fallbackTimers[id] != timer {
+			m.mu.Unlock()
+			return
+		}
 		delete(m.fallbackTimers, id)
-		p := m.peers[id]
+		samePeer := m.peers[id] == p
 		existing := m.relays[id]
 		keepExisting := existing != nil && (time.Now().Before(existing.failedUntil) ||
 			existing.ctx != nil && existing.ctx.Err() == nil)
 		m.mu.Unlock()
-		if p == nil || p.State() == StateDirect || keepExisting {
+		if !samePeer || p.State() == StateDirect || keepExisting {
 			return
 		}
 		if m.officialOnline != nil && !m.officialOnline(id) {
@@ -106,6 +114,7 @@ func (m *Manager) scheduleFallback(id string) {
 		}
 		m.startOfficial(id, base64.RawURLEncoding.EncodeToString(b), nil, true)
 	})
+	m.fallbackTimers[id] = timer
 }
 func (m *Manager) handleOfficialSignal(from string, msg *pb.SignalMessage) error {
 	id := msg.GetConnectionAttemptId()
@@ -180,7 +189,9 @@ func (m *Manager) startOfficial(deviceID, id string, initial *pb.SignalMessage, 
 	}
 	m.mu.Lock()
 	old := m.relays[deviceID]
-	if old != nil && old.id == id {
+	direct := m.peers[deviceID]
+	if (direct == nil && offerer) || (direct != nil && direct.State() == StateDirect) ||
+		(old != nil && old.id == id) {
 		m.mu.Unlock()
 		cancel()
 		return
@@ -262,6 +273,7 @@ func (m *Manager) startOfficial(deviceID, id string, initial *pb.SignalMessage, 
 		}
 	}()
 }
+
 // relayStateChanged 处理官方中转连接的状态变化。
 func (m *Manager) relayStateChanged(deviceID string, a *officialAttempt, s ConnState) {
 	m.mu.RLock()

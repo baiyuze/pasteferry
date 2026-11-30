@@ -1,10 +1,12 @@
 package p2p
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -22,13 +24,21 @@ import (
 	turnrelay "github.com/baiyuze/pasteferry/server/relay"
 )
 
-func officialPair(t *testing.T, base string, backend *turnrelay.Server, dropDirect bool) (*Manager, *Manager, <-chan *pb.PeerMessage) {
+type directTestPath int
+
+const (
+	directAllowed directTestPath = iota
+	directBlackholed
+	directWithoutCandidates
+)
+
+func officialPair(t *testing.T, base string, backend *turnrelay.Server, path directTestPath) (*Manager, *Manager, <-chan *pb.PeerMessage, <-chan *Stream) {
 	t.Helper()
-	return officialPairDelayed(t, base, backend, dropDirect, nil)
+	return officialPairDelayed(t, base, backend, path, nil)
 }
 
 // officialPairDelayed 同 officialPair；delay 不为空时，信令按它返回的时长延后送达。
-func officialPairDelayed(t *testing.T, base string, backend *turnrelay.Server, dropDirect bool, delay func(*pb.SignalMessage) time.Duration) (*Manager, *Manager, <-chan *pb.PeerMessage) {
+func officialPairDelayed(t *testing.T, base string, backend *turnrelay.Server, path directTestPath, delay func(*pb.SignalMessage) time.Duration) (*Manager, *Manager, <-chan *pb.PeerMessage, <-chan *Stream) {
 	t.Helper()
 	a := identity.FromSeed(make([]byte, 32))
 	seed := sha256.Sum256([]byte("official p2p b"))
@@ -39,6 +49,7 @@ func officialPairDelayed(t *testing.T, base string, backend *turnrelay.Server, d
 	t.Cleanup(bc.Close)
 	var am, bm *Manager
 	received := make(chan *pb.PeerMessage, 16)
+	streams := make(chan *Stream, 1)
 	blackhole, err := net.ListenPacket("udp4", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
@@ -47,8 +58,11 @@ func officialPairDelayed(t *testing.T, base string, backend *turnrelay.Server, d
 	blackholePort := blackhole.LocalAddr().(*net.UDPAddr).Port
 	deliver := func(from string, target **Manager) func(context.Context, string, *pb.SignalMessage) error {
 		return func(ctx context.Context, to string, msg *pb.SignalMessage) error {
-			if dropDirect && !msg.GetOfficialRelay() {
+			if path != directAllowed && !msg.GetOfficialRelay() {
 				if msg.GetCandidate() != nil {
+					if path == directWithoutCandidates {
+						return nil
+					}
 					msg.GetCandidate().Candidate = fmt.Sprintf("candidate:1 1 udp 2130706431 127.0.0.1 %d typ host", blackholePort)
 				}
 				if offer := msg.GetOffer(); offer != nil {
@@ -73,6 +87,12 @@ func officialPairDelayed(t *testing.T, base string, backend *turnrelay.Server, d
 			case received <- msg:
 			default:
 			}
+		}, OnStream: func(_ string, _ string, stream *Stream) {
+			select {
+			case streams <- stream:
+			default:
+				_ = stream.Close()
+			}
 		}}
 	}
 	am = NewManager(opts(a.DeviceID, ac, deliver(a.DeviceID, &bm)))
@@ -88,7 +108,7 @@ func officialPairDelayed(t *testing.T, base string, backend *turnrelay.Server, d
 			x.m.SetICEServers([]*pb.IceServer{{Urls: cred.URLs, Username: cred.Username, Credential: cred.Password}})
 		}
 	}
-	return am, bm, received
+	return am, bm, received, streams
 }
 func stripCandidates(s string) string {
 	var lines []string
@@ -114,7 +134,7 @@ func TestOfficialDirectNeverRequestsGateway(t *testing.T) {
 	var requests atomic.Int32
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { requests.Add(1); w.WriteHeader(500) }))
 	defer server.Close()
-	a, b, _ := officialPair(t, server.URL, nil, false)
+	a, b, _, _ := officialPair(t, server.URL, nil, directAllowed)
 	if a.selfID < b.selfID {
 		_ = a.Connect(context.Background(), b.selfID)
 	} else {
@@ -171,7 +191,7 @@ func TestStaleOfficialClosureDoesNotCancelReplacement(t *testing.T) {
 }
 func TestOfficialDirectThenGatewayTURN(t *testing.T) {
 	base, backend := startTestGateway(t)
-	a, b, messages := officialPair(t, base, backend, true)
+	a, b, messages, _ := officialPair(t, base, backend, directBlackholed)
 	start := time.Now()
 	if a.selfID < b.selfID {
 		_ = a.Connect(context.Background(), b.selfID)
@@ -199,6 +219,65 @@ func TestOfficialDirectThenGatewayTURN(t *testing.T) {
 	}
 }
 
+func TestOfficialRelayWithoutDirectCandidatesTransfersFile(t *testing.T) {
+	base, backend := startTestGateway(t)
+	a, b, _, streams := officialPair(t, base, backend, directWithoutCandidates)
+	if a.selfID > b.selfID {
+		a, b = b, a
+	}
+	if err := a.Connect(context.Background(), b.selfID); err != nil {
+		t.Fatal(err)
+	}
+	waitPair(t, a, b, StateRelay, 20*time.Second)
+
+	fixture := bytes.Repeat([]byte("PasteFerry relay file\n"), 512)
+	src := filepath.Join(t.TempDir(), "source.txt")
+	if err := os.WriteFile(src, fixture, 0600); err != nil {
+		t.Fatal(err)
+	}
+	payload, err := os.ReadFile(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dc, err := a.OpenStream(b.selfID, "relay-test-file")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dc.Close()
+	opened := make(chan struct{})
+	dc.OnOpen(func() { close(opened) })
+	select {
+	case <-opened:
+	case <-time.After(6 * time.Second):
+		t.Fatal("relay file channel did not open")
+	}
+	if err := dc.Send(payload); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case stream := <-streams:
+		defer stream.Close()
+		received := make(chan []byte, 1)
+		go func() {
+			got := make([]byte, len(payload))
+			if _, err := io.ReadFull(stream.Reader(), got); err != nil {
+				got = nil
+			}
+			received <- got
+		}()
+		select {
+		case got := <-received:
+			if !bytes.Equal(got, fixture) {
+				t.Fatal("relayed file payload did not match")
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatal("relay did not deliver the file")
+		}
+	case <-time.After(6 * time.Second):
+		t.Fatal("peer did not receive the relay file channel")
+	}
+}
+
 // 对端晚了 12 秒才收到中转请求、才去网关授权（实测家里那台作为应答方有时要十几秒）。
 // 发起方开隧道时网关一直回 409，要等到对端授权，中转照样建立；以前等 9 秒就放弃，
 // 这次中转必然失败，再冷却一分钟。
@@ -210,7 +289,7 @@ func TestOfficialRelayWhenPeerAuthorizesLate(t *testing.T) {
 		}
 		return 0
 	}
-	a, b, _ := officialPairDelayed(t, base, backend, true, lateOffer)
+	a, b, _, _ := officialPairDelayed(t, base, backend, directBlackholed, lateOffer)
 	if a.selfID < b.selfID {
 		_ = a.Connect(context.Background(), b.selfID)
 	} else {
