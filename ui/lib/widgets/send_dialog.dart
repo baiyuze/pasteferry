@@ -160,7 +160,11 @@ String revealLabel(AppLocalizations l) => Platform.isMacOS
         ? l.revealInFolder
         : l.revealOpenFolder;
 
-/// 设备此刻的连接方式：局域网、直连、中转（官方服务时带上今天剩下的额度）。
+bool hasTransferConnection(ConnectionKind kind) =>
+    kind == ConnectionKind.CONNECTION_KIND_DIRECT ||
+    kind == ConnectionKind.CONNECTION_KIND_RELAY;
+
+/// 设备此刻的连接状态；官方中转时带上今天剩下的额度。
 String routeLabel(AppLocalizations l, AppState state, Device d) {
   if (!d.online) return l.offline;
   switch (d.connection) {
@@ -170,8 +174,10 @@ String routeLabel(AppLocalizations l, AppState state, Device d) {
         return l.sendRelayLeft(humanBytes(usage.remainingBytes.toInt()));
       }
       return l.relay;
-    default:
+    case ConnectionKind.CONNECTION_KIND_DIRECT:
       return d.lanReachable ? l.sendLan : l.direct;
+    default:
+      return l.reconnecting;
   }
 }
 

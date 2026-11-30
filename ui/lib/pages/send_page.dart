@@ -505,13 +505,11 @@ class _SendPageState extends State<SendPage> with SingleTickerProviderStateMixin
 
   bool _canSend(Device d) => d.online && d.receivesFiles && !d.receiveDisabled;
 
-  /// 在线、但还不知道对方能不能收文件（还没连上、没收到它的功能声明）。
-  /// 这时不能说对方要更新：点它就先去连
-  bool _connecting(Device d) => d.online && (
-      d.connection == ConnectionKind.CONNECTION_KIND_UNSPECIFIED ||
-      !d.receivesFiles && (!d.featuresKnown ||
-          d.connection != ConnectionKind.CONNECTION_KIND_DIRECT &&
-          d.connection != ConnectionKind.CONNECTION_KIND_RELAY));
+  /// 在线，但还没建立传输通道，或还在等对方声明能不能收文件。
+  bool _connecting(Device d) =>
+      d.online &&
+      (!hasTransferConnection(d.connection) ||
+          !d.receivesFiles && !d.featuresKnown);
 
   void _connect(AppState state, Device d) {
     state.reconnect(d.id).catchError((_) => ConnectionKind.CONNECTION_KIND_UNSPECIFIED);

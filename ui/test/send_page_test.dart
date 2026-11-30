@@ -87,9 +87,10 @@ void main() {
             peers: [
               // 在线（服务器或局域网报告）但还没连上、没收到功能声明
               Device(id: 'new', name: 'Linux 台式机', platform: 'linux', online: true),
-              // 重连时旧的负面能力记录不能显示成版本不兼容。
+              // 记得对方能收文件，也要等传输通道重新连上。
               Device(id: 'retry', name: 'Reconnecting PC', platform: 'windows', online: true,
-                  connection: ConnectionKind.CONNECTION_KIND_OFFLINE, featuresKnown: true, lanReachable: true),
+                  connection: ConnectionKind.CONNECTION_KIND_OFFLINE, featuresKnown: true, receivesFiles: true,
+                  lanReachable: true),
               // 连上以后一直没声明，判定为旧版本
               Device(id: 'old', name: 'Old PC', platform: 'windows', online: true,
                   connection: ConnectionKind.CONNECTION_KIND_DIRECT, featuresKnown: true),

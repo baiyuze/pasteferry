@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grpc/grpc.dart';
 import 'package:pasteferry_ui/app_state.dart';
@@ -37,6 +39,50 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
   });
 
+  testWidgets('发送窗口在直连断开后刷新连接方式', (tester) async {
+    final peer = Device(
+      id: 'peer',
+      name: 'Windows',
+      online: true,
+      receivesFiles: true,
+      featuresKnown: true,
+      connection: ConnectionKind.CONNECTION_KIND_DIRECT,
+    );
+    final state = AppState()
+      ..debugSeed(
+        status: Status(),
+        config: Config(),
+        self: Device(id: 'self'),
+        peers: [peer],
+      );
+    await tester.pumpWidget(PasteFerryApp(state: state));
+    final context = tester.element(find.byType(Shell));
+    final l = context.l10n;
+    unawaited(showSendDialog(context, peer));
+    await tester.pumpAndSettle();
+
+    final dialog = find.byType(SendDialog);
+    Finder route(String label) =>
+        find.descendant(of: dialog, matching: find.text(label));
+    expect(route(l.direct), findsOneWidget);
+
+    for (final kind in [
+      ConnectionKind.CONNECTION_KIND_UNSPECIFIED,
+      ConnectionKind.CONNECTION_KIND_OFFLINE,
+    ]) {
+      state.debugEvent(
+        Event(deviceChanged: peer.deepCopy()..connection = kind),
+      );
+      await tester.pump();
+      expect(route(l.reconnecting), findsOneWidget);
+      expect(route(l.direct), findsNothing);
+    }
+
+    state.debugEvent(Event(deviceChanged: peer.deepCopy()..online = false));
+    await tester.pump();
+    expect(route(l.offline), findsOneWidget);
+  });
+
   test('好友重连期间优先显示连接状态，连通后才显示能力限制', () {
     final state = AppState();
     addTearDown(state.dispose);
@@ -46,6 +92,9 @@ void main() {
       connection: ConnectionKind.CONNECTION_KIND_OFFLINE,
     );
     expect(friendStatus(appL10n, state, f), appL10n.reconnecting);
+    f.receivesFiles = true;
+    expect(friendStatus(appL10n, state, f), appL10n.reconnecting);
+    f.receivesFiles = false;
     f.connection = ConnectionKind.CONNECTION_KIND_DIRECT;
     expect(friendStatus(appL10n, state, f), appL10n.sendNeedsUpdate);
   });

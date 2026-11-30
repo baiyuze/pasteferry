@@ -34,10 +34,8 @@ String friendStatus(AppLocalizations l, AppState state, Friend f) {
       _ => l.offline,
     };
   }
-  if (f.connection == ConnectionKind.CONNECTION_KIND_UNSPECIFIED ||
-      !f.receivesFiles && (!f.featuresKnown ||
-          f.connection != ConnectionKind.CONNECTION_KIND_DIRECT &&
-          f.connection != ConnectionKind.CONNECTION_KIND_RELAY)) {
+  if (!hasTransferConnection(f.connection) ||
+      !f.receivesFiles && !f.featuresKnown) {
     return l.reconnecting;
   }
   if (f.receiveDisabled) return l.sendNotReceiving;
