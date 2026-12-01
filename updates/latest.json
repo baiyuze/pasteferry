@@ -1,65 +1,197 @@
 {
   "schema": 1,
-  "latest": "2.14.2",
-  "date": "2026-11-30",
+  "latest": "2.14.3",
+  "date": "2026-12-01",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.14.2/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.14.3/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.14.2/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.14.3/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 29442064,
-      "sha256": "431069f79c7b2692cebe0e81c550b731e79fb772cafc658721ef356c31adf322"
+      "size": 29455847,
+      "sha256": "1c02ab69c1e006cb8619f119436ffb3afb9d3a6f049b7e0b7a1154d7015c5a43"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 31631708,
-      "sha256": "9bcb8eeabe297f6d4a7364bcd3018c08c829aa83e45aac6733fe1d62bf96b1e1"
+      "size": 31637352,
+      "sha256": "5bd1b3de04f39486b425780942cd1e43d1f20c3b289d2c6aac56d7cf4fefedf6"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 57842737,
-      "sha256": "be56760a0b0ff6227c68637afa3223eff0d898f4a1dd007984d6aaa4ac8f8d36"
+      "size": 57855687,
+      "sha256": "d9be6681cdd454ae5a2d8446136b2d7cdd3777f99a4c25448ca74fc46200500f"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 27548027,
-      "sha256": "062984b454aa21ce1a1031dfdfa9c3bacea1e04d13fce46e9d3721ef686435cf"
+      "size": 27556015,
+      "sha256": "89b2a23de2e45d116e18f8faf9dda3c248db07e79c2f74e829ebeae9bf3c22b3"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 35563945,
-      "sha256": "199622b27c25f1ffe984052d72dba72ee1b4571730317398d77a5126a73bc118"
+      "size": 35568193,
+      "sha256": "3c3fef8fc8d1ee1cf6e3f03353872bafd60d0dbb899a1ce609d880088fcab483"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 27001010,
-      "sha256": "e44fa7d0f5786945d4095da7a9e3fb5d3258ef9f2d86582e275a594686b1b84a"
+      "size": 27000444,
+      "sha256": "154460c41eb6a03a0c11e89bb559e4d8c037697aa769b94af5877c0793f15a45"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 25334888,
-      "sha256": "9597871ab198424fae6f39d5f1f1b91e6aa85289cb49e28cae19fe2ac4a3d976"
+      "size": 25331168,
+      "sha256": "bc59ddab3268a80f7e6d0a748d73908158dba4eedf1971a7ea05652f51099131"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 33085423,
-      "sha256": "45bd9d0d20b2e7085b2c37f9a124c6e9a45c0b034dc1807ec674a8f9a7a911f6"
+      "size": 33093031,
+      "sha256": "8f9e15200df0425cc9a938009cf8168b77ba38ef8342f6acf9481d8119b2899a"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 31253240,
-      "sha256": "16cfa576e20d1f444b809782019ae98b1b0bd6f05b27cb20c14e5f4f6f32d520"
+      "size": 31259839,
+      "sha256": "95d93da0ffef51a821da566333ffed22f04ea7ce624c1ecf9e418204aa214b87"
     }
   },
   "releases": [
+    {
+      "version": "2.14.3",
+      "date": "2026-12-01",
+      "notes": {
+        "en": {
+          "fixes": [
+            "If the content you copy can’t be read, History no longer gets an empty item and your other devices no longer receive one. On Linux, if formatted text can’t be read, its plain text is synced instead.",
+            "On Linux, closing the app you copied from no longer adds the same item to History again or sends it to your other devices a second time.",
+            "Items from another device are no longer sent back when a clipboard manager, a remote desktop tool or the system puts them on the clipboard again, so the same item no longer keeps appearing on both devices and files aren’t transferred twice."
+          ]
+        },
+        "zh-Hans": {
+          "fixes": [
+            "复制的内容读不出来时，复制记录里不再多出一条空记录，其他设备也不会再收到空记录。在 Linux 上读不出带格式的文字时，改为同步纯文字。",
+            "在 Linux 上关掉复制内容的程序后，复制记录里不会再多出一条同样的内容，也不会再发给其他设备一次。",
+            "从其他设备收到的内容被剪贴板管理工具、远程桌面或系统重新放回剪贴板时，不再被发回去：同一条内容不会在两台设备上反复出现，文件也不会重复传输。"
+          ]
+        },
+        "ja": {
+          "fixes": [
+            "コピーした内容を読み取れないときに、履歴に空の項目が増えたり、ほかのデバイスに空の項目が届いたりしなくなりました。Linux で書式付きテキストを読み取れないときは、プレーンテキストを同期します。",
+            "Linux でコピー元のアプリを閉じても、同じ内容が履歴にもう一度追加されたり、ほかのデバイスに再送されたりしなくなりました。",
+            "ほかのデバイスから届いた内容を、クリップボード管理ツールやリモートデスクトップ、システムがクリップボードに戻しても、送り返さなくなりました。同じ項目が両方のデバイスに何度も現れたり、ファイルが二重に転送されたりしません。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "fixes": [
+            "複製的內容讀不出來時，複製記錄不會再多出空白記錄，其他裝置也不會再收到空白記錄。在 Linux 上讀不出含格式的文字時，改為同步純文字。",
+            "在 Linux 上關閉複製內容的程式後，複製記錄不會再多出一筆相同內容，也不會再傳送到其他裝置一次。",
+            "從其他裝置收到的內容被剪貼簿管理工具、遠端桌面或系統重新放回剪貼簿時，不會再被傳回去：同一筆內容不會在兩台裝置上反覆出現，檔案也不會重複傳輸。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "fixes": [
+            "複製的內容讀不出來時，複製記錄不會再多出空白記錄，其他裝置亦不會再收到空白記錄。在 Linux 讀不出含格式的文字時，改為同步純文字。",
+            "在 Linux 關閉複製內容的程式後，複製記錄不會再多出一項相同內容，亦不會再傳送到其他裝置一次。",
+            "從其他裝置收到的內容被剪貼簿管理工具、遠端桌面或系統重新放回剪貼簿時，不會再被傳回去：同一項內容不會在兩部裝置上反覆出現，檔案亦不會重複傳送。"
+          ]
+        },
+        "ar": {
+          "fixes": [
+            "إذا تعذّرت قراءة المحتوى المنسوخ، فلن يُضاف عنصر فارغ إلى السجل ولن يصل عنصر فارغ إلى أجهزتك الأخرى. وعلى Linux، إذا تعذّرت قراءة النص المنسّق تتم مزامنة النص العادي بدلًا منه.",
+            "على Linux، لم يعد إغلاق التطبيق الذي نسخت منه يضيف المحتوى نفسه إلى السجل مرة أخرى أو يرسله إلى أجهزتك الأخرى مرة ثانية.",
+            "لم يعد المحتوى الوارد من جهاز آخر يُعاد إرساله عندما يضعه مدير الحافظة أو أداة سطح المكتب البعيد أو النظام في الحافظة من جديد، فلا يظهر العنصر نفسه مرارًا على الجهازين ولا تُنقل الملفات مرتين."
+          ]
+        },
+        "de": {
+          "fixes": [
+            "Lässt sich kopierter Inhalt nicht lesen, entsteht im Verlauf kein leerer Eintrag mehr, und andere Geräte erhalten keinen leeren Eintrag. Unter Linux wird formatierter Text, der sich nicht lesen lässt, als reiner Text synchronisiert.",
+            "Unter Linux erscheint derselbe Inhalt nach dem Schließen der App, aus der kopiert wurde, nicht noch einmal im Verlauf und wird nicht erneut an andere Geräte gesendet.",
+            "Inhalte von einem anderen Gerät werden nicht mehr zurückgeschickt, wenn ein Zwischenablage-Manager, ein Remotedesktop-Tool oder das System sie erneut in die Zwischenablage legt. Derselbe Eintrag taucht nicht mehr immer wieder auf beiden Geräten auf, und Dateien werden nicht doppelt übertragen."
+          ]
+        },
+        "es": {
+          "fixes": [
+            "Si no se puede leer el contenido copiado, ya no aparece un elemento vacío en el Historial ni se envía a tus otros dispositivos. En Linux, si no se puede leer el texto con formato, se sincroniza el texto sin formato.",
+            "En Linux, al cerrar la app desde la que copiaste, el mismo contenido ya no se añade de nuevo al Historial ni se vuelve a enviar a tus otros dispositivos.",
+            "El contenido recibido de otro dispositivo ya no se devuelve cuando un gestor del portapapeles, una herramienta de escritorio remoto o el sistema lo vuelve a poner en el portapapeles. El mismo elemento ya no aparece una y otra vez en ambos dispositivos y los archivos no se transfieren dos veces."
+          ]
+        },
+        "fr": {
+          "fixes": [
+            "Si le contenu copié ne peut pas être lu, l’Historique ne reçoit plus d’élément vide, et vos autres appareils non plus. Sous Linux, si le texte mis en forme ne peut pas être lu, c’est le texte brut qui est synchronisé.",
+            "Sous Linux, fermer l’app depuis laquelle vous avez copié n’ajoute plus le même contenu à l’Historique et ne le renvoie plus à vos autres appareils.",
+            "Le contenu reçu d’un autre appareil n’est plus renvoyé quand un gestionnaire de presse-papiers, un outil de bureau à distance ou le système le remet dans le presse-papiers. Le même élément ne réapparaît plus sans cesse sur les deux appareils et les fichiers ne sont plus transférés deux fois."
+          ]
+        },
+        "id": {
+          "fixes": [
+            "Jika konten yang disalin tidak bisa dibaca, Riwayat tidak lagi mendapat item kosong dan perangkat lain tidak lagi menerimanya. Di Linux, jika teks berformat tidak bisa dibaca, teks biasanya yang disinkronkan.",
+            "Di Linux, menutup aplikasi tempat Anda menyalin tidak lagi menambahkan konten yang sama ke Riwayat atau mengirimkannya lagi ke perangkat lain.",
+            "Konten dari perangkat lain tidak lagi dikirim balik saat pengelola papan klip, alat desktop jarak jauh, atau sistem menaruhnya lagi di papan klip. Item yang sama tidak lagi muncul berulang kali di kedua perangkat dan file tidak ditransfer dua kali."
+          ]
+        },
+        "it": {
+          "fixes": [
+            "Se il contenuto copiato non si può leggere, nella Cronologia non compare più un elemento vuoto e gli altri dispositivi non lo ricevono. Su Linux, se il testo formattato non si può leggere, viene sincronizzato il testo semplice.",
+            "Su Linux, chiudere l’app da cui hai copiato non aggiunge più lo stesso contenuto alla Cronologia e non lo invia di nuovo agli altri dispositivi.",
+            "I contenuti ricevuti da un altro dispositivo non vengono più rimandati indietro quando un gestore degli appunti, uno strumento di desktop remoto o il sistema li rimette negli appunti. Lo stesso elemento non ricompare più di continuo su entrambi i dispositivi e i file non vengono trasferiti due volte."
+          ]
+        },
+        "ko": {
+          "fixes": [
+            "복사한 내용을 읽을 수 없을 때 기록에 빈 항목이 추가되거나 다른 기기로 빈 항목이 전송되지 않습니다. Linux에서 서식 있는 텍스트를 읽을 수 없으면 일반 텍스트를 동기화합니다.",
+            "Linux에서 복사한 앱을 닫아도 같은 내용이 기록에 다시 추가되거나 다른 기기로 다시 전송되지 않습니다.",
+            "다른 기기에서 받은 내용을 클립보드 관리자, 원격 데스크톱 도구 또는 시스템이 클립보드에 다시 넣어도 되돌려 보내지 않습니다. 같은 항목이 두 기기에 계속 나타나거나 파일이 두 번 전송되지 않습니다."
+          ]
+        },
+        "pl": {
+          "fixes": [
+            "Jeśli skopiowanej treści nie da się odczytać, w Historii nie pojawia się już pusty wpis, a inne urządzenia go nie otrzymują. W Linuksie, gdy nie da się odczytać tekstu sformatowanego, synchronizowany jest zwykły tekst.",
+            "W Linuksie zamknięcie aplikacji, z której skopiowano treść, nie dodaje jej ponownie do Historii ani nie wysyła jej drugi raz na inne urządzenia.",
+            "Treść otrzymana z innego urządzenia nie jest już odsyłana, gdy menedżer schowka, narzędzie pulpitu zdalnego lub system ponownie umieści ją w schowku. Ten sam wpis nie pojawia się już w kółko na obu urządzeniach, a pliki nie są przesyłane dwa razy."
+          ]
+        },
+        "pt-BR": {
+          "fixes": [
+            "Se o conteúdo copiado não puder ser lido, o Histórico não ganha mais um item vazio e os outros dispositivos não o recebem. No Linux, se o texto formatado não puder ser lido, o texto simples é sincronizado.",
+            "No Linux, fechar o app de onde você copiou não adiciona mais o mesmo conteúdo ao Histórico nem o envia de novo aos outros dispositivos.",
+            "O conteúdo recebido de outro dispositivo não é mais enviado de volta quando um gerenciador de área de transferência, uma ferramenta de área de trabalho remota ou o sistema o coloca de novo na área de transferência. O mesmo item não aparece mais repetidamente nos dois dispositivos e os arquivos não são transferidos duas vezes."
+          ]
+        },
+        "ru": {
+          "fixes": [
+            "Если скопированное содержимое не удаётся прочитать, в Истории больше не появляется пустая запись, и другие устройства её не получают. В Linux, если не удаётся прочитать форматированный текст, синхронизируется обычный текст.",
+            "В Linux после закрытия приложения, из которого вы копировали, то же содержимое больше не добавляется в Историю повторно и не отправляется на другие устройства ещё раз.",
+            "Содержимое с другого устройства больше не отправляется обратно, когда менеджер буфера обмена, программа удалённого рабочего стола или система снова помещает его в буфер обмена. Одна и та же запись больше не появляется снова и снова на обоих устройствах, а файлы не передаются дважды."
+          ]
+        },
+        "tr": {
+          "fixes": [
+            "Kopyalanan içerik okunamadığında Geçmiş’e artık boş öğe eklenmez ve diğer cihazlara boş öğe gönderilmez. Linux’ta biçimli metin okunamazsa düz metin eşitlenir.",
+            "Linux’ta kopyaladığınız uygulamayı kapattığınızda aynı içerik Geçmiş’e yeniden eklenmez ve diğer cihazlara tekrar gönderilmez.",
+            "Başka bir cihazdan gelen içerik, bir pano yöneticisi, uzak masaüstü aracı veya sistem onu panoya yeniden koyduğunda artık geri gönderilmez. Aynı öğe iki cihazda tekrar tekrar görünmez ve dosyalar iki kez aktarılmaz."
+          ]
+        },
+        "uk": {
+          "fixes": [
+            "Якщо скопійований вміст не вдається прочитати, в Історії більше не з’являється порожній запис, і інші пристрої його не отримують. У Linux, якщо не вдається прочитати форматований текст, синхронізується звичайний текст.",
+            "У Linux після закриття застосунку, з якого ви копіювали, той самий вміст більше не додається до Історії вдруге й не надсилається на інші пристрої ще раз.",
+            "Вміст з іншого пристрою більше не надсилається назад, коли менеджер буфера обміну, програма віддаленого робочого столу або система знову кладе його в буфер обміну. Той самий запис більше не з’являється знову й знову на обох пристроях, а файли не передаються двічі."
+          ]
+        },
+        "vi": {
+          "fixes": [
+            "Nếu không đọc được nội dung đã sao chép, Lịch sử không còn thêm mục trống và các thiết bị khác cũng không nhận mục trống. Trên Linux, nếu không đọc được văn bản có định dạng, văn bản thuần sẽ được đồng bộ.",
+            "Trên Linux, khi đóng ứng dụng bạn đã sao chép, cùng nội dung đó không còn được thêm lại vào Lịch sử hay gửi lại tới các thiết bị khác.",
+            "Nội dung nhận từ thiết bị khác không còn bị gửi ngược lại khi trình quản lý bộ nhớ tạm, công cụ máy tính từ xa hoặc hệ thống đặt lại nó vào bộ nhớ tạm. Cùng một mục không còn xuất hiện lặp lại trên cả hai thiết bị và tệp không bị truyền hai lần."
+          ]
+        }
+      }
+    },
     {
       "version": "2.14.2",
       "date": "2026-11-30",
@@ -1244,42 +1376,6 @@
             "Khuyến nghị tất cả người dùng cập nhật: Nâng cấp lên 2.12.0 để tăng tốc truyền tệp trực tiếp giữa các máy tính ở xa. Cập nhật cả máy gửi và máy nhận để bật tính năng tăng tốc. Bạn vẫn có thể gửi và nhận tệp với các phiên bản cũ.",
             "Truyền trực tiếp từ xa nhanh hơn: Khi truyền trực tiếp giữa các mạng khác nhau vẫn chậm, PasteFerry tự động thử các kết nối song song và chỉ giữ lại nếu chúng cải thiện tốc độ. Không cần thiết lập thêm; mức cải thiện thực tế phụ thuộc vào mạng.",
             "Tính toàn vẹn khi truyền: Các khối song song được xác minh và ghép lại đúng thứ tự trước khi toàn bộ tệp được xác minh như trước. Các lượt truyền bị gián đoạn vẫn giữ các điểm tiếp tục của tệp đã có."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.11.2",
-      "date": "2026-11-13",
-      "notes": {
-        "en": {
-          "fixes": [
-            "The phone web transfer QR code could keep changing and flickering after a network address change. It now stays stable, reloads the current addresses when generating an invitation, and only replaces the code when needed.",
-            "Update the bundled Go runtime to 1.26.11 to fix GO-2026-6859, an HTTP/1 server crash vulnerability."
-          ]
-        },
-        "zh-Hans": {
-          "fixes": [
-            "手机网页传输的二维码在网络地址变化后可能不断换码、闪烁。现在生成邀请时会重新读取当前地址，二维码保持稳定，只在需要时更换。",
-            "内置 Go 运行时升级到 1.26.11，修复可能导致 HTTP/1 服务崩溃的漏洞 GO-2026-6859。"
-          ]
-        },
-        "ja": {
-          "fixes": [
-            "ネットワークアドレスの変更後、スマホの Web 転送用 QR コードが次々に切り替わり、ちらつくことがありました。招待の生成時に現在のアドレスを読み直し、必要なときだけコードを更新するようにしました。",
-            "内蔵 Go ランタイムを 1.26.11 に更新し、HTTP/1 サーバーがクラッシュする脆弱性 GO-2026-6859 を修正しました。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "fixes": [
-            "手機網頁傳輸的 QR Code 在網路位址變更後可能不斷更換、閃爍。現在產生邀請時會重新讀取目前位址，QR Code 保持穩定，只在需要時更換。",
-            "內建 Go 執行環境升級至 1.26.11，修正可能導致 HTTP/1 服務崩潰的漏洞 GO-2026-6859。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "fixes": [
-            "手機網頁傳輸的二維碼在網絡地址變更後可能不斷更換、閃爍。現在產生邀請時會重新讀取目前地址，二維碼保持穩定，只在需要時更換。",
-            "內置 Go 執行環境升級至 1.26.11，修正可能導致 HTTP/1 服務崩潰的漏洞 GO-2026-6859。"
           ]
         }
       }
