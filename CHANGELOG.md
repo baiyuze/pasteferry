@@ -1,5 +1,22 @@
 # 更新记录 / Changelog
 
+## 2.14.3 — 2026-12-01
+
+This update stops empty and repeated items in History, including items that kept bouncing between devices.
+
+### Fixes
+
+- If the content you copy can’t be read, History no longer gets an empty item and your other devices no longer receive one. On Linux, if formatted text can’t be read, its plain text is synced instead.
+- On Linux, closing the app you copied from no longer adds the same item to History again or sends it to your other devices a second time.
+- Items from another device are no longer sent back when a clipboard manager, a remote desktop tool or the system puts them on the clipboard again, so the same item no longer keeps appearing on both devices and files aren’t transferred twice.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Update every device, Linux computers first. An updated device no longer sends items back, and it ignores items that a device still on an older version sends back. Updating keeps your pairings, history and settings.
+- **Android**: Optional. The same fixes apply to items the Android app receives.
+- **Server**: no update needed.
+- Older app versions can still connect to this version.
+
 ## 2.14.2 — 2026-11-30
 
 This update helps devices connect through the official service and makes it clearer when a connection is still pending.

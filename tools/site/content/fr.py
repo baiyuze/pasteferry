@@ -237,7 +237,7 @@ C = {'brand': 'PasteFerry',
             "pas besoin de l'adresse de l'autre ordinateur ; vous en entrez un uniquement sur les "
             'sous-réseaux ou avec Tailscale.',
  'specs_h2': 'Spécifications',
- 'specs': [('Version', '2.14.2, publié <time datetime="2026-11-30">le 30 novembre 2026</time>'),
+ 'specs': [('Version', '2.14.3, publié <time datetime="2026-12-01">le 1er décembre 2026</time>'),
            ('Application Mac',
             'macOS 13 Ventura ou version ultérieure\xa0; téléchargements séparés pour Apple Silicon et '
             'Intel, environ 25 Mo chacun, pas de Rosetta ; une version universelle pour les deux fait '

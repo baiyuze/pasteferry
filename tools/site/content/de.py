@@ -234,7 +234,7 @@ C = {'brand': 'PasteFerry',
             'benötigen Sie nicht die Adresse des anderen Computers; Sie geben einen nur subnetzübergreifend '
             'oder mit Tailscale ein.',
  'specs_h2': 'Spezifikationen',
- 'specs': [('Version', '2.14.2, veröffentlicht <time datetime="2026-11-30">30. November 2026</time>'),
+ 'specs': [('Version', '2.14.3, veröffentlicht <time datetime="2026-12-01">1. Dezember 2026</time>'),
            ('Mac-App',
             'macOS 13 Ventura oder höher; separate Downloads für Apple Silicon und Intel, jeweils ca. 25 MB, '
             'kein Rosetta; eine Universalversion für beide ist etwa 47 MB groß'),

@@ -8,6 +8,73 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.14.3": {
+        "ar": {"changes": [], "fixes": [
+            "إذا تعذّرت قراءة المحتوى المنسوخ، فلن يُضاف عنصر فارغ إلى السجل ولن يصل عنصر فارغ إلى أجهزتك الأخرى. وعلى Linux، إذا تعذّرت قراءة النص المنسّق تتم مزامنة النص العادي بدلًا منه.",
+            "على Linux، لم يعد إغلاق التطبيق الذي نسخت منه يضيف المحتوى نفسه إلى السجل مرة أخرى أو يرسله إلى أجهزتك الأخرى مرة ثانية.",
+            "لم يعد المحتوى الوارد من جهاز آخر يُعاد إرساله عندما يضعه مدير الحافظة أو أداة سطح المكتب البعيد أو النظام في الحافظة من جديد، فلا يظهر العنصر نفسه مرارًا على الجهازين ولا تُنقل الملفات مرتين.",
+        ]},
+        "de": {"changes": [], "fixes": [
+            "Lässt sich kopierter Inhalt nicht lesen, entsteht im Verlauf kein leerer Eintrag mehr, und andere Geräte erhalten keinen leeren Eintrag. Unter Linux wird formatierter Text, der sich nicht lesen lässt, als reiner Text synchronisiert.",
+            "Unter Linux erscheint derselbe Inhalt nach dem Schließen der App, aus der kopiert wurde, nicht noch einmal im Verlauf und wird nicht erneut an andere Geräte gesendet.",
+            "Inhalte von einem anderen Gerät werden nicht mehr zurückgeschickt, wenn ein Zwischenablage-Manager, ein Remotedesktop-Tool oder das System sie erneut in die Zwischenablage legt. Derselbe Eintrag taucht nicht mehr immer wieder auf beiden Geräten auf, und Dateien werden nicht doppelt übertragen.",
+        ]},
+        "es": {"changes": [], "fixes": [
+            "Si no se puede leer el contenido copiado, ya no aparece un elemento vacío en el Historial ni se envía a tus otros dispositivos. En Linux, si no se puede leer el texto con formato, se sincroniza el texto sin formato.",
+            "En Linux, al cerrar la app desde la que copiaste, el mismo contenido ya no se añade de nuevo al Historial ni se vuelve a enviar a tus otros dispositivos.",
+            "El contenido recibido de otro dispositivo ya no se devuelve cuando un gestor del portapapeles, una herramienta de escritorio remoto o el sistema lo vuelve a poner en el portapapeles. El mismo elemento ya no aparece una y otra vez en ambos dispositivos y los archivos no se transfieren dos veces.",
+        ]},
+        "fr": {"changes": [], "fixes": [
+            "Si le contenu copié ne peut pas être lu, l’Historique ne reçoit plus d’élément vide, et vos autres appareils non plus. Sous Linux, si le texte mis en forme ne peut pas être lu, c’est le texte brut qui est synchronisé.",
+            "Sous Linux, fermer l’app depuis laquelle vous avez copié n’ajoute plus le même contenu à l’Historique et ne le renvoie plus à vos autres appareils.",
+            "Le contenu reçu d’un autre appareil n’est plus renvoyé quand un gestionnaire de presse-papiers, un outil de bureau à distance ou le système le remet dans le presse-papiers. Le même élément ne réapparaît plus sans cesse sur les deux appareils et les fichiers ne sont plus transférés deux fois.",
+        ]},
+        "id": {"changes": [], "fixes": [
+            "Jika konten yang disalin tidak bisa dibaca, Riwayat tidak lagi mendapat item kosong dan perangkat lain tidak lagi menerimanya. Di Linux, jika teks berformat tidak bisa dibaca, teks biasanya yang disinkronkan.",
+            "Di Linux, menutup aplikasi tempat Anda menyalin tidak lagi menambahkan konten yang sama ke Riwayat atau mengirimkannya lagi ke perangkat lain.",
+            "Konten dari perangkat lain tidak lagi dikirim balik saat pengelola papan klip, alat desktop jarak jauh, atau sistem menaruhnya lagi di papan klip. Item yang sama tidak lagi muncul berulang kali di kedua perangkat dan file tidak ditransfer dua kali.",
+        ]},
+        "it": {"changes": [], "fixes": [
+            "Se il contenuto copiato non si può leggere, nella Cronologia non compare più un elemento vuoto e gli altri dispositivi non lo ricevono. Su Linux, se il testo formattato non si può leggere, viene sincronizzato il testo semplice.",
+            "Su Linux, chiudere l’app da cui hai copiato non aggiunge più lo stesso contenuto alla Cronologia e non lo invia di nuovo agli altri dispositivi.",
+            "I contenuti ricevuti da un altro dispositivo non vengono più rimandati indietro quando un gestore degli appunti, uno strumento di desktop remoto o il sistema li rimette negli appunti. Lo stesso elemento non ricompare più di continuo su entrambi i dispositivi e i file non vengono trasferiti due volte.",
+        ]},
+        "ko": {"changes": [], "fixes": [
+            "복사한 내용을 읽을 수 없을 때 기록에 빈 항목이 추가되거나 다른 기기로 빈 항목이 전송되지 않습니다. Linux에서 서식 있는 텍스트를 읽을 수 없으면 일반 텍스트를 동기화합니다.",
+            "Linux에서 복사한 앱을 닫아도 같은 내용이 기록에 다시 추가되거나 다른 기기로 다시 전송되지 않습니다.",
+            "다른 기기에서 받은 내용을 클립보드 관리자, 원격 데스크톱 도구 또는 시스템이 클립보드에 다시 넣어도 되돌려 보내지 않습니다. 같은 항목이 두 기기에 계속 나타나거나 파일이 두 번 전송되지 않습니다.",
+        ]},
+        "pl": {"changes": [], "fixes": [
+            "Jeśli skopiowanej treści nie da się odczytać, w Historii nie pojawia się już pusty wpis, a inne urządzenia go nie otrzymują. W Linuksie, gdy nie da się odczytać tekstu sformatowanego, synchronizowany jest zwykły tekst.",
+            "W Linuksie zamknięcie aplikacji, z której skopiowano treść, nie dodaje jej ponownie do Historii ani nie wysyła jej drugi raz na inne urządzenia.",
+            "Treść otrzymana z innego urządzenia nie jest już odsyłana, gdy menedżer schowka, narzędzie pulpitu zdalnego lub system ponownie umieści ją w schowku. Ten sam wpis nie pojawia się już w kółko na obu urządzeniach, a pliki nie są przesyłane dwa razy.",
+        ]},
+        "pt-BR": {"changes": [], "fixes": [
+            "Se o conteúdo copiado não puder ser lido, o Histórico não ganha mais um item vazio e os outros dispositivos não o recebem. No Linux, se o texto formatado não puder ser lido, o texto simples é sincronizado.",
+            "No Linux, fechar o app de onde você copiou não adiciona mais o mesmo conteúdo ao Histórico nem o envia de novo aos outros dispositivos.",
+            "O conteúdo recebido de outro dispositivo não é mais enviado de volta quando um gerenciador de área de transferência, uma ferramenta de área de trabalho remota ou o sistema o coloca de novo na área de transferência. O mesmo item não aparece mais repetidamente nos dois dispositivos e os arquivos não são transferidos duas vezes.",
+        ]},
+        "ru": {"changes": [], "fixes": [
+            "Если скопированное содержимое не удаётся прочитать, в Истории больше не появляется пустая запись, и другие устройства её не получают. В Linux, если не удаётся прочитать форматированный текст, синхронизируется обычный текст.",
+            "В Linux после закрытия приложения, из которого вы копировали, то же содержимое больше не добавляется в Историю повторно и не отправляется на другие устройства ещё раз.",
+            "Содержимое с другого устройства больше не отправляется обратно, когда менеджер буфера обмена, программа удалённого рабочего стола или система снова помещает его в буфер обмена. Одна и та же запись больше не появляется снова и снова на обоих устройствах, а файлы не передаются дважды.",
+        ]},
+        "tr": {"changes": [], "fixes": [
+            "Kopyalanan içerik okunamadığında Geçmiş’e artık boş öğe eklenmez ve diğer cihazlara boş öğe gönderilmez. Linux’ta biçimli metin okunamazsa düz metin eşitlenir.",
+            "Linux’ta kopyaladığınız uygulamayı kapattığınızda aynı içerik Geçmiş’e yeniden eklenmez ve diğer cihazlara tekrar gönderilmez.",
+            "Başka bir cihazdan gelen içerik, bir pano yöneticisi, uzak masaüstü aracı veya sistem onu panoya yeniden koyduğunda artık geri gönderilmez. Aynı öğe iki cihazda tekrar tekrar görünmez ve dosyalar iki kez aktarılmaz.",
+        ]},
+        "uk": {"changes": [], "fixes": [
+            "Якщо скопійований вміст не вдається прочитати, в Історії більше не з’являється порожній запис, і інші пристрої його не отримують. У Linux, якщо не вдається прочитати форматований текст, синхронізується звичайний текст.",
+            "У Linux після закриття застосунку, з якого ви копіювали, той самий вміст більше не додається до Історії вдруге й не надсилається на інші пристрої ще раз.",
+            "Вміст з іншого пристрою більше не надсилається назад, коли менеджер буфера обміну, програма віддаленого робочого столу або система знову кладе його в буфер обміну. Той самий запис більше не з’являється знову й знову на обох пристроях, а файли не передаються двічі.",
+        ]},
+        "vi": {"changes": [], "fixes": [
+            "Nếu không đọc được nội dung đã sao chép, Lịch sử không còn thêm mục trống và các thiết bị khác cũng không nhận mục trống. Trên Linux, nếu không đọc được văn bản có định dạng, văn bản thuần sẽ được đồng bộ.",
+            "Trên Linux, khi đóng ứng dụng bạn đã sao chép, cùng nội dung đó không còn được thêm lại vào Lịch sử hay gửi lại tới các thiết bị khác.",
+            "Nội dung nhận từ thiết bị khác không còn bị gửi ngược lại khi trình quản lý bộ nhớ tạm, công cụ máy tính từ xa hoặc hệ thống đặt lại nó vào bộ nhớ tạm. Cùng một mục không còn xuất hiện lặp lại trên cả hai thiết bị và tệp không bị truyền hai lần.",
+        ]},
+    },
     "2.14.2": {
         "ar": {"changes": [], "fixes": [
             "إذا كانت الخدمة الرسمية مفعّلة على الجهازين وتعذّر الاتصال المباشر، يحاول PasteFerry تلقائيًا توصيلهما عبر الخدمة.",
