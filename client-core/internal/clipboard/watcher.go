@@ -18,6 +18,8 @@ type Watcher struct {
 
 	interval time.Duration
 	onChange func(Snapshot)
+	// onSensitive 在跳过一次标记为敏感的变化时回调：内容没读，但剪贴板已经换了
+	onSensitive func(Snapshot)
 	// onPermission 在授权状态变化时回调，界面据此引导用户去系统设置
 	onPermission func(Permission)
 
@@ -63,6 +65,9 @@ func NewWatcher(opts WatcherOptions) *Watcher {
 // 单独提供这个方法，是因为同步引擎需要在 Watcher 之后构造
 // （引擎依赖 Watcher 读写剪贴板），无法在 NewWatcher 时就把回调传进去。
 func (w *Watcher) SetOnChange(fn func(Snapshot)) { w.onChange = fn }
+
+// SetOnSensitive 设置跳过敏感内容时的回调，与 SetOnChange 一样在引擎构造之后设置。
+func (w *Watcher) SetOnSensitive(fn func(Snapshot)) { w.onSensitive = fn }
 
 // Run 持续轮询直到 ctx 取消。可在任意 goroutine 中启动——
 // 真正接触剪贴板的操作都会被投递到主线程执行。
@@ -170,6 +175,9 @@ func (w *Watcher) poll(ctx context.Context) {
 	case snap.Sensitive:
 		// 密码等敏感内容：不同步，也不进复制记录
 		w.log.Debug("跳过标记为敏感的内容", "changeCount", snap.ChangeCount)
+		if w.onSensitive != nil {
+			w.onSensitive(snap)
+		}
 		return
 	}
 

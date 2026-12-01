@@ -14,6 +14,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/jezek/xgb"
+	"github.com/jezek/xgb/xproto"
 )
 
 // 需要 X11 的测试用 xclip 扮演「另一个程序」，在 Xvfb 里运行：
@@ -188,6 +191,116 @@ func TestLinuxHTML(t *testing.T) {
 	c, err := New().Read()
 	if err != nil || snap.Kind != KindHTML || c.HTML != "<b>粗体</b>" {
 		t.Fatalf("HTML：%+v %+v %v", snap, c, err)
+	}
+}
+
+// pickyOwner 扮演一个声明了 offered 这些格式、却只给得出 give 里那些的程序：
+// 其余格式的转换请求一律回应「拒绝」。返回前已经成为持有者，本机也收到了变化通知。
+func pickyOwner(t *testing.T, offered []string, give map[string]string) {
+	t.Helper()
+	conn, err := xgb.NewConnDisplay(os.Getenv("DISPLAY"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(conn.Close)
+	atom := func(name string) xproto.Atom {
+		r, err := xproto.InternAtom(conn, false, uint16(len(name)), name).Reply()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r.Atom
+	}
+	screen := xproto.Setup(conn).DefaultScreen(conn)
+	win, _ := xproto.NewWindowId(conn)
+	if err := xproto.CreateWindowChecked(conn, 0, win, screen.Root, 0, 0, 1, 1, 0,
+		xproto.WindowClassInputOnly, 0, 0, nil).Check(); err != nil {
+		t.Fatal(err)
+	}
+	targets := atom("TARGETS")
+	names := map[xproto.Atom]string{}
+	list := []xproto.Atom{targets}
+	for _, n := range offered {
+		a := atom(n)
+		names[a] = n
+		list = append(list, a)
+	}
+	clip := atom("CLIPBOARD")
+	xproto.SetSelectionOwner(conn, win, clip, xproto.TimeCurrentTime)
+	go func() {
+		for {
+			ev, err := conn.WaitForEvent()
+			if ev == nil && err == nil {
+				return
+			}
+			e, ok := ev.(xproto.SelectionRequestEvent)
+			if !ok {
+				continue
+			}
+			n := xproto.SelectionNotifyEvent{Time: e.Time, Requestor: e.Requestor, Selection: e.Selection,
+				Target: e.Target, Property: e.Property}
+			if e.Target == targets {
+				buf := make([]byte, 4*len(list))
+				for i, a := range list {
+					xgb.Put32(buf[4*i:], uint32(a))
+				}
+				xproto.ChangeProperty(conn, xproto.PropModeReplace, e.Requestor, e.Property, xproto.AtomAtom, 32,
+					uint32(len(list)), buf)
+			} else if data, ok := give[names[e.Target]]; ok {
+				xproto.ChangeProperty(conn, xproto.PropModeReplace, e.Requestor, e.Property, e.Target, 8,
+					uint32(len(data)), []byte(data))
+			} else {
+				n.Property = xproto.AtomNone
+			}
+			xproto.SendEvent(conn, false, e.Requestor, 0, string(n.Bytes()))
+		}
+	}()
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		if r, err := xproto.GetSelectionOwner(conn, clip).Reply(); err == nil && r.Owner == win {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("没能成为剪贴板的持有者")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	time.Sleep(100 * time.Millisecond) // 让本机先处理完变化通知
+}
+
+// 持有者声明了格式却拒绝转换时，不能交出一份空内容：那会被记成一条空记录再发给对端。
+// 能退回别的格式就退回，一样都读不出来就报错。
+func TestLinuxRefusedFormats(t *testing.T) {
+	requireX(t)
+	cases := []struct {
+		name    string
+		offered []string
+		give    map[string]string
+		want    Content // 零值表示应当报错
+	}{
+		{name: "文字全部拒绝", offered: []string{tUTF8, tPlainUTF8}},
+		{name: "文件与文字全部拒绝", offered: []string{tGnomeCopy, tURIList, tUTF8}},
+		{name: "图片拒绝", offered: []string{tPNG}},
+		{name: "网页拒绝时退回文字", offered: []string{tHTML, tUTF8},
+			give: map[string]string{tUTF8: "只有文字"}, want: Content{Kind: KindText, Text: "只有文字"}},
+		{name: "网页为空时退回文字", offered: []string{tHTML, tUTF8},
+			give: map[string]string{tHTML: " ", tUTF8: "只有文字"}, want: Content{Kind: KindText, Text: "只有文字"}},
+		{name: "第一种文字格式拒绝时读下一种", offered: []string{tUTF8, tPlainUTF8},
+			give: map[string]string{tPlainUTF8: "第二种"}, want: Content{Kind: KindText, Text: "第二种"}},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			pickyOwner(t, c.offered, c.give)
+			got, err := New().Read()
+			if c.want.Kind == KindUnknown {
+				if err == nil {
+					t.Fatalf("应当报错，得到 %+v", got)
+				}
+				return
+			}
+			if err != nil || got.Kind != c.want.Kind || got.Text != c.want.Text || got.HTML != c.want.HTML {
+				t.Fatalf("得到 %+v %v，应为 %+v", got, err, c.want)
+			}
+		})
 	}
 }
 

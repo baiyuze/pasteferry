@@ -19,24 +19,7 @@ var ErrNothingToSubmit = errors.New("没有要发送的内容")
 // applyLocal 时再按「收到后自动写入剪贴板」的设置写进本机剪贴板：经 Watcher 写入，
 // 不会被当成用户的新复制再发一遍。写剪贴板失败不算提交失败，记录已经在了。
 func (e *Engine) SubmitLocal(ctx context.Context, content clipboard.Content, via string, applyLocal bool) (store.Clip, error) {
-	switch content.Kind {
-	case clipboard.KindText:
-		if content.Text == "" {
-			return store.Clip{}, ErrNothingToSubmit
-		}
-	case clipboard.KindHTML:
-		if content.HTML == "" && content.Text == "" {
-			return store.Clip{}, ErrNothingToSubmit
-		}
-	case clipboard.KindImage:
-		if len(content.Image) == 0 {
-			return store.Clip{}, ErrNothingToSubmit
-		}
-	case clipboard.KindFile:
-		if len(content.Files) == 0 {
-			return store.Clip{}, ErrNothingToSubmit
-		}
-	default:
+	if content.Empty() {
 		return store.Clip{}, ErrNothingToSubmit
 	}
 
@@ -69,4 +52,3 @@ func (e *Engine) LocalPaths(clipID string) ([]string, error) {
 	}
 	return e.localPaths(clip)
 }
-

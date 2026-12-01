@@ -436,6 +436,7 @@ func run(dataDir string) error {
 	watcher.SetOnChange(func(snap clipboard.Snapshot) {
 		go engine.HandleClipboardChange(ctx, snap)
 	})
+	watcher.SetOnSensitive(func(clipboard.Snapshot) { engine.HandleSensitiveClipboardChange() })
 
 	defer engine.Close()
 

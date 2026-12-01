@@ -430,6 +430,23 @@ func (linuxClipboard) Read() (Content, error) {
 		return own.content, nil
 	}
 
+	// 持有者声明了某种格式却拒绝转换（多半是读到一半它换了内容，或者桥接 Wayland 的混成器没拿到数据）时，
+	// 退回别的格式；一样都读不到就报错，不能把空内容当成一次复制交出去
+	count := x.count.Load()
+	content, err := x.read(conn)
+	if err == nil && content.Empty() {
+		err = errors.New("剪贴板里的内容一样都没读出来")
+	}
+	if err != nil {
+		if x.count.Load() != count {
+			return Content{}, ErrChangedWhileReading
+		}
+		return Content{}, err
+	}
+	return content, nil
+}
+
+func (x *x11) read(conn *xgb.Conn) (Content, error) {
 	targets, err := x.targets(conn)
 	if err != nil {
 		return Content{}, err
@@ -438,62 +455,98 @@ func (linuxClipboard) Read() (Content, error) {
 	for _, t := range targets {
 		has[t] = true
 	}
-	kind := classify(targets).Kind
 
-	if kind == KindFile {
+	switch classify(targets).Kind {
+	case KindFile:
 		if files := x.readFiles(conn, has); len(files) > 0 {
 			return Content{Kind: KindFile, Files: files}, nil
 		}
 		// 不是本地文件（比如网址）：按文本处理；没有文本格式时就用链接本身
-		text := x.readText(conn, has)
+		text, err := x.readText(conn, has)
 		if text == "" && has[tURIList] {
-			if data, _, err := x.convert(conn, tURIList); err == nil {
+			if data, _, uerr := x.convert(conn, tURIList); uerr == nil {
 				text = strings.TrimSpace(strings.ReplaceAll(string(data), "\r\n", "\n"))
+			} else if err == nil {
+				err = uerr
 			}
 		}
+		if text == "" {
+			return Content{}, errOr(err, "剪贴板里的文件与文字都没读出来")
+		}
 		return Content{Kind: KindText, Text: text}, nil
-	}
-	switch kind {
+
 	case KindImage:
+		var lastErr error
 		for _, t := range imageTargets {
 			if !has[t] {
 				continue
 			}
 			data, _, err := x.convert(conn, t)
-			if err != nil {
-				return Content{}, err
+			if err == nil {
+				var img []byte
+				if img, err = toPNG(t, data); err == nil {
+					return Content{Kind: KindImage, Image: img}, nil
+				}
 			}
-			img, err := toPNG(t, data)
-			if err != nil {
-				return Content{}, err
-			}
-			return Content{Kind: KindImage, Image: img}, nil
+			lastErr = err
 		}
+		if text, _ := x.readText(conn, has); text != "" {
+			return Content{Kind: KindText, Text: text}, nil
+		}
+		return Content{}, errOr(lastErr, "剪贴板里的图片没读出来")
+
 	case KindHTML:
 		data, _, err := x.convert(conn, tHTML)
-		if err != nil {
-			return Content{}, err
+		text, terr := x.readText(conn, has)
+		if err == nil {
+			if html := decodeHTML(data); strings.TrimSpace(html) != "" {
+				return Content{Kind: KindHTML, HTML: html, Text: text}, nil
+			}
 		}
-		return Content{Kind: KindHTML, HTML: decodeHTML(data), Text: x.readText(conn, has)}, nil
+		// 网页格式拿不到：只同步文字，总比丢掉这次复制好
+		if text != "" {
+			return Content{Kind: KindText, Text: text}, nil
+		}
+		if err == nil {
+			err = terr
+		}
+		return Content{}, errOr(err, "剪贴板里的网页内容没读出来")
+
 	case KindText:
-		return Content{Kind: KindText, Text: x.readText(conn, has)}, nil
+		text, err := x.readText(conn, has)
+		if text == "" {
+			return Content{}, errOr(err, "剪贴板里的文字是空的")
+		}
+		return Content{Kind: KindText, Text: text}, nil
 	}
 	return Content{}, nil
 }
 
-// readText 按 UTF8_STRING、text/plain;charset=utf-8、text/plain、STRING 的顺序取第一个有的。
-func (x *x11) readText(conn *xgb.Conn, has map[string]bool) string {
+func errOr(err error, fallback string) error {
+	if err != nil {
+		return err
+	}
+	return errors.New(fallback)
+}
+
+// readText 按 UTF8_STRING、text/plain;charset=utf-8、text/plain、STRING 的顺序取第一个读得出来的。
+// 都读不出来时返回空串和最后一次的错误。
+func (x *x11) readText(conn *xgb.Conn, has map[string]bool) (string, error) {
+	var lastErr error
 	for _, t := range []string{tUTF8, tPlainUTF8, tPlain, tText, tString} {
 		if !has[t] {
 			continue
 		}
 		data, _, err := x.convert(conn, t)
 		if err != nil {
+			lastErr = err
 			continue
 		}
-		return fromCRLF(decodeText(t, data))
+		if text := fromCRLF(decodeText(t, data)); text != "" {
+			return text, nil
+		}
 	}
-	return ""
+	return "", lastErr
 }
 
 // readFiles 取出本地文件的路径。只要还存在的本地文件，网址之类的都略过。

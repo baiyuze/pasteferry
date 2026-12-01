@@ -60,6 +60,12 @@
 <p>KeePassXC 等密码管理器复制密码时带着 KDE 约定的 <code>x-kde-passwordManagerHint</code>，看到就标为敏感：不同步，也不进复制记录（与 Windows 上的做法相同）。</p>
 <h3 id="4-会话结束">4. 会话结束</h3>
 <p>与 X 服务器的连接断开几乎总是因为用户注销。这时按会话结束处理（与 Windows 收到 WM_ENDSESSION 一样），后台服务正常退出，守护进程见到退出码 0 也随之结束；下次登录由开机自启重新拉起，而不是留下一个连不上新会话的后台服务。</p>
+<h3 id="5-读不出来的格式与-重新放回-的内容">5. 读不出来的格式与「重新放回」的内容</h3>
+<p><strong>持有者拒绝转换。</strong> 有的程序在 TARGETS 里声明了某种格式，转换时却回应「拒绝」：读到一半它换了内容，或者桥接 Wayland 的混成器没从原程序拿到数据。读取时依次退回别的格式：网页格式拿不到就只读文字，图片拿不到而有文字时读文字，第一种文字格式拒绝就读下一种。一样都读不出来就报错，不交出空内容；读的过程中剪贴板又变了，返回 <code>ErrChangedWhileReading</code>，新内容作为下一次变化再读。引擎另外丢掉读出来为空的内容（各平台都可能遇到），不记录也不发送。</p>
+<p><strong>同样的内容被重新放回剪贴板。</strong> 复制的程序退出后，GNOME 的 Mutter 会马上以自己的窗口接管剪贴板，只保留一种格式：文字（text/plain;charset=utf-8）或图片（image/png）。复制的是文件时，留下的是路径文字。KDE 的 Klipper 和各种剪贴板管理器也会把内容重新放一遍，后台服务写进去的对端内容同样会被放回。这些都会产生一次持有者变化，但不是新的复制。当成新复制的话会多记一条，再把旧内容发给对端、覆盖对端的剪贴板；对端也有这样的程序时，两台设备之间就会来回发送。</p>
+<p>引擎（<code>internal/sync/clipstate.go</code>）记着剪贴板上现在是什么：最近一次本机复制，或最近一次写进去的内容。新读到的内容和它相同就跳过：</p>
+<ul><li>字节完全相同；</li><li>原来是网页或文件，现在只剩同样的纯文字（文件按路径一行一个比较）；</li><li>都是图片、尺寸相同，像素也相同（被重新编码过的同一张图）。</li></ul>
+<p>这条规则不设时间窗口，因为程序可能复制完几个小时才退出。剪贴板换成别的内容后，包括没读取的敏感内容、关掉同步的类型和读取失败的内容，再复制原来的内容就算一次新复制。接收方向上，对端发来的文字或网页与本机剪贴板相同时不再记录，旧版本对端把内容发回来时也不会重复。这部分逻辑在引擎里，Mac、Windows 上同样适用，例如剪贴板管理工具、远程桌面或虚拟机的剪贴板共享把内容再放一遍时。</p>
 <h2 id="三-后台服务">三、后台服务</h2>
 <div class="table-scroll"><table><thead><tr><th scope="col"></th><th scope="col">Mac</th><th scope="col">Windows</th><th scope="col">Linux</th></tr></thead><tbody><tr><td>开机自启</td><td>LaunchAgent</td><td>HKCU\...\Run</td><td>XDG 自启动项（<code>~/.config/autostart/pasteferry-daemon.desktop</code>）</td></tr><tr><td>崩溃拉起</td><td>launchd 的 KeepAlive</td><td><code>pasteferryd -supervise</code> 守护进程</td><td>同 Windows</td></tr><tr><td>只运行一个</td><td>launchd</td><td>命名互斥量</td><td><code>flock</code>（数据目录下的 daemon.lock、supervisor.lock）</td></tr><tr><td>日志</td><td>launchd 重定向</td><td><code>logs/daemon.log</code>，10 MB 轮转</td><td>同 Windows</td></tr><tr><td>数据目录</td><td><code>~/Library/Application Support/PasteFerry</code></td><td><code>%LOCALAPPDATA%\PasteFerry</code></td><td><code>$XDG_DATA_HOME/pasteferry</code>，默认 <code>~/.local/share/pasteferry</code></td></tr></tbody></table></div>
 <p>用 XDG 自启动项而不是 systemd 的用户服务：自启动项在登录后的图形会话里启动，带着 DISPLAY、XAUTHORITY，后台服务才连得上剪贴板；systemd 用户服务不一定拿得到这些环境变量，各发行版的做法也不一致。GNOME、KDE、Xfce 都认 XDG 自启动项。</p>
@@ -76,7 +82,7 @@
 <ul><li>装 .deb：程序、应用菜单项、图标、命令行都就位；从应用菜单项启动后 Dock 显示正确的图标。</li><li>点「启用后台同步」：写入自启动项，守护进程与后台服务启动，界面连上。</li><li>在雷达上点 Mac 的测试设备：两边指纹一致，确认后直连。</li><li>用 wl-copy、wl-paste（原生 Wayland 程序）测同步：文本、图片、带中文名与子目录的文件夹、单个文件，两个方向都通，SHA-256 一致；从 Mac 来的文件在剪贴板里带着 x-special/gnome-copied-files，文件管理器能直接粘贴。</li><li>重启虚拟机：自动登录后，自启动项拉起后台服务，带着会话的 DISPLAY 与 XAUTHORITY，1 秒内与 Mac 恢复直连，剪贴板照常同步。</li><li>Ubuntu 自带的 avahi 与后台服务共用 UDP 5353，互不影响，局域网发现两个方向都正常。</li></ul>
 <p><strong>没测：</strong> KDE、Xfce 等其他桌面；X11 会话（只在 Xvfb 里测过）；ARM64 真机（CI 构建并跑了测试）；Fedora 等非 Debian 系发行版上的 tar.gz。</p>
 <h2 id="七-局限">七、局限</h2>
-<ul><li>需要 XWayland。GNOME 46 起 XWayland 按需启动，后台服务连上 DISPLAY 时它就会启动，不需要额外设置。</li><li>后台服务写进剪贴板的内容由它自己持有，后台服务退出后就粘贴不出来了。这与 X11 下所有程序的行为一致；GNOME 没有剪贴板管理器替程序保管内容。</li><li>没有托盘图标，也没有代码签名。</li></ul>
+<ul><li>需要 XWayland。GNOME 46 起 XWayland 按需启动，后台服务连上 DISPLAY 时它就会启动，不需要额外设置。</li><li>后台服务写进剪贴板的内容由它自己持有，这与 X11 下所有程序的行为一致。后台服务退出后，GNOME 会接管剪贴板，但只保留文字或图片中的一种；文件只剩路径文字，文件管理器粘贴不出来。</li><li>没有托盘图标，也没有代码签名。</li></ul>
     </article>
   </main>
 

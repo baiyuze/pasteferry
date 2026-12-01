@@ -107,6 +107,23 @@ type Content struct {
 	Files []string // KindFile 的绝对路径
 }
 
+// Empty 表示内容里没有可记录、可同步的东西。读取格式失败时平台实现可能给出空内容，
+// 不能当成一次复制记下来再发出去。
+func (c Content) Empty() bool {
+	switch c.Kind {
+	case KindText:
+		return c.Text == ""
+	case KindHTML:
+		return c.HTML == "" && c.Text == ""
+	case KindImage:
+		return len(c.Image) == 0
+	case KindFile:
+		return len(c.Files) == 0
+	default:
+		return true
+	}
+}
+
 // Clipboard 是平台实现要满足的接口。所有方法必须在主线程调用。
 type Clipboard interface {
 	// Peek 免提示地探测剪贴板类型。可安全地高频调用。
@@ -131,6 +148,9 @@ var (
 	// ErrPermissionRequired 表示用户尚未授予剪贴板读取权限。
 	// daemon 遇到它应当上报给界面去引导授权，而不是反复重试。
 	ErrPermissionRequired = errors.New("需要授予剪贴板访问权限")
+	// ErrChangedWhileReading 表示读到一半剪贴板换了内容：这次读到的不完整，
+	// 不必报错，新内容会作为下一次变化再读一遍。
+	ErrChangedWhileReading = errors.New("读取时剪贴板又变了")
 )
 
 // ─────────────────────── 主线程调度 ───────────────────────

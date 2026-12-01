@@ -186,6 +186,8 @@ func (e *Engine) writeClipboard(ctx context.Context, clip store.Clip, revision *
 		result.Error = err.Error()
 	} else {
 		result.Outcome = pb.ClipboardWriteOutcome_CLIPBOARD_WRITE_OUTCOME_APPLIED
+		// 别的程序（剪贴板管理器、桌面环境）把它重新放一遍时，不能当成本机的新复制再发出去
+		e.clipNow.set(content)
 	}
 	return result
 }

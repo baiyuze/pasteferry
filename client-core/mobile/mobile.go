@@ -323,6 +323,7 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 	c.closes = append(c.closes, engine.Close)
 	// 后台读不到别的 App 复制的内容，Watcher 只会看到自己写入的变化；照样接上，行为与桌面一致
 	watcher.SetOnChange(func(snap clipboard.Snapshot) { go engine.HandleClipboardChange(ctx, snap) })
+	watcher.SetOnSensitive(func(clipboard.Snapshot) { engine.HandleSensitiveClipboardChange() })
 
 	// ── 隔空传送（design/android-send-files.md）──
 	// 与桌面同一套引擎；手机端只走局域网，没有好友和官方中转

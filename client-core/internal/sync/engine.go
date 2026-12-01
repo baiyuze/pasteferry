@@ -88,8 +88,8 @@ type Engine struct {
 	// pushRetry 是「offer 已发出、数据没送到」的队列，连接恢复后重推，不受补发开关影响
 	pushRetry        backlog
 	policyGeneration atomic.Uint64
-	// 上一次本机复制，用来认出同一次复制引起的重复变化，见 repeat.go
-	recentCopy repeatGuard
+	// 本机剪贴板上现在是什么，用来认出不是新复制的变化，见 clipstate.go
+	clipNow clipboardState
 
 	// 每次传输上一次上报进度的时间，用于节流，见 emitProgress
 	progressMu   sync.Mutex
@@ -161,8 +161,17 @@ func New(opts Options) *Engine {
 func (e *Engine) HandleClipboardChange(ctx context.Context, snap clipboard.Snapshot) {
 	generation := e.policyGeneration.Load()
 	cfg := e.loadConfig()
+	if snap.Kind == clipboard.KindUnknown {
+		// 没有可同步的。剪贴板空了不算换了内容（X11 上复制的程序退出时会先空一下，随即被接管）；
+		// 换成了不认识的格式才算
+		if len(snap.Types) > 0 {
+			e.clipNow.forget()
+		}
+		return
+	}
 	if !e.kindEnabled(cfg, snap.Kind) {
 		e.log.Debug("该类型已在设置中关闭，跳过", "kind", snap.Kind)
+		e.clipNow.forget()
 		return
 	}
 
@@ -171,20 +180,40 @@ func (e *Engine) HandleClipboardChange(ctx context.Context, snap clipboard.Snaps
 
 	content, err := e.watcher.Read(readCtx)
 	if err != nil {
-		if errors.Is(err, clipboard.ErrPermissionRequired) {
+		switch {
+		case errors.Is(err, clipboard.ErrChangedWhileReading):
+			// 新内容会作为下一次变化再读
+			e.log.Debug("读取时剪贴板又变了，等下一次变化")
+		case errors.Is(err, clipboard.ErrPermissionRequired):
 			// 授权缺失是常态而非异常：界面会引导用户去开，这里安静跳过
 			e.log.Debug("尚未获得剪贴板授权，跳过本次变化")
-			return
+			e.clipNow.forget()
+		default:
+			e.log.Warn("读取剪贴板失败", "err", err)
+			e.clipNow.forget()
 		}
-		e.log.Warn("读取剪贴板失败", "err", err)
 		return
+	}
+	if content.Kind == clipboard.KindHTML && strings.TrimSpace(content.HTML) == "" {
+		content.Kind, content.HTML = clipboard.KindText, ""
 	}
 
 	e.log.Debug("已读取剪贴板内容",
 		"kind", content.Kind, "文本长度", len(content.Text),
 		"HTML长度", len(content.HTML), "图片字节", len(content.Image), "文件", content.Files)
-	if e.recentCopy.seen(content, time.Now()) {
-		e.log.Debug("刚复制过同样的内容，跳过")
+	if content.Empty() {
+		// 有的程序声明了格式却给不出数据：空内容不是一次复制，不记也不发
+		e.log.Debug("剪贴板里没有读到内容，跳过", "kind", content.Kind)
+		return
+	}
+	if content.Kind != snap.Kind && !e.kindEnabled(cfg, content.Kind) {
+		// 比如复制的「文件」其实是网址，按文字读出来，而文字同步关着
+		e.log.Debug("该类型已在设置中关闭，跳过", "kind", content.Kind)
+		e.clipNow.forget()
+		return
+	}
+	if !e.clipNow.claim(content) {
+		e.log.Debug("剪贴板里还是同样的内容，不是新的复制，跳过")
 		return
 	}
 
@@ -206,6 +235,12 @@ func (e *Engine) HandleClipboardChange(ctx context.Context, snap clipboard.Snaps
 		return
 	}
 	e.offerToPeers(ctx, clip, cfg)
+}
+
+// HandleSensitiveClipboardChange 在剪贴板换成了标记为敏感的内容（密码等）时调用：
+// 内容没读，但剪贴板上已经不是原来的东西了。
+func (e *Engine) HandleSensitiveClipboardChange() {
+	e.clipNow.forget()
 }
 
 // recordOutgoing 把本机复制的内容落库。
@@ -396,6 +431,12 @@ func (e *Engine) handleOffer(ctx context.Context, from string, offer *pb.ClipOff
 			return
 		}
 	}
+	if c, ok := offerText(offer); ok && e.clipNow.holds(c) {
+		// 本机剪贴板上正是这段内容：多半是刚发出去的内容被对端（旧版本）当成新复制又发了回来。
+		// 再记一条只会重复，写进剪贴板也没有变化
+		e.log.Info("对端发来的内容与本机剪贴板相同，不再记录", "clip", offer.GetClipId(), "from", from)
+		return
+	}
 	cfg := e.loadConfig()
 	now := time.Now()
 
@@ -456,6 +497,17 @@ func (e *Engine) handleOffer(ctx context.Context, from string, offer *pb.ClipOff
 			e.log.Warn("写入剪贴板失败", "err", err)
 		}
 	}
+}
+
+// offerText 是文字、网页类 offer 写进剪贴板时的内容。其余类型的内容随后才传过来，ok 为 false。
+func offerText(offer *pb.ClipOffer) (clipboard.Content, bool) {
+	switch store.Kind(offer.GetKind()) {
+	case store.KindText:
+		return clipboard.Content{Kind: clipboard.KindText, Text: offer.GetTextContent()}, true
+	case store.KindHTML:
+		return clipboard.Content{Kind: clipboard.KindHTML, HTML: offer.GetTextContent(), Text: offer.GetPlainText()}, true
+	}
+	return clipboard.Content{}, false
 }
 
 // handleFetch 响应对端的拉取请求：校验源文件仍在，然后开流发送。
