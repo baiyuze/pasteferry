@@ -155,9 +155,19 @@ func TestNearbyNeedsPings(t *testing.T) {
 		a.t.instances[target.ID] = si
 		a.t.mu.Unlock()
 	}
-	age()
-	if got := a.t.Nearby(); len(got) != 0 {
-		t.Fatalf("太久没有消息的设备应当消失: %+v", got)
+	// 两边打开窗口时发出的 ping 可能还在路上，晚到的会刷新「最后见到」的时间：
+	// 刷新了就再改一次，没有新消息时，太久没有消息的设备应当消失
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		age()
+		got := a.t.Nearby()
+		if len(got) == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("太久没有消息的设备应当消失: %+v", got)
+		}
+		time.Sleep(20 * time.Millisecond)
 	}
 	age()
 	b.t.pingNearby()
