@@ -14,6 +14,14 @@
 MAX_RELEASES = 10
 
 RELEASES = [
+{'version': '2.15.0',
+ 'date': '2026-12-04',
+ 'changes': [('Android can pair and transfer text and files with another Android device or a computer on a different network. On Android, open the Service tab and turn on Use Service. Turn on Service on the other device too, and PasteFerry will try a direct connection.',
+             '安卓手机可以跨网络与另一台安卓手机或电脑配对、互传文字和文件。在安卓底部的「服务」页打开「使用服务」，另一台设备也开启「服务」后，隔空贴会尝试直连。',
+             'Android から、別のネットワーク上にある Android 端末やパソコンとペアリングし、テキストやファイルを送受信できます。Android の「サービス」タブでサービスをオンにし、相手側でもオンにすると、直接接続を試みます。',
+             '安卓手機可以跨網路與另一台安卓手機或電腦配對，互傳文字和檔案。在安卓底部的「服務」頁開啟「使用服務」，另一台裝置也開啟「服務」後，隔空貼會嘗試直連。',
+             '安卓手機可以跨網絡與另一部安卓手機或電腦配對，互傳文字和檔案。在安卓底部的「服務」頁開啟「使用服務」，另一部裝置也開啟「服務」後，隔空貼會嘗試直連。')],
+ 'fixes': []},
 {'version': '2.14.3',
  'date': '2026-12-01',
  'changes': [],

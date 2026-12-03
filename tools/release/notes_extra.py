@@ -8,6 +8,21 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.15.0": {
+        "ar": {"changes": ["يمكن لهاتف Android الاقتران بهاتف Android آخر أو بكمبيوتر على شبكة مختلفة وتبادل النصوص والملفات معه. فعّل الخدمة على كلا الجهازين ليحاول PasteFerry الاتصال مباشرةً."], "fixes": []},
+        "de": {"changes": ["Android kann sich mit einem anderen Android-Gerät oder einem Computer in einem anderen Netzwerk koppeln und Texte und Dateien austauschen. Aktiviere den Dienst auf beiden Geräten, damit PasteFerry eine Direktverbindung versucht."], "fixes": []},
+        "es": {"changes": ["Android puede vincularse con otro dispositivo Android o con una computadora en otra red e intercambiar texto y archivos. Activa el servicio en ambos dispositivos para que PasteFerry intente una conexión directa."], "fixes": []},
+        "fr": {"changes": ["Sur Android, vous pouvez associer un autre appareil Android ou un ordinateur sur un autre réseau et échanger du texte et des fichiers. Activez le service sur les deux appareils pour que PasteFerry tente une connexion directe."], "fixes": []},
+        "id": {"changes": ["Android dapat dipasangkan dengan perangkat Android lain atau komputer di jaringan berbeda untuk bertukar teks dan file. Aktifkan Layanan pada kedua perangkat agar PasteFerry mencoba koneksi langsung."], "fixes": []},
+        "it": {"changes": ["Android può abbinarsi a un altro dispositivo Android o a un computer su un’altra rete per scambiare testo e file. Attiva il Servizio su entrambi i dispositivi affinché PasteFerry tenti una connessione diretta."], "fixes": []},
+        "ko": {"changes": ["Android 기기는 다른 네트워크에 있는 Android 기기나 컴퓨터와 페어링하고 텍스트와 파일을 주고받을 수 있습니다. 두 기기에서 서비스를 켜면 PasteFerry가 직접 연결을 시도합니다."], "fixes": []},
+        "pl": {"changes": ["Urządzenie z Androidem może sparować się z innym urządzeniem z Androidem lub komputerem w innej sieci i wymieniać tekst oraz pliki. Włącz Usługę na obu urządzeniach, aby PasteFerry spróbował połączyć je bezpośrednio."], "fixes": []},
+        "pt-BR": {"changes": ["No Android, você pode emparelhar outro dispositivo Android ou um computador em outra rede e trocar textos e arquivos. Ative o Serviço nos dois dispositivos para o PasteFerry tentar uma conexão direta."], "fixes": []},
+        "ru": {"changes": ["Android может создать пару с другим устройством Android или компьютером в другой сети и обмениваться текстом и файлами. Включите службу на обоих устройствах, чтобы PasteFerry попробовал установить прямое соединение."], "fixes": []},
+        "tr": {"changes": ["Android, başka bir ağdaki Android cihazla veya bilgisayarla eşleşip metin ve dosya alışverişi yapabilir. PasteFerry'nin doğrudan bağlantı kurmayı denemesi için iki cihazda da Hizmet’i açın."], "fixes": []},
+        "uk": {"changes": ["Пристрій Android може створити пару з іншим пристроєм Android або комп’ютером в іншій мережі й обмінюватися текстом і файлами. Увімкніть службу на обох пристроях, щоб PasteFerry спробував встановити пряме з’єднання."], "fixes": []},
+        "vi": {"changes": ["Android có thể ghép đôi với thiết bị Android khác hoặc máy tính ở mạng khác để trao đổi văn bản và tệp. Bật Dịch vụ trên cả hai thiết bị để PasteFerry thử kết nối trực tiếp."], "fixes": []},
+    },
     "2.14.3": {
         "ar": {"changes": [], "fixes": [
             "إذا تعذّرت قراءة المحتوى المنسوخ، فلن يُضاف عنصر فارغ إلى السجل ولن يصل عنصر فارغ إلى أجهزتك الأخرى. وعلى Linux، إذا تعذّرت قراءة النص المنسّق تتم مزامنة النص العادي بدلًا منه.",

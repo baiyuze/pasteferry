@@ -7,9 +7,9 @@ C = {
     "brand": "PasteFerry",
     "brand_alt": ["隔空贴", "CopySync"],
     "title": "PasteFerry：P2P 直結のクリップボード同期・ファイル転送",
-    "description": "LAN でも別ネットワークでも P2P 直結、クラウドを経由しません。パソコン間でコピーと貼り付け、履歴の検索、パソコンとAndroid間で写真やファイルの転送。Mac・Windows・Linux・Androidに対応。スマホはQRコードでWeb版も利用可能。AndroidとWeb版は同一ネットワーク内で使用。無料・オープンソース。",
+    "description": "LAN でも別ネットワークでも P2P 直結、クラウドを経由しません。パソコン間でコピーと貼り付け、履歴の検索、パソコンとAndroid間で写真やファイルの転送。Mac・Windows・Linux・Androidに対応。スマホはQRコードでWeb版も利用可能。Android アプリは別のネットワークにも接続できます。Web 版は同じネットワーク内で使えます。無料・オープンソース。",
     "og_title": "PasteFerry：P2P 直結のクリップボード同期・ファイル転送",
-    "og_description": "LAN でも別ネットワークでも P2P 直結、クラウドを経由しません。パソコン間でコピーと貼り付け、履歴の検索、パソコンとAndroid間で写真やファイルの転送。Mac・Windows・Linux・Androidに対応。スマホはQRコードでWeb版も利用可能。AndroidとWeb版は同一ネットワーク内で使用。無料・オープンソース。",
+    "og_description": "LAN でも別ネットワークでも P2P 直結、クラウドを経由しません。パソコン間でコピーと貼り付け、履歴の検索、パソコンとAndroid間で写真やファイルの転送。Mac・Windows・Linux・Androidに対応。スマホはQRコードでWeb版も利用可能。Android アプリは別のネットワークにも接続できます。Web 版は同じネットワーク内で使えます。無料・オープンソース。",
     "og_image": "og-en.png",
     "skip": "本文へ移動",
     "home_label": "PasteFerry ホーム",
@@ -177,7 +177,7 @@ C = {
 
     "specs_h2": "仕様",
     "specs": [
-        ("バージョン", '2.14.3（<time datetime="2026-12-01">2026 年 12 月 1 日</time>公開）'),
+        ("バージョン", '2.15.0（<time datetime="2026-12-04">2026 年 12 月 4 日</time>公開）'),
         ("Mac アプリ", "macOS 13 Ventura 以降。Apple シリコン版と Intel 版に分かれ、ダウンロードはそれぞれ約 25 MB で Rosetta 不要。"
                        "両方で動くユニバーサル版は約 47 MB"),
         ("Windows アプリ", "Windows 10 と Windows 11、x64。ユーザーごとのインストールで管理者権限不要。ダウンロードは約 23 MB"),
@@ -565,7 +565,7 @@ C = {
         "help": "困ったときは：<a href=\"{lan}#faq\">同じネットワークのよくある質問</a> · <a href=\"{ts}#faq\">Tailscale のよくある質問</a> · "
                 "<a href=\"{cloud}#faq\">公開サーバーのよくある質問</a> · <a href=\"{issues}\">問題を報告</a>",
             "phone_h2": "スマホの使い方",
-        "phone_intro": "パソコン同士をペアリングしたら、スマホもいつでも参加できます。QR コードを読んでウェブ版、または Android アプリを。",
+        "phone_intro": "Android アプリは別のネットワークにも接続できます。同じネットワークでは QR コードからウェブ版も使えます。",
         "phone_toc": "スマホの使い方",
         "web_h": "ウェブ版：インストール不要",
         "web_steps": [
@@ -576,7 +576,8 @@ C = {
         "apk_h": "Android アプリ：パソコンと同じようにペアリング",
         "apk_steps": [
             'スマホ：<a href="{android}">APK をダウンロード</a>してインストール（提供元不明のアプリのインストールを許可）。',
-            "パソコン：「デバイス → デバイスを追加 → コードを表示」。",
+            "別のネットワークにいる場合は、両方の端末で「サービス」をオンにします。Android では「サービス」タブから設定できます。",
+            "相手側で「デバイス → デバイスを追加 → コードを表示」を開きます。",
             "スマホ：コードを入力し、指紋が一致したら確認。",
             "以後、パソコンでコピーした内容がスマホの履歴に入り、クリップボードにも反映されます。",
         ],
@@ -862,7 +863,7 @@ C = {
         ],
     },
 
-    "ld_description": "LAN でも別ネットワークでも P2P 直結、クラウドを経由しません。パソコン間でコピーと貼り付け、履歴の検索、パソコンとAndroid間で写真やファイルの転送。Mac・Windows・Linux・Androidに対応。スマホはQRコードでWeb版も利用可能。AndroidとWeb版は同一ネットワーク内で使用。無料・オープンソース。",
+    "ld_description": "LAN でも別ネットワークでも P2P 直結、クラウドを経由しません。パソコン間でコピーと貼り付け、履歴の検索、パソコンとAndroid間で写真やファイルの転送。Mac・Windows・Linux・Androidに対応。スマホはQRコードでWeb版も利用可能。Android アプリは別のネットワークにも接続できます。Web 版は同じネットワーク内で使えます。無料・オープンソース。",
     "ld_os": "macOS 13 以降（Intel と Apple シリコン）、Windows 10、Windows 11（x64）、Linux（x64、ARM64）",
     "ld_currency": "JPY",
     "ld_features": [

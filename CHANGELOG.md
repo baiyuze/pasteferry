@@ -1,5 +1,20 @@
 # 更新记录 / Changelog
 
+## 2.15.0 — 2026-12-04
+
+PasteFerry for Android can now connect across networks.
+
+### Changes
+
+- Android can pair and transfer text and files with another Android device or a computer on a different network. On Android, open the Service tab and turn on Use Service. Turn on Service on the other device too, and PasteFerry will try a direct connection.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Keep using your current version with Service enabled.
+- **Android**: Update each Android device that needs to connect across networks. If you installed an early 2.15.0 build, install the release APK over it.
+- **Server**: No update needed.
+- The device-to-device protocol is unchanged.
+
 ## 2.14.3 — 2026-12-01
 
 This update stops empty and repeated items in History, including items that kept bouncing between devices.

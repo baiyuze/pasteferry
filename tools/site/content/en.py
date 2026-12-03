@@ -7,9 +7,9 @@ C = {
     "brand": "PasteFerry",
     "brand_alt": ["隔空贴", "CopySync"],
     "title": "PasteFerry: P2P clipboard sync and file transfer",
-    "description": "P2P direct on your LAN and across networks; nothing goes through a cloud. Copy and paste between computers, find your clipboard history, and send photos and files between computers and Android. Mac, Windows, Linux, Android and a phone web page. Android and web work on the same network. Free and open source.",
+    "description": "P2P direct on your LAN and across networks; nothing goes through a cloud. Copy and paste between computers, find your clipboard history, and send photos and files between computers and Android. Mac, Windows, Linux, Android and a phone web page. The Android app connects across networks. The phone web page runs on the local network. Free and open source.",
     "og_title": "PasteFerry: P2P clipboard sync and file transfer",
-    "og_description": "P2P direct on your LAN and across networks; nothing goes through a cloud. Copy and paste between computers, find your clipboard history, and send photos and files between computers and Android. Mac, Windows, Linux, Android and a phone web page. Android and web work on the same network. Free and open source.",
+    "og_description": "P2P direct on your LAN and across networks; nothing goes through a cloud. Copy and paste between computers, find your clipboard history, and send photos and files between computers and Android. Mac, Windows, Linux, Android and a phone web page. The Android app connects across networks. The phone web page runs on the local network. Free and open source.",
     "og_image": "og-en.png",
     "skip": "Skip to content",
     "home_label": "PasteFerry home",
@@ -185,7 +185,7 @@ C = {
 
     "specs_h2": "Specifications",
     "specs": [
-        ("Version", '2.14.3, released <time datetime="2026-12-01">December 1, 2026</time>'),
+        ("Version", '2.15.0, released <time datetime="2026-12-04">December 4, 2026</time>'),
         ("Mac app", "macOS 13 Ventura or later; separate downloads for Apple silicon and Intel, about 25 MB each, no Rosetta; "
                     "a universal version for both is about 47 MB"),
         ("Windows app", "Windows 10 and Windows 11, x64; installs per user, no administrator rights; about 23 MB download"),
@@ -601,7 +601,7 @@ C = {
         "help": "Need help? <a href=\"{lan}#faq\">Same network questions</a> · <a href=\"{ts}#faq\">Tailscale questions</a> · "
                 "<a href=\"{cloud}#faq\">Public server questions</a> · <a href=\"{issues}\">Report an issue</a>",
             "phone_h2": "Using a phone",
-        "phone_intro": "Once the computers are paired above, a phone can join any time: scan a code for the web page, or install the Android app.",
+        "phone_intro": "The Android app connects across networks. On the same network, phones can also use the web page by scanning a code.",
         "phone_toc": "Using a phone",
         "web_h": "The web page: nothing to install",
         "web_steps": [
@@ -612,7 +612,8 @@ C = {
         "apk_h": "The Android app: pairs like another computer",
         "apk_steps": [
             'Phone: <a href="{android}">download the APK</a> and install it (allow installing from unknown sources when asked).',
-            "Computer: Devices → Add device → Show a code.",
+            "On different networks, turn on Service on both devices. On Android, use the Service tab.",
+            "On the other device, open Devices → Add device → Show a code.",
             "Phone: enter the code and confirm when the two fingerprints match.",
             "What you copy on the computer then appears in the phone’s records and clipboard.",
         ],
@@ -926,7 +927,7 @@ C = {
         ],
     },
 
-    "ld_description": "P2P direct on your LAN and across networks; nothing goes through a cloud. Copy and paste between computers, find your clipboard history, and send photos and files between computers and Android. Mac, Windows, Linux, Android and a phone web page. Android and web work on the same network. Free and open source.",
+    "ld_description": "P2P direct on your LAN and across networks; nothing goes through a cloud. Copy and paste between computers, find your clipboard history, and send photos and files between computers and Android. Mac, Windows, Linux, Android and a phone web page. The Android app connects across networks. The phone web page runs on the local network. Free and open source.",
     "ld_os": "macOS 13 or later (Intel and Apple silicon); Windows 10, Windows 11 (x64); Linux (x64, ARM64)",
     "ld_currency": "USD",
     "ld_features": [
