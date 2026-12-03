@@ -7,6 +7,7 @@ package gc
 import (
 	"context"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/baiyuze/pasteferry/client-core/internal/cache"
@@ -22,12 +23,13 @@ const (
 )
 
 type Collector struct {
-	log        *slog.Logger
-	store      *store.Store
-	cache      *cache.Cache
-	favorites  *cache.Cache
-	loadConfig func() config.Config
-	onRemoved  func(ids []string)
+	log           *slog.Logger
+	store         *store.Store
+	cache         *cache.Cache
+	favorites     *cache.Cache
+	loadConfig    func() config.Config
+	retentionLock sync.Locker
+	onRemoved     func(ids []string)
 	// 便于测试注入假时钟
 	now func() time.Time
 }
@@ -40,6 +42,8 @@ type Options struct {
 	Favorites  *cache.Cache
 	LoadConfig func() config.Config
 	OnRemoved  func(ids []string)
+	// RetentionLock serializes expiration with a settings change that disables it.
+	RetentionLock sync.Locker
 }
 
 func New(opts Options) *Collector {
@@ -48,13 +52,14 @@ func New(opts Options) *Collector {
 		log = slog.Default()
 	}
 	return &Collector{
-		log:        log,
-		store:      opts.Store,
-		cache:      opts.Cache,
-		favorites:  opts.Favorites,
-		loadConfig: opts.LoadConfig,
-		onRemoved:  opts.OnRemoved,
-		now:        time.Now,
+		log:           log,
+		store:         opts.Store,
+		cache:         opts.Cache,
+		favorites:     opts.Favorites,
+		loadConfig:    opts.LoadConfig,
+		retentionLock: opts.RetentionLock,
+		onRemoved:     opts.OnRemoved,
+		now:           time.Now,
 	}
 }
 
@@ -89,13 +94,37 @@ type Result struct {
 // Collect 执行一次完整回收。
 func (c *Collector) Collect() Result {
 	var res Result
-	now := c.now()
+	c.expireHistory(c.now(), &res)
+
+	// 与磁盘对账，清掉无人引用的孤儿目录。
+	res.OrphansRemoved += c.removeOrphans(c.cache, c.store.CachePaths, c.store.CacheReferenced)
+	if c.favorites != nil {
+		res.OrphansRemoved += c.removeOrphans(c.favorites, c.store.FavoritePaths, c.store.FavoriteReferenced)
+	}
+	if res.RecordsRemoved+res.CachesRemoved+res.OrphansRemoved > 0 {
+		c.log.Info("已回收过期内容",
+			"记录", res.RecordsRemoved,
+			"缓存", res.CachesRemoved,
+			"孤儿目录", res.OrphansRemoved)
+	}
+	return res
+}
+
+func (c *Collector) expireHistory(now time.Time, res *Result) {
+	if c.retentionLock != nil {
+		c.retentionLock.Lock()
+		defer c.retentionLock.Unlock()
+	}
+	cfg := c.loadConfig()
+	if cfg.KeepHistoryForever {
+		return
+	}
 
 	// ── 第一步：删除过期记录及其缓存 ──
 	expired, err := c.store.ExpiredClips(now)
 	if err != nil {
 		c.log.Warn("查询过期记录失败", "err", err)
-		return res
+		return
 	}
 
 	ids := make([]string, 0, len(expired))
@@ -124,25 +153,9 @@ func (c *Collector) Collect() Result {
 	// ── 第二步：清理仅缓存过期、但记录仍在有效期内的内容 ──
 	// cache_ttl 可以短于 history_ttl：记录留着让用户看得见历史，
 	// 但占地方的文件先腾出来，需要时可重新拉取。
-	cfg := c.loadConfig()
 	if cfg.CacheTTL < cfg.HistoryTTL {
 		res.CachesRemoved += c.expireStaleCaches(now, cfg.CacheTTL.Std())
 	}
-
-	// ── 第三步：与磁盘对账，清掉无人引用的孤儿目录 ──
-	res.OrphansRemoved += c.removeOrphans(c.cache, c.store.CachePaths, c.store.CacheReferenced)
-	// 收藏目录也一样：另存到一半崩溃、或者取消收藏挪走到一半，都可能留下没人认领的副本
-	if c.favorites != nil {
-		res.OrphansRemoved += c.removeOrphans(c.favorites, c.store.FavoritePaths, c.store.FavoriteReferenced)
-	}
-
-	if res.RecordsRemoved+res.CachesRemoved+res.OrphansRemoved > 0 {
-		c.log.Info("已回收过期内容",
-			"记录", res.RecordsRemoved,
-			"缓存", res.CachesRemoved,
-			"孤儿目录", res.OrphansRemoved)
-	}
-	return res
 }
 
 // removeOrphans 删掉目录 dir 里不再有记录引用的子目录，返回删了几个。

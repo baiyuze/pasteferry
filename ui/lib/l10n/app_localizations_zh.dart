@@ -639,14 +639,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get nearbyTitle => '附近的设备';
 
   @override
-  String get nearbySearching => '正在查找附近的设备…';
-
-  @override
-  String get nearbyHint => '在另一台电脑上也打开「搜索附近设备」，它就会出现在这里，点一下即可配对。';
+  String get nearbyHint => '两台设备都打开「搜索附近设备」，点选对方即可配对。';
 
   @override
   String nearbyVisible(String device) {
-    return '窗口打开期间，同一网络里的设备能看到$device的名字。';
+    return '搜索时，同一网络可见$device的名称。';
   }
 
   @override
@@ -2231,7 +2228,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => '发给电脑';
+  String get mSendTitle => '发给设备';
 
   @override
   String get mSendHint => '输入或粘贴文字';
@@ -2249,7 +2246,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String mFilesSent(num n) {
-    return '$n 个文件已发到电脑';
+    return '$n 个文件已发给设备';
   }
 
   @override
@@ -2264,17 +2261,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => '附近没有在线的设备';
+  String get mNoOnlineDevices => '没有已连接的设备';
 
   @override
-  String get mNoPairedDevices => '先和电脑配对';
+  String get mNoPairedDevices => '先配对设备';
 
   @override
   String get mSent => '已发送';
 
   @override
   String get mSendFootnote =>
-      '文字和文件会进电脑的复制记录，并按电脑的设置写入剪贴板。手机上复制的内容不会自动发出，粘贴到这里再发送。';
+      '文字和文件会进入接收设备的复制记录，并按接收设备的设置写入剪贴板。手机上复制的内容需要粘贴到这里再发送。';
 
   @override
   String get mSentRecords => '发送记录';
@@ -2358,7 +2355,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mNotOnLanTitle => '没有连接 Wi-Fi';
 
   @override
-  String get mNotOnLanBody => '目前只在局域网里同步，请连上和电脑同一个 Wi-Fi。';
+  String get mNotOnLanBody => '请连上同一个局域网，或到「服务」页打开开关以跨网络连接。';
 
   @override
   String mStartFailed(String detail) {
@@ -2367,7 +2364,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      '在电脑上打开隔空贴「设备 → 添加设备」，在这里输入它显示的配对码。在同一个 Wi-Fi 里时，也可以两边都打开「搜索附近设备」。';
+      '在另一台设备打开「设备 → 添加设备」，在这里输入它显示的配对码。如果两台设备不在同一个网络，请先在两边开启「服务」。';
+
+  @override
+  String get mKeepHistoryForever => '永不自动清理';
+
+  @override
+  String get mKeepHistoryForeverDesc => '保留这台设备的复制记录和已下载的内容。';
 
   @override
   String get mSectionSync => '同步';
@@ -2376,7 +2379,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get mSectionBackground => '后台';
 
   @override
-  String get mAutoApplyDesc => '电脑上复制的文字直接写入手机剪贴板。图片和文件要点「复制」。';
+  String get mAutoApplyDesc => '其他设备发来的文字直接写入手机剪贴板。图片和文件要点「复制」。';
 
   @override
   String get mKeepAlive => '后台保持连接';
@@ -3365,14 +3368,11 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   String get nearbyTitle => '附近的裝置';
 
   @override
-  String get nearbySearching => '正在尋找附近的裝置…';
-
-  @override
-  String get nearbyHint => '在另一部電腦上也開啟「搜尋附近裝置」，它就會出現在這裏，按一下即可配對。';
+  String get nearbyHint => '兩部裝置都開啟「搜尋附近裝置」，點選對方即可配對。';
 
   @override
   String nearbyVisible(String device) {
-    return '視窗開啟期間，同一網絡裏的裝置能看到$device的名稱。';
+    return '搜尋時，同一網絡可看見$device的名稱。';
   }
 
   @override
@@ -4957,7 +4957,7 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   }
 
   @override
-  String get mSendTitle => '傳給電腦';
+  String get mSendTitle => '傳送到裝置';
 
   @override
   String get mSendHint => '輸入或貼上文字';
@@ -4975,7 +4975,7 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String mFilesSent(num n) {
-    return '$n 個檔案已傳到電腦';
+    return '$n 個檔案已傳到裝置';
   }
 
   @override
@@ -4990,17 +4990,17 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   }
 
   @override
-  String get mNoOnlineDevices => '附近沒有在線的裝置';
+  String get mNoOnlineDevices => '沒有已連線的裝置';
 
   @override
-  String get mNoPairedDevices => '先和電腦配對';
+  String get mNoPairedDevices => '請先配對裝置';
 
   @override
   String get mSent => '已傳送';
 
   @override
   String get mSendFootnote =>
-      '文字和檔案會進電腦的複製記錄，並按電腦的設定寫入剪貼簿。手機上複製的內容不會自動發出，貼到這裏再傳送。';
+      '文字和檔案會加入接收裝置的複製記錄，並按該裝置的設定寫入剪貼簿。手機上複製的內容要貼到這裏再傳送。';
 
   @override
   String get mSentRecords => '傳送記錄';
@@ -5084,7 +5084,7 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   String get mNotOnLanTitle => '沒有連接 Wi-Fi';
 
   @override
-  String get mNotOnLanBody => '目前只在區域網絡裡同步，請連上和電腦同一個 Wi-Fi。';
+  String get mNotOnLanBody => '請連接同一個區域網絡，或到「服務」頁開啟開關以跨網絡連線。';
 
   @override
   String mStartFailed(String detail) {
@@ -5093,7 +5093,13 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String get mNoDevicesBody =>
-      '在電腦上開啟隔空貼「裝置 → 新增裝置」，在這裡輸入它顯示的配對碼。在同一個 Wi-Fi 裡時，也可以兩邊都開啟「搜尋附近裝置」。';
+      '在另一部裝置開啟「裝置 → 新增裝置」，在這裏輸入配對碼。如果兩部裝置不在同一個網絡，請先在兩邊開啟「服務」。';
+
+  @override
+  String get mKeepHistoryForever => '永不自動清理';
+
+  @override
+  String get mKeepHistoryForeverDesc => '保留這部裝置的複製記錄和已下載的內容。';
 
   @override
   String get mSectionSync => '同步';
@@ -5102,7 +5108,7 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   String get mSectionBackground => '背景';
 
   @override
-  String get mAutoApplyDesc => '電腦上複製的文字直接寫入手機剪貼簿。圖片和檔案要點「複製」。';
+  String get mAutoApplyDesc => '其他裝置傳來的文字會直接寫入手機剪貼簿。圖片和檔案要按「複製」。';
 
   @override
   String get mKeepAlive => '背景保持連線';
@@ -6091,14 +6097,11 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
   String get nearbyTitle => '附近的裝置';
 
   @override
-  String get nearbySearching => '正在尋找附近的裝置…';
-
-  @override
-  String get nearbyHint => '在另一台電腦上也打開「搜尋附近裝置」，它就會出現在這裡，點一下即可配對。';
+  String get nearbyHint => '兩台裝置都開啟「搜尋附近裝置」，點選對方即可配對。';
 
   @override
   String nearbyVisible(String device) {
-    return '這個視窗開著的期間，同一個網路裡的裝置能看到$device的名稱。';
+    return '搜尋時，同一網路可看見$device的名稱。';
   }
 
   @override
@@ -7683,7 +7686,7 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
   }
 
   @override
-  String get mSendTitle => '傳給電腦';
+  String get mSendTitle => '傳送到裝置';
 
   @override
   String get mSendHint => '輸入或貼上文字';
@@ -7701,7 +7704,7 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String mFilesSent(num n) {
-    return '$n 個檔案已傳到電腦';
+    return '$n 個檔案已傳到裝置';
   }
 
   @override
@@ -7716,17 +7719,17 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
   }
 
   @override
-  String get mNoOnlineDevices => '附近沒有在線的裝置';
+  String get mNoOnlineDevices => '沒有已連線的裝置';
 
   @override
-  String get mNoPairedDevices => '先和電腦配對';
+  String get mNoPairedDevices => '請先配對裝置';
 
   @override
   String get mSent => '已傳送';
 
   @override
   String get mSendFootnote =>
-      '文字和檔案會進電腦的複製記錄，並按電腦的設定寫入剪貼簿。手機上複製的內容不會自動發出，貼到這裡再傳送。';
+      '文字和檔案會出現在接收裝置的複製記錄，並依照該裝置的設定寫入剪貼簿。手機上複製的內容要貼到這裡再傳送。';
 
   @override
   String get mSentRecords => '傳送記錄';
@@ -7810,7 +7813,7 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
   String get mNotOnLanTitle => '沒有連接 Wi-Fi';
 
   @override
-  String get mNotOnLanBody => '目前只在區域網路裡同步，請連上和電腦同一個 Wi-Fi。';
+  String get mNotOnLanBody => '請連上同一個區域網路，或到「服務」頁開啟開關以跨網路連線。';
 
   @override
   String mStartFailed(String detail) {
@@ -7819,7 +7822,13 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get mNoDevicesBody =>
-      '在電腦上開啟隔空貼「裝置 → 新增裝置」，在這裡輸入它顯示的配對碼。在同一個 Wi-Fi 裡時，也可以兩邊都開啟「搜尋附近裝置」。';
+      '在另一台裝置開啟「裝置 → 新增裝置」，在這裡輸入配對碼。如果兩台裝置不在同一個網路，請先在兩邊開啟「服務」。';
+
+  @override
+  String get mKeepHistoryForever => '永不自動清理';
+
+  @override
+  String get mKeepHistoryForeverDesc => '保留這台裝置的複製記錄和已下載的內容。';
 
   @override
   String get mSectionSync => '同步';
@@ -7828,7 +7837,7 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
   String get mSectionBackground => '背景';
 
   @override
-  String get mAutoApplyDesc => '電腦上複製的文字直接寫入手機剪貼簿。圖片和檔案要點「複製」。';
+  String get mAutoApplyDesc => '其他裝置傳來的文字會直接寫入手機剪貼簿。圖片和檔案要點選「複製」。';
 
   @override
   String get mKeepAlive => '背景保持連線';

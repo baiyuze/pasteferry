@@ -145,7 +145,7 @@ class _NearbyDialogState extends State<NearbyDialog> with SingleTickerProviderSt
         (requesting != null
             ? l.nearbyRequesting(requesting.name)
             : _devices.isEmpty
-                ? l.nearbySearching
+                ? l.nearbyHint
                 : null);
 
     return Dialog(
@@ -186,48 +186,32 @@ class _NearbyDialogState extends State<NearbyDialog> with SingleTickerProviderSt
                       ),
                     ),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (state.lanEnabled) ...[
-                    SizedBox(
-                      height: 20,
-                      child: status == null
-                          ? null
-                          : Text(
-                              status,
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.text.bodyMedium?.copyWith(
-                                color: _message != null ? p.danger : p.textDim,
-                              ),
-                            ),
-                    ),
-                    if (_lost)
-                      Center(child: TextButton(onPressed: () => setState(_watch), child: Text(l.retry))),
-                    const SizedBox(height: 2),
-                    Text(l.nearbyHint, textAlign: TextAlign.center, style: context.text.bodySmall),
-                  ],
-                  const SizedBox(height: Insets.lg),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(AppIcons.lockShield, size: 15, color: p.textDim),
-                      const SizedBox(width: Insets.sm),
-                      Expanded(
-                        child: Text(
-                          l.nearbyVisible(Wording.thisDeviceInText),
-                          style: context.text.bodySmall,
+            if (state.lanEnabled)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.lg),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (status != null) ...[
+                      Text(
+                        status,
+                        textAlign: TextAlign.center,
+                        style: context.text.bodySmall?.copyWith(
+                          color: _message != null ? p.danger : p.textDim,
                         ),
                       ),
+                      const SizedBox(height: Insets.sm),
                     ],
-                  ),
-                ],
+                    if (_lost)
+                      Center(child: TextButton(onPressed: () => setState(_watch), child: Text(l.retry))),
+                    Text(
+                      l.nearbyVisible(Wording.thisDeviceInText),
+                      textAlign: TextAlign.center,
+                      style: context.text.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-            ),
           ],
         ),
       ),

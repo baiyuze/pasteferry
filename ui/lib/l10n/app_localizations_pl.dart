@@ -770,15 +770,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get nearbyTitle => 'Urządzenia w pobliżu';
 
   @override
-  String get nearbySearching => 'Wyszukiwanie urządzeń w pobliżu…';
-
-  @override
   String get nearbyHint =>
-      'Otwórz „Szukaj w pobliżu” również na drugim komputerze, a pojawi się on tutaj. Kliknij go, aby sparować.';
+      'Otwórz „Szukaj w pobliżu” na obu urządzeniach, a potem dotknij drugiego, aby je sparować.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Gdy to okno jest otwarte, $device pokazuje swoją nazwę urządzeniom w tej sieci.';
+    return 'Podczas wyszukiwania nazwa $device jest widoczna w tej sieci.';
   }
 
   @override
@@ -2496,7 +2493,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Wyślij na komputer';
+  String get mSendTitle => 'Wyślij na swoje urządzenia';
 
   @override
   String get mSendHint => 'Wpisz lub wklej tekst';
@@ -2517,10 +2514,10 @@ class AppLocalizationsPl extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'Wysłano $n pliku na komputer',
-      many: 'Wysłano $n plików na komputer',
-      few: 'Wysłano $n pliki na komputer',
-      one: 'Wysłano $n plik na komputer',
+      other: 'Wysłano $n pliku',
+      many: 'Wysłano $n plików',
+      few: 'Wysłano $n pliki',
+      one: 'Wysłano $n plik',
     );
     return '$_temp0';
   }
@@ -2537,17 +2534,17 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'Brak urządzeń online w pobliżu';
+  String get mNoOnlineDevices => 'Brak połączonych urządzeń';
 
   @override
-  String get mNoPairedDevices => 'Najpierw sparuj telefon z komputerem';
+  String get mNoPairedDevices => 'Najpierw sparuj urządzenie';
 
   @override
   String get mSent => 'Wysłano';
 
   @override
   String get mSendFootnote =>
-      'Tekst i pliki trafiają do historii na komputerze oraz, zależnie od jego ustawień, do jego schowka. To, co kopiujesz w telefonie, nie jest wysyłane samo.';
+      'Tekst i pliki trafiają do historii urządzeń odbierających i mogą zostać skopiowane do schowka zgodnie z ich ustawieniami. Wklej tutaj tekst, aby go wysłać.';
 
   @override
   String get mSentRecords => 'Wysłane';
@@ -2633,7 +2630,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'Na razie PasteFerry synchronizuje tylko w sieci lokalnej. Połącz się z tą samą siecią Wi-Fi co komputer.';
+      'Połącz się z tą samą siecią lokalną lub włącz Usługę w karcie Usługa, aby połączyć się przez różne sieci.';
 
   @override
   String mStartFailed(String detail) {
@@ -2642,7 +2639,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'Na komputerze otwórz PasteFerry → Urządzenia → Dodaj urządzenie, a następnie wpisz tutaj wyświetlony kod. W tej samej sieci Wi-Fi można też otworzyć „Szukaj w pobliżu” na obu urządzeniach.';
+      'Na drugim urządzeniu otwórz Urządzenia → Dodaj urządzenie i wpisz tutaj kod. W różnych sieciach najpierw włącz Usługę na obu urządzeniach.';
+
+  @override
+  String get mKeepHistoryForever => 'Nigdy nie czyść historii automatycznie';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Zachowaj historię kopiowania i pobraną zawartość na tym urządzeniu.';
 
   @override
   String get mSectionSync => 'Synchronizacja';
@@ -2652,7 +2656,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Tekst skopiowany na komputerze trafia od razu do schowka telefonu. Obrazy i pliki czekają, aż dotkniesz „Kopiuj”.';
+      'Tekst otrzymany z innych urządzeń trafia do schowka tego telefonu. W przypadku obrazów i plików dotknij Kopiuj.';
 
   @override
   String get mKeepAlive => 'Utrzymuj połączenie w tle';

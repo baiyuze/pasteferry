@@ -660,15 +660,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get nearbyTitle => 'Thiết bị lân cận';
 
   @override
-  String get nearbySearching => 'Đang tìm thiết bị lân cận…';
-
-  @override
   String get nearbyHint =>
-      'Mở Tìm lân cận trên máy tính kia, máy đó sẽ hiện ở đây. Bấm vào để ghép nối.';
+      'Mở «Tìm lân cận» trên cả hai thiết bị, rồi chạm vào thiết bị kia để ghép đôi.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Khi cửa sổ này đang mở, các thiết bị trong mạng này có thể thấy tên của $device.';
+    return 'Trong lúc tìm kiếm, tên của $device hiển thị trên mạng này.';
   }
 
   @override
@@ -2331,7 +2328,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Gửi tới máy tính';
+  String get mSendTitle => 'Gửi đến thiết bị của bạn';
 
   @override
   String get mSendHint => 'Nhập hoặc dán văn bản';
@@ -2349,7 +2346,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String mFilesSent(num n) {
-    return 'Đã gửi $n tệp tới máy tính';
+    return 'Đã gửi $n tệp';
   }
 
   @override
@@ -2364,17 +2361,17 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'Không có thiết bị trực tuyến nào ở gần';
+  String get mNoOnlineDevices => 'Không có thiết bị nào đã kết nối';
 
   @override
-  String get mNoPairedDevices => 'Hãy ghép nối với một máy tính trước';
+  String get mNoPairedDevices => 'Hãy ghép đôi thiết bị trước';
 
   @override
   String get mSent => 'Đã gửi';
 
   @override
   String get mSendFootnote =>
-      'Văn bản và tệp được đưa vào lịch sử trên máy tính và, tùy theo cài đặt của máy tính, vào bảng nhớ tạm của nó. Nội dung bạn sao chép trên điện thoại không tự được gửi đi.';
+      'Văn bản và tệp xuất hiện trong lịch sử của thiết bị nhận và có thể được sao chép vào bộ nhớ tạm theo cài đặt của thiết bị. Dán văn bản vào đây để gửi.';
 
   @override
   String get mSentRecords => 'Đã gửi';
@@ -2460,7 +2457,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'Hiện PasteFerry chỉ đồng bộ trong mạng cục bộ. Hãy kết nối cùng Wi-Fi với máy tính của bạn.';
+      'Kết nối cùng mạng cục bộ hoặc bật công tắc trong thẻ Dịch vụ để kết nối qua các mạng khác nhau.';
 
   @override
   String mStartFailed(String detail) {
@@ -2469,7 +2466,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'Trên máy tính, mở PasteFerry → Thiết bị → Thêm thiết bị, rồi nhập mã hiển thị ở đó vào đây. Nếu cùng Wi-Fi, bạn cũng có thể mở “Tìm lân cận” trên cả hai thiết bị.';
+      'Trên thiết bị kia, mở Thiết bị → Thêm thiết bị rồi nhập mã vào đây. Nếu hai thiết bị ở hai mạng khác nhau, hãy bật Dịch vụ trên cả hai trước.';
+
+  @override
+  String get mKeepHistoryForever => 'Không bao giờ tự động dọn lịch sử';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Giữ lịch sử sao chép và nội dung đã tải xuống trên thiết bị này.';
 
   @override
   String get mSectionSync => 'Đồng bộ';
@@ -2479,7 +2483,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Văn bản sao chép trên máy tính được đưa thẳng vào bảng nhớ tạm của điện thoại này. Ảnh và tệp sẽ chờ đến khi bạn nhấn Sao chép.';
+      'Văn bản từ thiết bị khác được sao chép vào bộ nhớ tạm của điện thoại này. Với hình ảnh và tệp, hãy nhấn Sao chép.';
 
   @override
   String get mKeepAlive => 'Giữ kết nối ở chế độ nền';

@@ -756,15 +756,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get nearbyTitle => 'Устройства рядом';
 
   @override
-  String get nearbySearching => 'Поиск устройств рядом…';
-
-  @override
   String get nearbyHint =>
-      'Откройте «Поиск рядом» и на другом компьютере — он появится здесь. Нажмите на него, чтобы выполнить сопряжение.';
+      'Откройте «Найти поблизости» на обоих устройствах и нажмите на второе для сопряжения.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Пока это окно открыто, $device показывает своё имя устройствам в этой сети.';
+    return 'Во время поиска имя $device видно в этой сети.';
   }
 
   @override
@@ -2475,7 +2472,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Отправить на компьютер';
+  String get mSendTitle => 'Отправить на свои устройства';
 
   @override
   String get mSendHint => 'Введите или вставьте текст';
@@ -2496,10 +2493,10 @@ class AppLocalizationsRu extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n файла отправлено на компьютер',
-      many: '$n файлов отправлено на компьютер',
-      few: '$n файла отправлено на компьютер',
-      one: '$n файл отправлен на компьютер',
+      other: '$n файла отправлено',
+      many: '$n файлов отправлено',
+      few: '$n файла отправлено',
+      one: '$n файл отправлен',
     );
     return '$_temp0';
   }
@@ -2516,17 +2513,17 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'Рядом нет устройств в сети';
+  String get mNoOnlineDevices => 'Нет подключённых устройств';
 
   @override
-  String get mNoPairedDevices => 'Сначала выполните сопряжение с компьютером';
+  String get mNoPairedDevices => 'Сначала выполните сопряжение';
 
   @override
   String get mSent => 'Отправлено';
 
   @override
   String get mSendFootnote =>
-      'Текст и файлы попадают в историю на компьютере и, в зависимости от его настроек, в его буфер обмена. Скопированное на телефоне само не отправляется.';
+      'Текст и файлы появятся в истории принимающих устройств и могут быть скопированы в буфер обмена согласно их настройкам. Вставьте текст сюда, чтобы отправить его.';
 
   @override
   String get mSentRecords => 'Отправленное';
@@ -2612,7 +2609,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'Пока PasteFerry синхронизирует только в локальной сети. Подключитесь к той же сети Wi‑Fi, что и компьютер.';
+      'Подключитесь к одной локальной сети или включите службу на вкладке «Служба» для подключения через разные сети.';
 
   @override
   String mStartFailed(String detail) {
@@ -2621,7 +2618,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'На компьютере откройте PasteFerry → «Устройства» → «Добавить устройство» и введите здесь показанный код. В одной сети Wi‑Fi можно также открыть «Поиск рядом» на обоих устройствах.';
+      'На другом устройстве откройте «Устройства → Добавить устройство» и введите здесь код. Если устройства в разных сетях, сначала включите службу на обоих.';
+
+  @override
+  String get mKeepHistoryForever => 'Не очищать историю автоматически';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Хранить историю копирования и скачанное содержимое на этом устройстве.';
 
   @override
   String get mSectionSync => 'Синхронизация';
@@ -2631,7 +2635,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Текст, скопированный на компьютере, сразу попадает в буфер обмена телефона. Изображения и файлы ждут, пока вы не нажмёте «Копировать».';
+      'Текст с других устройств копируется в буфер обмена этого телефона. Для изображений и файлов нажмите «Копировать».';
 
   @override
   String get mKeepAlive => 'Оставаться на связи в фоне';

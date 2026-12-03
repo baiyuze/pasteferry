@@ -31,23 +31,6 @@ class _OfficialServicePageState extends State<OfficialServicePage> {
     }
   }
 
-  // 后台空闲时 60 秒刷新一次；超过两个半周期没更新才算过期
-  static const _freshSeconds = 150;
-  static const _paused = {
-    'global_exhausted',
-    'global_paused',
-    'relay_blocked',
-    'device_banned',
-  };
-
-  String _mb(int bytes) => '${(bytes / 1000000).toStringAsFixed(2)} MB';
-  String _time(int seconds, {bool beijing = false}) {
-    var d = DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
-    d = beijing ? d.add(const Duration(hours: 8)) : d.toLocal();
-    String pad(int n) => n.toString().padLeft(2, '0');
-    return '${d.year}-${pad(d.month)}-${pad(d.day)} ${pad(d.hour)}:${pad(d.minute)}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context), l = context.l10n, p = context.palette;
@@ -114,7 +97,7 @@ class _OfficialServicePageState extends State<OfficialServicePage> {
                   children: [
                     GroupSection(
                       title: l.officialToday,
-                      child: _allowance(context),
+                      child: const OfficialServiceAllowance(),
                     ),
                     if (peers.isNotEmpty)
                       GroupSection(
@@ -210,8 +193,30 @@ class _OfficialServicePageState extends State<OfficialServicePage> {
       ],
     );
   }
+}
 
-  Widget _allowance(BuildContext context) {
+class OfficialServiceAllowance extends StatelessWidget {
+  const OfficialServiceAllowance({super.key});
+
+  // 后台空闲时 60 秒刷新一次；超过两个半周期没更新才算过期
+  static const _freshSeconds = 150;
+  static const _paused = {
+    'global_exhausted',
+    'global_paused',
+    'relay_blocked',
+    'device_banned',
+  };
+
+  String _mb(int bytes) => '${(bytes / 1000000).toStringAsFixed(2)} MB';
+  String _time(int seconds, {bool beijing = false}) {
+    var d = DateTime.fromMillisecondsSinceEpoch(seconds * 1000, isUtc: true);
+    d = beijing ? d.add(const Duration(hours: 8)) : d.toLocal();
+    String pad(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${pad(d.month)}-${pad(d.day)} ${pad(d.hour)}:${pad(d.minute)}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = AppScope.of(context), l = context.l10n, p = context.palette;
     final u = state.officialUsage;
     final reason = u?.reason ?? '';
@@ -269,10 +274,14 @@ class _OfficialServicePageState extends State<OfficialServicePage> {
               style: context.text.bodyMedium?.copyWith(color: p.textDim),
             ),
           ),
-          SelectableText(
-            value,
-            style: context.text.bodyMedium?.copyWith(fontFeatures: figures),
-            contextMenuBuilder: textContextMenu,
+          const SizedBox(width: Insets.sm),
+          Flexible(
+            child: SelectableText(
+              value,
+              textAlign: TextAlign.end,
+              style: context.text.bodyMedium?.copyWith(fontFeatures: figures),
+              contextMenuBuilder: textContextMenu,
+            ),
           ),
         ],
       ),
@@ -318,18 +327,26 @@ class _OfficialServicePageState extends State<OfficialServicePage> {
                       ],
                     ),
                   ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(l.officialDailyLimit, style: context.text.bodySmall),
-                      const SizedBox(height: 2),
-                      Text(
-                        _mb(limit),
-                        style: context.text.bodyMedium?.copyWith(
-                          fontFeatures: figures,
+                  const SizedBox(width: Insets.sm),
+                  Flexible(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          l.officialDailyLimit,
+                          textAlign: TextAlign.end,
+                          style: context.text.bodySmall,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          _mb(limit),
+                          textAlign: TextAlign.end,
+                          style: context.text.bodyMedium?.copyWith(
+                            fontFeatures: figures,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),

@@ -37,9 +37,11 @@ func TestCollectKeepsFavorites(t *testing.T) {
 	old := time.Now().Add(-30 * 24 * time.Hour)
 	expired := store.Clip{ID: "expired", Kind: store.KindImage, Status: store.StatusReady,
 		CachePath: mkdir(blobs, "expired"), CreatedAt: old, ExpiresAt: old.Add(time.Hour)}
+	staleCache := store.Clip{ID: "stale-cache", Kind: store.KindImage, Status: store.StatusReady,
+		CachePath: mkdir(blobs, "stale-cache"), CreatedAt: old, ExpiresAt: time.Now().Add(time.Hour)}
 	fav := store.Clip{ID: "fav", Kind: store.KindImage, Status: store.StatusReady, Favorite: true,
 		FavoritedAt: old, CachePath: mkdir(favs, "fav"), CreatedAt: old, ExpiresAt: store.FavoriteExpiry}
-	for _, c := range []store.Clip{expired, fav} {
+	for _, c := range []store.Clip{expired, staleCache, fav} {
 		if err := db.PutClip(c); err != nil {
 			t.Fatal(err)
 		}
@@ -48,12 +50,24 @@ func TestCollectKeepsFavorites(t *testing.T) {
 
 	cfg := config.Default()
 	cfg.CacheTTL = config.Duration(time.Hour) // 比记录保留时间短，也会清缓存
+	cfg.KeepHistoryForever = true
 	c := New(Options{
 		Logger: slog.New(slog.NewTextHandler(io.Discard, nil)),
 		Store:  db, Cache: blobs, Favorites: favs,
 		LoadConfig: func() config.Config { return cfg },
 	})
 	res := c.Collect()
+	if res.RecordsRemoved != 0 || res.CachesRemoved != 0 || res.OrphansRemoved != 1 {
+		t.Fatalf("永久保留开启时只应清理孤儿目录：%+v", res)
+	}
+	for _, clip := range []store.Clip{expired, staleCache} {
+		got, err := db.GetClip(clip.ID)
+		if err != nil || got.Status != store.StatusReady || !blobs.Exists(clip.CachePath) {
+			t.Fatalf("永久保留应保留记录和文件：%+v %v", got, err)
+		}
+	}
+	cfg.KeepHistoryForever = false
+	res = c.Collect()
 
 	if _, err := db.GetClip("expired"); err == nil {
 		t.Error("过期的复制记录没删")
@@ -70,5 +84,8 @@ func TestCollectKeepsFavorites(t *testing.T) {
 	}
 	if res.RecordsRemoved != 1 {
 		t.Errorf("result = %+v", res)
+	}
+	if got, err := db.GetClip(staleCache.ID); err != nil || got.Status != store.StatusExpired || blobs.Exists(staleCache.CachePath) {
+		t.Errorf("重新开启清理后，过期缓存应被清掉：%+v %v", got, err)
 	}
 }

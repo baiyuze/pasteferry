@@ -760,15 +760,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get nearbyTitle => 'Dispositivos cercanos';
 
   @override
-  String get nearbySearching => 'Buscando dispositivos cercanos…';
-
-  @override
   String get nearbyHint =>
-      'Abre también “Buscar cerca” en la otra computadora y aparecerá aquí. Haz clic en ella para vincular.';
+      'Abre «Buscar cerca» en ambos dispositivos y toca el otro para vincularlo.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Mientras esta ventana esté abierta, los dispositivos de esta red pueden ver el nombre de $device.';
+    return 'Durante la búsqueda, el nombre de $device es visible en esta red.';
   }
 
   @override
@@ -2490,7 +2487,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Enviar a tu computadora';
+  String get mSendTitle => 'Enviar a tus dispositivos';
 
   @override
   String get mSendHint => 'Escribe o pega texto';
@@ -2511,8 +2508,8 @@ class AppLocalizationsEs extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n archivos enviados a tu computadora',
-      one: '1 archivo enviado a tu computadora',
+      other: '$n archivos enviados',
+      one: '1 archivo enviado',
     );
     return '$_temp0';
   }
@@ -2529,17 +2526,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'No hay dispositivos en línea cerca';
+  String get mNoOnlineDevices => 'No hay dispositivos conectados';
 
   @override
-  String get mNoPairedDevices => 'Primero vincula una computadora';
+  String get mNoPairedDevices => 'Vincula primero un dispositivo';
 
   @override
   String get mSent => 'Enviado';
 
   @override
   String get mSendFootnote =>
-      'El texto y los archivos van al historial de la computadora y, según su configuración, a su portapapeles. Lo que copias en el teléfono no se envía solo.';
+      'El texto y los archivos aparecen en el historial de los dispositivos receptores y se copian al portapapeles según sus ajustes. Pega el texto aquí para enviarlo.';
 
   @override
   String get mSentRecords => 'Enviados';
@@ -2625,7 +2622,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'Por ahora, PasteFerry solo sincroniza en la red local. Conéctate a la misma Wi-Fi que tu computadora.';
+      'Conéctate a la misma red local o activa el servicio en su pestaña para conectar dispositivos en distintas redes.';
 
   @override
   String mStartFailed(String detail) {
@@ -2634,7 +2631,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'En tu computadora, abre PasteFerry → Dispositivos → Agregar dispositivo y escribe aquí el código que muestra. En la misma Wi-Fi también puedes abrir “Buscar cerca” en los dos.';
+      'En el otro dispositivo, abre Dispositivos → Añadir dispositivo e introduce aquí el código. Si están en redes distintas, activa primero el servicio en ambos.';
+
+  @override
+  String get mKeepHistoryForever => 'No borrar el historial automáticamente';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Conserva el historial de copias y el contenido descargado en este dispositivo.';
 
   @override
   String get mSectionSync => 'Sincronización';
@@ -2644,7 +2648,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'El texto copiado en tu computadora va directamente al portapapeles de este teléfono. Las imágenes y los archivos esperan a que toques Copiar.';
+      'El texto recibido de otros dispositivos se copia al portapapeles de este teléfono. Para imágenes y archivos, toca Copiar.';
 
   @override
   String get mKeepAlive => 'Mantener la conexión en segundo plano';

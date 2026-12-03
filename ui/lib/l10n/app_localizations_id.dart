@@ -729,15 +729,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get nearbyTitle => 'Perangkat di sekitar';
 
   @override
-  String get nearbySearching => 'Mencari perangkat di sekitar…';
-
-  @override
   String get nearbyHint =>
-      'Buka juga Cari di sekitar di komputer yang lain, dan komputer itu akan muncul di sini. Klik untuk memasangkan.';
+      'Buka «Cari di sekitar» di kedua perangkat, lalu ketuk perangkat lain untuk memasangkannya.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Selama jendela ini terbuka, perangkat di jaringan ini dapat melihat nama $device.';
+    return 'Nama $device terlihat di jaringan ini selama pencarian.';
   }
 
   @override
@@ -2431,7 +2428,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Kirim ke komputer Anda';
+  String get mSendTitle => 'Kirim ke perangkat Anda';
 
   @override
   String get mSendHint => 'Ketik atau tempel teks';
@@ -2452,7 +2449,7 @@ class AppLocalizationsId extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n file terkirim ke komputer Anda',
+      other: '$n file terkirim',
     );
     return '$_temp0';
   }
@@ -2469,17 +2466,17 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'Tidak ada perangkat online di sekitar';
+  String get mNoOnlineDevices => 'Tidak ada perangkat terhubung';
 
   @override
-  String get mNoPairedDevices => 'Pasangkan dengan komputer terlebih dahulu';
+  String get mNoPairedDevices => 'Pasangkan perangkat terlebih dahulu';
 
   @override
   String get mSent => 'Terkirim';
 
   @override
   String get mSendFootnote =>
-      'Teks dan file masuk ke riwayat di komputer dan, sesuai pengaturannya, ke papan klipnya. Yang Anda salin di ponsel tidak dikirim dengan sendirinya.';
+      'Teks dan file muncul di riwayat perangkat penerima dan dapat disalin ke papan klip sesuai setelannya. Tempel teks di sini untuk mengirimnya.';
 
   @override
   String get mSentRecords => 'Terkirim';
@@ -2565,7 +2562,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'Untuk saat ini PasteFerry hanya sinkron di jaringan lokal. Hubungkan ke Wi-Fi yang sama dengan komputer Anda.';
+      'Hubungkan ke jaringan lokal yang sama atau aktifkan Layanan di tab Layanan untuk terhubung melalui jaringan yang berbeda.';
 
   @override
   String mStartFailed(String detail) {
@@ -2574,7 +2571,14 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'Di komputer Anda, buka PasteFerry → Perangkat → Tambah perangkat, lalu masukkan kode yang ditampilkannya di sini. Di Wi-Fi yang sama, Anda juga dapat membuka “Cari di sekitar” di keduanya.';
+      'Di perangkat lain, buka Perangkat → Tambah perangkat dan masukkan kodenya di sini. Jika jaringannya berbeda, aktifkan Layanan di kedua perangkat terlebih dahulu.';
+
+  @override
+  String get mKeepHistoryForever => 'Jangan bersihkan riwayat otomatis';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Simpan riwayat salinan dan konten unduhan di perangkat ini.';
 
   @override
   String get mSectionSync => 'Sinkronisasi';
@@ -2584,7 +2588,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Teks yang disalin di komputer langsung masuk ke papan klip ponsel ini. Gambar dan file menunggu sampai Anda mengetuk Salin.';
+      'Teks dari perangkat lain disalin ke papan klip ponsel ini. Untuk gambar dan file, ketuk Salin.';
 
   @override
   String get mKeepAlive => 'Tetap terhubung di latar belakang';

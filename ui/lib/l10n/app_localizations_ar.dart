@@ -811,15 +811,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get nearbyTitle => 'الأجهزة القريبة';
 
   @override
-  String get nearbySearching => 'جارٍ البحث عن أجهزة قريبة…';
-
-  @override
   String get nearbyHint =>
-      'افتح «البحث عن أجهزة قريبة» على الكمبيوتر الآخر أيضًا وسيظهر هنا. انقر عليه للإقران.';
+      'افتح «البحث عن أجهزة قريبة» على الجهازين ثم اضغط على الجهاز الآخر للاقتران.';
 
   @override
   String nearbyVisible(String device) {
-    return 'ما دامت هذه النافذة مفتوحة، يمكن للأجهزة على هذه الشبكة رؤية اسم $device.';
+    return 'أثناء البحث، يظهر اسم $device على هذه الشبكة.';
   }
 
   @override
@@ -2539,7 +2536,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'إرسال إلى الكمبيوتر';
+  String get mSendTitle => 'إرسال إلى أجهزتك';
 
   @override
   String get mSendHint => 'اكتب نصًا أو الصقه';
@@ -2560,12 +2557,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: 'تم إرسال $n ملف إلى الكمبيوتر',
-      many: 'تم إرسال $n ملفًا إلى الكمبيوتر',
-      few: 'تم إرسال $n ملفات إلى الكمبيوتر',
-      two: 'تم إرسال ملفين إلى الكمبيوتر',
-      one: 'تم إرسال ملف واحد إلى الكمبيوتر',
-      zero: 'لم يتم إرسال أي ملف إلى الكمبيوتر',
+      other: 'تم إرسال $n ملف',
+      many: 'تم إرسال $n ملفًا',
+      few: 'تم إرسال $n ملفات',
+      two: 'تم إرسال ملفين',
+      one: 'تم إرسال ملف واحد',
+      zero: 'لم يتم إرسال أي ملف',
     );
     return '$_temp0';
   }
@@ -2582,17 +2579,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'لا توجد أجهزة متصلة قريبة';
+  String get mNoOnlineDevices => 'لا توجد أجهزة متصلة';
 
   @override
-  String get mNoPairedDevices => 'اقرن هذا الهاتف بكمبيوتر أولًا';
+  String get mNoPairedDevices => 'أقرن جهازًا أولاً';
 
   @override
   String get mSent => 'تم الإرسال';
 
   @override
   String get mSendFootnote =>
-      'تدخل النصوص والملفات إلى سجل الكمبيوتر، وإلى حافظته حسب إعداده. ما تنسخه على الهاتف لا يُرسل تلقائيًا.';
+      'يظهر النص والملفات في سجل الأجهزة المستقبلة، وقد تُنسخ إلى الحافظة وفقًا لإعداداتها. الصق النص هنا لإرساله.';
 
   @override
   String get mSentRecords => 'المرسلة';
@@ -2678,7 +2675,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'حاليًا لا يزامن PasteFerry إلا على الشبكة المحلية. اتصل بشبكة Wi-Fi نفسها التي يتصل بها الكمبيوتر.';
+      'اتصل بالشبكة المحلية نفسها أو فعّل الخدمة من تبويب «الخدمة» للاتصال عبر شبكات مختلفة.';
 
   @override
   String mStartFailed(String detail) {
@@ -2687,7 +2684,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'على الكمبيوتر، افتح PasteFerry ← الأجهزة ← إضافة جهاز، ثم أدخل هنا الرمز الذي يظهر. على شبكة Wi-Fi نفسها، يمكنك أيضًا فتح «البحث عن أجهزة قريبة» على كليهما.';
+      'على الجهاز الآخر، افتح «الأجهزة» ثم «إضافة جهاز»، وأدخل رمز الاقتران هنا. إذا كان الجهازان على شبكتين مختلفتين، ففعّل الخدمة على كليهما أولاً.';
+
+  @override
+  String get mKeepHistoryForever => 'عدم حذف السجل تلقائيًا';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'احتفظ بسجل النسخ والمحتوى الذي تم تنزيله على هذا الجهاز.';
 
   @override
   String get mSectionSync => 'المزامنة';
@@ -2697,7 +2701,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'يُوضع النص المنسوخ على الكمبيوتر مباشرة في حافظة هذا الهاتف. تنتظر الصور والملفات حتى تنقر على «نسخ».';
+      'يُنسخ النص الوارد من الأجهزة الأخرى إلى حافظة هذا الهاتف. بالنسبة للصور والملفات، اضغط على «نسخ».';
 
   @override
   String get mKeepAlive => 'البقاء متصلًا في الخلفية';

@@ -4,8 +4,8 @@
 //	gomobile bind -target=android/arm64 -androidapi 28 -ldflags=-checklinkname=0 ./mobile（见 scripts/build-android.sh）
 //
 // 组装方式与桌面的 cmd/pasteferryd 相同，只是：
-//   - 只开局域网通道（服务模式固定为 lan），不连服务器；
-//   - 没有托盘、桌面通知、快捷粘贴、隔空传送、好友、自动更新；
+//   - 默认只走局域网；开启服务后复用桌面的信令与跨网直连；
+//   - 没有托盘、桌面通知、快捷粘贴、好友、自动更新；
 //   - 剪贴板只写不读：写由 Kotlin 宿主完成（Host.WriteClipboard），后台读不到别的 App 复制的内容，
 //     手机发出的文字走 SubmitText RPC；
 //   - 对端推送来的图片和文件收完后不写剪贴板，用户点了「复制」才写。
@@ -141,18 +141,17 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 	if err != nil {
 		return nil, err
 	}
-	// 一期只在局域网里用；对端推送来的图片和文件不自动写剪贴板。
+	// 对端推送来的图片和文件不自动写剪贴板。
 	// 隔空传送收到的文件存进 App 私有目录，用户点「保存」时再导出到「下载」
 	before := cfg
 	cfg.DeviceID = id.DeviceID
-	cfg.ServiceMode = "lan"
 	cfg.MediaAutoApplyDisabled = true
 	cfg.ReceiveDir = filepath.Join(paths.Root, "received")
 	if cfg.DeviceName == "" || cfg.DeviceName == config.Default().DeviceName {
 		cfg.DeviceName = strings.TrimSpace(deviceName)
 	}
 	if !slices.Equal(before.SyncDisabledPeers, cfg.SyncDisabledPeers) || before.DeviceID != cfg.DeviceID ||
-		before.ServiceMode != cfg.ServiceMode || before.MediaAutoApplyDisabled != cfg.MediaAutoApplyDisabled ||
+		before.MediaAutoApplyDisabled != cfg.MediaAutoApplyDisabled ||
 		before.DeviceName != cfg.DeviceName || before.ReceiveDir != cfg.ReceiveDir {
 		if err := config.Save(paths, cfg); err != nil {
 			return nil, err
@@ -191,7 +190,6 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 	saveCfg := func(next config.Config) error {
 		cfgMu.Lock()
 		defer cfgMu.Unlock()
-		next.ServiceMode = "lan"                                // 一期界面上没有服务器设置，防止被意外改掉
 		next.ReceiveDir = filepath.Join(paths.Root, "received") // 手机上只存 App 私有目录
 		if err := config.Save(paths, next); err != nil {
 			return err
@@ -326,7 +324,7 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 	watcher.SetOnSensitive(func(clipboard.Snapshot) { engine.HandleSensitiveClipboardChange() })
 
 	// ── 隔空传送（design/android-send-files.md）──
-	// 与桌面同一套引擎；手机端只走局域网，没有好友和官方中转
+	// 与桌面同一套引擎；文件可发给已配对设备。
 	listenLAN, dialLAN := sendpeer.LANHooks(id, peerMgr)
 	sender = send.New(send.Options{
 		Store:             db,
@@ -340,6 +338,11 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 		Peer:              func(deviceID string) send.Peer { return sendpeer.Peer(peerMgr, deviceID) },
 		// 好友、陌生设备发来的要问用户（界面弹确认）；自己的设备自动接收
 		Admit: func(deviceID string) send.Admission { return sendpeer.Admit(peerMgr, db, deviceID) },
+		RelayQuotaExhausted: func() bool {
+			u := peerMgr.OfficialUsage()
+			return u != nil && (u.GetReason() == "quota_exhausted" || u.GetReason() == "global_exhausted" ||
+				(u.GetAvailable() && u.GetLimitBytes() > 0 && u.GetRemainingBytes() <= 0))
+		},
 		OnChange: func(t *pb.Transfer) {
 			hub.Publish(rpc.EventTransferChanged(t))
 		},
@@ -366,8 +369,10 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 		peerMgr.P2P().Close()
 	})
 	go watcher.Run(ctx)
+	var configApplyMu gosync.Mutex
 	go gc.New(gc.Options{
 		Store: db, Cache: blobs, Favorites: favorites, LoadConfig: loadCfg,
+		RetentionLock: &configApplyMu,
 		OnRemoved: func(ids []string) {
 			for _, cid := range ids {
 				hub.Publish(rpc.EventClipRemoved(cid))
@@ -376,6 +381,8 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 	}).Run(ctx)
 
 	saveCfgAndApply := func(next config.Config) error {
+		configApplyMu.Lock()
+		defer configApplyMu.Unlock()
 		prev := loadCfg()
 		if err := saveCfg(next); err != nil {
 			return err
@@ -383,6 +390,9 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 		if next.RealtimeSyncDisabled != prev.RealtimeSyncDisabled || next.SyncBacklog != prev.SyncBacklog ||
 			!slices.Equal(next.SyncDisabledPeers, prev.SyncDisabledPeers) {
 			engine.ApplySyncPolicy()
+		}
+		if next.EffectiveSignalingURL() != prev.EffectiveSignalingURL() || next.ServiceMode != prev.ServiceMode {
+			peerMgr.SetSignalingURL(next.EffectiveSignalingURL())
 		}
 		if next.LANDisabled != prev.LANDisabled {
 			peerMgr.SetLANEnabled(!next.LANDisabled)
@@ -427,6 +437,7 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 		ClipDetail:         engine.ClipDetail,
 		ImagePreview:       engine.ImagePreview,
 		CacheBytesUsed:     blobs.Size,
+		OfficialUsage:      peerMgr.OfficialUsage,
 		Permission:         func() clipboard.Permission { return clipboard.PermissionNotApplicable },
 		// 隔空传送：发文件、取消、续传、接收列表、接受/拒绝都在这里
 		Transfers: sender,

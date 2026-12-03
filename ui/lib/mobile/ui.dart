@@ -10,7 +10,9 @@ import '../theme.dart';
 import '../theme_artwork.dart';
 import '../pixel_theme.dart';
 import 'host.dart';
+import 'settings_tab.dart';
 import '../widgets/backdrop.dart';
+import '../widgets/send_dialog.dart' show hasTransferConnection;
 
 /// 手机 App 的界面部件。样子与手机网页传输（web/phone/src/ui.tsx、App.tsx）一一对应，
 /// 配色、圆角、间距用桌面的设计系统（theme.dart）：两边只是功能多少不同，看起来是同一个产品。
@@ -44,11 +46,17 @@ class MobileHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SizedBox(
-            height: 36,
+              height: 48,
             child: Row(
               children: [
                 const Expanded(child: ConnectionLine()),
-                ?trailing,
+                trailing ?? IconButton(
+                  icon: Icon(AppIcons.gear),
+                  tooltip: context.l10n.navSettings,
+                  onPressed: () => Navigator.of(context).push<void>(
+                    MaterialPageRoute(builder: (_) => const MobileSettingsPage()),
+                  ),
+                ),
               ],
             ),
           ),
@@ -100,16 +108,19 @@ class ConnectionLine extends StatelessWidget {
     final state = AppScope.of(context);
     final p = context.palette;
     final l = context.l10n;
-    final online = state.peers.where((d) => d.online).map((d) => d.name).toList();
+    final online = state.peers.where((d) => d.online).toList();
+    final ready = online.where((d) => hasTransferConnection(d.connection)).toList();
     final String? device = switch (state.link) {
-      LinkState.online when online.isNotEmpty => online.join('、'),
+      LinkState.online when ready.isNotEmpty => ready.map((d) => d.name).join('、'),
+      LinkState.online when online.isNotEmpty => online.first.name,
       LinkState.online when state.peers.isNotEmpty => state.peers.first.name,
       _ => null,
     };
     final (color, status) = switch (state.link) {
       LinkState.connecting => (p.textDim, l.linkConnecting),
       LinkState.offline => (p.danger, state.error ?? l.linkServiceNotRunning),
-      LinkState.online when online.isNotEmpty => (p.online, l.online),
+      LinkState.online when ready.isNotEmpty => (p.online, l.online),
+      LinkState.online when online.isNotEmpty => (p.textDim, l.linkConnecting),
       LinkState.online when state.peers.isEmpty => (p.textDim, l.mNoPairedDevices),
       LinkState.online => (p.textDim, l.offline),
     };
@@ -416,7 +427,7 @@ class MobileTabBar extends StatelessWidget {
   }
 }
 
-/// 不在 Wi-Fi 上时页面顶部的提示：一期只在局域网里同步。
+/// 未启用跨网络连接且不在 Wi-Fi 或有线网络上时的提示。
 class LanNotice extends StatefulWidget {
   const LanNotice({super.key});
 
@@ -456,7 +467,10 @@ class _LanNoticeState extends State<LanNotice> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    if (_onLan) return const SizedBox.shrink();
+    final state = AppScope.of(context);
+    if (_onLan || state.officialEnabled || state.serverConfigured) {
+      return const SizedBox.shrink();
+    }
     final l = context.l10n;
     final p = context.palette;
     return Padding(

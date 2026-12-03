@@ -4425,6 +4425,7 @@ class Config extends $pb.GeneratedMessage {
     ThemeMode? themeMode,
     $core.bool? themeScanlines,
     $core.int? uiScalePercent,
+    $core.bool? keepHistoryForever,
   }) {
     final result = Config._();
     if (autoSyncThresholdBytes != null)
@@ -4475,6 +4476,8 @@ class Config extends $pb.GeneratedMessage {
     if (themeMode != null) result.themeMode = themeMode;
     if (themeScanlines != null) result.themeScanlines = themeScanlines;
     if (uiScalePercent != null) result.uiScalePercent = uiScalePercent;
+    if (keepHistoryForever != null)
+      result.keepHistoryForever = keepHistoryForever;
     return result;
   }
 
@@ -4531,6 +4534,7 @@ class Config extends $pb.GeneratedMessage {
         enumValues: ThemeMode.values)
     ..aOB(37, _omitFieldNames ? '' : 'themeScanlines')
     ..aI(38, _omitFieldNames ? '' : 'uiScalePercent')
+    ..aOB(39, _omitFieldNames ? '' : 'keepHistoryForever')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -4919,6 +4923,16 @@ class Config extends $pb.GeneratedMessage {
   $core.bool hasUiScalePercent() => $_has(37);
   @$pb.TagNumber(38)
   void clearUiScalePercent() => $_clearField(38);
+
+  /// 保留复制记录及其缓存。旧界面不带这一项时保留原设置。
+  @$pb.TagNumber(39)
+  $core.bool get keepHistoryForever => $_getBF(38);
+  @$pb.TagNumber(39)
+  set keepHistoryForever($core.bool value) => $_setBool(38, value);
+  @$pb.TagNumber(39)
+  $core.bool hasKeepHistoryForever() => $_has(38);
+  @$pb.TagNumber(39)
+  void clearKeepHistoryForever() => $_clearField(39);
 }
 
 class OfficialUsage extends $pb.GeneratedMessage {

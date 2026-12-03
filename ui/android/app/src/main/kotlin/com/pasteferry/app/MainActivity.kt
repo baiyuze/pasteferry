@@ -235,7 +235,7 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    /** 当前网络是 Wi-Fi 或有线网：一期只在局域网里同步，不在时界面上提示 */
+    /** 当前网络是否为 Wi-Fi 或有线网，用于未开启服务时的局域网提示。 */
     private fun onLan(): Boolean {
         val cm = getSystemService(ConnectivityManager::class.java)
         val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false

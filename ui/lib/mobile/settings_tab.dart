@@ -16,17 +16,18 @@ import 'ui.dart';
 import '../pixel_art.dart';
 
 /// 设置页：本机名称、收到文字后写不写剪贴板、后台保持连接与相关的系统权限、版本。
-class SettingsTab extends StatefulWidget {
-  const SettingsTab({super.key});
+class MobileSettingsPage extends StatefulWidget {
+  const MobileSettingsPage({super.key});
 
   @override
-  State<SettingsTab> createState() => _SettingsTabState();
+  State<MobileSettingsPage> createState() => _MobileSettingsPageState();
 }
 
-class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
+class _MobileSettingsPageState extends State<MobileSettingsPage> with WidgetsBindingObserver {
   bool? _keepAlive;
   String? _notifications;
   bool? _battery;
+  bool _savingHistory = false;
 
   @override
   void initState() {
@@ -97,6 +98,19 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     }
   }
 
+  Future<void> _setKeepHistory(AppState state, bool enabled) async {
+    final cfg = state.config;
+    if (cfg == null) return;
+    setState(() => _savingHistory = true);
+    try {
+      await state.updateConfig(cfg.deepCopy()..keepHistoryForever = enabled);
+    } catch (e) {
+      if (mounted) showToast(context, AppState.describeError(e), error: true);
+    } finally {
+      if (mounted) setState(() => _savingHistory = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
@@ -104,179 +118,172 @@ class _SettingsTabState extends State<SettingsTab> with WidgetsBindingObserver {
     final p = context.palette;
     final cfg = state.config;
 
-    return SafeArea(
-      bottom: false,
-      child: ListView(
-        children: [
-          MobileHeader(title: l.navSettings),
-          MobileGroup(
-            children: [
-              MobileTile(
-                title: l.deviceName,
-                subtitle: cfg?.deviceName ?? '',
-                trailing: Icon(Icons.chevron_right, color: p.textFaint),
-                onTap: _rename,
-              ),
-            ],
-          ),
-          MobileGroup(
-            title: l.mSectionSync,
-            children: [
-              MobileTile(
-                title: l.mSentRetention,
-                subtitle: l.mSentRetentionDesc('${sentRetentionDays(cfg)}'),
-                trailing: Icon(Icons.chevron_right, color: p.textFaint),
-                onTap: () => _pickRetention(context),
-              ),
-            ],
-          ),
-          MobileGroup(
-            title: l.mSectionSync,
-            children: [
-              MobileTile(
-                title: l.autoApply,
-                subtitle: l.mAutoApplyDesc,
-                trailing: Switch(
-                  value: cfg?.autoApplyToClipboard ?? true,
-                  onChanged: cfg == null
-                      ? null
-                      : (v) async {
-                          try {
-                            await state.updateConfig(cfg.deepCopy()..autoApplyToClipboard = v);
-                          } catch (e) {
-                            if (context.mounted) showToast(context, AppState.describeError(e), error: true);
-                          }
-                        },
-                ),
-              ),
-            ],
-          ),
-          // 外观：选主题、浅色与深色（只在这台手机上，不同步）
-          ListenableBuilder(
-            listenable: state.theme,
-            builder: (context, _) {
-              final theme = state.theme;
-              final current = theme.themes.where((t) => t.id == theme.id).firstOrNull;
-              return MobileGroup(
-                title: l.appearance,
-                children: [
-                  MobileTile(
-                    title: l.themeTitle,
-                    subtitle: current?.displayName(l) ?? l.themeDefault,
-                    trailing: Icon(Icons.chevron_right, color: p.textFaint),
-                    onTap: () => _pick<String>(
-                      context,
-                      l.themeTitle,
-                      [for (final t in theme.themes) (t.id, t.displayName(l))],
-                      theme.id,
-                      theme.select,
-                    ),
-                  ),
-                  MobileTile(
-                    title: l.themeMode,
-                    subtitle: switch (theme.mode) {
-                      ThemeMode.light => l.themeModeLight,
-                      ThemeMode.dark => l.themeModeDark,
-                      ThemeMode.system => l.themeModeSystem,
-                    },
-                    trailing: Icon(Icons.chevron_right, color: p.textFaint),
-                    onTap: () => _pick<ThemeMode>(
-                      context,
-                      l.themeMode,
-                      [
-                        (ThemeMode.system, l.themeModeSystem),
-                        (ThemeMode.light, l.themeModeLight),
-                        (ThemeMode.dark, l.themeModeDark),
-                      ],
-                      theme.mode,
-                      theme.setMode,
-                    ),
-                  ),
-                  // 背景图：选一张照片铺在底下。自带主题不能改，第一次设置时复制一份
-                  MobileTile(
-                    title: l.themeBackground,
-                    subtitle: l.themeBackgroundDesc,
-                    trailing: Icon(Icons.chevron_right, color: p.textFaint),
-                    onTap: () => _pick<String>(
-                      context,
-                      l.themeBackground,
-                      [
-                        ('choose', theme.background == null ? l.themeBackgroundChoose : l.themeBackgroundChange),
-                        if (theme.background != null) ('remove', l.themeBackgroundRemove),
-                      ],
-                      '',
-                      (v) async {
-                        if (v == 'remove') return theme.removeBackground();
-                        final files = await Host.pickFiles(photos: true);
-                        if (files.isEmpty) return;
-                        final copied = await theme.setBackgroundImage(files.first.path, l);
-                        if (copied != null && context.mounted) showToast(context, l.themeCopiedForEdit(copied));
-                      },
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-          MobileGroup(
-            title: l.mSectionBackground,
-            children: [
-              MobileTile(
-                title: l.mKeepAlive,
-                subtitle: l.mKeepAliveDesc,
-                trailing: Switch(
-                  value: _keepAlive ?? true,
-                  onChanged: _keepAlive == null
-                      ? null
-                      : (v) async {
-                          setState(() => _keepAlive = v);
-                          await Host.setKeepAlive(v);
-                        },
-                ),
-              ),
-              MobileTile(
-                title: l.mNotifications,
-                subtitle: l.mNotificationsDesc,
-                trailing: _notifications == 'granted'
-                    ? Text(l.mAllowed, style: context.text.bodySmall)
-                    : TextButton(
-                        onPressed: () async {
-                          final s = await Host.requestNotifications();
-                          if (mounted) setState(() => _notifications = s);
-                        },
-                        child: Text(l.mAllow),
-                      ),
-              ),
-              MobileTile(
-                title: l.mBattery,
-                subtitle: l.mBatteryDesc,
-                trailing: _battery == true
-                    ? Text(l.mAllowed, style: context.text.bodySmall)
-                    : TextButton(onPressed: Host.requestBatteryUnrestricted, child: Text(l.mAllow)),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xxl),
-            child: Column(
-              children: [
-                const AppMark(size: 40),
-                const SizedBox(height: Insets.sm),
-                Text(l.appName, style: context.text.titleSmall),
-                Text(l.mVersion(state.status?.version ?? ''), style: context.text.bodySmall),
-                const SizedBox(height: Insets.md),
-                _UpdateTile(current: state.status?.version ?? ''),
-                TextButton.icon(
-                  onPressed: () => Host.openUrl(StarPrompt.url),
-                  icon: Icon(AppIcons.star, size: 18),
-                  label: Text(l.starAction),
-                ),
-                Text(l.aboutDesc, style: context.text.bodySmall),
-              ],
+    final content = ListView(
+      children: [
+        MobileGroup(
+          children: [
+            MobileTile(
+              title: l.deviceName,
+              subtitle: cfg?.deviceName ?? '',
+              trailing: Icon(Icons.chevron_right, color: p.textFaint),
+              onTap: _rename,
             ),
+          ],
+        ),
+        MobileGroup(
+          title: l.navHistory,
+          children: [
+            MobileTile(
+              title: l.mKeepHistoryForever,
+              subtitle: l.mKeepHistoryForeverDesc,
+              trailing: Switch(
+                value: cfg?.keepHistoryForever ?? false,
+                onChanged: cfg == null || _savingHistory
+                    ? null
+                    : (enabled) => _setKeepHistory(state, enabled),
+              ),
+            ),
+          ],
+        ),
+        MobileGroup(
+          title: l.mSectionSync,
+          children: [
+            MobileTile(
+              title: l.mSentRetention,
+              subtitle: l.mSentRetentionDesc('${sentRetentionDays(cfg)}'),
+              trailing: Icon(Icons.chevron_right, color: p.textFaint),
+              onTap: () => _pickRetention(context),
+            ),
+          ],
+        ),
+        MobileGroup(
+          title: l.mSectionSync,
+          children: [
+            MobileTile(
+              title: l.autoApply,
+              subtitle: l.mAutoApplyDesc,
+              trailing: Switch(
+                value: cfg?.autoApplyToClipboard ?? true,
+                onChanged: cfg == null
+                    ? null
+                    : (v) async {
+                        try {
+                          await state.updateConfig(cfg.deepCopy()..autoApplyToClipboard = v);
+                        } catch (e) {
+                          if (context.mounted) showToast(context, AppState.describeError(e), error: true);
+                        }
+                      },
+              ),
+            ),
+          ],
+        ),
+        // 外观：选主题、浅色与深色（只在这台手机上，不同步）
+        ListenableBuilder(
+          listenable: state.theme,
+          builder: (context, _) {
+            final theme = state.theme;
+            final current = theme.themes.where((t) => t.id == theme.id).firstOrNull;
+            return MobileGroup(
+              title: l.appearance,
+              children: [
+                MobileTile(
+                  title: l.themeTitle,
+                  subtitle: current?.displayName(l) ?? l.themeDefault,
+                  trailing: Icon(Icons.chevron_right, color: p.textFaint),
+                  onTap: () => _pick<String>(
+                    context,
+                    l.themeTitle,
+                    [for (final t in theme.themes) (t.id, t.displayName(l))],
+                    theme.id,
+                    theme.select,
+                  ),
+                ),
+                MobileTile(
+                  title: l.themeMode,
+                  subtitle: switch (theme.mode) {
+                    ThemeMode.light => l.themeModeLight,
+                    ThemeMode.dark => l.themeModeDark,
+                    ThemeMode.system => l.themeModeSystem,
+                  },
+                  trailing: Icon(Icons.chevron_right, color: p.textFaint),
+                  onTap: () => _pick<ThemeMode>(
+                    context,
+                    l.themeMode,
+                    [
+                      (ThemeMode.system, l.themeModeSystem),
+                      (ThemeMode.light, l.themeModeLight),
+                      (ThemeMode.dark, l.themeModeDark),
+                    ],
+                    theme.mode,
+                    theme.setMode,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        MobileGroup(
+          title: l.mSectionBackground,
+          children: [
+            MobileTile(
+              title: l.mKeepAlive,
+              subtitle: l.mKeepAliveDesc,
+              trailing: Switch(
+                value: _keepAlive ?? true,
+                onChanged: _keepAlive == null
+                    ? null
+                    : (v) async {
+                        setState(() => _keepAlive = v);
+                        await Host.setKeepAlive(v);
+                      },
+              ),
+            ),
+            MobileTile(
+              title: l.mNotifications,
+              subtitle: l.mNotificationsDesc,
+              trailing: _notifications == 'granted'
+                  ? Text(l.mAllowed, style: context.text.bodySmall)
+                  : TextButton(
+                      onPressed: () async {
+                        final s = await Host.requestNotifications();
+                        if (mounted) setState(() => _notifications = s);
+                      },
+                      child: Text(l.mAllow),
+                    ),
+            ),
+            MobileTile(
+              title: l.mBattery,
+              subtitle: l.mBatteryDesc,
+              trailing: _battery == true
+                  ? Text(l.mAllowed, style: context.text.bodySmall)
+                  : TextButton(onPressed: Host.requestBatteryUnrestricted, child: Text(l.mAllow)),
+            ),
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xxl),
+          child: Column(
+            children: [
+              const AppMark(size: 40),
+              const SizedBox(height: Insets.sm),
+              Text(l.appName, style: context.text.titleSmall),
+              Text(l.mVersion(state.status?.version ?? ''), style: context.text.bodySmall),
+              const SizedBox(height: Insets.md),
+              _UpdateTile(current: state.status?.version ?? ''),
+              TextButton.icon(
+                onPressed: () => Host.openUrl(StarPrompt.url),
+                icon: Icon(AppIcons.star, size: 18),
+                label: Text(l.starAction),
+              ),
+              Text(l.aboutDesc, style: context.text.bodySmall),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text(l.navSettings)),
+      body: SafeArea(top: false, child: content),
     );
   }
 }
@@ -291,6 +298,7 @@ Future<void> _pick<T>(
 ) async {
   final picked = await showModalBottomSheet<T>(
     context: context,
+    scrollControlDisabledMaxHeightRatio: .75,
     builder: (ctx) => SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -300,18 +308,26 @@ Future<void> _pick<T>(
             padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.sm),
             child: Text(title, style: ctx.text.titleMedium),
           ),
-          for (final (value, label) in options)
-            MobileTile(
-              title: label,
-              trailing: value == current ? Icon(Icons.check, color: ctx.palette.accent) : null,
-              onTap: () => Navigator.pop(ctx, value),
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              primary: false,
+              padding: const EdgeInsets.only(bottom: Insets.md),
+              children: [
+                for (final (value, label) in options)
+                  MobileTile(
+                    title: label,
+                    trailing: value == current ? Icon(Icons.check, color: ctx.palette.accent) : null,
+                    onTap: () => Navigator.pop(ctx, value),
+                  ),
+              ],
             ),
-          const SizedBox(height: Insets.md),
+          ),
         ],
       ),
     ),
   );
-  if (picked == null || picked == current) return;
+  if (!context.mounted || picked == null || picked == current) return;
   try {
     await onPick(picked);
   } catch (e) {

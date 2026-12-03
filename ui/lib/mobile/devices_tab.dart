@@ -10,6 +10,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/nearby_dialog.dart';
 import '../widgets/pairing_dialog.dart';
+import '../widgets/send_dialog.dart' show hasTransferConnection;
 import 'ui.dart';
 
 /// 设备页：已配对的设备，以及用配对码或「搜索附近设备」配对（design/phone-sync.md 3.2.1 节）。
@@ -98,13 +99,23 @@ class _DeviceRow extends StatelessWidget {
       leading: Icon(platformIcon(d.platform), size: 24, color: p.textDim),
       title: d.name,
       subtitle: [
-        d.online ? connectionLabel(d) : l.offline,
+        mobileConnectionStatus(context, d),
         if (!synced) l.syncPaused,
       ].join(' · '),
-      trailing: StatusDot(color: d.online ? p.online : p.textFaint, label: ''),
+      trailing: StatusDot(
+        color: d.online && hasTransferConnection(d.connection) ? p.online : p.textFaint,
+        label: '',
+      ),
       onTap: () => _showDeviceSheet(context, d),
     );
   }
+}
+
+String mobileConnectionStatus(BuildContext context, Device device) {
+  if (!device.online) return context.l10n.offline;
+  return hasTransferConnection(device.connection)
+      ? connectionLabel(device)
+      : context.l10n.linkConnecting;
 }
 
 Future<void> _showDeviceSheet(BuildContext context, Device d) => showModalBottomSheet<void>(
@@ -124,7 +135,7 @@ Future<void> _showDeviceSheet(BuildContext context, Device d) => showModalBottom
           Icon(platformIcon(d.platform), size: 36, color: p.textDim),
           const SizedBox(height: Insets.sm),
           Text(d.name, style: ctx.text.titleMedium, textAlign: TextAlign.center),
-          Text(d.online ? connectionLabel(d) : l.offline, style: ctx.text.bodySmall, textAlign: TextAlign.center),
+          Text(mobileConnectionStatus(ctx, d), style: ctx.text.bodySmall, textAlign: TextAlign.center),
           const SizedBox(height: Insets.lg),
           Container(
             decoration: BoxDecoration(color: p.fill, borderRadius: BorderRadius.circular(context.shape.md)),

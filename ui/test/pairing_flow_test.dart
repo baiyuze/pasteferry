@@ -271,7 +271,8 @@ void main() {
       addTearDown(state.dispose);
       await openNearby(tester, state);
       expect(find.byType(NearbyDialog), findsOneWidget);
-      expect(find.text('正在查找附近的设备…'), findsOneWidget);
+      const hint = '两台设备都打开「搜索附近设备」，点选对方即可配对。';
+      expect(find.text(hint), findsOneWidget);
       expect(state.nearby.hasListener, isTrue);
 
       state.nearby.add(nearbyDevices);
@@ -279,7 +280,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('光光的电脑'), findsOneWidget);
       expect(find.text('已配对'), findsOneWidget);
-      expect(find.text('正在查找附近的设备…'), findsNothing);
+      expect(find.text(hint), findsNothing);
 
       // 已配对的点了没反应
       await tester.tap(find.text('旧 Mac'));

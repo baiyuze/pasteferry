@@ -755,15 +755,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get nearbyTitle => 'Appareils à proximité';
 
   @override
-  String get nearbySearching => 'Recherche d’appareils à proximité…';
-
-  @override
   String get nearbyHint =>
-      'Ouvrez aussi Rechercher à proximité sur l’autre ordinateur : il apparaîtra ici. Cliquez dessus pour le jumeler.';
+      'Ouvrez « Rechercher à proximité » sur les deux appareils, puis touchez l’autre pour l’associer.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Tant que cette fenêtre est ouverte, les appareils de ce réseau peuvent voir le nom de $device.';
+    return 'Pendant la recherche, le nom de $device est visible sur ce réseau.';
   }
 
   @override
@@ -2482,7 +2479,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Envoyer à votre ordinateur';
+  String get mSendTitle => 'Envoyer à vos appareils';
 
   @override
   String get mSendHint => 'Saisissez ou collez du texte';
@@ -2503,8 +2500,8 @@ class AppLocalizationsFr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n fichiers envoyés à votre ordinateur',
-      one: '$n fichier envoyé à votre ordinateur',
+      other: '$n fichiers envoyés',
+      one: '$n fichier envoyé',
     );
     return '$_temp0';
   }
@@ -2521,17 +2518,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'Aucun appareil en ligne à proximité';
+  String get mNoOnlineDevices => 'Aucun appareil connecté';
 
   @override
-  String get mNoPairedDevices => 'Jumelez d’abord un ordinateur';
+  String get mNoPairedDevices => 'Associez d’abord un appareil';
 
   @override
   String get mSent => 'Envoyé';
 
   @override
   String get mSendFootnote =>
-      'Le texte et les fichiers arrivent dans l’historique de l’ordinateur et, selon son réglage, dans son presse-papiers. Ce que vous copiez sur le téléphone n’est pas envoyé automatiquement.';
+      'Le texte et les fichiers figurent dans l’historique des appareils destinataires et peuvent être copiés dans leur presse-papiers selon leurs réglages. Collez le texte ici pour l’envoyer.';
 
   @override
   String get mSentRecords => 'Envoyés';
@@ -2617,7 +2614,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'Pour l’instant, PasteFerry synchronise uniquement sur le réseau local. Connectez-vous au même Wi-Fi que votre ordinateur.';
+      'Rejoignez le même réseau local ou activez le service dans l’onglet Service pour vous connecter à travers plusieurs réseaux.';
 
   @override
   String mStartFailed(String detail) {
@@ -2626,7 +2623,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'Sur votre ordinateur, ouvrez PasteFerry → Appareils → Ajouter un appareil, puis saisissez ici le code affiché. Sur le même Wi-Fi, vous pouvez aussi ouvrir « Rechercher à proximité » sur les deux.';
+      'Sur l’autre appareil, ouvrez « Appareils → Ajouter un appareil » et saisissez ici le code. Sur des réseaux différents, activez d’abord le service sur les deux appareils.';
+
+  @override
+  String get mKeepHistoryForever =>
+      'Ne jamais effacer l’historique automatiquement';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Conserver l’historique des copies et le contenu téléchargé sur cet appareil.';
 
   @override
   String get mSectionSync => 'Synchronisation';
@@ -2636,7 +2641,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Le texte copié sur votre ordinateur va directement dans le presse-papiers de ce téléphone. Les images et les fichiers attendent que vous touchiez Copier.';
+      'Le texte reçu d’autres appareils est copié dans le presse-papiers de ce téléphone. Pour les images et les fichiers, touchez « Copier ».';
 
   @override
   String get mKeepAlive => 'Rester connecté en arrière-plan';

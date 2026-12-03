@@ -649,14 +649,11 @@ class AppLocalizationsKo extends AppLocalizations {
   String get nearbyTitle => '주변 기기';
 
   @override
-  String get nearbySearching => '주변 기기를 찾는 중…';
-
-  @override
-  String get nearbyHint => '다른 컴퓨터에서도 ‘주변 기기 검색’을 열면 여기에 표시됩니다. 클릭하여 페어링하세요.';
+  String get nearbyHint => '두 기기에서 ‘주변 기기 검색’을 열고 상대 기기를 눌러 페어링하세요.';
 
   @override
   String nearbyVisible(String device) {
-    return '이 윈도우가 열려 있는 동안 이 네트워크의 기기에서 $device의 이름을 볼 수 있습니다.';
+    return '검색 중에는 같은 네트워크에서 $device의 이름이 보입니다.';
   }
 
   @override
@@ -2270,7 +2267,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => '컴퓨터로 보내기';
+  String get mSendTitle => '내 기기로 보내기';
 
   @override
   String get mSendHint => '텍스트를 입력하거나 붙여넣으세요';
@@ -2288,7 +2285,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String mFilesSent(num n) {
-    return '파일 $n개를 컴퓨터로 보냈습니다';
+    return '파일 $n개를 보냈습니다';
   }
 
   @override
@@ -2303,17 +2300,17 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => '주변에 온라인 기기 없음';
+  String get mNoOnlineDevices => '연결된 기기가 없습니다';
 
   @override
-  String get mNoPairedDevices => '먼저 컴퓨터와 페어링하세요';
+  String get mNoPairedDevices => '먼저 기기를 페어링하세요';
 
   @override
   String get mSent => '보냄';
 
   @override
   String get mSendFootnote =>
-      '텍스트와 파일은 컴퓨터의 기록에 추가되며, 컴퓨터 설정에 따라 클립보드에도 들어갑니다. 휴대폰에서 복사한 내용은 자동으로 보내지지 않습니다.';
+      '텍스트와 파일은 받는 기기의 기록에 표시되며, 해당 기기의 설정에 따라 클립보드에 복사됩니다. 텍스트를 보내려면 여기에 붙여넣으세요.';
 
   @override
   String get mSentRecords => '보낸 항목';
@@ -2398,7 +2395,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      '현재 PasteFerry는 로컬 네트워크에서만 동기화합니다. 컴퓨터와 같은 Wi‑Fi에 연결하세요.';
+      '같은 로컬 네트워크에 연결하거나 서비스 탭에서 스위치를 켜 다른 네트워크의 기기에 연결하세요.';
 
   @override
   String mStartFailed(String detail) {
@@ -2407,7 +2404,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      '컴퓨터에서 PasteFerry → 기기 → 기기 추가를 연 다음, 표시되는 코드를 여기에 입력하세요. 같은 Wi‑Fi에 있다면 양쪽에서 ‘주변 기기 검색’을 열어도 됩니다.';
+      '다른 기기에서 기기 → 기기 추가를 열고 코드를 여기에 입력하세요. 서로 다른 네트워크에 있다면 먼저 두 기기에서 서비스를 켜세요.';
+
+  @override
+  String get mKeepHistoryForever => '기록을 자동 삭제하지 않기';
+
+  @override
+  String get mKeepHistoryForeverDesc => '이 기기의 복사 기록과 다운로드한 콘텐츠를 보관합니다.';
 
   @override
   String get mSectionSync => '동기화';
@@ -2417,7 +2420,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      '컴퓨터에서 복사한 텍스트가 바로 이 휴대폰의 클립보드에 들어갑니다. 이미지와 파일은 복사를 탭할 때까지 기다립니다.';
+      '다른 기기에서 받은 텍스트를 이 휴대폰의 클립보드에 복사합니다. 이미지와 파일은 복사를 누르세요.';
 
   @override
   String get mKeepAlive => '백그라운드에서 연결 유지';

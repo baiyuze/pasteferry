@@ -82,7 +82,7 @@ flowchart LR
 - **Fingerprints checked at pairing.** Both screens show the same two lines, and every later message is signed, so the server can't impersonate your device.
 - **Tested in a lab on every commit.** The [NAT traversal lab](tools/natlab) uses Linux network namespaces and iptables to model home routers, multi-uplink networks, port-randomizing NATs and more — 21 scenarios run against PasteFerry's real connection code. Port prediction is tested on pion's virtual network: a sequential symmetric NAT connects directly with it and fails without it.
 
-Direct connections across networks are between the Mac, Windows and Linux apps. The Android app and the phone web page work on the local network for now.
+Cross-network direct connections work between the Mac, Windows, Linux and Android apps. On Android, turn on **Use Service** in the **Service** tab and turn on **Service** on the other device. The phone web page runs on the local network.
 
 Details: [how it works](https://pasteferry.cc/en/how/), and the design notes (Chinese) on [NAT traversal](design/nat-traversal.md) (multi-uplink networks, port prediction, IPv6) and [local network mode](design/lan-mode.md).
 
@@ -98,7 +98,7 @@ Details: [how it works](https://pasteferry.cc/en/how/), and the design notes (Ch
 
 - Open **Send Files** and your paired computers appear on a radar. Drop files or whole folders onto one and they go straight to it.
 - **Any size.** Progress, speed and time left are shown; if the connection drops, the transfer resumes where it stopped, and every file is checked with SHA-256.
-- Received files go to Downloads (changeable) and stay out of your clipboard history. Desktop apps need 2.5 or later; Android needs 2.8 or later. Android works on the local network.
+- Received files go to Downloads (changeable) and stay out of your clipboard history. Desktop apps need 2.5 or later; Android needs 2.8 or later. For cross-network transfers, Android needs 2.15.0 or later with Service enabled on both devices.
 
 ### Send to contacts (new in 2.6)
 
@@ -113,7 +113,7 @@ System menus use the system language; confirmation screens use the app language.
 
 Select files, choose **PasteFerry**, review the batch and pick one paired receiving device. Sharing uses Send Files and does not add the files to clipboard sync.
 
-- **Android 9+**: choose PasteFerry in the system share sheet. Files, photos and videos are supported; text and links are not included yet. Transfers use the local network.
+- **Android 9+**: choose PasteFerry in the system share sheet. Files, photos and videos are supported; text and links are not included yet.
 - **Mac**: in Finder, right-click the files and choose **Services → Send with PasteFerry**. Enable the service in the system’s Services settings if hidden.
 - **Windows**: use **Send with PasteFerry** in the classic right-click menu. On Windows 11, open **Show more options** first. The installer has an optional menu task; portable builds do not register it automatically.
 - **Linux**: open **Settings → Send Files → Install menus** for Nautilus Scripts and Dolphin. The tarball’s `install.sh` also installs these entries; use **Remove menus** before uninstalling a manually installed entry.
@@ -164,7 +164,7 @@ New here? The **[quick start](https://pasteferry.cc/en/start/)** walks through i
 
 - **Mac** (macOS 13+): [Apple silicon](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-mac-apple-silicon.dmg) or [Intel](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-mac-intel.dmg); a [universal](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry.dmg) build runs on both.
 - **Windows** 10/11: [installer](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-Setup.exe) or [portable zip](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-windows-x64.zip).
-- **Android** 9 or later, arm64: **[APK](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-android-arm64.apk)** (beta; Android asks before installing it). Turn on **Devices → Phone web transfer** on the computer, then scan the code with your phone, or install the APK and pair it like another computer.
+- **Android** 9 or later, arm64: **[APK](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-android-arm64.apk)** (Android asks before installing it). Install on each Android device and pair in **Devices → Add device**. For different networks, turn on **Service** on both devices first.
 - **Any phone or tablet, nothing to install**: turn on **Devices → Phone web transfer** on the computer and scan the code shown there. The page in the phone's browser lists the records from the computer, copies a text to the phone, and sends text, photos and files back. It works on the same local network and the contents are encrypted.
 - **iPhone and iPad**: there is no app yet, because distributing one needs an Apple developer certificate. Use the web page above instead; it does the same things in Safari.
 - **Linux** (X11, or Wayland with XWayland): `.deb` for Ubuntu and Debian ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.deb), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.deb)), or `tar.gz` for other distributions ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.tar.gz), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.tar.gz)) — extract it and run `./PasteFerry/install.sh` to add it to the app menu.
@@ -190,7 +190,7 @@ Self-hosting takes one install command; see the [server deployment guide](server
 | **Windows app** | Windows 10 and 11, x64 |
 | **Linux app** | x64 or ARM64; an X11 desktop, or Wayland with XWayland (GNOME and KDE have it by default); GTK 3 |
 | **Server** | Optional: Linux (x86_64, ARM64; systemd or Docker), macOS, or Windows 10/11 x64 |
-| **Android app** | 9 or later, arm64; beta, so Android asks before installing it |
+| **Android app** | 9 or later, arm64; Android asks before installing it |
 | **Phone web page** | Any phone or tablet on the same network; nothing to install |
 | **iPhone / iPad** | No app: distributing one needs an Apple developer certificate, and iOS doesn't let apps watch the clipboard in the background. Use the web page instead |
 

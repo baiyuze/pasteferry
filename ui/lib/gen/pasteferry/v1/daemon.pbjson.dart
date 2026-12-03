@@ -1401,6 +1401,18 @@ const Config$json = {
     },
     {'1': 'theme_scanlines', '3': 37, '4': 1, '5': 8, '10': 'themeScanlines'},
     {'1': 'ui_scale_percent', '3': 38, '4': 1, '5': 5, '10': 'uiScalePercent'},
+    {
+      '1': 'keep_history_forever',
+      '3': 39,
+      '4': 1,
+      '5': 8,
+      '9': 0,
+      '10': 'keepHistoryForever',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_keep_history_forever'},
   ],
 };
 
@@ -1435,7 +1447,9 @@ final $typed_data.Uint8List configDescriptor = $convert.base64Decode(
     'ZXISLgoTc2VudF9yZXRlbnRpb25fZGF5cxgiIAEoBVIRc2VudFJldGVudGlvbkRheXMSGQoIdG'
     'hlbWVfaWQYIyABKAlSB3RoZW1lSWQSNwoKdGhlbWVfbW9kZRgkIAEoDjIYLnBhc3RlZmVycnku'
     'djEuVGhlbWVNb2RlUgl0aGVtZU1vZGUSJwoPdGhlbWVfc2NhbmxpbmVzGCUgASgIUg50aGVtZV'
-    'NjYW5saW5lcxIoChB1aV9zY2FsZV9wZXJjZW50GCYgASgFUg51aVNjYWxlUGVyY2VudA==');
+    'NjYW5saW5lcxIoChB1aV9zY2FsZV9wZXJjZW50GCYgASgFUg51aVNjYWxlUGVyY2VudBI1ChRr'
+    'ZWVwX2hpc3RvcnlfZm9yZXZlchgnIAEoCEgAUhJrZWVwSGlzdG9yeUZvcmV2ZXKIAQFCFwoVX2'
+    'tlZXBfaGlzdG9yeV9mb3JldmVy');
 
 @$core.Deprecated('Use officialUsageDescriptor instead')
 const OfficialUsage$json = {

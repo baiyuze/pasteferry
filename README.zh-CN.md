@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>跨网直连，复制即达。</strong><br>
-  局域网、跨网络均 P2P 直连，内容不经云端。端到端加密，打洞失败才走加密中转。剪贴板同步、复制历史与隔空传送，Mac、Windows、Linux 互通，无需同一账号；安卓和手机网页在局域网内互传照片和文件。
+  局域网、跨网络均 P2P 直连，内容不经云端。端到端加密，打洞失败才走加密中转。剪贴板同步、复制历史与隔空传送，Mac、Windows、Linux 互通，无需同一账号；安卓也可跨网连接，手机网页可在局域网内收发照片和文件。
 </p>
 
 <p align="center">
@@ -79,7 +79,7 @@ flowchart LR
 - **配对时核对安全指纹**：两块屏幕显示同样的两行指纹，之后的每条消息都带签名，服务器无法冒充你的设备。
 - **每次提交都在实验室里验证**：[NAT 打洞实验室](tools/natlab) 用 Linux 网络命名空间和 iptables 模拟家用路由器、多出口网络、端口随机分配的 NAT 等 21 种场景，用隔空贴真实的连接代码各跑一遍。端口预测另在 pion 的虚拟网络上测试：按顺序分配端口的对称型 NAT 有预测能直连，没有就打不通。
 
-跨网络直连目前是 Mac、Windows、Linux 电脑之间；安卓 App 和手机网页暂时在同一网络里用。
+Mac、Windows、Linux 和安卓 App 可跨网络直连。安卓在底部「服务」页开启「使用服务」，另一台设备也开启「服务」。手机网页在局域网内使用。
 
 细节见[工作原理](https://pasteferry.cc/how/)与技术方案：[NAT 打洞](design/nat-traversal.md)（多出口网络、端口预测、IPv6）、[局域网直连](design/lan-mode.md)。
 
@@ -95,7 +95,7 @@ flowchart LR
 
 - 打开「隔空传送」，配对过的电脑都在雷达上。把文件或整个文件夹拖到其中一台，就直接发过去。
 - **不限大小**：能看到进度、速度和剩余时间；断了会从断点接着传，每个文件用 SHA-256 校验。
-- 收到的文件默认存到「下载」（可以改），不进复制记录。电脑版要 2.5 或更新的版本，安卓要 2.8 或更新；安卓只在同一网络里传。
+- 收到的文件默认存到「下载」（可以改），不进复制记录。电脑版要 2.5 或更新的版本，安卓要 2.8 或更新。安卓跨网传输需要 2.15.0 或更新，两边都要开启「服务」。
 
 ### 给好友发文件（2.6 新增）
 
@@ -110,7 +110,7 @@ flowchart LR
 
 选中文件，从系统入口选择隔空贴，核对文件并选择一台已配对的接收设备，确认后发送。走隔空传送，不加入剪贴板同步。
 
-- **安卓 9 及以上**：在系统分享面板中选择隔空贴，支持文件、图片和视频，暂不含纯文字与链接；仍限局域网传输。
+- **安卓 9 及以上**：在系统分享面板中选择隔空贴，支持文件、图片和视频，暂不含纯文字与链接。
 - **Mac**：Finder 中右键文件，选择「服务 → 通过隔空贴发送」。看不到时可在系统的服务设置中启用。
 - **Windows**：使用经典右键菜单里的发送入口；Windows 11 先点「显示更多选项」。安装程序提供可选菜单项，便携版默认不注册。
 - **Linux**：在「设置 → 隔空传送 → 安装菜单」添加 Nautilus「脚本」和 Dolphin 入口；tar 包的 `install.sh` 也会安装。手动卸载应用前，可先在设置中移除菜单。
@@ -161,7 +161,7 @@ flowchart LR
 
 - **Mac**（macOS 13 以上）：[Apple 芯片版](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-mac-apple-silicon.dmg)或 [Intel 版](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-mac-intel.dmg)；也有两种芯片都能用的[通用版](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry.dmg)。
 - **Windows** 10/11：[安装程序](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-Setup.exe)或[便携版](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-windows-x64.zip)。
-- **安卓** 9 及以上，arm64：**[APK](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-android-arm64.apk)**（测试版，安装时安卓会先询问）。可以在电脑上打开 **设备 → 手机网页传输** 用手机扫码，也可以装上 APK，像另一台电脑一样配对。
+- **安卓** 9 及以上，arm64：**[APK](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-android-arm64.apk)**（安装时安卓会先询问）。装好后打开 **设备 → 添加设备** 配对。两台设备处在不同网络时，先在两边开启「服务」。
 - **任何手机、平板，不用装 App**：在电脑上打开 **设备 → 手机网页传输**，用手机扫屏幕上的码。手机浏览器里的网页能看到电脑上的复制记录，把文字复制到手机，也能把文字、照片和文件发回电脑。需要在同一网络里，内容加密传输。
 - **iPhone 与 iPad**：还没有 App，因为分发需要 Apple 开发者证书。请用上面的网页，在 Safari 里功能一样。
 - **Linux**（X11，或带 XWayland 的 Wayland 桌面）：Ubuntu、Debian 用 `.deb`（[x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.deb)、[ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.deb)），其他发行版用 `tar.gz`（[x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.tar.gz)、[ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.tar.gz)），解压后运行 `./PasteFerry/install.sh` 加进应用菜单。
@@ -187,7 +187,7 @@ Mac 版还没有经过 Apple 公证，Windows 版还没有代码签名：Mac 上
 | **Windows 客户端** | Windows 10 与 11，x64 |
 | **Linux 客户端** | x64 或 ARM64；X11 桌面，或带 XWayland 的 Wayland 桌面（GNOME、KDE 默认都带）；GTK 3 |
 | **服务器** | 可选：Linux（x86_64、ARM64；systemd 或 Docker）、macOS，或 Windows 10/11 x64 |
-| **安卓 App** | 9 及以上，arm64；测试版，安装时安卓会先询问 |
+| **安卓 App** | 9 及以上，arm64；安装时安卓会先询问 |
 | **手机网页** | 同一网络里的任何手机或平板，不用安装 |
 | **iPhone / iPad** | 没有 App：分发需要 Apple 开发者证书，iOS 也不允许 App 在后台监听剪贴板。请改用手机网页 |
 

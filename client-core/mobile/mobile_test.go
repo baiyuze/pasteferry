@@ -3,7 +3,11 @@ package mobile
 import (
 	"context"
 	"fmt"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"runtime"
+	"strings"
 	gosync "sync"
 	"testing"
 	"time"
@@ -15,6 +19,7 @@ import (
 	"github.com/baiyuze/pasteferry/client-core/internal/config"
 	"github.com/baiyuze/pasteferry/client-core/internal/rpc"
 	pb "github.com/baiyuze/pasteferry/proto/gen/pasteferry/v1"
+	"github.com/baiyuze/pasteferry/server/signal"
 )
 
 type fakeHost struct {
@@ -74,7 +79,20 @@ func TestStartServesGRPCAndStopsCleanly(t *testing.T) {
 		t.Fatal(err)
 	}
 	if cfg.GetServiceMode() != pb.ServiceMode_SERVICE_MODE_LAN {
-		t.Errorf("服务模式 = %q，一期应只走局域网", cfg.GetServiceMode())
+		t.Errorf("服务模式 = %q，默认应只走局域网", cfg.GetServiceMode())
+	}
+	if cfg.GetKeepHistoryForever() {
+		t.Fatal("默认仍应按保留期清理")
+	}
+	keep := true
+	cfg.KeepHistoryForever = &keep
+	if updated, err := client.UpdateConfig(ctx, cfg); err != nil || !updated.GetKeepHistoryForever() {
+		t.Fatalf("设置永久保留：%v, %v", updated, err)
+	}
+	// 旧界面或只更新其他设置的客户端可以省略该字段。
+	cfg.KeepHistoryForever = nil
+	if updated, err := client.UpdateConfig(ctx, cfg); err != nil || !updated.GetKeepHistoryForever() {
+		t.Fatalf("省略字段应保留设置：%v, %v", updated, err)
 	}
 
 	rec, err := client.SubmitText(ctx, &pb.SubmitTextRequest{Text: "手机上输入的文字"})
@@ -117,6 +135,9 @@ func TestStartServesGRPCAndStopsCleanly(t *testing.T) {
 		t.Fatal(err)
 	}
 	client2, ctx2 := dial(t, dir)
+	if cfg, err := client2.GetConfig(ctx2, &pb.Empty{}); err != nil || !cfg.GetKeepHistoryForever() {
+		t.Fatalf("重启后应保留永久保留设置：%v, %v", cfg, err)
+	}
 	hist, err = client2.ListHistory(ctx2, &pb.ListHistoryRequest{Limit: 10})
 	if err != nil || len(hist.GetRecords()) != 1 {
 		t.Fatalf("重启后的复制记录 = %v, %v", hist.GetRecords(), err)
@@ -131,5 +152,167 @@ func TestStartServesGRPCAndStopsCleanly(t *testing.T) {
 	if n := runtime.NumGoroutine(); n > before+8 {
 		buf := make([]byte, 1<<16)
 		t.Errorf("停止后还剩 %d 个 goroutine（启动前 %d）\n%s", n, before, buf[:runtime.Stack(buf, true)])
+	}
+}
+
+func TestServicePairingAndDirectTransfer(t *testing.T) {
+	// 没有局域网发现和 TURN，配对经服务器，内容只能经直连送达。
+	server := httptest.NewServer(signal.NewServer(signal.Options{}))
+	t.Cleanup(server.Close)
+	url := "ws" + strings.TrimPrefix(server.URL, "http") + "/signal"
+	newPhone := func(name string, serviceEnabled bool) (string, pb.DaemonServiceClient, context.Context) {
+		t.Helper()
+		dir := t.TempDir()
+		paths := config.PathsUnder(dir)
+		if err := paths.EnsureDirs(); err != nil {
+			t.Fatal(err)
+		}
+		cfg := config.Default()
+		cfg.LANDisabled = true
+		cfg.OnlyOwnSTUN = true
+		if serviceEnabled {
+			cfg.ServiceMode = "custom"
+			cfg.CustomSignalingURL = url
+		}
+		if err := config.Save(paths, cfg); err != nil {
+			t.Fatal(err)
+		}
+		phone, err := start(dir, name, "test", &fakeHost{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(phone.stop)
+		client, ctx := dial(t, dir)
+		ctx, cancel := context.WithTimeout(ctx, time.Minute)
+		t.Cleanup(cancel)
+		return dir, client, ctx
+	}
+	setMode := func(client pb.DaemonServiceClient, ctx context.Context, mode pb.ServiceMode) {
+		t.Helper()
+		cfg, err := client.GetConfig(ctx, &pb.Empty{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		cfg.ServiceMode = mode
+		cfg.CustomSignalingUrl = url
+		if _, err := client.UpdateConfig(ctx, cfg); err != nil {
+			t.Fatal(err)
+		}
+	}
+	aDir, a, aCtx := newPhone("Phone A", false)
+	_, b, bCtx := newPhone("Phone B", true)
+	setMode(a, aCtx, pb.ServiceMode_SERVICE_MODE_CUSTOM)
+	connectedToService := func(client pb.DaemonServiceClient, ctx context.Context) bool {
+		s, err := client.GetStatus(ctx, &pb.Empty{})
+		return err == nil && s.GetSignalingConnected() && !s.GetLanEnabled()
+	}
+	waitForMobile(t, "两台设备的信令已连接", func() bool {
+		return connectedToService(a, aCtx) && connectedToService(b, bCtx)
+	})
+	cfg, err := config.Load(config.PathsUnder(aDir))
+	if err != nil || cfg.EffectiveSignalingURL() != url {
+		t.Fatalf("服务设置未保存: addr=%q err=%v", cfg.EffectiveSignalingURL(), err)
+	}
+
+	events, err := a.Subscribe(aCtx, &pb.SubscribeRequest{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := events.Recv(); err != nil { // 首条状态保证订阅已经就绪
+		t.Fatal(err)
+	}
+	code, err := a.CreatePairingCode(aCtx, &pb.Empty{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	paired, err := b.RedeemPairingCode(bCtx, &pb.RedeemPairingCodeRequest{Code: code.GetCode()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for {
+		event, err := events.Recv()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if session := event.GetDeviceChanged().GetPairingSession(); session != "" {
+			if _, err := a.ConfirmPairing(aCtx, &pb.ConfirmPairingRequest{PairingSession: session, Accept: true}); err != nil {
+				t.Fatal(err)
+			}
+			break
+		}
+	}
+	if _, err := b.ConfirmPairing(bCtx, &pb.ConfirmPairingRequest{PairingSession: paired.GetPairingSession(), Accept: true}); err != nil {
+		t.Fatal(err)
+	}
+	direct := func(client pb.DaemonServiceClient, ctx context.Context) *pb.Device {
+		devices, err := client.ListDevices(ctx, &pb.Empty{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, d := range devices.GetPeers() {
+			if d.GetConnection() == pb.ConnectionKind_CONNECTION_KIND_DIRECT && !d.GetLanReachable() && d.GetReceivesFiles() {
+				return d
+			}
+		}
+		return nil
+	}
+	var receiver *pb.Device
+	waitForMobile(t, "双方建立直连并已交换收发文件能力", func() bool {
+		receiver = direct(a, aCtx)
+		return receiver != nil && direct(b, bCtx) != nil
+	})
+
+	const message = "Phone B to Phone A"
+	if _, err := b.SubmitText(bCtx, &pb.SubmitTextRequest{Text: message}); err != nil {
+		t.Fatal(err)
+	}
+	waitForMobile(t, "A 收到 B 的文字", func() bool {
+		history, err := a.ListHistory(aCtx, &pb.ListHistoryRequest{Limit: 1})
+		return err == nil && len(history.GetRecords()) == 1 && history.GetRecords()[0].GetTextPreview() == message
+	})
+
+	path := filepath.Join(t.TempDir(), "from-a.txt")
+	const contents = "Phone A to Phone B"
+	if err := os.WriteFile(path, []byte(contents), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.SendFiles(aCtx, &pb.SendFilesRequest{DeviceId: receiver.GetId(), Paths: []string{path}}); err != nil {
+		t.Fatal(err)
+	}
+	waitForMobile(t, "B 收到 A 的文件", func() bool {
+		list, err := b.ListTransfers(bCtx, &pb.ListTransfersRequest{Limit: 1})
+		if err != nil || len(list.GetTransfers()) == 0 || list.GetTransfers()[0].GetStatus() != "done" {
+			return false
+		}
+		received := list.GetTransfers()[0]
+		if received.GetRelayed() || len(received.GetPaths()) != 1 {
+			t.Fatalf("文件没有直接送达: %v", received)
+		}
+		got, err := os.ReadFile(received.GetPaths()[0])
+		if err != nil || string(got) != contents {
+			t.Fatalf("收到的文件内容不一致: %q, %v", got, err)
+		}
+		return true
+	})
+
+	setMode(a, aCtx, pb.ServiceMode_SERVICE_MODE_LAN)
+	waitForMobile(t, "关闭服务后断开信令和直连", func() bool {
+		s, err := a.GetStatus(aCtx, &pb.Empty{})
+		return err == nil && !s.GetServerConfigured() && !s.GetSignalingConnected() && direct(a, aCtx) == nil
+	})
+	setMode(a, aCtx, pb.ServiceMode_SERVICE_MODE_CUSTOM)
+	waitForMobile(t, "再次开启后自动恢复已配对的直连", func() bool {
+		return direct(a, aCtx) != nil && direct(b, bCtx) != nil
+	})
+}
+
+func waitForMobile(t *testing.T, what string, check func() bool) {
+	t.Helper()
+	deadline := time.Now().Add(15 * time.Second)
+	for !check() {
+		if time.Now().After(deadline) {
+			t.Fatalf("等不到：%s", what)
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 }

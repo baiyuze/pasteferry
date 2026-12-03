@@ -82,7 +82,7 @@ flowchart LR
 - **Eşleştirmede parmak izi doğrulaması.** Her iki ekran da aynı iki satırı gösterir ve sonraki her ileti imzalanır; böylece sunucu cihazınızı taklit edemez.
 - **Her commit'te laboratuvarda test edilir.** [NAT traversal lab](tools/natlab), ev yönlendiricilerini, çoklu çıkış hatlı ağları, port rastgeleleştiren NAT'ları ve daha fazlasını modellemek için Linux ağ ad alanlarını ve iptables'ı kullanır — PasteFerry'nin gerçek bağlantı koduna karşı 21 senaryo çalıştırılır. Port tahmini pion'un sanal ağında test edilir: sıralı simetrik bir NAT onunla doğrudan bağlanır, onsuz başarısız olur.
 
-Ağlar arasında doğrudan bağlantılar Mac, Windows ve Linux uygulamaları arasındadır. Android uygulaması ve telefon web sayfası şimdilik yerel ağda çalışır.
+Mac, Windows, Linux ve Android uygulamaları farklı ağlarda doğrudan bağlanabilir. Android’de Hizmet sekmesinden açın ve diğer cihazda da Hizmet’i etkinleştirin. Telefon web sayfası yerel ağda çalışır.
 
 Ayrıntılar: [nasıl çalışır](https://pasteferry.cc/en/how/) ve [NAT geçişi](design/nat-traversal.md) (çoklu çıkış hatlı ağlar, port tahmini, IPv6) ile [yerel ağ modu](design/lan-mode.md) hakkındaki tasarım notları (Çince).
 
@@ -98,7 +98,7 @@ Ayrıntılar: [nasıl çalışır](https://pasteferry.cc/en/how/) ve [NAT geçi�
 
 - **Send Files** (Dosya Gönder) ekranını açın; eşleştirilmiş bilgisayarlarınız bir radarda görünür. Dosyaları veya tüm klasörleri birinin üzerine bırakın, doğrudan oraya giderler.
 - **Her boyutta.** İlerleme, hız ve kalan süre gösterilir; bağlantı koparsa aktarım kaldığı yerden devam eder ve her dosya SHA-256 ile doğrulanır.
-- Alınan dosyalar İndirilenler'e gider (değiştirilebilir) ve pano geçmişinizden ayrı tutulur. Masaüstü uygulamaları 2.5 veya üzeri, Android ise 2.8 veya üzeri sürüm gerektirir. Android yerel ağda çalışır.
+- Alınan dosyalar İndirilenler'e gider (değiştirilebilir) ve pano geçmişinizden ayrı tutulur. Masaüstü uygulamaları 2.5 veya üzeri, Android ise 2.8 veya üzeri sürüm gerektirir. Farklı ağlar için Android 2.15.0 veya üzeri gerekir ve iki cihazda da Hizmet açılmalıdır.
 
 ### Kişilere gönder (2.6 ile yeni)
 
@@ -113,7 +113,7 @@ Sistem menüleri sistem dilini, onay ekranları ise uygulama dilini kullanır. 1
 
 Dosyaları seçin, **PasteFerry**'yi seçin, grubu gözden geçirin ve eşleştirilmiş bir alıcı cihaz seçin. Paylaşım, Dosya Gönder özelliğini kullanır ve dosyaları pano eşitlemesine eklemez.
 
-- **Android 9+**: sistem paylaşım sayfasında PasteFerry'yi seçin. Dosyalar, fotoğraflar ve videolar desteklenir; metin ve bağlantılar henüz dahil değildir. Aktarımlar yerel ağı kullanır.
+- **Android 9+**: sistem paylaşım sayfasında PasteFerry'yi seçin. Dosyalar, fotoğraflar ve videolar desteklenir; metin ve bağlantılar henüz dahil değildir.
 - **Mac**: Finder'da dosyalara sağ tıklayın ve **Services → Send with PasteFerry** seçeneğini seçin. Gizliyse sistemin Servisler ayarlarından etkinleştirin.
 - **Windows**: klasik sağ tık menüsünde **Send with PasteFerry** kullanın. Windows 11'de önce **Daha fazla seçenek göster**'i açın. Yükleyicide isteğe bağlı bir menü görevi vardır; taşınabilir derlemeler bunu otomatik olarak kaydetmez.
 - **Linux**: Nautilus Scripts ve Dolphin için **Settings → Send Files → Install menus** yolunu açın. Tarball içindeki `install.sh` betiği de bu girdileri kurar; elle kurulmuş bir girdiyi kaldırmadan önce **Remove menus** kullanın.
@@ -164,7 +164,7 @@ Yeni misiniz? **[Hızlı başlangıç](https://pasteferry.cc/en/start/)** ekran 
 
 - **Mac** (macOS 13+): [Apple silicon](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-mac-apple-silicon.dmg) veya [Intel](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-mac-intel.dmg); [evrensel](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry.dmg) derleme her ikisinde de çalışır.
 - **Windows** 10/11: [yükleyici](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-Setup.exe) veya [taşınabilir zip](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-windows-x64.zip).
-- **Android** 9 veya üzeri, arm64: **[APK](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-android-arm64.apk)** (beta; Android kurmadan önce sorar). Bilgisayarda **Devices → Phone web transfer** seçeneğini açın, ardından telefonunuzla kodu tarayın veya APK'yı kurup başka bir bilgisayar gibi eşleştirin.
+- **Android** 9 veya üzeri, arm64: **[APK](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-android-arm64.apk)** (Android kurmadan önce sorar). APK’yı yükleyin ve Cihazlar → Cihaz ekle üzerinden eşleştirin. Farklı ağlardaysanız önce iki cihazda da Hizmet’i açın.
 - **Kurulum gerektirmeyen herhangi bir telefon veya tablet**: bilgisayarda **Devices → Phone web transfer** seçeneğini açın ve orada gösterilen kodu tarayın. Telefonun tarayıcısındaki sayfa bilgisayardaki kayıtları listeler, bir metni telefona kopyalar ve metin, fotoğraf ve dosyaları geri gönderir. Aynı yerel ağda çalışır ve içerikler şifrelenir.
 - **iPhone ve iPad**: henüz bir uygulama yok çünkü dağıtmak için Apple geliştirici sertifikası gerekiyor. Bunun yerine yukarıdaki web sayfasını kullanın; Safari'de aynı işleri yapar.
 - **Linux** (X11 veya XWayland ile Wayland): Ubuntu ve Debian için `.deb` ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.deb), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.deb)) veya diğer dağıtımlar için `tar.gz` ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.tar.gz), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.tar.gz)) — çıkartın ve uygulama menüsüne eklemek için `./PasteFerry/install.sh` komutunu çalıştırın.
@@ -190,7 +190,7 @@ Kendi sunucunuzda barındırma tek bir kurulum komutu alır; bkz. [sunucu dağı
 | **Windows uygulaması** | Windows 10 ve 11, x64 |
 | **Linux uygulaması** | x64 veya ARM64; bir X11 masaüstü veya XWayland ile Wayland (GNOME ve KDE'de varsayılan olarak vardır); GTK 3 |
 | **Sunucu** | İsteğe bağlı: Linux (x86_64, ARM64; systemd veya Docker), macOS veya Windows 10/11 x64 |
-| **Android uygulaması** | 9 veya üzeri, arm64; beta, bu nedenle Android kurmadan önce sorar |
+| **Android uygulaması** | 9 veya üzeri, arm64; Android kurmadan önce sorar |
 | **Telefon web sayfası** | Aynı ağdaki herhangi bir telefon veya tablet; kurulum gerekmez |
 | **iPhone / iPad** | Uygulama yok: dağıtmak için Apple geliştirici sertifikası gerekir ve iOS uygulamaların arka planda panoyu izlemesine izin vermez. Bunun yerine web sayfasını kullanın |
 

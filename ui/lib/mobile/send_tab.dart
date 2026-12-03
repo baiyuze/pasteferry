@@ -9,6 +9,7 @@ import '../icons.dart';
 import '../main.dart' show AppScope;
 import '../theme.dart';
 import '../widgets/common.dart';
+import '../widgets/send_dialog.dart' show hasTransferConnection;
 import '../pixel_theme.dart';
 import 'record_actions.dart';
 import 'file_picker.dart';
@@ -119,7 +120,10 @@ class _SendTabState extends State<SendTab> with WidgetsBindingObserver {
     final state = AppScope.of(context);
     final l = context.l10n;
     final p = context.palette;
-    final online = state.peers.where((d) => d.online).map((d) => d.name).toList();
+    final online = state.peers
+        .where((d) => d.online && hasTransferConnection(d.connection))
+        .map((d) => d.name)
+        .toList();
     final canSend = online.isNotEmpty && _text.text.trim().isNotEmpty && !_sending;
 
     return SafeArea(

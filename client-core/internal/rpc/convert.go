@@ -3,6 +3,8 @@ package rpc
 import (
 	"time"
 
+	"google.golang.org/protobuf/proto"
+
 	"github.com/baiyuze/pasteferry/client-core/internal/clipboard"
 	"github.com/baiyuze/pasteferry/client-core/internal/config"
 	"github.com/baiyuze/pasteferry/client-core/internal/imagepreview"
@@ -69,6 +71,7 @@ func configToProto(c config.Config) *pb.Config {
 		AutoSyncThresholdBytes: c.AutoSyncThresholdBytes,
 		HistoryTtlSeconds:      int64(c.HistoryTTL.Std() / time.Second),
 		CacheTtlSeconds:        int64(c.CacheTTL.Std() / time.Second),
+		KeepHistoryForever:     proto.Bool(c.KeepHistoryForever),
 		SyncText:               c.SyncText,
 		SyncHtml:               c.SyncHTML,
 		SyncImage:              c.SyncImage,
@@ -153,6 +156,9 @@ func configFromProto(in *pb.Config, base config.Config) config.Config {
 	}
 	if in.GetCacheTtlSeconds() > 0 {
 		c.CacheTTL = config.Duration(time.Duration(in.GetCacheTtlSeconds()) * time.Second)
+	}
+	if in.KeepHistoryForever != nil {
+		c.KeepHistoryForever = in.GetKeepHistoryForever()
 	}
 	if in.GetDeviceName() != "" {
 		c.DeviceName = in.GetDeviceName()

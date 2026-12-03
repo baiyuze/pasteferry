@@ -728,15 +728,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get nearbyTitle => 'Yakındaki cihazlar';
 
   @override
-  String get nearbySearching => 'Yakındaki cihazlar aranıyor…';
-
-  @override
   String get nearbyHint =>
-      'Diğer bilgisayarda da Yakındakileri ara penceresini açın, burada görünür. Eşleştirmek için üzerine tıklayın.';
+      'Her iki cihazda «Yakındakileri ara» seçeneğini açın, eşleştirmek için diğer cihaza dokunun.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Bu pencere açıkken bu ağdaki cihazlar, $device için ayarlanan adı görebilir.';
+    return 'Arama sırasında $device adı bu ağda görünür.';
   }
 
   @override
@@ -2422,7 +2419,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Bilgisayarınıza gönderin';
+  String get mSendTitle => 'Cihazlarınıza gönderin';
 
   @override
   String get mSendHint => 'Metin yazın veya yapıştırın';
@@ -2443,7 +2440,7 @@ class AppLocalizationsTr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n dosya bilgisayarınıza gönderildi',
+      other: '$n dosya gönderildi',
     );
     return '$_temp0';
   }
@@ -2460,17 +2457,17 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'Yakında çevrimiçi cihaz yok';
+  String get mNoOnlineDevices => 'Bağlı cihaz yok';
 
   @override
-  String get mNoPairedDevices => 'Önce bir bilgisayarla eşleştirin';
+  String get mNoPairedDevices => 'Önce bir cihaz eşleştirin';
 
   @override
   String get mSent => 'Gönderildi';
 
   @override
   String get mSendFootnote =>
-      'Metin ve dosyalar bilgisayardaki geçmişe eklenir ve bilgisayarın ayarına göre panosuna kopyalanır. Telefonda kopyaladıklarınız kendiliğinden gönderilmez.';
+      'Metin ve dosyalar alıcı cihazların geçmişinde görünür ve ayarlarına göre panoya kopyalanabilir. Göndermek için metni buraya yapıştırın.';
 
   @override
   String get mSentRecords => 'Gönderilenler';
@@ -2557,7 +2554,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'PasteFerry şimdilik yalnızca yerel ağda eşzamanlar. Bilgisayarınızla aynı Wi-Fi ağına katılın.';
+      'Aynı yerel ağa bağlanın veya farklı ağlar üzerinden bağlanmak için Hizmet sekmesinden açın.';
 
   @override
   String mStartFailed(String detail) {
@@ -2566,7 +2563,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'Bilgisayarınızda PasteFerry → Cihazlar → Cihaz ekle\'yi açın, ardından gösterilen kodu buraya girin. Aynı Wi-Fi ağındaysanız her ikisinde de “Yakındakileri ara” penceresini açabilirsiniz.';
+      'Diğer cihazda Cihazlar → Cihaz ekle’yi açıp kodu buraya girin. Farklı ağlardaysanız önce her iki cihazda da Hizmet’i açın.';
+
+  @override
+  String get mKeepHistoryForever => 'Geçmişi otomatik temizleme';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Kopyalama geçmişini ve indirilen içeriği bu cihazda sakla.';
 
   @override
   String get mSectionSync => 'Eşzamanlama';
@@ -2576,7 +2580,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Bilgisayarınızda kopyalanan metin doğrudan bu telefonun panosuna gider. Görseller ve dosyalar, Kopyala\'ya dokunana kadar bekler.';
+      'Diğer cihazlardan gelen metin bu telefonun panosuna kopyalanır. Resim ve dosyalar için Kopyala’ya dokunun.';
 
   @override
   String get mKeepAlive => 'Arka planda bağlı kal';

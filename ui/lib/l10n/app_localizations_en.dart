@@ -739,15 +739,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nearbyTitle => 'Nearby devices';
 
   @override
-  String get nearbySearching => 'Looking for nearby devices…';
-
-  @override
   String get nearbyHint =>
-      'Open Search nearby on the other computer too, and it shows up here. Click it to pair.';
+      'Open Search nearby on both devices, then tap the other device to pair.';
 
   @override
   String nearbyVisible(String device) {
-    return 'While this window is open, devices on this network can see the name of $device.';
+    return '$device’s name is visible on this network while searching.';
   }
 
   @override
@@ -2430,7 +2427,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Send to your computer';
+  String get mSendTitle => 'Send to your devices';
 
   @override
   String get mSendHint => 'Type or paste text';
@@ -2451,8 +2448,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n files sent to your computer',
-      one: '1 file sent to your computer',
+      other: '$n files sent to your devices',
+      one: '1 file sent to your devices',
     );
     return '$_temp0';
   }
@@ -2469,17 +2466,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'No devices online nearby';
+  String get mNoOnlineDevices => 'No devices connected';
 
   @override
-  String get mNoPairedDevices => 'Pair with a computer first';
+  String get mNoPairedDevices => 'Pair a device first';
 
   @override
   String get mSent => 'Sent';
 
   @override
   String get mSendFootnote =>
-      'Text and files go into the records on the computer and, by its setting, into its clipboard. What you copy on the phone is not sent by itself.';
+      'Text and files appear in the receiving devices’ history and may be copied to their clipboards depending on their settings. Paste text here to send it.';
 
   @override
   String get mSentRecords => 'Sent';
@@ -2565,7 +2562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'For now PasteFerry syncs only on the local network. Join the same Wi-Fi as your computer.';
+      'Connect to the same local network or turn on Service on the Service tab to connect across networks.';
 
   @override
   String mStartFailed(String detail) {
@@ -2574,7 +2571,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'On your computer, open PasteFerry → Devices → Add device, then enter the code it shows here. On the same Wi-Fi you can also open “Search nearby” on both.';
+      'Open Devices → Add device on the other device and enter its pairing code here. For different networks, turn on Service on both devices first.';
+
+  @override
+  String get mKeepHistoryForever => 'Never clean up history';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Keep copy history and downloaded content on this device.';
 
   @override
   String get mSectionSync => 'Sync';
@@ -2584,7 +2588,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Text copied on your computer goes straight onto this phone’s clipboard. Images and files wait until you tap Copy.';
+      'Text received from other devices goes straight onto this phone’s clipboard. For images and files, tap Copy.';
 
   @override
   String get mKeepAlive => 'Stay connected in the background';

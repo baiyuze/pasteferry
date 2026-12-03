@@ -20,7 +20,7 @@ import 'devices_tab.dart';
 import 'host.dart';
 import 'records_tab.dart';
 import 'send_tab.dart';
-import 'settings_tab.dart';
+import 'service_tab.dart';
 import 'transfers_tab.dart';
 import 'ui.dart';
 import '../pixel_art.dart';
@@ -129,9 +129,9 @@ class _MobileAppState extends State<MobileApp> with WidgetsBindingObserver {
                   child: ExternalShareHost(
                     shares: _shares,
                     state: _state,
-                    child: ThemedBackdrop(
-                      controller: _state.theme,
-                      window: 'mobile',
+                    child: BackdropScope(
+                      backdrop: null,
+                      scenery: spec.scenery,
                       child: child!,
                     ),
                   ),
@@ -309,7 +309,7 @@ ThemeData buildMobileTheme(
   );
 }
 
-enum MobileTab { records, send, transfers, devices, settings }
+enum MobileTab { records, send, transfers, devices, service }
 
 class MobileShell extends StatefulWidget {
   const MobileShell({
@@ -392,7 +392,7 @@ class _MobileShellState extends State<MobileShell> {
           SendTab(onPair: () => select(MobileTab.devices)),
           TransfersTab(onPair: () => select(MobileTab.devices)),
           const DevicesTab(),
-          const SettingsTab(),
+          const ServiceTab(),
         ],
       );
     }
@@ -428,9 +428,9 @@ class _MobileShellState extends State<MobileShell> {
               l.navDevices,
             ),
             (
-              FluentIcons.settings_24_regular,
-              FluentIcons.settings_24_filled,
-              l.navSettings,
+              FluentIcons.cloud_24_regular,
+              FluentIcons.cloud_24_filled,
+              l.officialService,
             ),
           ],
         ),

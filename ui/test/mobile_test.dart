@@ -8,6 +8,8 @@ import 'package:pasteferry_ui/gen/pasteferry/v1/daemon.pb.dart';
 import 'package:pasteferry_ui/mobile/mobile_app.dart';
 import 'package:pasteferry_ui/mobile/ui.dart';
 import 'package:pasteferry_ui/mobile/record_actions.dart';
+import 'package:pasteferry_ui/theme.dart';
+import 'package:pasteferry_ui/theme_controller.dart';
 import 'package:pasteferry_ui/widgets/common.dart';
 
 Int64 _ago(int seconds) => Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 - seconds);
@@ -16,7 +18,14 @@ Int64 _ago(int seconds) => Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000 -
 class _PhoneState extends AppState {
   final submitted = <String>[];
   final applied = <String>[];
+  final savedConfigs = <Config>[];
   Object? copyError;
+
+  @override
+  Future<void> updateConfig(Config next) async {
+    savedConfigs.add(next);
+    debugSeed(status: status!, config: next, self: self!, peers: peers);
+  }
 
   @override
   Future<ClipRecord> submitText(String text) async {
@@ -34,13 +43,18 @@ class _PhoneState extends AppState {
   Future<List<String>> localPaths(String clipId) async => ['/cache/photo.jpg'];
 }
 
-_PhoneState _demo({bool online = true, List<ClipRecord> records = const []}) {
+_PhoneState _demo({
+  bool online = true,
+  ConnectionKind connection = ConnectionKind.CONNECTION_KIND_DIRECT,
+  List<ClipRecord> records = const [],
+  OfficialUsage? usage,
+}) {
   final state = _PhoneState();
   state.debugSeed(
-    status: Status(version: '2.7.0'),
+    status: Status(version: '2.7.0', officialUsage: usage),
     config: Config(language: 'zh-Hans', deviceName: 'Pixel 8', autoApplyToClipboard: true),
     self: Device(id: 'self', name: 'Pixel 8', platform: 'android'),
-    peers: [Device(id: 'mac', name: 'MacBook', platform: 'darwin', online: online)],
+    peers: [Device(id: 'mac', name: 'MacBook', platform: 'darwin', online: online, connection: connection)],
     records: records,
   );
   return state;
@@ -166,10 +180,10 @@ void main() {
     });
   }
 
-  testWidgets('底部四个标签，默认是记录', (tester) async {
+  testWidgets('底部五个标签包含服务，默认是记录', (tester) async {
     await _pump(tester, _demo(records: [_text]));
     expect(find.byType(MobileTabBar), findsOneWidget);
-    for (final label in ['记录', '发送', '设备', '设置']) {
+    for (final label in ['记录', '发送', '隔空传送', '设备', '服务']) {
       expect(find.descendant(of: find.byType(MobileTabBar), matching: find.text(label)), findsOneWidget);
     }
     expect(find.text('会议改到下午三点'), findsOneWidget);
@@ -241,7 +255,115 @@ void main() {
     await tester.enterText(find.byType(TextField), '你好');
     await tester.pump();
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '发送')).onPressed, isNull);
-    expect(find.text('附近没有在线的设备'), findsWidgets);
+    expect(find.text('没有已连接的设备'), findsWidgets);
+  });
+
+  testWidgets('跨网设备上线后，建立连接前不能发送文字', (tester) async {
+    await _pump(tester, _demo(connection: ConnectionKind.CONNECTION_KIND_OFFLINE));
+    await tester.tap(find.descendant(of: find.byType(MobileTabBar), matching: find.text('发送')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '等直连后再发');
+    await tester.pump();
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, '发送')).onPressed, isNull);
+    expect(find.text('正在连接…'), findsOneWidget);
+  });
+
+  testWidgets('安卓服务有独立标签，确认后显示本机中转用量', (tester) async {
+    const channel = MethodChannel('pasteferry/host');
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, (call) async {
+      return call.method == 'onLan' ? false : null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(channel, null));
+    final state = _demo(usage: OfficialUsage(
+      available: true,
+      updatedAtUnix: _ago(1),
+      resetAtUnix: _ago(-3600),
+      limitBytes: Int64(100000000),
+      uploadBytes: Int64(1000000),
+      downloadBytes: Int64(2000000),
+      remainingBytes: Int64(97000000),
+    ));
+    await _pump(tester, state);
+    expect(find.text('没有连接 Wi-Fi'), findsOneWidget);
+
+    await tester.tap(find.descendant(of: find.byType(MobileTabBar), matching: find.text('服务')));
+    await tester.pumpAndSettle();
+    final service = find.ancestor(of: find.text('使用服务'), matching: find.byType(MobileTile));
+    final toggle = find.descendant(of: service, matching: find.byType(Switch));
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(find.text('启用服务？'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, '取消'));
+    await tester.pumpAndSettle();
+    expect(state.savedConfigs, isEmpty);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, '使用服务'));
+    await tester.pumpAndSettle();
+    expect(state.savedConfigs.single.serviceMode, ServiceMode.SERVICE_MODE_OFFICIAL);
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    expect(find.text('今日中转额度'), findsOneWidget);
+    expect(find.text('97.00 MB'), findsOneWidget);
+    expect(find.text('上传'), findsOneWidget);
+    expect(find.text('下载'), findsOneWidget);
+    await tester.tap(find.descendant(of: find.byType(MobileTabBar), matching: find.text('记录')));
+    await tester.pumpAndSettle();
+    expect(find.text('没有连接 Wi-Fi'), findsNothing);
+  });
+
+  testWidgets('右上角打开设置，复制记录开关可以来回切换', (tester) async {
+    final state = _demo();
+    await _pump(tester, state);
+    expect(find.descendant(of: find.byType(MobileTabBar), matching: find.text('设置')), findsNothing);
+    await tester.tap(find.byTooltip('设置'));
+    await tester.pumpAndSettle();
+    final row = find.ancestor(of: find.text('永不自动清理'), matching: find.byType(MobileTile));
+    final toggle = find.descendant(of: row, matching: find.byType(Switch));
+    expect(tester.widget<Switch>(toggle).value, isFalse);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<Switch>(toggle).value, isTrue);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(state.savedConfigs.map((config) => config.keepHistoryForever), [true, false]);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(MobileTabBar), findsOneWidget);
+  });
+
+  testWidgets('安卓主题长列表可滑到最末，外观没有背景图入口', (tester) async {
+    final state = _demo();
+    state.theme.debugSeed(themes: [
+      for (var i = 0; i < 25; i++)
+        ThemeChoice(
+          id: 'theme-$i',
+          names: {'zh-Hans': '测试主题 $i'},
+          builtin: false,
+          spec: AppThemeSpec.standard,
+        ),
+    ], id: 'theme-24');
+    await _pump(tester, state);
+    await tester.tap(find.byTooltip('设置'));
+    await tester.pumpAndSettle();
+    expect(find.text('背景图'), findsNothing);
+    await tester.ensureVisible(find.text('主题'));
+    await tester.tap(find.text('主题'));
+    await tester.pumpAndSettle();
+    final sheet = find.byType(BottomSheet);
+    final list = find.descendant(of: sheet, matching: find.byType(ListView));
+    final last = find.descendant(of: sheet, matching: find.text('测试主题 24'));
+    expect(last.hitTestable(), findsNothing);
+    for (var i = 0; i < 7 && last.hitTestable().evaluate().isEmpty; i++) {
+      await tester.drag(list, const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
+    expect(last.hitTestable(), findsOneWidget);
+    await tester.tap(last);
+    await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('设备页列出已配对的设备，有添加设备和搜索附近设备', (tester) async {

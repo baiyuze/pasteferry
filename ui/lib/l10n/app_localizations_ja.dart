@@ -643,14 +643,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get nearbyTitle => '近くのデバイス';
 
   @override
-  String get nearbySearching => '近くのデバイスを探しています…';
-
-  @override
-  String get nearbyHint => 'もう一台でも「近くを検索」を開くと、ここに表示されます。クリックしてペアリングします。';
+  String get nearbyHint => '両方の端末で「近くのデバイスを探す」を開き、相手をタップしてペアリングします。';
 
   @override
   String nearbyVisible(String device) {
-    return 'このウィンドウを開いている間は、同じネットワークのデバイスから$deviceの名前が見えます。';
+    return '検索中は同じネットワークで$deviceの名前が表示されます。';
   }
 
   @override
@@ -2257,7 +2254,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'パソコンへ送る';
+  String get mSendTitle => 'デバイスに送信';
 
   @override
   String get mSendHint => 'テキストを入力または貼り付け';
@@ -2275,7 +2272,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String mFilesSent(num n) {
-    return '$n 件のファイルをコンピュータに送りました';
+    return '$n 件のファイルをデバイスに送りました';
   }
 
   @override
@@ -2290,17 +2287,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => '近くにオンラインのデバイスがありません';
+  String get mNoOnlineDevices => '接続済みのデバイスがありません';
 
   @override
-  String get mNoPairedDevices => '先にパソコンとペアリングしてください';
+  String get mNoPairedDevices => '先にデバイスをペアリングしてください';
 
   @override
   String get mSent => '送信しました';
 
   @override
   String get mSendFootnote =>
-      'テキストとファイルはパソコンの履歴に入り、設定に従ってクリップボードにも入ります。スマホでコピーした内容は自動では送られません。';
+      'テキストとファイルは受信側の履歴に表示され、端末の設定に応じてクリップボードにコピーされます。この端末でコピーしたテキストは、ここに貼り付けて送信します。';
 
   @override
   String get mSentRecords => '送信履歴';
@@ -2384,7 +2381,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get mNotOnLanTitle => 'Wi-Fi に接続していません';
 
   @override
-  String get mNotOnLanBody => '現在はローカルネットワーク内でのみ同期します。パソコンと同じ Wi-Fi に接続してください。';
+  String get mNotOnLanBody => '同じローカルネットワークに接続するか、「サービス」タブでスイッチをオンにしてください。';
 
   @override
   String mStartFailed(String detail) {
@@ -2393,7 +2390,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'パソコンで PasteFerry の「デバイス → デバイスを追加」を開き、表示されたコードをここに入力します。同じ Wi-Fi なら、両方で「近くのデバイスを探す」を開いても構いません。';
+      '相手側の端末で「デバイス → デバイスを追加」を開き、表示されたコードを入力します。別のネットワークにいる場合は、先に両方で「サービス」を有効にしてください。';
+
+  @override
+  String get mKeepHistoryForever => '履歴を自動削除しない';
+
+  @override
+  String get mKeepHistoryForeverDesc => 'この端末のコピー履歴とダウンロードした内容を保持します。';
 
   @override
   String get mSectionSync => '同期';
@@ -2403,7 +2406,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'パソコンでコピーしたテキストをそのままスマホのクリップボードに入れます。画像とファイルは「コピー」をタップしたときだけです。';
+      '他のデバイスから受信したテキストを、この端末のクリップボードに自動でコピーします。画像やファイルは「コピー」をタップしてください。';
 
   @override
   String get mKeepAlive => 'バックグラウンドで接続を保つ';

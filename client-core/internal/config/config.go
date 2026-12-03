@@ -32,8 +32,9 @@ type Config struct {
 	// 等用户在 UI 里手动拉取。这是 M-1 否决纯懒模式后的折中点。
 	AutoSyncThresholdBytes int64 `json:"auto_sync_threshold_bytes"`
 
-	HistoryTTL Duration `json:"history_ttl"` // 历史记录元数据保留期
-	CacheTTL   Duration `json:"cache_ttl"`   // 已落盘内容的保留期
+	HistoryTTL         Duration `json:"history_ttl"` // 历史记录元数据保留期
+	CacheTTL           Duration `json:"cache_ttl"`   // 已落盘内容的保留期
+	KeepHistoryForever bool     `json:"keep_history_forever,omitempty"`
 
 	// Sync controls affect automatic clipboard sharing, not local history or Send Files.
 	RealtimeSyncDisabled bool     `json:"realtime_sync_disabled,omitempty"`

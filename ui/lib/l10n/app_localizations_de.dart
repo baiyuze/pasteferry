@@ -746,15 +746,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get nearbyTitle => 'Geräte in der Nähe';
 
   @override
-  String get nearbySearching => 'Suche nach Geräten in der Nähe…';
-
-  @override
   String get nearbyHint =>
-      'Öffnen Sie „In der Nähe suchen“ auch auf dem anderen Computer, dann erscheint er hier. Klicken Sie darauf, um zu koppeln.';
+      'Öffne „In der Nähe suchen“ auf beiden Geräten und tippe zum Koppeln auf das andere.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Solange dieses Fenster offen ist, sehen Geräte in diesem Netzwerk den Namen von $device.';
+    return 'Bei der Suche ist der Name von $device in diesem Netzwerk sichtbar.';
   }
 
   @override
@@ -2471,7 +2468,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'An Ihren Computer senden';
+  String get mSendTitle => 'An deine Geräte senden';
 
   @override
   String get mSendHint => 'Text eingeben oder einfügen';
@@ -2492,8 +2489,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n Dateien an Ihren Computer gesendet',
-      one: '1 Datei an Ihren Computer gesendet',
+      other: '$n Dateien gesendet',
+      one: '1 Datei gesendet',
     );
     return '$_temp0';
   }
@@ -2510,17 +2507,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'Keine Geräte in der Nähe online';
+  String get mNoOnlineDevices => 'Keine Geräte verbunden';
 
   @override
-  String get mNoPairedDevices => 'Zuerst mit einem Computer koppeln';
+  String get mNoPairedDevices => 'Kopple zuerst ein Gerät';
 
   @override
   String get mSent => 'Gesendet';
 
   @override
   String get mSendFootnote =>
-      'Text und Dateien landen im Verlauf des Computers und, je nach dessen Einstellung, in seiner Zwischenablage. Was Sie auf dem Smartphone kopieren, wird nicht automatisch gesendet.';
+      'Text und Dateien erscheinen im Verlauf der empfangenden Geräte und werden je nach Einstellung in deren Zwischenablage kopiert. Füge den Text hier ein, um ihn zu senden.';
 
   @override
   String get mSentRecords => 'Gesendet';
@@ -2606,7 +2603,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'Derzeit synchronisiert PasteFerry nur im lokalen Netzwerk. Verbinden Sie sich mit demselben WLAN wie Ihr Computer.';
+      'Verbinde dich mit demselben lokalen Netzwerk oder aktiviere den Dienst im Tab „Dienst“, um Geräte in anderen Netzwerken zu verbinden.';
 
   @override
   String mStartFailed(String detail) {
@@ -2615,7 +2612,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'Öffnen Sie auf Ihrem Computer PasteFerry → Geräte → Gerät hinzufügen und geben Sie hier den angezeigten Code ein. Im selben WLAN können Sie auch auf beiden „In der Nähe suchen“ öffnen.';
+      'Öffne auf dem anderen Gerät „Geräte → Gerät hinzufügen“ und gib hier dessen Code ein. Bei unterschiedlichen Netzwerken aktiviere zuerst den Dienst auf beiden Geräten.';
+
+  @override
+  String get mKeepHistoryForever => 'Verlauf nie automatisch löschen';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Kopierverlauf und heruntergeladene Inhalte auf diesem Gerät behalten.';
 
   @override
   String get mSectionSync => 'Synchronisierung';
@@ -2625,7 +2629,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Auf Ihrem Computer kopierter Text landet direkt in der Zwischenablage dieses Smartphones. Bilder und Dateien warten, bis Sie auf Kopieren tippen.';
+      'Text von anderen Geräten wird direkt in die Zwischenablage dieses Telefons kopiert. Tippe bei Bildern und Dateien auf „Kopieren“.';
 
   @override
   String get mKeepAlive => 'Im Hintergrund verbunden bleiben';

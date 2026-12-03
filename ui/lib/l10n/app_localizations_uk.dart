@@ -756,15 +756,12 @@ class AppLocalizationsUk extends AppLocalizations {
   String get nearbyTitle => 'Пристрої поблизу';
 
   @override
-  String get nearbySearching => 'Пошук пристроїв поблизу…';
-
-  @override
   String get nearbyHint =>
-      'Відкрийте «Пошук поблизу» й на іншому комп’ютері, і він з’явиться тут. Натисніть на нього, щоб створити пару.';
+      'Відкрийте «Шукати поблизу» на обох пристроях і торкніться іншого для створення пари.';
 
   @override
   String nearbyVisible(String device) {
-    return 'Поки це вікно відкрите, $device показує свою назву пристроям у цій мережі.';
+    return 'Під час пошуку ім’я $device видно в цій мережі.';
   }
 
   @override
@@ -2484,7 +2481,7 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get mSendTitle => 'Надіслати на комп’ютер';
+  String get mSendTitle => 'Надіслати на свої пристрої';
 
   @override
   String get mSendHint => 'Введіть або вставте текст';
@@ -2505,10 +2502,10 @@ class AppLocalizationsUk extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       n,
       locale: localeName,
-      other: '$n файлу надіслано на комп’ютер',
-      many: '$n файлів надіслано на комп’ютер',
-      few: '$n файли надіслано на комп’ютер',
-      one: '$n файл надіслано на комп’ютер',
+      other: '$n файлу надіслано',
+      many: '$n файлів надіслано',
+      few: '$n файли надіслано',
+      one: '$n файл надіслано',
     );
     return '$_temp0';
   }
@@ -2525,17 +2522,17 @@ class AppLocalizationsUk extends AppLocalizations {
   }
 
   @override
-  String get mNoOnlineDevices => 'Поблизу немає пристроїв у мережі';
+  String get mNoOnlineDevices => 'Немає підключених пристроїв';
 
   @override
-  String get mNoPairedDevices => 'Спершу створіть пару з комп’ютером';
+  String get mNoPairedDevices => 'Спочатку створіть пару з пристроєм';
 
   @override
   String get mSent => 'Надіслано';
 
   @override
   String get mSendFootnote =>
-      'Текст і файли потрапляють в історію на комп’ютері та, залежно від його налаштувань, у його буфер обміну. Те, що ви копіюєте на телефоні, саме не надсилається.';
+      'Текст і файли з’являться в історії пристроїв-отримувачів і можуть бути скопійовані до буфера обміну відповідно до їхніх налаштувань. Вставте сюди текст, щоб надіслати його.';
 
   @override
   String get mSentRecords => 'Надіслане';
@@ -2629,7 +2626,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get mNotOnLanBody =>
-      'Поки що PasteFerry синхронізує лише в локальній мережі. Підключіться до тієї самої Wi‑Fi, що й комп’ютер.';
+      'Підключіться до однієї локальної мережі або ввімкніть службу на вкладці «Служба» для з’єднання між різними мережами.';
 
   @override
   String mStartFailed(String detail) {
@@ -2638,7 +2635,14 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get mNoDevicesBody =>
-      'На комп’ютері відкрийте PasteFerry → «Пристрої» → «Додати пристрій» і введіть тут показаний код. В одній Wi‑Fi можна також відкрити «Пошук поблизу» на обох пристроях.';
+      'На іншому пристрої відкрийте «Пристрої → Додати пристрій» і введіть тут код. Якщо мережі різні, спочатку ввімкніть службу на обох пристроях.';
+
+  @override
+  String get mKeepHistoryForever => 'Ніколи не очищати історію автоматично';
+
+  @override
+  String get mKeepHistoryForeverDesc =>
+      'Зберігати історію копіювання та завантажений вміст на цьому пристрої.';
 
   @override
   String get mSectionSync => 'Синхронізація';
@@ -2648,7 +2652,7 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get mAutoApplyDesc =>
-      'Текст, скопійований на комп’ютері, одразу потрапляє в буфер обміну телефона. Зображення й файли чекають, доки ви натиснете «Копіювати».';
+      'Текст з інших пристроїв копіюється до буфера обміну цього телефона. Для зображень і файлів натисніть «Копіювати».';
 
   @override
   String get mKeepAlive => 'Залишатися на зв’язку у фоні';

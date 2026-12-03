@@ -492,9 +492,8 @@
   },
   "searchNearby": "Search nearby",
   "nearbyTitle": "Nearby devices",
-  "nearbySearching": "Looking for nearby devices…",
-  "nearbyHint": "Open Search nearby on the other computer too, and it shows up here. Click it to pair.",
-  "nearbyVisible": "While this window is open, devices on this network can see the name of {device}.",
+  "nearbyHint": "Open Search nearby on both devices, then tap the other device to pair.",
+  "nearbyVisible": "{device}’s name is visible on this network while searching.",
   "@nearbyVisible": {
     "placeholders": {
       "device": {
@@ -1656,12 +1655,12 @@
       }
     }
   },
-  "mSendTitle": "Send to your computer",
+  "mSendTitle": "Send to your devices",
   "mSendHint": "Type or paste text",
   "mPaste": "Paste",
   "mPhotosFiles": "Photos or files",
   "mSendConfirmTitle": "Send {n} file(s)?",
-  "mFilesSent": "{n, plural, =1{1 file sent to your computer} other{{n} files sent to your computer}}",
+  "mFilesSent": "{n, plural, =1{1 file sent to your devices} other{{n} files sent to your devices}}",
   "mClipboardNoText": "The clipboard has no text",
   "mSendAction": "Send",
   "mSendTo": "Goes to {names}",
@@ -1672,10 +1671,10 @@
       }
     }
   },
-  "mNoOnlineDevices": "No devices online nearby",
-  "mNoPairedDevices": "Pair with a computer first",
+  "mNoOnlineDevices": "No devices connected",
+  "mNoPairedDevices": "Pair a device first",
   "mSent": "Sent",
-  "mSendFootnote": "Text and files go into the records on the computer and, by its setting, into its clipboard. What you copy on the phone is not sent by itself.",
+  "mSendFootnote": "Text and files appear in the receiving devices’ history and may be copied to their clipboards depending on their settings. Paste text here to send it.",
   "mSentRecords": "Sent",
   "mSentRetention": "Keep sent records",
   "mSentRetentionDesc": "Sent shows what this phone sent in the last {d} days",
@@ -1723,7 +1722,7 @@
     }
   },
   "mNotOnLanTitle": "Not on Wi-Fi",
-  "mNotOnLanBody": "For now PasteFerry syncs only on the local network. Join the same Wi-Fi as your computer.",
+  "mNotOnLanBody": "Connect to the same local network or turn on Service on the Service tab to connect across networks.",
   "mStartFailed": "PasteFerry couldn’t start: {detail}",
   "@mStartFailed": {
     "placeholders": {
@@ -1732,10 +1731,12 @@
       }
     }
   },
-  "mNoDevicesBody": "On your computer, open PasteFerry → Devices → Add device, then enter the code it shows here. On the same Wi-Fi you can also open “Search nearby” on both.",
+  "mNoDevicesBody": "Open Devices → Add device on the other device and enter its pairing code here. For different networks, turn on Service on both devices first.",
+  "mKeepHistoryForever": "Never clean up history",
+  "mKeepHistoryForeverDesc": "Keep copy history and downloaded content on this device.",
   "mSectionSync": "Sync",
   "mSectionBackground": "Background",
-  "mAutoApplyDesc": "Text copied on your computer goes straight onto this phone’s clipboard. Images and files wait until you tap Copy.",
+  "mAutoApplyDesc": "Text received from other devices goes straight onto this phone’s clipboard. For images and files, tap Copy.",
   "mKeepAlive": "Stay connected in the background",
   "mKeepAliveDesc": "Receive text even when PasteFerry isn’t open. Shows an ongoing notification.",
   "mNotifications": "Notifications",

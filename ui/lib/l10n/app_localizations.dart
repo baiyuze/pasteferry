@@ -1222,22 +1222,16 @@ abstract class AppLocalizations {
   /// **'Nearby devices'**
   String get nearbyTitle;
 
-  /// No description provided for @nearbySearching.
-  ///
-  /// In en, this message translates to:
-  /// **'Looking for nearby devices…'**
-  String get nearbySearching;
-
   /// No description provided for @nearbyHint.
   ///
   /// In en, this message translates to:
-  /// **'Open Search nearby on the other computer too, and it shows up here. Click it to pair.'**
+  /// **'Open Search nearby on both devices, then tap the other device to pair.'**
   String get nearbyHint;
 
   /// No description provided for @nearbyVisible.
   ///
   /// In en, this message translates to:
-  /// **'While this window is open, devices on this network can see the name of {device}.'**
+  /// **'{device}’s name is visible on this network while searching.'**
   String nearbyVisible(String device);
 
   /// No description provided for @nearbyPaired.
@@ -4003,7 +3997,7 @@ abstract class AppLocalizations {
   /// No description provided for @mSendTitle.
   ///
   /// In en, this message translates to:
-  /// **'Send to your computer'**
+  /// **'Send to your devices'**
   String get mSendTitle;
 
   /// No description provided for @mSendHint.
@@ -4033,7 +4027,7 @@ abstract class AppLocalizations {
   /// No description provided for @mFilesSent.
   ///
   /// In en, this message translates to:
-  /// **'{n, plural, =1{1 file sent to your computer} other{{n} files sent to your computer}}'**
+  /// **'{n, plural, =1{1 file sent to your devices} other{{n} files sent to your devices}}'**
   String mFilesSent(num n);
 
   /// No description provided for @mClipboardNoText.
@@ -4057,13 +4051,13 @@ abstract class AppLocalizations {
   /// No description provided for @mNoOnlineDevices.
   ///
   /// In en, this message translates to:
-  /// **'No devices online nearby'**
+  /// **'No devices connected'**
   String get mNoOnlineDevices;
 
   /// No description provided for @mNoPairedDevices.
   ///
   /// In en, this message translates to:
-  /// **'Pair with a computer first'**
+  /// **'Pair a device first'**
   String get mNoPairedDevices;
 
   /// No description provided for @mSent.
@@ -4075,7 +4069,7 @@ abstract class AppLocalizations {
   /// No description provided for @mSendFootnote.
   ///
   /// In en, this message translates to:
-  /// **'Text and files go into the records on the computer and, by its setting, into its clipboard. What you copy on the phone is not sent by itself.'**
+  /// **'Text and files appear in the receiving devices’ history and may be copied to their clipboards depending on their settings. Paste text here to send it.'**
   String get mSendFootnote;
 
   /// No description provided for @mSentRecords.
@@ -4219,7 +4213,7 @@ abstract class AppLocalizations {
   /// No description provided for @mNotOnLanBody.
   ///
   /// In en, this message translates to:
-  /// **'For now PasteFerry syncs only on the local network. Join the same Wi-Fi as your computer.'**
+  /// **'Connect to the same local network or turn on Service on the Service tab to connect across networks.'**
   String get mNotOnLanBody;
 
   /// No description provided for @mStartFailed.
@@ -4231,8 +4225,20 @@ abstract class AppLocalizations {
   /// No description provided for @mNoDevicesBody.
   ///
   /// In en, this message translates to:
-  /// **'On your computer, open PasteFerry → Devices → Add device, then enter the code it shows here. On the same Wi-Fi you can also open “Search nearby” on both.'**
+  /// **'Open Devices → Add device on the other device and enter its pairing code here. For different networks, turn on Service on both devices first.'**
   String get mNoDevicesBody;
+
+  /// No description provided for @mKeepHistoryForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never clean up history'**
+  String get mKeepHistoryForever;
+
+  /// No description provided for @mKeepHistoryForeverDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep copy history and downloaded content on this device.'**
+  String get mKeepHistoryForeverDesc;
 
   /// No description provided for @mSectionSync.
   ///
@@ -4249,7 +4255,7 @@ abstract class AppLocalizations {
   /// No description provided for @mAutoApplyDesc.
   ///
   /// In en, this message translates to:
-  /// **'Text copied on your computer goes straight onto this phone’s clipboard. Images and files wait until you tap Copy.'**
+  /// **'Text received from other devices goes straight onto this phone’s clipboard. For images and files, tap Copy.'**
   String get mAutoApplyDesc;
 
   /// No description provided for @mKeepAlive.
