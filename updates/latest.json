@@ -1,65 +1,161 @@
 {
   "schema": 1,
-  "latest": "2.14.3",
-  "date": "2026-12-01",
+  "latest": "2.15.0",
+  "date": "2026-12-04",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.14.3/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.15.0/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.14.3/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.15.0/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 29455847,
-      "sha256": "1c02ab69c1e006cb8619f119436ffb3afb9d3a6f049b7e0b7a1154d7015c5a43"
+      "size": 29454873,
+      "sha256": "1c631533de707559ae9f811bebb5fff74f5fe98a7d3ab0c6703f4a5f9a2713d9"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 31637352,
-      "sha256": "5bd1b3de04f39486b425780942cd1e43d1f20c3b289d2c6aac56d7cf4fefedf6"
+      "size": 31635970,
+      "sha256": "439b9f26ce82a75a47d266055048d1340c8757b84947058f0579bd13a282f932"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 57855687,
-      "sha256": "d9be6681cdd454ae5a2d8446136b2d7cdd3777f99a4c25448ca74fc46200500f"
+      "size": 57854503,
+      "sha256": "8f5020a7321ae08d19b2e1b9ba1f55f3fa6b9e6ee41705daac40bdcbf4d69196"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 27556015,
-      "sha256": "89b2a23de2e45d116e18f8faf9dda3c248db07e79c2f74e829ebeae9bf3c22b3"
+      "size": 27555213,
+      "sha256": "746bfabb11ec145ab18a3d07e3b6a123217e616767667c888908017ebfe8c804"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 35568193,
-      "sha256": "3c3fef8fc8d1ee1cf6e3f03353872bafd60d0dbb899a1ce609d880088fcab483"
+      "size": 35564687,
+      "sha256": "b49e08d6b2c67b7c28e14300be5da8bed8a86fedc829caf5b53cf45895f7cc2b"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 27000444,
-      "sha256": "154460c41eb6a03a0c11e89bb559e4d8c037697aa769b94af5877c0793f15a45"
+      "size": 26997296,
+      "sha256": "38aafc6392aaf3434552e8f0f7b691f4654da0d99bfb90959ac630a81ff76d21"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 25331168,
-      "sha256": "bc59ddab3268a80f7e6d0a748d73908158dba4eedf1971a7ea05652f51099131"
+      "size": 25336926,
+      "sha256": "e39ac162885229ba1b6e5d0e838c3f0184daa56f5efd59b3ce48f09e64f26a0a"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 33093031,
-      "sha256": "8f9e15200df0425cc9a938009cf8168b77ba38ef8342f6acf9481d8119b2899a"
+      "size": 33095634,
+      "sha256": "027ce3699899dd771ad311705bfa0da010a9e988507e74ff762d5210ec59c738"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 31259839,
-      "sha256": "95d93da0ffef51a821da566333ffed22f04ea7ce624c1ecf9e418204aa214b87"
+      "size": 31264006,
+      "sha256": "6d45880d78379fc411abfc3cc9e79812eada50b6aca152b3717767f5c11f50c6"
     }
   },
   "releases": [
+    {
+      "version": "2.15.0",
+      "date": "2026-12-04",
+      "notes": {
+        "en": {
+          "changes": [
+            "Android can pair and transfer text and files with another Android device or a computer on a different network. On Android, open the Service tab and turn on Use Service. Turn on Service on the other device too, and PasteFerry will try a direct connection."
+          ]
+        },
+        "zh-Hans": {
+          "changes": [
+            "安卓手机可以跨网络与另一台安卓手机或电脑配对、互传文字和文件。在安卓底部的「服务」页打开「使用服务」，另一台设备也开启「服务」后，隔空贴会尝试直连。"
+          ]
+        },
+        "ja": {
+          "changes": [
+            "Android から、別のネットワーク上にある Android 端末やパソコンとペアリングし、テキストやファイルを送受信できます。Android の「サービス」タブでサービスをオンにし、相手側でもオンにすると、直接接続を試みます。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "changes": [
+            "安卓手機可以跨網路與另一台安卓手機或電腦配對，互傳文字和檔案。在安卓底部的「服務」頁開啟「使用服務」，另一台裝置也開啟「服務」後，隔空貼會嘗試直連。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "changes": [
+            "安卓手機可以跨網絡與另一部安卓手機或電腦配對，互傳文字和檔案。在安卓底部的「服務」頁開啟「使用服務」，另一部裝置也開啟「服務」後，隔空貼會嘗試直連。"
+          ]
+        },
+        "ar": {
+          "changes": [
+            "يمكن لهاتف Android الاقتران بهاتف Android آخر أو بكمبيوتر على شبكة مختلفة وتبادل النصوص والملفات معه. فعّل الخدمة على كلا الجهازين ليحاول PasteFerry الاتصال مباشرةً."
+          ]
+        },
+        "de": {
+          "changes": [
+            "Android kann sich mit einem anderen Android-Gerät oder einem Computer in einem anderen Netzwerk koppeln und Texte und Dateien austauschen. Aktiviere den Dienst auf beiden Geräten, damit PasteFerry eine Direktverbindung versucht."
+          ]
+        },
+        "es": {
+          "changes": [
+            "Android puede vincularse con otro dispositivo Android o con una computadora en otra red e intercambiar texto y archivos. Activa el servicio en ambos dispositivos para que PasteFerry intente una conexión directa."
+          ]
+        },
+        "fr": {
+          "changes": [
+            "Sur Android, vous pouvez associer un autre appareil Android ou un ordinateur sur un autre réseau et échanger du texte et des fichiers. Activez le service sur les deux appareils pour que PasteFerry tente une connexion directe."
+          ]
+        },
+        "id": {
+          "changes": [
+            "Android dapat dipasangkan dengan perangkat Android lain atau komputer di jaringan berbeda untuk bertukar teks dan file. Aktifkan Layanan pada kedua perangkat agar PasteFerry mencoba koneksi langsung."
+          ]
+        },
+        "it": {
+          "changes": [
+            "Android può abbinarsi a un altro dispositivo Android o a un computer su un’altra rete per scambiare testo e file. Attiva il Servizio su entrambi i dispositivi affinché PasteFerry tenti una connessione diretta."
+          ]
+        },
+        "ko": {
+          "changes": [
+            "Android 기기는 다른 네트워크에 있는 Android 기기나 컴퓨터와 페어링하고 텍스트와 파일을 주고받을 수 있습니다. 두 기기에서 서비스를 켜면 PasteFerry가 직접 연결을 시도합니다."
+          ]
+        },
+        "pl": {
+          "changes": [
+            "Urządzenie z Androidem może sparować się z innym urządzeniem z Androidem lub komputerem w innej sieci i wymieniać tekst oraz pliki. Włącz Usługę na obu urządzeniach, aby PasteFerry spróbował połączyć je bezpośrednio."
+          ]
+        },
+        "pt-BR": {
+          "changes": [
+            "No Android, você pode emparelhar outro dispositivo Android ou um computador em outra rede e trocar textos e arquivos. Ative o Serviço nos dois dispositivos para o PasteFerry tentar uma conexão direta."
+          ]
+        },
+        "ru": {
+          "changes": [
+            "Android может создать пару с другим устройством Android или компьютером в другой сети и обмениваться текстом и файлами. Включите службу на обоих устройствах, чтобы PasteFerry попробовал установить прямое соединение."
+          ]
+        },
+        "tr": {
+          "changes": [
+            "Android, başka bir ağdaki Android cihazla veya bilgisayarla eşleşip metin ve dosya alışverişi yapabilir. PasteFerry'nin doğrudan bağlantı kurmayı denemesi için iki cihazda da Hizmet’i açın."
+          ]
+        },
+        "uk": {
+          "changes": [
+            "Пристрій Android може створити пару з іншим пристроєм Android або комп’ютером в іншій мережі й обмінюватися текстом і файлами. Увімкніть службу на обох пристроях, щоб PasteFerry спробував встановити пряме з’єднання."
+          ]
+        },
+        "vi": {
+          "changes": [
+            "Android có thể ghép đôi với thiết bị Android khác hoặc máy tính ở mạng khác để trao đổi văn bản và tệp. Bật Dịch vụ trên cả hai thiết bị để PasteFerry thử kết nối trực tiếp."
+          ]
+        }
+      }
+    },
     {
       "version": "2.14.3",
       "date": "2026-12-01",
@@ -1244,138 +1340,6 @@
         "vi": {
           "changes": [
             "Bảy chủ đề tích hợp mới: chọn Đĩa nhạc jazz, Kỷ nguyên vũ trụ, Memphis, Tương lai Y2K, In ấn cổ điển Mỹ, Arcade điểm ảnh hoặc Máy tính để bàn cổ điển trong Cài đặt > Giao diện. Mỗi chủ đề có màu sáng và tối, phông tiêu đề, hình dạng điều khiển và hình trang trí đồng bộ. Chủ đề Mặc định và Pixel vẫn được giữ; bạn có thể sao chép chủ đề mới để tùy chỉnh."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.12.0",
-      "date": "2026-11-14",
-      "notes": {
-        "en": {
-          "changes": [
-            "Recommended for all users: Upgrade to 2.12.0 for faster direct file transfers between remote computers. Update both computers to enable the speedup. Older versions can still send and receive files.",
-            "Faster remote direct transfers: When a direct transfer between different networks stays slow, PasteFerry automatically tries parallel connections and keeps them only when they improve speed. No extra setup is needed; the actual improvement depends on your network.",
-            "Transfer integrity: Parallel blocks are verified and reassembled in order before the existing whole-file verification; interrupted transfers retain their existing file checkpoints."
-          ]
-        },
-        "zh-Hans": {
-          "changes": [
-            "建议所有用户升级到 2.12.0：本次重点是远程直连传文件提速。发送和接收的电脑都升级后，即可启用提速；与旧版本仍可正常互相收发文件。",
-            "远程直连提速：不同网络之间直连传文件持续较慢时，会自动尝试多路并行传输，只有实际提速才保留，无需额外设置。具体提速幅度取决于网络。",
-            "传输完整性：并行数据块会逐块校验并按顺序重组，再进行原有的整文件校验；中断后保留原有文件断点继续传输。"
-          ]
-        },
-        "ja": {
-          "changes": [
-            "すべてのユーザーに更新をおすすめします。2.12.0 は離れた場所のパソコン同士で直接ファイルを送る際の高速化が中心です。送信側と受信側の両方を更新すると高速化を利用できます。旧バージョンとも引き続き送受信できます。",
-            "遠隔地との直接転送を高速化：異なるネットワーク間で直接転送が低速な状態が続くと、並列接続を自動で試し、速度が向上した場合にのみ維持します。追加設定は不要で、効果はネットワーク環境によって異なります。",
-            "転送の完全性：並列ブロックを個別に検証して順番どおりに組み立てた後、従来どおりファイル全体を検証します。中断時も既存のチェックポイントから再開できます。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "changes": [
-            "建議所有使用者升級至 2.12.0：本次重點是遠端直連傳檔提速。傳送和接收的電腦都升級後，即可啟用提速；與舊版本仍可正常互相收發檔案。",
-            "遠端直連提速：不同網路之間直接傳送檔案持續較慢時，會自動嘗試多路並行傳輸，只有實際提速才保留，無須額外設定。實際提速幅度取決於網路。",
-            "傳輸完整性：並行資料區塊會逐塊驗證並依序重組，再進行原有的整個檔案驗證；中斷後保留原有檔案斷點繼續傳輸。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "changes": [
-            "建議所有用戶升級至 2.12.0：今次重點是遠端直連傳檔提速。傳送和接收的電腦都升級後，即可啟用提速；與舊版本仍可正常互相收發檔案。",
-            "遠端直連提速：不同網絡之間直接傳送檔案持續較慢時，會自動嘗試多路並行傳輸，只有實際提速才保留，毋須額外設定。實際提速幅度視乎網絡。",
-            "傳輸完整性：並行資料區塊會逐塊驗證並按順序重組，再進行原有的完整檔案驗證；中斷後保留原有檔案斷點繼續傳輸。"
-          ]
-        },
-        "ar": {
-          "changes": [
-            "نوصي جميع المستخدمين بالترقية إلى 2.12.0 لتسريع النقل المباشر للملفات بين أجهزة الكمبيوتر البعيدة. حدّث جهازَي الإرسال والاستقبال للاستفادة من التسريع. يظل إرسال الملفات واستقبالها مع الإصدارات الأقدم متاحًا.",
-            "تسريع النقل المباشر عن بُعد: إذا استمر بطء النقل المباشر بين شبكتين مختلفتين، يجرّب PasteFerry اتصالات متوازية تلقائيًا ويحتفظ بها فقط إذا حسّنت السرعة. لا يلزم إعداد إضافي، ويعتمد التحسن الفعلي على الشبكة.",
-            "سلامة النقل: يتم التحقق من كل كتلة متوازية وإعادة تجميع الكتل بالترتيب قبل التحقق المعتاد من الملف كاملًا. تحتفظ عمليات النقل المنقطعة بنقاط الاستئناف الحالية للملفات."
-          ]
-        },
-        "de": {
-          "changes": [
-            "Update für alle empfohlen: Mit 2.12.0 werden Dateien direkt zwischen räumlich getrennten Computern schneller übertragen. Aktualisieren Sie beide Computer, um die Beschleunigung zu nutzen. Dateien lassen sich weiterhin mit älteren Versionen senden und empfangen.",
-            "Schnellere direkte Fernübertragung: Bleibt eine direkte Dateiübertragung zwischen verschiedenen Netzwerken langsam, testet PasteFerry automatisch parallele Verbindungen und behält sie nur bei, wenn sie die Geschwindigkeit erhöhen. Zusätzliche Einstellungen sind nicht nötig; die tatsächliche Verbesserung hängt vom Netzwerk ab.",
-            "Übertragungsintegrität: Parallel übertragene Blöcke werden geprüft und in der richtigen Reihenfolge zusammengesetzt, bevor wie bisher die gesamte Datei geprüft wird. Unterbrochene Übertragungen behalten ihre bisherigen Dateicheckpoints."
-          ]
-        },
-        "es": {
-          "changes": [
-            "Actualización recomendada para todos: Instala 2.12.0 para acelerar la transferencia directa de archivos entre ordenadores remotos. Actualiza ambos ordenadores para activar la mejora. Se mantiene el envío y la recepción de archivos con versiones anteriores.",
-            "Transferencias directas remotas más rápidas: Si una transferencia directa entre redes distintas sigue siendo lenta, PasteFerry prueba automáticamente conexiones en paralelo y solo las mantiene si mejoran la velocidad. No hace falta configurar nada más; la mejora real depende de la red.",
-            "Integridad de la transferencia: Los bloques paralelos se verifican y se reensamblan en orden antes de verificar el archivo completo como hasta ahora. Las transferencias interrumpidas conservan sus puntos de reanudación."
-          ]
-        },
-        "fr": {
-          "changes": [
-            "Mise à jour recommandée pour tous : passez à la version 2.12.0 pour accélérer les transferts directs de fichiers entre ordinateurs distants. Mettez les deux ordinateurs à jour pour activer cette amélioration. L’envoi et la réception avec les versions précédentes restent possibles.",
-            "Transferts directs à distance plus rapides : lorsqu’un transfert direct entre des réseaux différents reste lent, PasteFerry essaie automatiquement des connexions parallèles et ne les conserve que si elles améliorent le débit. Aucun réglage supplémentaire n’est nécessaire ; le gain réel dépend du réseau.",
-            "Intégrité des transferts : les blocs parallèles sont vérifiés et réassemblés dans l’ordre avant la vérification habituelle du fichier complet. Les transferts interrompus conservent leurs points de reprise existants."
-          ]
-        },
-        "id": {
-          "changes": [
-            "Disarankan untuk semua pengguna: Perbarui ke 2.12.0 untuk mempercepat transfer file langsung antarkomputer jarak jauh. Perbarui kedua komputer untuk mengaktifkan peningkatan kecepatan. Pengiriman dan penerimaan file dengan versi lama tetap didukung.",
-            "Transfer langsung jarak jauh lebih cepat: Jika transfer langsung antara jaringan berbeda terus lambat, PasteFerry otomatis mencoba koneksi paralel dan hanya mempertahankannya jika kecepatannya meningkat. Tidak perlu pengaturan tambahan; peningkatan sebenarnya bergantung pada jaringan.",
-            "Integritas transfer: Blok paralel diverifikasi dan disusun kembali sesuai urutan sebelum seluruh file diverifikasi seperti biasa. Transfer yang terputus tetap menyimpan titik lanjut file yang sudah ada."
-          ]
-        },
-        "it": {
-          "changes": [
-            "Aggiornamento consigliato a tutti: passa alla versione 2.12.0 per velocizzare il trasferimento diretto di file tra computer remoti. Aggiorna entrambi i computer per attivare il miglioramento. L’invio e la ricezione di file con le versioni precedenti restano disponibili.",
-            "Trasferimenti diretti remoti più veloci: se un trasferimento diretto tra reti diverse rimane lento, PasteFerry prova automaticamente connessioni parallele e le mantiene solo se migliorano la velocità. Non occorrono altre impostazioni; il miglioramento effettivo dipende dalla rete.",
-            "Integrità dei trasferimenti: i blocchi paralleli vengono verificati e ricomposti nell’ordine corretto prima della consueta verifica dell’intero file. I trasferimenti interrotti conservano i punti di ripresa dei file già registrati."
-          ]
-        },
-        "ko": {
-          "changes": [
-            "모든 사용자에게 업데이트를 권장합니다. 2.12.0은 서로 떨어진 컴퓨터 간 직접 파일 전송 속도를 개선합니다. 전송하는 컴퓨터와 받는 컴퓨터를 모두 업데이트하면 속도 개선 기능을 사용할 수 있습니다. 이전 버전과도 계속 파일을 주고받을 수 있습니다.",
-            "원격 직접 전송 속도 개선: 서로 다른 네트워크 간 직접 전송이 계속 느리면 PasteFerry가 자동으로 병렬 연결을 시도하고 실제 속도가 향상될 때만 유지합니다. 별도 설정은 필요하지 않으며, 실제 개선 폭은 네트워크에 따라 달라집니다.",
-            "전송 무결성: 병렬 블록을 개별 검증하고 순서대로 재조립한 뒤 기존 방식으로 전체 파일을 검증합니다. 전송이 중단되어도 기존 파일 이어받기 지점이 유지됩니다."
-          ]
-        },
-        "pl": {
-          "changes": [
-            "Aktualizacja zalecana wszystkim: zainstaluj wersję 2.12.0, aby przyspieszyć bezpośrednie przesyłanie plików między zdalnymi komputerami. Zaktualizuj oba komputery, aby włączyć przyspieszenie. Nadal można wysyłać i odbierać pliki ze starszymi wersjami.",
-            "Szybsze bezpośrednie przesyłanie na odległość: gdy transfer bezpośredni między różnymi sieciami pozostaje wolny, PasteFerry automatycznie próbuje połączeń równoległych i zachowuje je tylko wtedy, gdy poprawiają szybkość. Dodatkowa konfiguracja nie jest potrzebna; rzeczywista poprawa zależy od sieci.",
-            "Integralność transferu: bloki równoległe są sprawdzane i składane we właściwej kolejności przed dotychczasową weryfikacją całego pliku. Przerwane transfery zachowują istniejące punkty wznowienia plików."
-          ]
-        },
-        "pt-BR": {
-          "changes": [
-            "Atualização recomendada para todos: instale a versão 2.12.0 para acelerar a transferência direta de arquivos entre computadores remotos. Atualize os dois computadores para ativar a melhoria. O envio e o recebimento de arquivos com versões anteriores continuam funcionando.",
-            "Transferências diretas remotas mais rápidas: quando uma transferência direta entre redes diferentes continua lenta, o PasteFerry testa automaticamente conexões paralelas e só as mantém se melhorarem a velocidade. Não é necessário configurar nada; a melhoria real depende da rede.",
-            "Integridade da transferência: os blocos paralelos são verificados e remontados na ordem correta antes da verificação habitual do arquivo completo. As transferências interrompidas mantêm os pontos de retomada dos arquivos já registrados."
-          ]
-        },
-        "ru": {
-          "changes": [
-            "Обновление рекомендуется всем: установите версию 2.12.0 для ускорения прямой передачи файлов между удалёнными компьютерами. Чтобы включить ускорение, обновите оба компьютера. Отправка и получение файлов со старыми версиями по-прежнему работают.",
-            "Ускорение прямой передачи между удалёнными компьютерами: если прямая передача между разными сетями остаётся медленной, PasteFerry автоматически пробует параллельные соединения и сохраняет их только при росте скорости. Дополнительная настройка не нужна; фактический прирост зависит от сети.",
-            "Целостность передачи: параллельные блоки проверяются и собираются по порядку перед обычной проверкой всего файла. При прерывании передачи сохраняются существующие точки возобновления файлов."
-          ]
-        },
-        "tr": {
-          "changes": [
-            "Tüm kullanıcılara güncelleme önerilir: Uzak bilgisayarlar arasında doğrudan dosya aktarımını hızlandırmak için 2.12.0 sürümüne geçin. Hızlandırmayı etkinleştirmek için her iki bilgisayarı da güncelleyin. Eski sürümlerle dosya gönderme ve alma çalışmaya devam eder.",
-            "Daha hızlı uzak doğrudan aktarım: Farklı ağlar arasındaki doğrudan aktarım yavaş kalırsa PasteFerry otomatik olarak paralel bağlantıları dener ve yalnızca hızı artıran bağlantıları tutar. Ek ayar gerekmez; gerçek hız artışı ağınıza bağlıdır.",
-            "Aktarım bütünlüğü: Paralel bloklar doğrulanıp sırayla birleştirildikten sonra dosyanın tamamı eskisi gibi doğrulanır. Kesilen aktarımlarda dosyaların mevcut devam noktaları korunur."
-          ]
-        },
-        "uk": {
-          "changes": [
-            "Оновлення рекомендовано всім: установіть версію 2.12.0, щоб пришвидшити пряму передачу файлів між віддаленими комп’ютерами. Для ввімкнення прискорення оновіть обидва комп’ютери. Надсилання й отримання файлів зі старими версіями й надалі працюють.",
-            "Швидша пряма передача між віддаленими комп’ютерами: якщо пряма передача між різними мережами залишається повільною, PasteFerry автоматично випробовує паралельні з’єднання й залишає їх лише тоді, коли швидкість зростає. Додаткові налаштування не потрібні; фактичне покращення залежить від мережі.",
-            "Цілісність передачі: паралельні блоки перевіряються та збираються за порядком перед звичайною перевіркою всього файлу. Перервані передачі зберігають наявні точки відновлення файлів."
-          ]
-        },
-        "vi": {
-          "changes": [
-            "Khuyến nghị tất cả người dùng cập nhật: Nâng cấp lên 2.12.0 để tăng tốc truyền tệp trực tiếp giữa các máy tính ở xa. Cập nhật cả máy gửi và máy nhận để bật tính năng tăng tốc. Bạn vẫn có thể gửi và nhận tệp với các phiên bản cũ.",
-            "Truyền trực tiếp từ xa nhanh hơn: Khi truyền trực tiếp giữa các mạng khác nhau vẫn chậm, PasteFerry tự động thử các kết nối song song và chỉ giữ lại nếu chúng cải thiện tốc độ. Không cần thiết lập thêm; mức cải thiện thực tế phụ thuộc vào mạng.",
-            "Tính toàn vẹn khi truyền: Các khối song song được xác minh và ghép lại đúng thứ tự trước khi toàn bộ tệp được xác minh như trước. Các lượt truyền bị gián đoạn vẫn giữ các điểm tiếp tục của tệp đã có."
           ]
         }
       }
