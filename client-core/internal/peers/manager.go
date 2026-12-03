@@ -31,6 +31,7 @@ import (
 	"github.com/baiyuze/pasteferry/proto/deviceid"
 	pb "github.com/baiyuze/pasteferry/proto/gen/pasteferry/v1"
 	"github.com/baiyuze/pasteferry/proto/pairingcode"
+	"github.com/pion/transport/v5"
 )
 
 // pendingPair 是一次等待用户核对指纹的配对。
@@ -179,6 +180,8 @@ type Options struct {
 	// LANPort / LANDiscovery 供测试替换局域网通道的端口和发现方式，默认 8788 与 mDNS
 	LANPort      int
 	LANDiscovery lan.Discovery
+	// P2PNet uses a virtual UDP network in integration tests.
+	P2PNet transport.Net
 	// AppVersion 是本机的版本号，随功能声明发给对端，对端用它提示「需要更新到哪个版本」
 	AppVersion string
 	// SendFiles 报告本机是否组装了隔空传送（internal/send）。只有真的有这个功能的客户端
@@ -324,6 +327,7 @@ func NewManager(opts Options) (*Manager, error) {
 			}
 		},
 		StatePath:   opts.StatePath,
+		Net:         opts.P2PNet,
 		PortMapping: portMappingWhenOnline(opts),
 		// 公共 STUN 服务器 IP 分散，能探测到更多出口；用户可以在设置里关掉。
 		// 没有服务器时只在局域网里连，探测出口没有用，还会把公网 IP 暴露给公共服务器
@@ -877,23 +881,19 @@ func (m *Manager) handleSignal(from string, msg *pb.SignalMessage) {
 		return
 	}
 
-	m.mu.RLock()
-	role := m.roleLocked(from)
-	paired := role != ""
-	pendingPair := !paired && m.hasPendingLocked(from)
-	m.mu.RUnlock()
+	m.mu.Lock()
+	paired := m.roleLocked(from) != ""
+	pending := !paired && m.hasPendingLocked(from)
+	if pending {
+		// Keep early handshake messages until the user confirms the peer.
+		m.stashSignalLocked(from, msg)
+	}
+	m.mu.Unlock()
 
 	if !paired {
-		if pendingPair {
-			// 配对尚未确认，但对方已经在发起连接了。
-			//
-			// 两端确认配对必然有先后，先确认的一方发出的 offer 一定早于
-			// 后确认方建立互信。直接丢弃会让握手石沉大海，只能等超时重试；
-			// 暂存下来在确认后重放，用户确认完就能立刻连上。
-			m.stashSignal(from, msg)
-			return
+		if !pending {
+			m.log.Warn("忽略未配对设备的信令", "from", from)
 		}
-		m.log.Warn("忽略未配对设备的信令", "from", from)
 		return
 	}
 
@@ -921,11 +921,8 @@ func (m *Manager) hasPendingLocked(deviceID string) bool {
 	return false
 }
 
-// stashSignal 暂存配对确认前到达的信令。
-func (m *Manager) stashSignal(from string, msg *pb.SignalMessage) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-
+// stashSignalLocked 暂存配对确认前到达的信令。调用方须持有 m.mu。
+func (m *Manager) stashSignalLocked(from string, msg *pb.SignalMessage) {
 	// 只留少量：握手信令很快，堆积说明对端在异常重试，没必要全存
 	const maxStashed = 32
 	if len(m.stashed[from]) >= maxStashed {
@@ -1494,36 +1491,30 @@ func (m *Manager) ConfirmPairing(ctx context.Context, session string, accept boo
 
 	m.mu.Lock()
 	p, ok = m.pending[session]
-	if ok && p.intent == lan.IntentFriend {
-		ok = false
-	}
-	if ok {
-		delete(m.pending, session)
-	}
-	mismatch := m.mismatched[session]
-	m.mu.Unlock()
-
-	if !ok {
+	if !ok || p.intent == lan.IntentFriend {
+		mismatch := m.mismatched[session]
+		m.mu.Unlock()
 		if mismatch != nil {
 			return mismatch
 		}
 		return ErrSessionUnknown
 	}
 	if !accept {
-		m.log.Info("用户拒绝配对", "peer", p.peer.Name)
-		m.mu.Lock()
+		delete(m.pending, session)
 		delete(m.stashed, p.peer.ID)
 		m.mu.Unlock()
+		m.log.Info("用户拒绝配对", "peer", p.peer.Name)
 		return nil
 	}
 
+	// Keep the pending key available for verification until the peer is paired.
 	p.peer.PairedAt = time.Now()
 	if err := m.store.PutDevice(p.peer); err != nil {
+		m.mu.Unlock()
 		return fmt.Errorf("保存设备: %w", err)
 	}
-
-	m.mu.Lock()
 	m.known[p.peer.ID] = p.peer
+	delete(m.pending, session)
 	m.mu.Unlock()
 
 	m.log.Info("配对成功", "peer", p.peer.Name, "device", p.peer.ID)

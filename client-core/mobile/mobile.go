@@ -26,6 +26,7 @@ import (
 	gosync "sync"
 	"time"
 
+	"github.com/pion/transport/v5"
 	"google.golang.org/grpc"
 
 	"github.com/baiyuze/pasteferry/client-core/internal/cache"
@@ -71,7 +72,7 @@ func Start(dataDir, deviceName, version string, host Host) error {
 	if host == nil {
 		return errors.New("host 不能为空")
 	}
-	c, err := start(dataDir, deviceName, version, host)
+	c, err := start(dataDir, deviceName, version, host, nil)
 	if err != nil {
 		return err
 	}
@@ -121,7 +122,7 @@ func (c *core) stop() {
 	rpc.RemoveEndpoint(c.paths.Endpoint)
 }
 
-func start(dataDir, deviceName, version string, host Host) (_ *core, err error) {
+func start(dataDir, deviceName, version string, host Host, p2pNet transport.Net) (_ *core, err error) {
 	ctx, cancel := context.WithCancel(context.Background())
 	c := &core{cancel: cancel, paths: config.PathsUnder(dataDir)}
 	defer func() {
@@ -228,6 +229,7 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 		StatePath:  filepath.Join(paths.Root, "egress.json"),
 		// 请路由器为打洞端口做端口映射，对端可以直接连进来
 		PortMapping: true,
+		P2PNet:      p2pNet,
 		AppVersion:  version,
 		OnDeviceChanged: func(d *pb.Device) {
 			hub.Publish(rpc.EventDeviceChanged(d))
@@ -326,6 +328,10 @@ func start(dataDir, deviceName, version string, host Host) (_ *core, err error) 
 	// ── 隔空传送（design/android-send-files.md）──
 	// 与桌面同一套引擎；文件可发给已配对设备。
 	listenLAN, dialLAN := sendpeer.LANHooks(id, peerMgr)
+	if p2pNet != nil {
+		// Keep transfers on the virtual network used by the integration test.
+		listenLAN, dialLAN = nil, nil
+	}
 	sender = send.New(send.Options{
 		Store:             db,
 		LoadConfig:        loadCfg,

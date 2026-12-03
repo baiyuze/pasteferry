@@ -20,6 +20,8 @@ import (
 	"github.com/baiyuze/pasteferry/client-core/internal/rpc"
 	pb "github.com/baiyuze/pasteferry/proto/gen/pasteferry/v1"
 	"github.com/baiyuze/pasteferry/server/signal"
+	"github.com/pion/logging"
+	"github.com/pion/transport/v5/vnet"
 )
 
 type fakeHost struct {
@@ -160,7 +162,20 @@ func TestServicePairingAndDirectTransfer(t *testing.T) {
 	server := httptest.NewServer(signal.NewServer(signal.Options{}))
 	t.Cleanup(server.Close)
 	url := "ws" + strings.TrimPrefix(server.URL, "http") + "/signal"
-	newPhone := func(name string, serviceEnabled bool) (string, pb.DaemonServiceClient, context.Context) {
+	// Hosted Windows runners may block UDP addressed to their own NIC.
+	// Two virtual interfaces exercise the real ICE and data channels portably.
+	network, err := vnet.NewRouter(&vnet.RouterConfig{
+		CIDR: "192.0.2.0/24", LoggerFactory: logging.NewDefaultLoggerFactory(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := network.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = network.Stop() })
+
+	newPhone := func(name, ip string, serviceEnabled bool) (string, pb.DaemonServiceClient, context.Context) {
 		t.Helper()
 		dir := t.TempDir()
 		paths := config.PathsUnder(dir)
@@ -177,7 +192,14 @@ func TestServicePairingAndDirectTransfer(t *testing.T) {
 		if err := config.Save(paths, cfg); err != nil {
 			t.Fatal(err)
 		}
-		phone, err := start(dir, name, "test", &fakeHost{})
+		adapter, err := vnet.NewNet(&vnet.NetConfig{StaticIPs: []string{ip}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := network.AddNet(adapter); err != nil {
+			t.Fatal(err)
+		}
+		phone, err := start(dir, name, "test", &fakeHost{}, adapter)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -199,8 +221,8 @@ func TestServicePairingAndDirectTransfer(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	aDir, a, aCtx := newPhone("Phone A", false)
-	_, b, bCtx := newPhone("Phone B", true)
+	aDir, a, aCtx := newPhone("Phone A", "192.0.2.10", false)
+	_, b, bCtx := newPhone("Phone B", "192.0.2.20", true)
 	setMode(a, aCtx, pb.ServiceMode_SERVICE_MODE_CUSTOM)
 	connectedToService := func(client pb.DaemonServiceClient, ctx context.Context) bool {
 		s, err := client.GetStatus(ctx, &pb.Empty{})
