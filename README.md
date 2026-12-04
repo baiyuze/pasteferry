@@ -8,8 +8,8 @@
   <strong>P2P clipboard sync and file transfer.</strong><br>
   P2P direct on your LAN and across networks; nothing goes through a cloud. End-to-end encrypted,
   with an encrypted relay only if hole punching fails. Clipboard sync, searchable history and file
-  transfer for Mac, Windows and Linux, no shared account; Android and a phone web page send and
-  receive files on your local network.
+  transfer for Mac, Windows and Linux without a shared account. Android can also connect across
+  networks. The phone web page transfers files on your local network.
 </p>
 
 <p align="center">
@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/en/card-picker-dark.png" width="640" alt="The quick paste window: a search field, six tabs (All, Text, Links, Images, Files, Favorites) and numbered history items">
+  <img src="docs/assets/product-demo.gif" width="936" alt="Animated PasteFerry walkthrough: Android and desktop direct connections, pairing, clipboard sync, file transfers, contacts, Quick Paste, Favorites, phone web transfers, history retention and themes">
 </p>
 
 <p align="center">If PasteFerry helps you, a ⭐ star helps more people find it.</p>
@@ -126,7 +126,8 @@ Select files, choose **PasteFerry**, review the batch and pick one paired receiv
 
 ### History and favorites
 
-- **History** of the last 3 days (adjustable) from all your computers, filtered by text, links, images or files. Rest the pointer on an item to see the full text, a larger image or every file name.
+- **History** keeps copied items for 3 days by default. Filter by text, links, images or files. Rest the pointer on an item to see the full text, a larger image or every file name.
+- **Never clean up history** keeps copy history and its downloaded content on the device where you enable it. On Android 2.15.0, open **Settings → History**. On Mac, Windows and Linux 2.15.1 or later, open **Settings → Storage**. Each device has its own setting.
 - **Favorites**: star what you reuse to keep a copy. Favorites never expire and survive clearing your history.
 
 <table>

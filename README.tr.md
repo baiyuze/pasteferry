@@ -8,8 +8,8 @@
   <strong>P2P pano eşitleme ve dosya aktarımı.</strong><br>
   Yerel ağınızda ve ağlar arasında doğrudan P2P; hiçbir şey buluttan geçmez. Uçtan uca şifreli;
   yalnızca delik delme (hole punching) başarısız olursa şifreli aktarıcı kullanılır. Mac, Windows ve
-  Linux için ortak hesap gerektirmeyen pano eşitleme, aranabilir geçmiş ve dosya aktarımı; Android ve
-  bir telefon web sayfası yerel ağınızda dosya gönderip alır.
+  Linux için ortak hesap gerektirmeyen pano eşitleme, aranabilir geçmiş ve dosya aktarımı. Android de
+  farklı ağlar arasında bağlanabilir. Telefon web sayfası yerel ağda dosya gönderip alır.
 </p>
 
 <p align="center">
@@ -38,7 +38,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/screenshots/en/card-picker-dark.png" width="640" alt="Hızlı yapıştırma penceresi: bir arama alanı, altı sekme (Tümü, Metin, Bağlantılar, Görseller, Dosyalar, Favoriler) ve numaralandırılmış geçmiş öğeleri">
+  <img src="docs/assets/product-demo-tr.gif" width="936" alt="PasteFerry kullanım gösterimi: Android ve bilgisayar arasında doğrudan bağlantı, eşleştirme, pano eşitleme, dosya aktarımı, kişiler, hızlı yapıştırma, favoriler, telefondan web aktarımı, geçmişi saklama ve temalar">
 </p>
 
 <p align="center">PasteFerry işinize yararsa, ⭐ yıldız vermeniz daha fazla kişinin onu bulmasına yardımcı olur.</p>
@@ -126,7 +126,8 @@ Dosyaları seçin, **PasteFerry**'yi seçin, grubu gözden geçirin ve eşleşti
 
 ### Geçmiş ve favoriler
 
-- Tüm bilgisayarlarınızdan son 3 günün (ayarlanabilir) **Geçmişi**; metin, bağlantı, görsel veya dosyalara göre filtrelenebilir. Tam metni, daha büyük bir görseli veya tüm dosya adlarını görmek için imleci bir öğenin üzerinde bekletin.
+- **Geçmiş**, kopyaladıklarınızı varsayılan olarak 3 gün saklar. Metin, bağlantı, görsel veya dosyaya göre filtreleyebilirsiniz. Tam metni, daha büyük bir görseli veya tüm dosya adlarını görmek için imleci bir öğenin üzerinde bekletin.
+- **Geçmişi otomatik temizleme** seçeneği açıldığında kopyalama geçmişi ve ilgili indirilen içerik o cihazda saklanır. Android 2.15.0’da **Ayarlar → Geçmiş** bölümündedir. Mac, Windows ve Linux 2.15.1 veya üzeri sürümlerde **Ayarlar → Depolama** bölümündedir. Her cihazın ayarı ayrıdır.
 - **Favoriler**: bir kopyasını saklamak için sık kullandıklarınızı yıldızlayın. Favorilerin süresi asla dolmaz ve geçmişinizi temizleseniz bile silinmez.
 
 <table>
