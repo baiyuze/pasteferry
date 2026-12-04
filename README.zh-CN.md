@@ -35,7 +35,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/product-demo-zh.gif" width="936" alt="隔空贴操作演示：安卓与安卓、安卓与电脑跨网直连，以及配对、剪贴板同步、隔空传送、好友接收、快捷粘贴、收藏、手机网页传输、复制记录保留和主题">
+  <picture>
+    <source type="image/webp" srcset="https://pasteferry.cc/assets/product-demo-zh.webp">
+    <img src="docs/assets/product-demo-zh.gif" width="936" alt="隔空贴操作演示：安卓与安卓、安卓与电脑跨网直连，以及配对、剪贴板同步、隔空传送、好友接收、快捷粘贴、收藏、手机网页传输、复制记录保留和主题">
+  </picture>
 </p>
 
 <p align="center">如果隔空贴帮到了你，欢迎点一个 ⭐ Star，让更多人看到它。</p>

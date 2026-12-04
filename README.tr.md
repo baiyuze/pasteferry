@@ -38,7 +38,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/product-demo-tr.gif" width="936" alt="PasteFerry kullanım gösterimi: Android ve bilgisayar arasında doğrudan bağlantı, eşleştirme, pano eşitleme, dosya aktarımı, kişiler, hızlı yapıştırma, favoriler, telefondan web aktarımı, geçmişi saklama ve temalar">
+  <picture>
+    <source type="image/webp" srcset="https://pasteferry.cc/assets/product-demo-tr.webp">
+    <img src="docs/assets/product-demo-tr.gif" width="936" alt="PasteFerry kullanım gösterimi: Android ve bilgisayar arasında doğrudan bağlantı, eşleştirme, pano eşitleme, dosya aktarımı, kişiler, hızlı yapıştırma, favoriler, telefondan web aktarımı, geçmişi saklama ve temalar">
+  </picture>
 </p>
 
 <p align="center">PasteFerry işinize yararsa, ⭐ yıldız vermeniz daha fazla kişinin onu bulmasına yardımcı olur.</p>

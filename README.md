@@ -38,7 +38,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/product-demo.gif" width="936" alt="Animated PasteFerry walkthrough: Android and desktop direct connections, pairing, clipboard sync, file transfers, contacts, Quick Paste, Favorites, phone web transfers, history retention and themes">
+  <picture>
+    <source type="image/webp" srcset="https://pasteferry.cc/assets/product-demo.webp">
+    <img src="docs/assets/product-demo.gif" width="936" alt="Animated PasteFerry walkthrough: Android and desktop direct connections, pairing, clipboard sync, file transfers, contacts, Quick Paste, Favorites, phone web transfers, history retention and themes">
+  </picture>
 </p>
 
 <p align="center">If PasteFerry helps you, a ⭐ star helps more people find it.</p>
