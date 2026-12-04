@@ -37,6 +37,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _serverSaving = false;
   bool _startupSaving = false;
   bool _nameDirty = false;
+  bool _retentionSaving = false;
   String? _lastLoadedServer;
   String? _lastLoadedName;
 
@@ -452,26 +453,50 @@ class _SettingsPageState extends State<SettingsPage> {
       _Category.storage: [
         GroupSection(
           title: '',
-          footnote: l.storageFootnote,
+          footnote: cfg.keepHistoryForever ? null : l.storageFootnote,
           child: GroupBox(
             children: [
-              SettingRow(
-                title: l.keepHistory,
-                child: _DurationSelector(
-                  seconds: cfg.historyTtlSeconds.toInt(),
-                  onChanged: (v) =>
-                      _update(state, cfg..historyTtlSeconds = Int64(v)),
+              if (cfg.hasKeepHistoryForever())
+                SettingRow(
+                  title: l.mKeepHistoryForever,
+                  description: l.mKeepHistoryForeverDesc,
+                  child: SmallSwitch(
+                    value: cfg.keepHistoryForever,
+                    onChanged: _retentionSaving
+                        ? null
+                        : (v) => _saveRetention(
+                            state,
+                            cfg.deepCopy()..keepHistoryForever = v,
+                          ),
+                  ),
                 ),
-              ),
-              SettingRow(
-                title: l.keepCache,
-                description: l.keepCacheDesc,
-                child: _DurationSelector(
-                  seconds: cfg.cacheTtlSeconds.toInt(),
-                  onChanged: (v) =>
-                      _update(state, cfg..cacheTtlSeconds = Int64(v)),
+              if (!cfg.keepHistoryForever) ...[
+                SettingRow(
+                  title: l.keepHistory,
+                  child: _DurationSelector(
+                    seconds: cfg.historyTtlSeconds.toInt(),
+                    onChanged: _retentionSaving
+                        ? null
+                        : (v) => _saveRetention(
+                            state,
+                            cfg.deepCopy()..historyTtlSeconds = Int64(v),
+                          ),
+                  ),
                 ),
-              ),
+                SettingRow(
+                  title: l.keepCache,
+                  description: l.keepCacheDesc,
+                  child: _DurationSelector(
+                    seconds: cfg.cacheTtlSeconds.toInt(),
+                    onChanged: _retentionSaving
+                        ? null
+                        : (v) => _saveRetention(
+                            state,
+                            cfg.deepCopy()..cacheTtlSeconds = Int64(v),
+                          ),
+                  ),
+                ),
+              ],
               SettingRow(
                 title: l.cacheUsage,
                 child: Text(
@@ -689,6 +714,16 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Future<void> _saveRetention(AppState state, Config next) async {
+    if (_retentionSaving) return;
+    setState(() => _retentionSaving = true);
+    try {
+      await _update(state, next);
+    } finally {
+      if (mounted) setState(() => _retentionSaving = false);
+    }
+  }
+
   Future<void> _update(AppState state, Config next, {String? message}) async {
     try {
       await state.updateConfig(next);
@@ -751,7 +786,7 @@ class _DurationSelector extends StatelessWidget {
   const _DurationSelector({required this.seconds, required this.onChanged});
 
   final int seconds;
-  final ValueChanged<int> onChanged;
+  final ValueChanged<int>? onChanged;
 
   static const _options = [3600, 86400, 3 * 86400, 7 * 86400, 30 * 86400];
 
@@ -779,7 +814,7 @@ class _Dropdown<T> extends StatelessWidget {
 
   final T value;
   final List<MapEntry<T, String>> items;
-  final ValueChanged<T> onChanged;
+  final ValueChanged<T>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -790,6 +825,7 @@ class _Dropdown<T> extends StatelessWidget {
     );
     return PopupMenuButton<T>(
       tooltip: '',
+      enabled: onChanged != null,
       initialValue: value,
       position: PopupMenuPosition.under,
       onSelected: onChanged,

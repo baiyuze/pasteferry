@@ -220,12 +220,15 @@ func run(dataDir string) error {
 
 	// ── 配置的并发安全读写 ──
 	var cfgMu sync.RWMutex
+	var retentionMu sync.Mutex
 	loadCfg := func() config.Config {
 		cfgMu.RLock()
 		defer cfgMu.RUnlock()
 		return cfg
 	}
 	saveCfg := func(c config.Config) error {
+		retentionMu.Lock()
+		defer retentionMu.Unlock()
 		cfgMu.Lock()
 		defer cfgMu.Unlock()
 		if err := config.Save(paths, c); err != nil {
@@ -508,10 +511,11 @@ func run(dataDir string) error {
 
 	// ── 过期回收 ──
 	collector := gc.New(gc.Options{
-		Store:      db,
-		Cache:      blobs,
-		Favorites:  favorites,
-		LoadConfig: loadCfg,
+		Store:         db,
+		Cache:         blobs,
+		Favorites:     favorites,
+		LoadConfig:    loadCfg,
+		RetentionLock: &retentionMu,
 		OnRemoved: func(ids []string) {
 			for _, cid := range ids {
 				hub.Publish(rpc.EventClipRemoved(cid))

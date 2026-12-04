@@ -58,7 +58,10 @@ class _HistoryPageState extends State<HistoryPage> {
     final searching = state.searching;
     // 搜索结果还没回来时为 null，这时列表先空着，不闪一下「没有找到」
     final records = (searching ? state.searchResults : state.records)?.where(_matches).toList();
-    final ttl = state.config?.historyTtlSeconds.toInt();
+    final config = state.config;
+    final ttl = config?.keepHistoryForever == true
+        ? null
+        : config?.historyTtlSeconds.toInt();
     final l = context.l10n;
     final count = state.records.length;
 
