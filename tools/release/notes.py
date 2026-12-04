@@ -14,6 +14,21 @@
 MAX_RELEASES = 10
 
 RELEASES = [
+{'version': '2.15.1',
+ 'date': '2026-12-04',
+ 'changes': [],
+ 'fixes': [('On Mac, Windows and Linux, open Settings → Storage and turn on Never clean up history to keep copy '
+            'history and its downloaded content on that computer. Each device has its own setting.',
+            'Mac、Windows 和 Linux 现在也可永久保留复制记录。在「设置 → 存储」打开「永不自动清理」，这台电脑的复制记录和对应的已下载内容就会继续保留。每台设备单独设置。',
+            'Mac、Windows、Linux でもコピー履歴を保持できます。「設定 → '
+            'ストレージ」で履歴を自動削除しない設定をオンにすると、そのパソコンの履歴とダウンロード済みの内容を保持します。端末ごとに設定してください。',
+            'Mac、Windows 和 Linux 現在也可永久保留複製記錄。在「設定 → 儲存空間」開啟「永不自動清理」，這台電腦的複製記錄和對應的已下載內容就會繼續保留。每台裝置分別設定。',
+            'Mac、Windows 和 Linux 現在也可永久保留複製記錄。在「設定 → 儲存空間」開啟「永不自動清理」，這部電腦的複製記錄和對應的已下載內容就會繼續保留。每部裝置獨立設定。'),
+           ('The README now includes an animated walkthrough in English, Simplified Chinese and Turkish.',
+            'README 新增英文、简体中文和土耳其语的动画演示，展示跨网直连、传输、快捷粘贴和复制记录保留等操作。',
+            'README に英語、簡体字中国語、トルコ語のアニメーション操作ガイドを追加しました。',
+            'README 新增英文、簡體中文和土耳其文的動畫示範，展示跨網路直連、傳輸、快速貼上和複製記錄保留等操作。',
+            'README 新增英文、簡體中文和土耳其文的動畫示範，展示跨網絡直連、傳輸、快速貼上和複製記錄保留等操作。')]},
 {'version': '2.15.0',
  'date': '2026-12-04',
  'changes': [('Android can pair and transfer text and files with another Android device or a computer on a different network. On Android, open the Service tab and turn on Use Service. Turn on Service on the other device too, and PasteFerry will try a direct connection.',

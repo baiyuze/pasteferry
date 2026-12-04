@@ -1,5 +1,21 @@
 # 更新记录 / Changelog
 
+## 2.15.1 — 2026-12-04
+
+Keep copy history on your computer as well as Android, and explore PasteFerry with localized animated walkthroughs.
+
+### Fixes
+
+- On Mac, Windows and Linux, open Settings → Storage and turn on Never clean up history to keep copy history and its downloaded content on that computer. Each device has its own setting.
+- The README now includes an animated walkthrough in English, Simplified Chinese and Turkish.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Update the computers where you want to keep copy history. Open Settings → Storage and enable Never clean up history on each one.
+- **Android**: Optional. The existing switch is in Settings → History.
+- **Server**: No update needed.
+- The device-to-device protocol is unchanged.
+
 ## 2.15.0 — 2026-12-04
 
 PasteFerry for Android can now connect across networks.

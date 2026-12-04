@@ -8,6 +8,72 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.15.1": {'ar': {'changes': [],
+        'fixes': ['على Mac وWindows وLinux، افتح الإعدادات ← التخزين وفعّل عدم تنظيف السجل تلقائيًا للاحتفاظ بسجل '
+                  'النسخ والمحتوى الذي تم تنزيله على هذا الكمبيوتر. لكل جهاز إعداد مستقل.',
+                  'يتضمن README الآن عرضًا متحركًا بالإنجليزية والصينية المبسطة والتركية.']},
+ 'de': {'changes': [],
+        'fixes': ['Öffne unter Mac, Windows oder Linux Einstellungen → Speicher und aktiviere „Verlauf nie automatisch '
+                  'bereinigen“, um den Kopierverlauf und seine heruntergeladenen Inhalte auf diesem Computer zu '
+                  'behalten. Die Einstellung gilt pro Gerät.',
+                  'Die README enthält jetzt eine animierte Anleitung auf Englisch, vereinfachtem Chinesisch und '
+                  'Türkisch.']},
+ 'es': {'changes': [],
+        'fixes': ['En Mac, Windows y Linux, abre Ajustes → Almacenamiento y activa la opción de no limpiar el '
+                  'historial para conservar el historial de copias y su contenido descargado en esa computadora. Cada '
+                  'dispositivo tiene su propio ajuste.',
+                  'El README ahora incluye una demostración animada en inglés, chino simplificado y turco.']},
+ 'fr': {'changes': [],
+        'fixes': ['Sur Mac, Windows et Linux, ouvrez Réglages → Stockage et activez l’option permettant de ne jamais '
+                  'nettoyer l’historique pour conserver les copies et leur contenu téléchargé sur cet ordinateur. Le '
+                  'réglage est propre à chaque appareil.',
+                  'Le README propose désormais une démonstration animée en anglais, chinois simplifié et turc.']},
+ 'id': {'changes': [],
+        'fixes': ['Di Mac, Windows, dan Linux, buka Pengaturan → Penyimpanan lalu aktifkan opsi untuk tidak '
+                  'membersihkan riwayat secara otomatis agar riwayat salinan dan konten unduhannya tetap tersimpan di '
+                  'komputer ini. Pengaturannya terpisah untuk setiap perangkat.',
+                  'README kini menyertakan panduan animasi dalam bahasa Inggris, Mandarin Sederhana, dan Turki.']},
+ 'it': {'changes': [],
+        'fixes': ['Su Mac, Windows e Linux, apri Impostazioni → Archiviazione e attiva l’opzione per non pulire mai la '
+                  'cronologia, così da conservare le copie e i relativi contenuti scaricati sul computer. Ogni '
+                  'dispositivo ha la propria impostazione.',
+                  'Il README include ora una dimostrazione animata in inglese, cinese semplificato e turco.']},
+ 'ko': {'changes': [],
+        'fixes': ['Mac, Windows, Linux에서도 복사 기록을 계속 보관할 수 있습니다. 설정 → 저장 공간에서 기록 자동 정리 안 함을 켜면 이 컴퓨터의 기록과 다운로드된 내용을 '
+                  '보관합니다. 기기별로 설정하세요.',
+                  'README에 영어, 중국어 간체, 튀르키예어로 된 애니메이션 사용 안내가 추가되었습니다.']},
+ 'pl': {'changes': [],
+        'fixes': ['Na Macu, w Windows i Linuksie otwórz Ustawienia → Pamięć i włącz opcję wyłączającą automatyczne '
+                  'czyszczenie historii, aby zachować historię kopiowania i pobrane treści na tym komputerze. Każde '
+                  'urządzenie ma własne ustawienie.',
+                  'README zawiera teraz animowany pokaz w języku angielskim, chińskim uproszczonym i tureckim.']},
+ 'pt-BR': {'changes': [],
+           'fixes': ['No Mac, Windows e Linux, abra Configurações → Armazenamento e ative a opção de nunca limpar o '
+                     'histórico para manter as cópias e o conteúdo baixado neste computador. A configuração é '
+                     'individual para cada dispositivo.',
+                     'O README agora inclui uma demonstração animada em inglês, chinês simplificado e turco.']},
+ 'ru': {'changes': [],
+        'fixes': ['На Mac, Windows и Linux откройте Настройки → Хранилище и включите сохранение истории без '
+                  'автоматической очистки, чтобы хранить историю копирования и загруженные данные на этом компьютере. '
+                  'Параметр задаётся отдельно на каждом устройстве.',
+                  'В README добавлена анимированная демонстрация на английском, упрощённом китайском и турецком '
+                  'языках.']},
+ 'tr': {'changes': [],
+        'fixes': ['Mac, Windows ve Linux’ta Ayarlar → Depolama bölümünden Geçmişi otomatik temizleme seçeneğini açarak '
+                  'kopyalama geçmişini ve indirilen içeriği bu bilgisayarda saklayabilirsiniz. Her cihazın ayarı '
+                  'ayrıdır.',
+                  'README artık İngilizce, Basitleştirilmiş Çince ve Türkçe animasyonlu bir kullanım gösterimi '
+                  'içeriyor.']},
+ 'uk': {'changes': [],
+        'fixes': ['На Mac, Windows і Linux відкрийте Налаштування → Сховище та ввімкніть збереження історії без '
+                  'автоматичного очищення, щоб залишати історію копіювання й завантажений вміст на цьому комп’ютері. '
+                  'Параметр задається окремо для кожного пристрою.',
+                  'README тепер містить анімовану демонстрацію англійською, спрощеною китайською та турецькою '
+                  'мовами.']},
+ 'vi': {'changes': [],
+        'fixes': ['Trên Mac, Windows và Linux, mở Cài đặt → Lưu trữ rồi bật tùy chọn không tự động dọn lịch sử để giữ '
+                  'lịch sử sao chép và nội dung đã tải xuống trên máy tính này. Mỗi thiết bị có cài đặt riêng.',
+                  'README hiện có hướng dẫn hoạt hình bằng tiếng Anh, tiếng Trung giản thể và tiếng Thổ Nhĩ Kỳ.']}},
     "2.15.0": {
         "ar": {"changes": ["يمكن لهاتف Android الاقتران بهاتف Android آخر أو بكمبيوتر على شبكة مختلفة وتبادل النصوص والملفات معه. فعّل الخدمة على كلا الجهازين ليحاول PasteFerry الاتصال مباشرةً."], "fixes": []},
         "de": {"changes": ["Android kann sich mit einem anderen Android-Gerät oder einem Computer in einem anderen Netzwerk koppeln und Texte und Dateien austauschen. Aktiviere den Dienst auf beiden Geräten, damit PasteFerry eine Direktverbindung versucht."], "fixes": []},

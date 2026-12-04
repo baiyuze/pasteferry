@@ -55,7 +55,7 @@ COPY = {
 
     # ── 首页 ──
     # {version} 由官网 VERSION 生成；每次发版同步更新功能摘要。
-    "badge": ("{version}：安卓支持跨网直连 →", "{version}：安卓支援跨網路直連 →", "{version}：安卓支援跨網絡直連 →", "{version}: Android connects directly across networks →", "{version}：Android が別のネットワークに直接接続 →"),
+    "badge": ('{version}：电脑也可永久保留复制记录 →', '{version}：電腦也可永久保留複製記錄 →', '{version}：電腦也可永久保留複製記錄 →', '{version}: Keep copy history on your computer →', '{version}：パソコンでもコピー履歴を保持 →'),
     # 首页手机区块（2.7）
     "home_phone_h2": ("手机也能用了。", "手機也能用了。", "手機也能用了。", "Your phone joins in.", "スマホでも使える。"),
     "home_phone_intro": ('安卓 App 可跨网互传。手机浏览器扫码后，可在同一网络收发内容。',
@@ -494,11 +494,11 @@ COPY = {
     "search_title": ("三天里复制的，搜得到", "三天裡複製的，搜得到", "三日內複製的，搜得到", "Search what you copied",
                      "コピーしたものを検索"),
     "search_text": (
-        '按内容或文件名搜，中文能打拼音。默认保留 3 天，最长 30 天。',
-        '依內容或檔名搜尋。預設保留 3 天，最長 30 天。',
-        '按內容或檔案名稱搜尋。預設保留 3 日，最長 30 日。',
-        'Search by text or file name. Kept 3 days by default, up to 30.',
-        'テキストやファイル名で検索。保存は既定で 3 日、最長 30 日。',
+        '按内容或文件名搜，中文能打拼音。默认保留 3 天，也可开启永不自动清理。',
+        '依內容或檔名搜尋。預設保留 3 天，也可開啟永不自動清理。',
+        '按內容或檔案名稱搜尋。預設保留 3 日，也可開啟永不自動清理。',
+        'Search by text or file name. Keep history for 3 days by default, or turn off automatic cleanup.',
+        'テキストやファイル名で検索。既定は 3 日間。自動削除をオフにすれば履歴を保持できます。',
     ),
     "search_query": ("合同", "合約", "合約", "contract", "契約"),
     "search_hits": (
