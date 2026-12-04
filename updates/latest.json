@@ -1,65 +1,179 @@
 {
   "schema": 1,
-  "latest": "2.15.0",
+  "latest": "2.15.1",
   "date": "2026-12-04",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.15.0/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.15.1/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.15.0/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.15.1/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 29454873,
-      "sha256": "1c631533de707559ae9f811bebb5fff74f5fe98a7d3ab0c6703f4a5f9a2713d9"
+      "size": 29452006,
+      "sha256": "40347f728975f28b266f76de7fec4eff7e99fa3afdeea19b61141b163d8ca462"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 31635970,
-      "sha256": "439b9f26ce82a75a47d266055048d1340c8757b84947058f0579bd13a282f932"
+      "size": 31635650,
+      "sha256": "60665db70ac6828b8bf6577e69f6fd591b5ff5e0a821ac7f41b1d0b16e1d649f"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 57854503,
-      "sha256": "8f5020a7321ae08d19b2e1b9ba1f55f3fa6b9e6ee41705daac40bdcbf4d69196"
+      "size": 57881647,
+      "sha256": "10590b2571ac33052236772cb7d24ccaa35f1cec532edfcabdf6c78b0d11a5f4"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 27555213,
-      "sha256": "746bfabb11ec145ab18a3d07e3b6a123217e616767667c888908017ebfe8c804"
+      "size": 27553643,
+      "sha256": "135b9f6784e80943d944f63f2f236205d57f37b36e848d18c36171269fd52d88"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 35564687,
-      "sha256": "b49e08d6b2c67b7c28e14300be5da8bed8a86fedc829caf5b53cf45895f7cc2b"
+      "size": 35569286,
+      "sha256": "50820ab0c51cd4b982086a7bd9da1ed67ec04ee90b6edcb63bf413fe3bf12c31"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 26997296,
-      "sha256": "38aafc6392aaf3434552e8f0f7b691f4654da0d99bfb90959ac630a81ff76d21"
+      "size": 26998232,
+      "sha256": "c1d016a5273a9b2d6d2163b805fa6fc67d7fc84bbb13a890830975cc043d8317"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 25336926,
-      "sha256": "e39ac162885229ba1b6e5d0e838c3f0184daa56f5efd59b3ce48f09e64f26a0a"
+      "size": 25336374,
+      "sha256": "76b1a0b6324502cc58b251f32c761acf468a592fbd473091a5d05ff8009dc2c9"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 33095634,
-      "sha256": "027ce3699899dd771ad311705bfa0da010a9e988507e74ff762d5210ec59c738"
+      "size": 33098874,
+      "sha256": "bed90553a84769f6cfb9c9fcac7e9ed668442eda4e8b305e3b8e5b12f68f7a95"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 31264006,
-      "sha256": "6d45880d78379fc411abfc3cc9e79812eada50b6aca152b3717767f5c11f50c6"
+      "size": 31266165,
+      "sha256": "84b9ff7b6a1a989d80ecc855210963dc3ed8b26037b57e2924885ba61f298a43"
     }
   },
   "releases": [
+    {
+      "version": "2.15.1",
+      "date": "2026-12-04",
+      "notes": {
+        "en": {
+          "fixes": [
+            "On Mac, Windows and Linux, open Settings → Storage and turn on Never clean up history to keep copy history and its downloaded content on that computer. Each device has its own setting.",
+            "The README now includes an animated walkthrough in English, Simplified Chinese and Turkish."
+          ]
+        },
+        "zh-Hans": {
+          "fixes": [
+            "Mac、Windows 和 Linux 现在也可永久保留复制记录。在「设置 → 存储」打开「永不自动清理」，这台电脑的复制记录和对应的已下载内容就会继续保留。每台设备单独设置。",
+            "README 新增英文、简体中文和土耳其语的动画演示，展示跨网直连、传输、快捷粘贴和复制记录保留等操作。"
+          ]
+        },
+        "ja": {
+          "fixes": [
+            "Mac、Windows、Linux でもコピー履歴を保持できます。「設定 → ストレージ」で履歴を自動削除しない設定をオンにすると、そのパソコンの履歴とダウンロード済みの内容を保持します。端末ごとに設定してください。",
+            "README に英語、簡体字中国語、トルコ語のアニメーション操作ガイドを追加しました。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "fixes": [
+            "Mac、Windows 和 Linux 現在也可永久保留複製記錄。在「設定 → 儲存空間」開啟「永不自動清理」，這台電腦的複製記錄和對應的已下載內容就會繼續保留。每台裝置分別設定。",
+            "README 新增英文、簡體中文和土耳其文的動畫示範，展示跨網路直連、傳輸、快速貼上和複製記錄保留等操作。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "fixes": [
+            "Mac、Windows 和 Linux 現在也可永久保留複製記錄。在「設定 → 儲存空間」開啟「永不自動清理」，這部電腦的複製記錄和對應的已下載內容就會繼續保留。每部裝置獨立設定。",
+            "README 新增英文、簡體中文和土耳其文的動畫示範，展示跨網絡直連、傳輸、快速貼上和複製記錄保留等操作。"
+          ]
+        },
+        "ar": {
+          "fixes": [
+            "على Mac وWindows وLinux، افتح الإعدادات ← التخزين وفعّل عدم تنظيف السجل تلقائيًا للاحتفاظ بسجل النسخ والمحتوى الذي تم تنزيله على هذا الكمبيوتر. لكل جهاز إعداد مستقل.",
+            "يتضمن README الآن عرضًا متحركًا بالإنجليزية والصينية المبسطة والتركية."
+          ]
+        },
+        "de": {
+          "fixes": [
+            "Öffne unter Mac, Windows oder Linux Einstellungen → Speicher und aktiviere „Verlauf nie automatisch bereinigen“, um den Kopierverlauf und seine heruntergeladenen Inhalte auf diesem Computer zu behalten. Die Einstellung gilt pro Gerät.",
+            "Die README enthält jetzt eine animierte Anleitung auf Englisch, vereinfachtem Chinesisch und Türkisch."
+          ]
+        },
+        "es": {
+          "fixes": [
+            "En Mac, Windows y Linux, abre Ajustes → Almacenamiento y activa la opción de no limpiar el historial para conservar el historial de copias y su contenido descargado en esa computadora. Cada dispositivo tiene su propio ajuste.",
+            "El README ahora incluye una demostración animada en inglés, chino simplificado y turco."
+          ]
+        },
+        "fr": {
+          "fixes": [
+            "Sur Mac, Windows et Linux, ouvrez Réglages → Stockage et activez l’option permettant de ne jamais nettoyer l’historique pour conserver les copies et leur contenu téléchargé sur cet ordinateur. Le réglage est propre à chaque appareil.",
+            "Le README propose désormais une démonstration animée en anglais, chinois simplifié et turc."
+          ]
+        },
+        "id": {
+          "fixes": [
+            "Di Mac, Windows, dan Linux, buka Pengaturan → Penyimpanan lalu aktifkan opsi untuk tidak membersihkan riwayat secara otomatis agar riwayat salinan dan konten unduhannya tetap tersimpan di komputer ini. Pengaturannya terpisah untuk setiap perangkat.",
+            "README kini menyertakan panduan animasi dalam bahasa Inggris, Mandarin Sederhana, dan Turki."
+          ]
+        },
+        "it": {
+          "fixes": [
+            "Su Mac, Windows e Linux, apri Impostazioni → Archiviazione e attiva l’opzione per non pulire mai la cronologia, così da conservare le copie e i relativi contenuti scaricati sul computer. Ogni dispositivo ha la propria impostazione.",
+            "Il README include ora una dimostrazione animata in inglese, cinese semplificato e turco."
+          ]
+        },
+        "ko": {
+          "fixes": [
+            "Mac, Windows, Linux에서도 복사 기록을 계속 보관할 수 있습니다. 설정 → 저장 공간에서 기록 자동 정리 안 함을 켜면 이 컴퓨터의 기록과 다운로드된 내용을 보관합니다. 기기별로 설정하세요.",
+            "README에 영어, 중국어 간체, 튀르키예어로 된 애니메이션 사용 안내가 추가되었습니다."
+          ]
+        },
+        "pl": {
+          "fixes": [
+            "Na Macu, w Windows i Linuksie otwórz Ustawienia → Pamięć i włącz opcję wyłączającą automatyczne czyszczenie historii, aby zachować historię kopiowania i pobrane treści na tym komputerze. Każde urządzenie ma własne ustawienie.",
+            "README zawiera teraz animowany pokaz w języku angielskim, chińskim uproszczonym i tureckim."
+          ]
+        },
+        "pt-BR": {
+          "fixes": [
+            "No Mac, Windows e Linux, abra Configurações → Armazenamento e ative a opção de nunca limpar o histórico para manter as cópias e o conteúdo baixado neste computador. A configuração é individual para cada dispositivo.",
+            "O README agora inclui uma demonstração animada em inglês, chinês simplificado e turco."
+          ]
+        },
+        "ru": {
+          "fixes": [
+            "На Mac, Windows и Linux откройте Настройки → Хранилище и включите сохранение истории без автоматической очистки, чтобы хранить историю копирования и загруженные данные на этом компьютере. Параметр задаётся отдельно на каждом устройстве.",
+            "В README добавлена анимированная демонстрация на английском, упрощённом китайском и турецком языках."
+          ]
+        },
+        "tr": {
+          "fixes": [
+            "Mac, Windows ve Linux’ta Ayarlar → Depolama bölümünden Geçmişi otomatik temizleme seçeneğini açarak kopyalama geçmişini ve indirilen içeriği bu bilgisayarda saklayabilirsiniz. Her cihazın ayarı ayrıdır.",
+            "README artık İngilizce, Basitleştirilmiş Çince ve Türkçe animasyonlu bir kullanım gösterimi içeriyor."
+          ]
+        },
+        "uk": {
+          "fixes": [
+            "На Mac, Windows і Linux відкрийте Налаштування → Сховище та ввімкніть збереження історії без автоматичного очищення, щоб залишати історію копіювання й завантажений вміст на цьому комп’ютері. Параметр задається окремо для кожного пристрою.",
+            "README тепер містить анімовану демонстрацію англійською, спрощеною китайською та турецькою мовами."
+          ]
+        },
+        "vi": {
+          "fixes": [
+            "Trên Mac, Windows và Linux, mở Cài đặt → Lưu trữ rồi bật tùy chọn không tự động dọn lịch sử để giữ lịch sử sao chép và nội dung đã tải xuống trên máy tính này. Mỗi thiết bị có cài đặt riêng.",
+            "README hiện có hướng dẫn hoạt hình bằng tiếng Anh, tiếng Trung giản thể và tiếng Thổ Nhĩ Kỳ."
+          ]
+        }
+      }
+    },
     {
       "version": "2.15.0",
       "date": "2026-12-04",
@@ -1244,102 +1358,6 @@
           "fixes": [
             "Dán nhanh trên Mac: trình trợ giúp đã đăng ký nhưng không khởi động không còn được coi là sẵn sàng. Chờ phiên kết nối, giới hạn thử lại và cung cấp sửa thủ công cùng chi tiết lỗi.",
             "Trình cài đặt Windows nay đóng đúng ứng dụng đang chạy, thay vì ẩn cửa sổ và hủy nâng cấp. Cài đặt lại vẫn giữ Windows Explorer hoạt động ngay cả khi đã tải tiện ích chia sẻ."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.12.1",
-      "date": "2026-11-14",
-      "notes": {
-        "en": {
-          "changes": [
-            "Seven new built-in themes: Choose Jazz Records, Space Age, Memphis, Y2K Future, Vintage Print, Pixel Arcade or Retro Desktop in Settings > Appearance. Each has light and dark palettes, matching heading fonts, control shapes and decorative artwork. Default and Pixel remain available; copy any new theme to customize it."
-          ]
-        },
-        "zh-Hans": {
-          "changes": [
-            "新增七套内置主题：在「设置 > 外观」中选择爵士唱片、太空时代、孟菲斯、Y2K 千禧、美式复古印刷、像素街机或复古桌面。每套都有深浅配色、对应的标题字体、控件形状与装饰图形。默认和原有像素主题保留，也可以复制新主题再修改。"
-          ]
-        },
-        "ja": {
-          "changes": [
-            "内蔵テーマを7種類追加しました。「設定 > 外観」でジャズレコード、スペースエイジ、メンフィス、Y2Kフューチャー、アメリカン・レトロプリント、ピクセルアーケード、レトロデスクトップを選べます。それぞれ明暗の配色、見出し書体、コントロールの形、装飾を備えています。従来のデフォルトとピクセルも引き続き使え、新テーマを複製して編集できます。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "changes": [
-            "新增七套內建主題：在「設定 > 外觀」選擇爵士唱片、太空時代、孟菲斯、Y2K 千禧、美式復古印刷、像素街機或復古桌面。每套都有深淺配色、對應的標題字型、控制項形狀與裝飾圖形。預設與原有像素主題保留，也可以複製新主題再修改。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "changes": [
-            "新增七套內置主題：在「設定 > 外觀」選擇爵士唱片、太空時代、孟菲斯、Y2K 千禧、美式復古印刷、像素街機或復古桌面。每套都有深淺配色、對應的標題字體、控制項形狀與裝飾圖形。預設與原有像素主題保留，亦可複製新主題再修改。"
-          ]
-        },
-        "ar": {
-          "changes": [
-            "سبعة سمات مدمجة جديدة: اختر أسطوانات الجاز أو عصر الفضاء أو ممفيس أو مستقبل الألفية أو الطباعة الأمريكية القديمة أو ألعاب البكسل أو سطح المكتب الكلاسيكي من الإعدادات > المظهر. لكل سمة ألوان فاتحة وداكنة وخطوط عناوين وأشكال عناصر تحكم ورسومات زخرفية متناسقة. تبقى السمتان الافتراضية وبكسل متاحتين، ويمكن نسخ أي سمة جديدة وتخصيصها."
-          ]
-        },
-        "de": {
-          "changes": [
-            "Sieben neue integrierte Designs: Wähle Jazzplatten, Raumfahrtära, Memphis, Y2K-Zukunft, Retro-Druck, Pixel-Arcade oder Retro-Desktop unter Einstellungen > Erscheinungsbild. Jedes bietet helle und dunkle Farben, passende Überschriftenschriften, Steuerelementformen und Illustrationen. Standard und Pixel bleiben verfügbar; neue Designs lassen sich zum Anpassen kopieren."
-          ]
-        },
-        "es": {
-          "changes": [
-            "Siete temas integrados nuevos: elige Discos de jazz, Era espacial, Memphis, Futuro Y2K, Impresión retro, Arcade de píxeles o Escritorio retro en Ajustes > Apariencia. Cada uno incluye colores claros y oscuros, tipografías de títulos, formas de controles e ilustraciones a juego. Los temas Predeterminado y Píxel siguen disponibles; puedes copiar cualquier tema nuevo para personalizarlo."
-          ]
-        },
-        "fr": {
-          "changes": [
-            "Sept nouveaux thèmes intégrés : choisissez Disques de jazz, Ère spatiale, Memphis, Futur Y2K, Impression rétro, Arcade pixel ou Bureau rétro dans Réglages > Apparence. Chacun propose des couleurs claires et sombres, des polices de titres, des formes de contrôles et des illustrations assorties. Les thèmes Par défaut et Pixel restent disponibles ; copiez un nouveau thème pour le personnaliser."
-          ]
-        },
-        "id": {
-          "changes": [
-            "Tujuh tema bawaan baru: pilih Rekaman Jazz, Era Antariksa, Memphis, Masa Depan Y2K, Cetakan Retro Amerika, Arkade Piksel, atau Desktop Retro di Pengaturan > Tampilan. Masing-masing memiliki warna terang dan gelap, font judul, bentuk kontrol, dan ilustrasi yang serasi. Tema Default dan Piksel tetap tersedia; salin tema baru untuk menyesuaikannya."
-          ]
-        },
-        "it": {
-          "changes": [
-            "Sette nuovi temi integrati: scegli Dischi jazz, Era spaziale, Memphis, Futuro Y2K, Stampa rétro, Arcade pixel o Desktop rétro in Impostazioni > Aspetto. Ognuno include colori chiari e scuri, caratteri per i titoli, forme dei controlli e illustrazioni coordinati. I temi Predefinito e Pixel restano disponibili; copia un nuovo tema per personalizzarlo."
-          ]
-        },
-        "ko": {
-          "changes": [
-            "새 기본 테마 7종: 설정 > 모양에서 재즈 레코드, 스페이스 에이지, 멤피스, Y2K 퓨처, 아메리칸 빈티지 인쇄, 픽셀 아케이드, 레트로 데스크톱을 선택하세요. 각 테마는 밝고 어두운 색상, 어울리는 제목 글꼴, 컨트롤 모양과 장식 그림을 제공합니다. 기존 기본 및 픽셀 테마도 유지되며, 새 테마를 복사해 원하는 대로 바꿀 수 있습니다."
-          ]
-        },
-        "pl": {
-          "changes": [
-            "Siedem nowych wbudowanych motywów: wybierz Płyty jazzowe, Erę kosmiczną, Memphis, Przyszłość Y2K, Druk retro, Pikselowe arcade lub Pulpit retro w Ustawienia > Wygląd. Każdy ma jasne i ciemne kolory, dopasowane czcionki nagłówków, kształty kontrolek i ilustracje. Motywy Domyślny i Pikselowy pozostają dostępne; skopiuj nowy motyw, aby go dostosować."
-          ]
-        },
-        "pt-BR": {
-          "changes": [
-            "Sete novos temas integrados: escolha Discos de jazz, Era espacial, Memphis, Futuro Y2K, Impressão retrô, Arcade pixel ou Área de trabalho retrô em Configurações > Aparência. Cada tema inclui cores claras e escuras, fontes de títulos, formas de controles e ilustrações combinando. Os temas Padrão e Pixel continuam disponíveis; copie um novo tema para personalizá-lo."
-          ]
-        },
-        "ru": {
-          "changes": [
-            "Семь новых встроенных тем: выберите «Джазовые пластинки», «Космическая эра», «Мемфис», «Будущее Y2K», «Винтажная печать», «Пиксельная аркада» или «Ретро-рабочий стол» в разделе Настройки > Оформление. У каждой темы есть светлая и тёмная палитры, подходящие шрифты заголовков, формы элементов и иллюстрации. Темы «Стандартная» и «Пиксельная» сохранены; любую новую тему можно скопировать и изменить."
-          ]
-        },
-        "tr": {
-          "changes": [
-            "Yedi yeni yerleşik tema: Ayarlar > Görünüm bölümünden Caz Plakları, Uzay Çağı, Memphis, Y2K Geleceği, Retro Baskı, Piksel Atari veya Retro Masaüstü seçin. Her tema açık ve koyu renkler, uyumlu başlık yazı tipleri, kontrol biçimleri ve süslemeler içerir. Varsayılan ve Piksel temaları korunur; yeni bir temayı kopyalayıp özelleştirebilirsiniz."
-          ]
-        },
-        "uk": {
-          "changes": [
-            "Сім нових вбудованих тем: виберіть «Джазові платівки», «Космічна ера», «Мемфіс», «Майбутнє Y2K», «Вінтажний друк», «Піксельна аркада» або «Ретро-стільниця» у Налаштування > Вигляд. Кожна тема має світлу й темну палітри, відповідні шрифти заголовків, форми елементів та ілюстрації. Теми «Типова» й «Піксельна» залишаються; нові теми можна копіювати та змінювати."
-          ]
-        },
-        "vi": {
-          "changes": [
-            "Bảy chủ đề tích hợp mới: chọn Đĩa nhạc jazz, Kỷ nguyên vũ trụ, Memphis, Tương lai Y2K, In ấn cổ điển Mỹ, Arcade điểm ảnh hoặc Máy tính để bàn cổ điển trong Cài đặt > Giao diện. Mỗi chủ đề có màu sáng và tối, phông tiêu đề, hình dạng điều khiển và hình trang trí đồng bộ. Chủ đề Mặc định và Pixel vẫn được giữ; bạn có thể sao chép chủ đề mới để tùy chỉnh."
           ]
         }
       }
