@@ -55,7 +55,13 @@ COPY = {
 
     # ── 首页 ──
     # {version} 由官网 VERSION 生成；每次发版同步更新功能摘要。
-    "badge": ('{version}：电脑也可永久保留复制记录 →', '{version}：電腦也可永久保留複製記錄 →', '{version}：電腦也可永久保留複製記錄 →', '{version}: Keep copy history on your computer →', '{version}：パソコンでもコピー履歴を保持 →'),
+    "badge": (
+        '{version}：内联多格式预览、按天归类与 Linux 无桌面 CLI →',
+        '{version}：內嵌多格式預覽、按天歸類與 Linux 無桌面 CLI →',
+        '{version}：內嵌多格式預覽、按日歸類同 Linux 無桌面 CLI →',
+        '{version}: Inline content preview, day-grouped history and headless Linux CLI →',
+        '{version}：インラインプレビュー、日別履歴、Linux CLI を追加 →',
+    ),
     # 首页手机区块（2.7）
     "home_phone_h2": ("手机也能用了。", "手機也能用了。", "手機也能用了。", "Your phone joins in.", "スマホでも使える。"),
     "home_phone_intro": ('安卓 App 可跨网互传。手机浏览器扫码后，可在同一网络收发内容。',

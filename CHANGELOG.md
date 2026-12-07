@@ -1,5 +1,22 @@
 # 更新记录 / Changelog
 
+## 2.16.0 — 2026-12-07
+
+Preview documents, code, media and folders directly inside PasteFerry, browse History grouped by day, and run a standalone CLI client on headless Linux servers.
+
+### Changes
+
+- **Inline content preview**: Click any item in History, Favorites, Send Files, Quick Paste or the phone web page to preview text, code, Markdown, HTML, images, PDFs, Office documents, videos, audio and folder trees directly inside PasteFerry. On images, you can inspect resolution, size, format and file path, switch the background grid, or save a copy.
+- **History grouped by day**: History now groups items under Today, Yesterday and earlier dates with item counts. On your computer, click a date header to collapse or expand that day.
+- **Headless Linux CLI client**: New `pasteferry-cli-linux-amd64.tar.gz` and `pasteferry-cli-linux-arm64.tar.gz` packages let you run PasteFerry on Linux servers, NAS devices and containers without a desktop environment, with built-in commands for configuration, service management and updates.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Update to get inline content preview, day-grouped History and the headless Linux CLI packages. Updating keeps your pairings, history and settings.
+- **Android**: Update to get inline content preview and day-grouped History.
+- **Server**: No update needed.
+- The device-to-device protocol is unchanged.
+
 ## 2.15.1 — 2026-12-04
 
 Keep copy history on your computer as well as Android, and explore PasteFerry with localized animated walkthroughs.

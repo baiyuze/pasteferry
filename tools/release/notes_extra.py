@@ -8,6 +8,112 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.16.0": {
+        "ar": {
+            "changes": [
+                "معاينة المحتوى مباشرةً: انقر على أي عنصر في السجل أو المفضلة أو إرسال الملفات أو اللصق السريع أو صفحة الهاتف لمعاينة النصوص والأكواد وMarkdown وHTML والصور وملفات PDF ومستندات Office والفيديو والصوت والمجلدات داخل PasteFerry مباشرةً، مع عرض أبعاد الصورة ومسار الملف وخيار حفظ نسخة.",
+                "تجميع السجل حسب اليوم: يتم الآن تجميع عناصر السجل تحت اليوم وأمس والتواريخ السابقة مع عدد العناصر، ويمكنك على الكمبيوتر النقر على عنوان التاريخ لطيّ اليوم أو توسيعه.",
+                "عميل سطر أوامر لـ Linux بدون واجهة رسومية: تتيح الحزم الجديدة pasteferry-cli-linux-amd64.tar.gz وarm64.tar.gz تشغيل PasteFerry على خوادم Linux وNAS والحاويات مع أوامر مدمجة للإعداد وإدارة الخدمة والتحديث.",
+            ],
+            "fixes": [],
+        },
+        "de": {
+            "changes": [
+                "Direkte Inhaltsvorschau: Klicke in Verlauf, Favoriten, Dateien senden, Schnelleinfügen oder der Handy-Webseite auf einen Eintrag, um Text, Code, Markdown, HTML, Bilder, PDFs, Office-Dokumente, Videos, Audio und Ordnerstrukturen direkt in PasteFerry anzuzeigen. Bei Bildern siehst du Auflösung, Größe, Format und Dateipfad und kannst das Hintergrundraster umschalten oder eine Kopie speichern.",
+                "Verlauf nach Tagen gruppiert: Der Verlauf ordnet Einträge jetzt nach Heute, Gestern und früheren Tagen mit Anzahl. Auf dem Computer kannst du einen Tageskopf anklicken, um den Tag ein- oder auszuklappen.",
+                "Headless-Linux-CLI-Client: Mit den neuen Paketen pasteferry-cli-linux-amd64.tar.gz und arm64.tar.gz läuft PasteFerry auch auf Linux-Servern, NAS-Geräten und in Containern ohne Desktop, inklusive Befehlen für Konfiguration, Dienstverwaltung und Updates.",
+            ],
+            "fixes": [],
+        },
+        "es": {
+            "changes": [
+                "Vista previa integrada: Haz clic en cualquier elemento de Historial, Favoritos, Enviar archivos, Pegado rápido o la página web del teléfono para ver texto, código, Markdown, HTML, imágenes, PDF, documentos de Office, vídeos, audio y carpetas directamente en PasteFerry. En imágenes puedes ver resolución, tamaño, formato y ruta, cambiar la cuadrícula de fondo o guardar una copia.",
+                "Historial agrupado por día: El historial agrupa ahora los elementos en Hoy, Ayer y fechas anteriores con contador. En tu computadora, haz clic en la cabecera de fecha para contraer o expandir ese día.",
+                "Cliente CLI para Linux sin escritorio: Los nuevos paquetes pasteferry-cli-linux-amd64.tar.gz y arm64.tar.gz permiten ejecutar PasteFerry en servidores Linux, NAS y contenedores con comandos integrados de configuración, servicio y actualización.",
+            ],
+            "fixes": [],
+        },
+        "fr": {
+            "changes": [
+                "Aperçu intégré du contenu : Cliquez sur un élément dans Historique, Favoris, Envoyer des fichiers, Collage rapide ou la page web mobile pour prévisualiser texte, code, Markdown, HTML, images, PDF, documents Office, vidéos, audio et dossiers directement dans PasteFerry. Pour les images, affichez résolution, taille, format et chemin, changez la grille de fond ou enregistrez une copie.",
+                "Historique regroupé par jour : L’historique classe désormais les éléments par Aujourd’hui, Hier et dates précédentes avec compteur. Sur ordinateur, cliquez sur un en-tête de date pour replier ou déplier la journée.",
+                "Client CLI Linux sans bureau : Les nouveaux paquets pasteferry-cli-linux-amd64.tar.gz et arm64.tar.gz permettent d’exécuter PasteFerry sur des serveurs Linux, NAS et conteneurs, avec commandes intégrées de configuration, de service et de mise à jour.",
+            ],
+            "fixes": [],
+        },
+        "id": {
+            "changes": [
+                "Pratinjau konten langsung: Klik item di Riwayat, Favorit, Kirim File, Tempel Cepat, atau halaman web ponsel untuk melihat teks, kode, Markdown, HTML, gambar, PDF, dokumen Office, video, audio, dan struktur folder langsung di dalam PasteFerry. Pada gambar, kamu dapat melihat resolusi, ukuran, format, dan jalur file, mengganti latar kotak-kotak, atau menyimpan salinan.",
+                "Riwayat dikelompokkan per hari: Riwayat kini mengelompokkan item berdasarkan Hari ini, Kemarin, dan tanggal sebelumnya beserta jumlahnya. Di komputer, klik judul tanggal untuk melipat atau membukanya.",
+                "Klien CLI Linux tanpa desktop: Paket baru pasteferry-cli-linux-amd64.tar.gz dan arm64.tar.gz memungkinkan PasteFerry berjalan di server Linux, NAS, dan kontainer dengan perintah bawaan untuk konfigurasi, layanan, dan pembaruan.",
+            ],
+            "fixes": [],
+        },
+        "it": {
+            "changes": [
+                "Anteprima contenuti integrata: Fai clic su qualsiasi elemento in Cronologia, Preferiti, Invia file, Incolla rapido o nella pagina web del telefono per vedere testo, codice, Markdown, HTML, immagini, PDF, documenti Office, video, audio e cartelle direttamente in PasteFerry. Per le immagini puoi vedere risoluzione, dimensione, formato e percorso, cambiare la griglia di sfondo o salvare una copia.",
+                "Cronologia raggruppata per giorno: La cronologia raggruppa ora gli elementi sotto Oggi, Ieri e date precedenti con il conteggio. Su computer, fai clic sull’intestazione della data per comprimere o espandere la giornata.",
+                "Client CLI Linux senza desktop: I nuovi pacchetti pasteferry-cli-linux-amd64.tar.gz e arm64.tar.gz consentono di eseguire PasteFerry su server Linux, NAS e container con comandi integrati per configurazione, servizio e aggiornamenti.",
+            ],
+            "fixes": [],
+        },
+        "ko": {
+            "changes": [
+                "콘텐츠 인라인 미리보기: 복사 기록, 즐겨찾기, 파일 전송, 빠른 붙여넣기 및 모바일 웹에서 텍스트, 코드, Markdown, HTML, 이미지, PDF, Office 문서, 동영상·오디오, 폴더 구조를 PasteFerry 안에서 바로 미리 볼 수 있습니다. 이미지는 해상도·크기·형식·파일 경로를 표시하고 배경 격자 전환과 사본 저장을 지원합니다.",
+                "복사 기록 날짜별 묶음: 복사 기록이 오늘, 어제 및 날짜별로 개수와 함께 묶여 표시됩니다. 컴퓨터에서는 날짜 헤더를 클릭해 접거나 펼칠 수 있습니다.",
+                "데스크톱 없는 Linux용 CLI 클라이언트: 새로 추가된 pasteferry-cli-linux-amd64.tar.gz 및 arm64.tar.gz 패키지로 Linux 서버, NAS, 컨테이너에서 설정·서비스 관리·업데이트 명령과 함께 PasteFerry를 실행할 수 있습니다.",
+            ],
+            "fixes": [],
+        },
+        "pl": {
+            "changes": [
+                "Wbudowany podgląd treści: Kliknij element w Historii, Ulubionych, Wysyłaniu plików, Szybkim wklejaniu lub na stronie mobilnej, aby podejrzeć tekst, kod, Markdown, HTML, obrazy, PDF, dokumenty Office, wideo, audio i foldery bezpośrednio w PasteFerry. Dla obrazów zobaczysz rozdzielczość, rozmiar, format i ścieżkę pliku oraz zapiszesz kopię.",
+                "Historia grupowana według dni: Historia grupuje teraz elementy w sekcjach Dzisiaj, Wczoraj i wcześniejsze daty z liczbą wpisów. Na komputerze kliknij nagłówek daty, aby zwinąć lub rozwinąć dzień.",
+                "Klient CLI dla Linuksa bez pulpitu: Nowe pakiety pasteferry-cli-linux-amd64.tar.gz i arm64.tar.gz pozwalają uruchamiać PasteFerry na serwerach Linux, NAS i w kontenerach z wbudowanymi poleceniami konfiguracji, usługi i aktualizacji.",
+            ],
+            "fixes": [],
+        },
+        "pt-BR": {
+            "changes": [
+                "Pré-visualização integrada: Clique em qualquer item no Histórico, Favoritos, Enviar arquivos, Colagem rápida ou página web no celular para visualizar texto, código, Markdown, HTML, imagens, PDFs, documentos do Office, vídeos, áudio e pastas direto no PasteFerry. Em imagens, veja resolução, tamanho, formato e caminho, alterne a grade de fundo ou salve uma cópia.",
+                "Histórico agrupado por dia: O histórico agora agrupa itens em Hoje, Ontem e datas anteriores com contagem. No computador, clique no cabeçalho da data para recolher ou expandir o dia.",
+                "Cliente CLI para Linux sem desktop: Os novos pacotes pasteferry-cli-linux-amd64.tar.gz e arm64.tar.gz permitem rodar o PasteFerry em servidores Linux, NAS e contêineres com comandos integrados para configuração, serviço e atualizações.",
+            ],
+            "fixes": [],
+        },
+        "ru": {
+            "changes": [
+                "Встроенный просмотр содержимого: Нажмите на элемент в Истории, Избранном, Отправке файлов, Быстрой вставке или мобильной веб-странице, чтобы открыть текст, код, Markdown, HTML, изображения, PDF, документы Office, видео, аудио и папки прямо в PasteFerry. Для изображений отображаются разрешение, размер, формат и путь к файлу, есть переключение сетки фона и сохранение копии.",
+                "Группировка истории по дням: История теперь группирует записи по разделам Сегодня, Вчера и по датам с количеством записей. На компьютере заголовок даты можно нажать, чтобы свернуть или развернуть день.",
+                "Консольный клиент для Linux без графической среды: Новые архивы pasteferry-cli-linux-amd64.tar.gz и arm64.tar.gz позволяют запускать PasteFerry на серверах Linux, NAS и в контейнерах со встроенными командами настройки, службы и обновления.",
+            ],
+            "fixes": [],
+        },
+        "tr": {
+            "changes": [
+                "Uygulama içi içerik önizleme: Geçmiş, Favoriler, Dosya Gönder, Hızlı Yapıştır veya telefon web sayfasındaki bir öğeye tıklayarak metin, kod, Markdown, HTML, görsel, PDF, Office belgeleri, video, ses ve klasör ağaçlarını doğrudan PasteFerry içinde önizleyin. Görsellerde çözünürlük, boyut, biçim ve dosya yolunu görebilir, arka plan ızgarasını değiştirebilir veya kopya kaydedebilirsiniz.",
+                "Güne göre gruplanmış geçmiş: Geçmiş artık öğeleri Bugün, Dün ve önceki tarihler altında adet bilgisiyle gruplar. Bilgisayarda gün başlığına tıklayarak o günü daraltabilir veya genişletebilirsiniz.",
+                "Masaüstüsüz Linux CLI istemcisi: Yeni pasteferry-cli-linux-amd64.tar.gz ve arm64.tar.gz paketleri, masaüstü ortamı olmayan Linux sunucularında, NAS cihazlarında ve kapsayıcılarda yapılandırma, servis yönetimi ve güncelleme komutlarıyla PasteFerry çalıştırmanızı sağlar.",
+            ],
+            "fixes": [],
+        },
+        "uk": {
+            "changes": [
+                "Вбудований перегляд вмісту: Натисніть елемент в Історії, Вибраному, Надсиланні файлів, Швидкому вставленні або на мобільній вебсторінці, щоб переглянути текст, код, Markdown, HTML, зображення, PDF, документи Office, відео, аудіо й папки просто в PasteFerry. Для зображень показуються роздільність, розмір, формат і шлях до файлу, а також доступні перемикання фонової сітки й збереження копії.",
+                "Групування історії за днями: Історія тепер групує записи за розділами Сьогодні, Вчора та датами з кількістю записів. На комп’ютері натисніть заголовок дати, щоб згорнути або розгорнути день.",
+                "Консольний клієнт для Linux без стільниці: Нові пакети pasteferry-cli-linux-amd64.tar.gz та arm64.tar.gz дають змогу запускати PasteFerry на серверах Linux, NAS і в контейнерах із вбудованими командами налаштування, служби та оновлення.",
+            ],
+            "fixes": [],
+        },
+        "vi": {
+            "changes": [
+                "Xem trước nội dung trực tiếp: Nhấn vào bất kỳ mục nào trong Lịch sử, Yêu thích, Gửi tệp, Dán nhanh hoặc trang web điện thoại để xem văn bản, mã nguồn, Markdown, HTML, ảnh, PDF, tài liệu Office, video, âm thanh và cây thư mục ngay trong PasteFerry. Với ảnh, bạn có thể xem độ phân giải, dung lượng, định dạng, đường dẫn tệp, đổi nền caro hoặc lưu bản sao.",
+                "Nhóm lịch sử theo ngày: Lịch sử nay nhóm mục theo Hôm nay, Hôm qua và các ngày trước kèm số lượng. Trên máy tính, nhấn tiêu đề ngày để thu gọn hoặc mở rộng.",
+                "Ứng dụng CLI cho Linux không có giao diện: Gói pasteferry-cli-linux-amd64.tar.gz và arm64.tar.gz mới cho phép chạy PasteFerry trên máy chủ Linux, NAS và container với sẵn lệnh cấu hình, quản lý dịch vụ và cập nhật.",
+            ],
+            "fixes": [],
+        },
+    },
     "2.15.1": {'ar': {'changes': [],
         'fixes': ['على Mac وWindows وLinux، افتح الإعدادات ← التخزين وفعّل عدم تنظيف السجل تلقائيًا للاحتفاظ بسجل '
                   'النسخ والمحتوى الذي تم تنزيله على هذا الكمبيوتر. لكل جهاز إعداد مستقل.',
