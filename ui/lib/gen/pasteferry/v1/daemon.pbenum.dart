@@ -167,6 +167,50 @@ class ClipboardWriteOutcome extends $pb.ProtobufEnum {
   const ClipboardWriteOutcome._(super.value, super.name);
 }
 
+class FilePreviewKind extends $pb.ProtobufEnum {
+  static const FilePreviewKind FILE_PREVIEW_KIND_UNSPECIFIED =
+      FilePreviewKind._(
+          0, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_UNSPECIFIED');
+  static const FilePreviewKind FILE_PREVIEW_KIND_NONE =
+      FilePreviewKind._(1, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_NONE');
+  static const FilePreviewKind FILE_PREVIEW_KIND_IMAGE =
+      FilePreviewKind._(2, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_IMAGE');
+  static const FilePreviewKind FILE_PREVIEW_KIND_TEXT =
+      FilePreviewKind._(3, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_TEXT');
+  static const FilePreviewKind FILE_PREVIEW_KIND_DIR =
+      FilePreviewKind._(4, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_DIR');
+  static const FilePreviewKind FILE_PREVIEW_KIND_ARCHIVE =
+      FilePreviewKind._(5, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_ARCHIVE');
+  static const FilePreviewKind FILE_PREVIEW_KIND_DOCUMENT =
+      FilePreviewKind._(6, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_DOCUMENT');
+  static const FilePreviewKind FILE_PREVIEW_KIND_TABLE =
+      FilePreviewKind._(7, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_TABLE');
+  static const FilePreviewKind FILE_PREVIEW_KIND_PDF =
+      FilePreviewKind._(8, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_PDF');
+  static const FilePreviewKind FILE_PREVIEW_KIND_MEDIA =
+      FilePreviewKind._(9, _omitEnumNames ? '' : 'FILE_PREVIEW_KIND_MEDIA');
+
+  static const $core.List<FilePreviewKind> values = <FilePreviewKind>[
+    FILE_PREVIEW_KIND_UNSPECIFIED,
+    FILE_PREVIEW_KIND_NONE,
+    FILE_PREVIEW_KIND_IMAGE,
+    FILE_PREVIEW_KIND_TEXT,
+    FILE_PREVIEW_KIND_DIR,
+    FILE_PREVIEW_KIND_ARCHIVE,
+    FILE_PREVIEW_KIND_DOCUMENT,
+    FILE_PREVIEW_KIND_TABLE,
+    FILE_PREVIEW_KIND_PDF,
+    FILE_PREVIEW_KIND_MEDIA,
+  ];
+
+  static final $core.List<FilePreviewKind?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 9);
+  static FilePreviewKind? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const FilePreviewKind._(super.value, super.name);
+}
+
 /// 浅色还是深色
 class ThemeMode extends $pb.ProtobufEnum {
   static const ThemeMode THEME_MODE_UNSPECIFIED =

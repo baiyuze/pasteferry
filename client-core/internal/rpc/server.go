@@ -20,6 +20,7 @@ import (
 	"github.com/baiyuze/pasteferry/client-core/internal/clipboard"
 	"github.com/baiyuze/pasteferry/client-core/internal/config"
 	"github.com/baiyuze/pasteferry/client-core/internal/diag"
+	"github.com/baiyuze/pasteferry/client-core/internal/docpreview"
 	"github.com/baiyuze/pasteferry/client-core/internal/peers"
 	"github.com/baiyuze/pasteferry/client-core/internal/store"
 	"github.com/baiyuze/pasteferry/client-core/internal/theme"
@@ -54,8 +55,10 @@ type Deps struct {
 	// SetFavorite 收藏或取消收藏，ClipDetail 是悬停提示框的完整内容，见 sync/favorite.go
 	SetFavorite func(ctx context.Context, clipID string, favorite bool) (store.Clip, error)
 	// SetAlias 给收藏起别名，见 sync.Engine.SetAlias
-	SetAlias   func(clipID, alias string) (store.Clip, error)
-	ClipDetail func(clipID string) (*pb.ClipDetail, error)
+	SetAlias          func(clipID, alias string) (store.Clip, error)
+	ClipDetail        func(clipID string) (*pb.ClipDetail, error)
+	ClipDetailRequest func(req *pb.GetClipDetailRequest) (*pb.ClipDetail, error)
+	PreviewClipFile   func(clipID, relPath string, offset int64, limit int) (*pb.PreviewFileResponse, error)
 	// 诊断报告要读的日志文件（轮转出去的旧文件在前）与崩溃日志
 	LogFiles func() (logs []string, crash string)
 	// VerboseLog 临时打开详细日志，d 不大于 0 时关闭；VerboseUntil 是打开到什么时候
@@ -373,10 +376,18 @@ func (s *Server) SetAlias(_ context.Context, req *pb.SetAliasRequest) (*pb.ClipR
 }
 
 func (s *Server) GetClipDetail(_ context.Context, req *pb.GetClipDetailRequest) (*pb.ClipDetail, error) {
-	if s.deps.ClipDetail == nil {
+	var (
+		d   *pb.ClipDetail
+		err error
+	)
+	switch {
+	case s.deps.ClipDetailRequest != nil:
+		d, err = s.deps.ClipDetailRequest(req)
+	case s.deps.ClipDetail != nil:
+		d, err = s.deps.ClipDetail(req.GetClipId())
+	default:
 		return nil, status.Error(codes.Unimplemented, "当前版本不支持查看完整内容")
 	}
-	d, err := s.deps.ClipDetail(req.GetClipId())
 	if errors.Is(err, store.ErrNotFound) {
 		return nil, status.Error(codes.NotFound, "找不到这条记录")
 	}
@@ -384,6 +395,55 @@ func (s *Server) GetClipDetail(_ context.Context, req *pb.GetClipDetailRequest) 
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 	return d, nil
+}
+
+func (s *Server) PreviewFile(_ context.Context, req *pb.PreviewFileRequest) (*pb.PreviewFileResponse, error) {
+	switch owner := req.GetOwner().(type) {
+	case *pb.PreviewFileRequest_ClipId:
+		if owner.ClipId == "" {
+			return nil, status.Error(codes.InvalidArgument, "缺少记录 ID")
+		}
+		if s.deps.PreviewClipFile == nil {
+			return nil, status.Error(codes.Unimplemented, "当前版本不支持文件预览")
+		}
+		resp, err := s.deps.PreviewClipFile(owner.ClipId, req.GetRelativePath(), req.GetOffset(), int(req.GetLimit()))
+		return resp, mapPreviewErr(err)
+	case *pb.PreviewFileRequest_TransferId:
+		if owner.TransferId == "" {
+			return nil, status.Error(codes.InvalidArgument, "缺少传输记录 ID")
+		}
+		if s.deps.Store == nil {
+			return nil, status.Error(codes.Unimplemented, "当前版本不支持文件预览")
+		}
+		tr, err := s.deps.Store.GetTransfer(owner.TransferId)
+		if errors.Is(err, store.ErrNotFound) {
+			return nil, status.Error(codes.NotFound, "找不到这条传输记录")
+		}
+		if err != nil {
+			return nil, status.Error(codes.Internal, err.Error())
+		}
+		if len(tr.Paths) == 0 {
+			return nil, status.Error(codes.FailedPrecondition, "文件不在本机或尚未接收完成")
+		}
+		resp, err := docpreview.PreviewResolved(tr.Paths, req.GetRelativePath(), req.GetOffset(), int(req.GetLimit()))
+		return resp, mapPreviewErr(err)
+	default:
+		return nil, status.Error(codes.InvalidArgument, "缺少记录或传输 ID")
+	}
+}
+
+func mapPreviewErr(err error) error {
+	if err == nil {
+		return nil
+	}
+	switch {
+	case errors.Is(err, store.ErrNotFound), errors.Is(err, docpreview.ErrNotFound):
+		return status.Error(codes.NotFound, err.Error())
+	case errors.Is(err, docpreview.ErrForbiddenPath):
+		return status.Error(codes.PermissionDenied, err.Error())
+	default:
+		return status.Error(codes.FailedPrecondition, err.Error())
+	}
 }
 
 func (s *Server) GetImagePreview(ctx context.Context,

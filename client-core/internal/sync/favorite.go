@@ -15,6 +15,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/baiyuze/pasteferry/client-core/internal/docpreview"
+	"github.com/baiyuze/pasteferry/client-core/internal/imagepreview"
 	"github.com/baiyuze/pasteferry/client-core/internal/store"
 	pb "github.com/baiyuze/pasteferry/proto/gen/pasteferry/v1"
 )
@@ -357,27 +359,94 @@ func (e *Engine) emitRemoved(id string) {
 	}
 }
 
-// ClipDetail 返回悬停提示框要显示的完整内容。
+// ClipDetail 返回默认上限（4000 字）的记录完整内容，兼容悬停提示框与旧调用方。
 func (e *Engine) ClipDetail(id string) (*pb.ClipDetail, error) {
-	clip, err := e.store.GetClip(id)
+	return e.ClipDetailWithRequest(&pb.GetClipDetailRequest{ClipId: id})
+}
+
+// ClipDetailWithRequest 返回内容查看器所需的详情：支持文本分页、HTML 原文、行数、图片头信息与文件映射。
+func (e *Engine) ClipDetailWithRequest(req *pb.GetClipDetailRequest) (*pb.ClipDetail, error) {
+	clip, err := e.store.GetClip(req.GetClipId())
 	if err != nil {
 		return nil, err
 	}
-	const maxRunes = 4000
+	const (
+		defaultMaxRunes = 4000
+		hardMaxRunes    = 262144
+	)
+	limit := int(req.GetTextLimit())
+	if limit <= 0 {
+		limit = defaultMaxRunes
+	}
+	if limit > hardMaxRunes {
+		limit = hardMaxRunes
+	}
+	offset := int(req.GetTextOffset())
+	if offset < 0 {
+		offset = 0
+	}
+
 	d := &pb.ClipDetail{}
 	if clip.Kind == store.KindText || clip.Kind == store.KindHTML {
-		r := []rune(plainText(clip))
-		d.TextLength = int32(len(r))
-		if len(r) > maxRunes {
-			r = r[:maxRunes]
+		plain := plainText(clip)
+		if plain != "" {
+			d.LineCount = int32(strings.Count(plain, "\n") + 1)
 		}
-		d.Text = string(r)
+		r := []rune(plain)
+		d.TextLength = int32(len(r))
+		if offset < len(r) {
+			end := offset + limit
+			if end > len(r) {
+				end = len(r)
+			}
+			d.Text = string(r[offset:end])
+			d.TextTruncated = end < len(r)
+		}
+		if clip.Kind == store.KindHTML && req.GetIncludeHtml() && clip.TextContent != "" {
+			hr := []rune(clip.TextContent)
+			d.HtmlLength = int32(len(hr))
+			end := limit
+			if end > len(hr) {
+				end = len(hr)
+			}
+			d.Html = string(hr[:end])
+		}
 	}
 	if clip.Kind == store.KindFile && clip.Outgoing {
 		d.SourcePaths = clip.SourcePaths
 	}
 	if (clip.Kind == store.KindFile || clip.Kind == store.KindImage) && clip.Status == store.StatusReady {
-		d.LocalPaths, _ = e.localPaths(clip)
+		paths, _ := e.localPaths(clip)
+		d.LocalPaths = paths
+		if clip.Kind == store.KindFile {
+			d.Files = docpreview.BuildTopEntries(paths)
+		}
+		// 剪贴板图片或单张图片文件：读取文件头元信息（不解码整图）
+		if len(paths) == 1 && (clip.Kind == store.KindImage || imagepreview.Previewable(paths[0])) {
+			if m, ok := imagepreview.ProbeMeta(paths[0]); ok {
+				d.ImageMeta = &pb.ImageMeta{
+					Width:  int32(m.Width),
+					Height: int32(m.Height),
+					Format: m.Format,
+				}
+			}
+		}
 	}
 	return d, nil
+}
+
+// PreviewClipFile 在记录允许的本机路径范围内安全预览单个文件（文本、图片、目录、压缩包、表格或文档）。
+func (e *Engine) PreviewClipFile(clipID, relPath string, offset int64, limit int) (*pb.PreviewFileResponse, error) {
+	clip, err := e.store.GetClip(clipID)
+	if err != nil {
+		return nil, err
+	}
+	if clip.Status != store.StatusReady {
+		return nil, errors.New("内容尚未下载或已过期")
+	}
+	paths, err := e.localPaths(clip)
+	if err != nil || len(paths) == 0 {
+		return nil, docpreview.ErrNotFound
+	}
+	return docpreview.PreviewResolved(paths, relPath, offset, limit)
 }

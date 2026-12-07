@@ -91,7 +91,7 @@ func (s *Server) Handler() http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("X-Frame-Options", "DENY")
-		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+		h.Set("Content-Security-Policy", "default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: data:; frame-src blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
 		mux.ServeHTTP(w, r)
 	})
 }
@@ -437,6 +437,17 @@ func (s *Server) dispatch(ctx context.Context, sess *session, req request) (any,
 		}
 		chunks := (f.size + chunkSize - 1) / chunkSize
 		return map[string]any{"name": f.name, "size": f.size, "chunks": chunks, "zip": f.zip, "mime": f.mime}, nil
+
+	case "preview_file":
+		var a struct {
+			Clip   string `json:"clip"`
+			Path   string `json:"path"`
+			Offset int64  `json:"offset"`
+		}
+		if err := args(&a); err != nil {
+			return nil, err
+		}
+		return s.previewFile(a.Clip, a.Path, a.Offset)
 	}
 	return nil, errCode("unknown_method", "不认识的调用")
 }
@@ -504,7 +515,7 @@ func (s *Server) handleFetch(w http.ResponseWriter, r *http.Request) {
 			data, err = readFileChunk(f, a.Index)
 		}
 	case "thumb":
-		data, err = s.thumbnail(r.Context(), a.Clip)
+		data, err = s.thumbnail(r.Context(), a.Clip, a.Item)
 	case "chunk":
 		data, err = s.readChunk(a.Clip, a.Item, a.Index)
 	default:

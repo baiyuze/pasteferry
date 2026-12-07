@@ -441,6 +441,8 @@ func start(dataDir, deviceName, version string, host Host, p2pNet transport.Net)
 		SetFavorite:        engine.SetFavorite,
 		SetAlias:           engine.SetAlias,
 		ClipDetail:         engine.ClipDetail,
+		ClipDetailRequest:  engine.ClipDetailWithRequest,
+		PreviewClipFile:    engine.PreviewClipFile,
 		ImagePreview:       engine.ImagePreview,
 		CacheBytesUsed:     blobs.Size,
 		OfficialUsage:      peerMgr.OfficialUsage,

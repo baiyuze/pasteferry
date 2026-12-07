@@ -684,6 +684,8 @@ func run(dataDir string, headless bool) error {
 		SetFavorite:              engine.SetFavorite,
 		SetAlias:                 engine.SetAlias,
 		ClipDetail:               engine.ClipDetail,
+		ClipDetailRequest:        engine.ClipDetailWithRequest,
+		PreviewClipFile:          engine.PreviewClipFile,
 		ImagePreview:             engine.ImagePreview,
 		CacheBytesUsed:           blobs.Size,
 		OfficialUsage:            peerMgr.OfficialUsage,

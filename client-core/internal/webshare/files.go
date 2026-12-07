@@ -3,6 +3,7 @@ package webshare
 import (
 	"archive/zip"
 	"context"
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"io"
@@ -16,6 +17,7 @@ import (
 	"unicode"
 
 	"github.com/baiyuze/pasteferry/client-core/internal/clipboard"
+	"github.com/baiyuze/pasteferry/client-core/internal/docpreview"
 	"github.com/baiyuze/pasteferry/client-core/internal/store"
 )
 
@@ -554,9 +556,13 @@ type thumbCache struct {
 	byID map[string][]byte
 }
 
-func (s *Server) thumbnail(ctx context.Context, clipID string) ([]byte, error) {
+func (s *Server) thumbnail(ctx context.Context, clipID string, index int) ([]byte, error) {
+	key := clipID
+	if index > 0 {
+		key = fmt.Sprintf("%s#%d", clipID, index)
+	}
 	s.thumbs.mu.Lock()
-	if data, ok := s.thumbs.byID[clipID]; ok {
+	if data, ok := s.thumbs.byID[key]; ok {
 		s.thumbs.mu.Unlock()
 		return data, nil
 	}
@@ -564,7 +570,7 @@ func (s *Server) thumbnail(ctx context.Context, clipID string) ([]byte, error) {
 	if s.opts.Thumbnail == nil {
 		return nil, errNotReady
 	}
-	path, _, _, err := s.opts.Engine.ImagePreview(ctx, clipID, 0)
+	path, _, _, err := s.opts.Engine.ImagePreview(ctx, clipID, index)
 	if err != nil {
 		return nil, errNotReady
 	}
@@ -581,7 +587,124 @@ func (s *Server) thumbnail(ctx context.Context, clipID string) ([]byte, error) {
 	if s.thumbs.byID == nil || len(s.thumbs.byID) >= maxThumbs {
 		s.thumbs.byID = make(map[string][]byte)
 	}
-	s.thumbs.byID[clipID] = data
+	s.thumbs.byID[key] = data
 	s.thumbs.mu.Unlock()
 	return data, nil
+}
+
+// previewFile 供手机网页端内联预览文本/代码、目录、压缩包、Excel/CSV 表格与 Word/PPT/苹果三件套。
+func (s *Server) previewFile(clipID, relPath string, offset int64) (map[string]any, error) {
+	roots, err := s.opts.Engine.LocalPaths(clipID)
+	if err != nil || len(roots) == 0 {
+		return nil, errNotReady
+	}
+	resp, err := docpreview.PreviewResolved(roots, relPath, offset, docpreview.DefaultTextLimit)
+	if err != nil {
+		return nil, errCode("preview_failed", err.Error())
+	}
+	out := map[string]any{
+		"name": resp.GetName(),
+		"size": resp.GetSize(),
+		"mime": resp.GetMimeType(),
+	}
+	switch {
+	case resp.GetText() != nil:
+		t := resp.GetText()
+		out["kind"] = "text"
+		out["text"] = map[string]any{
+			"content":    t.GetContent(),
+			"total":      t.GetTotalBytes(),
+			"nextOffset": t.GetNextOffset(),
+			"truncated":  t.GetTruncated(),
+			"binary":     t.GetIsBinary(),
+		}
+	case resp.GetDir() != nil:
+		d := resp.GetDir()
+		entries := make([]map[string]any, 0, len(d.GetEntries()))
+		for _, e := range d.GetEntries() {
+			entries = append(entries, map[string]any{
+				"name":  e.GetName(),
+				"path":  e.GetRelativePath(),
+				"size":  e.GetSize(),
+				"dir":   e.GetIsDir(),
+				"pkind": int(e.GetPreviewKind()),
+			})
+		}
+		out["kind"] = "dir"
+		out["dir"] = map[string]any{"entries": entries, "total": d.GetTotalCount(), "truncated": d.GetTruncated()}
+	case resp.GetTable() != nil:
+		sheets := make([]map[string]any, 0, len(resp.GetTable().GetSheets()))
+		for _, sh := range resp.GetTable().GetSheets() {
+			rows := make([][]string, 0, len(sh.GetRows()))
+			for _, r := range sh.GetRows() {
+				rows = append(rows, r.GetCells())
+			}
+			sheets = append(sheets, map[string]any{
+				"name":      sh.GetName(),
+				"rows":      rows,
+				"totalRows": sh.GetTotalRows(),
+				"truncated": sh.GetTruncated(),
+			})
+		}
+		out["kind"] = "table"
+		out["table"] = map[string]any{"sheets": sheets}
+	case resp.GetDocument() != nil:
+		doc := resp.GetDocument()
+		secs := make([]map[string]any, 0, len(doc.GetSections()))
+		totalEmbeddedBytes := 0
+		for _, sec := range doc.GetSections() {
+			item := map[string]any{
+				"heading":  sec.GetHeading(),
+				"subtitle": sec.GetSubtitle(),
+				"text":     sec.GetText(),
+			}
+			var imgs []string
+			for _, imgPath := range sec.GetImagePaths() {
+				if totalEmbeddedBytes > 2*1024*1024 {
+					break
+				}
+				if raw, rerr := os.ReadFile(imgPath); rerr == nil && len(raw) > 0 && len(raw) <= 384*1024 {
+					totalEmbeddedBytes += len(raw)
+					mt := docpreview.MimeType(imgPath)
+					if !strings.HasPrefix(mt, "image/") {
+						mt = "image/png"
+					}
+					imgs = append(imgs, "data:"+mt+";base64,"+base64.StdEncoding.EncodeToString(raw))
+				}
+			}
+			if len(imgs) > 0 {
+				item["images"] = imgs
+			}
+			secs = append(secs, item)
+		}
+		docMap := map[string]any{
+			"format":    doc.GetFormat(),
+			"title":     doc.GetTitle(),
+			"sections":  secs,
+			"truncated": doc.GetTruncated(),
+		}
+		if cover := doc.GetCoverImagePath(); cover != "" {
+			if raw, rerr := os.ReadFile(cover); rerr == nil && len(raw) > 0 && len(raw) <= 512*1024 {
+				mimeType := docpreview.MimeType(cover)
+				if !strings.HasPrefix(mimeType, "image/") {
+					mimeType = "image/jpeg"
+				}
+				docMap["cover"] = "data:" + mimeType + ";base64," + base64.StdEncoding.EncodeToString(raw)
+			}
+		}
+		out["kind"] = "document"
+		out["document"] = docMap
+	case resp.GetImage() != nil:
+		out["kind"] = "image"
+	default:
+		switch docpreview.Classify(resp.GetName(), false, resp.GetSize()) {
+		case 8: // FILE_PREVIEW_KIND_PDF
+			out["kind"] = "pdf"
+		case 9: // FILE_PREVIEW_KIND_MEDIA
+			out["kind"] = "media"
+		default:
+			out["kind"] = "none"
+		}
+	}
+	return out, nil
 }

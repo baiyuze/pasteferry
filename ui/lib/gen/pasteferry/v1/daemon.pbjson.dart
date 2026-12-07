@@ -109,6 +109,32 @@ final $typed_data.Uint8List clipboardWriteOutcomeDescriptor = $convert.base64Dec
     'QVJEX1dSSVRFX09VVENPTUVfUFJFU0VSVkVEEAISIgoeQ0xJUEJPQVJEX1dSSVRFX09VVENPTU'
     'VfRkFJTEVEEAM=');
 
+@$core.Deprecated('Use filePreviewKindDescriptor instead')
+const FilePreviewKind$json = {
+  '1': 'FilePreviewKind',
+  '2': [
+    {'1': 'FILE_PREVIEW_KIND_UNSPECIFIED', '2': 0},
+    {'1': 'FILE_PREVIEW_KIND_NONE', '2': 1},
+    {'1': 'FILE_PREVIEW_KIND_IMAGE', '2': 2},
+    {'1': 'FILE_PREVIEW_KIND_TEXT', '2': 3},
+    {'1': 'FILE_PREVIEW_KIND_DIR', '2': 4},
+    {'1': 'FILE_PREVIEW_KIND_ARCHIVE', '2': 5},
+    {'1': 'FILE_PREVIEW_KIND_DOCUMENT', '2': 6},
+    {'1': 'FILE_PREVIEW_KIND_TABLE', '2': 7},
+    {'1': 'FILE_PREVIEW_KIND_PDF', '2': 8},
+    {'1': 'FILE_PREVIEW_KIND_MEDIA', '2': 9},
+  ],
+};
+
+/// Descriptor for `FilePreviewKind`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List filePreviewKindDescriptor = $convert.base64Decode(
+    'Cg9GaWxlUHJldmlld0tpbmQSIQodRklMRV9QUkVWSUVXX0tJTkRfVU5TUEVDSUZJRUQQABIaCh'
+    'ZGSUxFX1BSRVZJRVdfS0lORF9OT05FEAESGwoXRklMRV9QUkVWSUVXX0tJTkRfSU1BR0UQAhIa'
+    'ChZGSUxFX1BSRVZJRVdfS0lORF9URVhUEAMSGQoVRklMRV9QUkVWSUVXX0tJTkRfRElSEAQSHQ'
+    'oZRklMRV9QUkVWSUVXX0tJTkRfQVJDSElWRRAFEh4KGkZJTEVfUFJFVklFV19LSU5EX0RPQ1VN'
+    'RU5UEAYSGwoXRklMRV9QUkVWSUVXX0tJTkRfVEFCTEUQBxIZChVGSUxFX1BSRVZJRVdfS0lORF'
+    '9QREYQCBIbChdGSUxFX1BSRVZJRVdfS0lORF9NRURJQRAJ');
+
 @$core.Deprecated('Use themeModeDescriptor instead')
 const ThemeMode$json = {
   '1': 'ThemeMode',
@@ -977,13 +1003,62 @@ const GetClipDetailRequest$json = {
   '1': 'GetClipDetailRequest',
   '2': [
     {'1': 'clip_id', '3': 1, '4': 1, '5': 9, '10': 'clipId'},
+    {'1': 'text_offset', '3': 2, '4': 1, '5': 5, '10': 'textOffset'},
+    {'1': 'text_limit', '3': 3, '4': 1, '5': 5, '10': 'textLimit'},
+    {'1': 'include_html', '3': 4, '4': 1, '5': 8, '10': 'includeHtml'},
   ],
 };
 
 /// Descriptor for `GetClipDetailRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List getClipDetailRequestDescriptor =
-    $convert.base64Decode(
-        'ChRHZXRDbGlwRGV0YWlsUmVxdWVzdBIXCgdjbGlwX2lkGAEgASgJUgZjbGlwSWQ=');
+final $typed_data.Uint8List getClipDetailRequestDescriptor = $convert.base64Decode(
+    'ChRHZXRDbGlwRGV0YWlsUmVxdWVzdBIXCgdjbGlwX2lkGAEgASgJUgZjbGlwSWQSHwoLdGV4dF'
+    '9vZmZzZXQYAiABKAVSCnRleHRPZmZzZXQSHQoKdGV4dF9saW1pdBgDIAEoBVIJdGV4dExpbWl0'
+    'EiEKDGluY2x1ZGVfaHRtbBgEIAEoCFILaW5jbHVkZUh0bWw=');
+
+@$core.Deprecated('Use imageMetaDescriptor instead')
+const ImageMeta$json = {
+  '1': 'ImageMeta',
+  '2': [
+    {'1': 'width', '3': 1, '4': 1, '5': 5, '10': 'width'},
+    {'1': 'height', '3': 2, '4': 1, '5': 5, '10': 'height'},
+    {'1': 'format', '3': 3, '4': 1, '5': 9, '10': 'format'},
+  ],
+};
+
+/// Descriptor for `ImageMeta`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List imageMetaDescriptor = $convert.base64Decode(
+    'CglJbWFnZU1ldGESFAoFd2lkdGgYASABKAVSBXdpZHRoEhYKBmhlaWdodBgCIAEoBVIGaGVpZ2'
+    'h0EhYKBmZvcm1hdBgDIAEoCVIGZm9ybWF0');
+
+@$core.Deprecated('Use localFileEntryDescriptor instead')
+const LocalFileEntry$json = {
+  '1': 'LocalFileEntry',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'relative_path', '3': 2, '4': 1, '5': 9, '10': 'relativePath'},
+    {'1': 'local_path', '3': 3, '4': 1, '5': 9, '10': 'localPath'},
+    {'1': 'size', '3': 4, '4': 1, '5': 3, '10': 'size'},
+    {'1': 'is_dir', '3': 5, '4': 1, '5': 8, '10': 'isDir'},
+    {
+      '1': 'preview_kind',
+      '3': 6,
+      '4': 1,
+      '5': 14,
+      '6': '.pasteferry.v1.FilePreviewKind',
+      '10': 'previewKind'
+    },
+    {'1': 'image_index', '3': 7, '4': 1, '5': 5, '10': 'imageIndex'},
+    {'1': 'mime_type', '3': 8, '4': 1, '5': 9, '10': 'mimeType'},
+  ],
+};
+
+/// Descriptor for `LocalFileEntry`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List localFileEntryDescriptor = $convert.base64Decode(
+    'Cg5Mb2NhbEZpbGVFbnRyeRISCgRuYW1lGAEgASgJUgRuYW1lEiMKDXJlbGF0aXZlX3BhdGgYAi'
+    'ABKAlSDHJlbGF0aXZlUGF0aBIdCgpsb2NhbF9wYXRoGAMgASgJUglsb2NhbFBhdGgSEgoEc2l6'
+    'ZRgEIAEoA1IEc2l6ZRIVCgZpc19kaXIYBSABKAhSBWlzRGlyEkEKDHByZXZpZXdfa2luZBgGIA'
+    'EoDjIeLnBhc3RlZmVycnkudjEuRmlsZVByZXZpZXdLaW5kUgtwcmV2aWV3S2luZBIfCgtpbWFn'
+    'ZV9pbmRleBgHIAEoBVIKaW1hZ2VJbmRleBIbCgltaW1lX3R5cGUYCCABKAlSCG1pbWVUeXBl');
 
 @$core.Deprecated('Use clipDetailDescriptor instead')
 const ClipDetail$json = {
@@ -993,6 +1068,26 @@ const ClipDetail$json = {
     {'1': 'text_length', '3': 2, '4': 1, '5': 5, '10': 'textLength'},
     {'1': 'source_paths', '3': 3, '4': 3, '5': 9, '10': 'sourcePaths'},
     {'1': 'local_paths', '3': 4, '4': 3, '5': 9, '10': 'localPaths'},
+    {'1': 'html', '3': 5, '4': 1, '5': 9, '10': 'html'},
+    {'1': 'html_length', '3': 6, '4': 1, '5': 5, '10': 'htmlLength'},
+    {'1': 'text_truncated', '3': 7, '4': 1, '5': 8, '10': 'textTruncated'},
+    {'1': 'line_count', '3': 8, '4': 1, '5': 5, '10': 'lineCount'},
+    {
+      '1': 'image_meta',
+      '3': 9,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.ImageMeta',
+      '10': 'imageMeta'
+    },
+    {
+      '1': 'files',
+      '3': 10,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.LocalFileEntry',
+      '10': 'files'
+    },
   ],
 };
 
@@ -1000,7 +1095,268 @@ const ClipDetail$json = {
 final $typed_data.Uint8List clipDetailDescriptor = $convert.base64Decode(
     'CgpDbGlwRGV0YWlsEhIKBHRleHQYASABKAlSBHRleHQSHwoLdGV4dF9sZW5ndGgYAiABKAVSCn'
     'RleHRMZW5ndGgSIQoMc291cmNlX3BhdGhzGAMgAygJUgtzb3VyY2VQYXRocxIfCgtsb2NhbF9w'
-    'YXRocxgEIAMoCVIKbG9jYWxQYXRocw==');
+    'YXRocxgEIAMoCVIKbG9jYWxQYXRocxISCgRodG1sGAUgASgJUgRodG1sEh8KC2h0bWxfbGVuZ3'
+    'RoGAYgASgFUgpodG1sTGVuZ3RoEiUKDnRleHRfdHJ1bmNhdGVkGAcgASgIUg10ZXh0VHJ1bmNh'
+    'dGVkEh0KCmxpbmVfY291bnQYCCABKAVSCWxpbmVDb3VudBI3CgppbWFnZV9tZXRhGAkgASgLMh'
+    'gucGFzdGVmZXJyeS52MS5JbWFnZU1ldGFSCWltYWdlTWV0YRIzCgVmaWxlcxgKIAMoCzIdLnBh'
+    'c3RlZmVycnkudjEuTG9jYWxGaWxlRW50cnlSBWZpbGVz');
+
+@$core.Deprecated('Use previewFileRequestDescriptor instead')
+const PreviewFileRequest$json = {
+  '1': 'PreviewFileRequest',
+  '2': [
+    {'1': 'clip_id', '3': 1, '4': 1, '5': 9, '9': 0, '10': 'clipId'},
+    {'1': 'transfer_id', '3': 2, '4': 1, '5': 9, '9': 0, '10': 'transferId'},
+    {'1': 'relative_path', '3': 3, '4': 1, '5': 9, '10': 'relativePath'},
+    {'1': 'offset', '3': 4, '4': 1, '5': 3, '10': 'offset'},
+    {'1': 'limit', '3': 5, '4': 1, '5': 5, '10': 'limit'},
+  ],
+  '8': [
+    {'1': 'owner'},
+  ],
+};
+
+/// Descriptor for `PreviewFileRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List previewFileRequestDescriptor = $convert.base64Decode(
+    'ChJQcmV2aWV3RmlsZVJlcXVlc3QSGQoHY2xpcF9pZBgBIAEoCUgAUgZjbGlwSWQSIQoLdHJhbn'
+    'NmZXJfaWQYAiABKAlIAFIKdHJhbnNmZXJJZBIjCg1yZWxhdGl2ZV9wYXRoGAMgASgJUgxyZWxh'
+    'dGl2ZVBhdGgSFgoGb2Zmc2V0GAQgASgDUgZvZmZzZXQSFAoFbGltaXQYBSABKAVSBWxpbWl0Qg'
+    'cKBW93bmVy');
+
+@$core.Deprecated('Use textPreviewDescriptor instead')
+const TextPreview$json = {
+  '1': 'TextPreview',
+  '2': [
+    {'1': 'content', '3': 1, '4': 1, '5': 9, '10': 'content'},
+    {'1': 'total_bytes', '3': 2, '4': 1, '5': 3, '10': 'totalBytes'},
+    {'1': 'next_offset', '3': 3, '4': 1, '5': 3, '10': 'nextOffset'},
+    {'1': 'truncated', '3': 4, '4': 1, '5': 8, '10': 'truncated'},
+    {'1': 'is_binary', '3': 5, '4': 1, '5': 8, '10': 'isBinary'},
+    {'1': 'encoding', '3': 6, '4': 1, '5': 9, '10': 'encoding'},
+  ],
+};
+
+/// Descriptor for `TextPreview`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List textPreviewDescriptor = $convert.base64Decode(
+    'CgtUZXh0UHJldmlldxIYCgdjb250ZW50GAEgASgJUgdjb250ZW50Eh8KC3RvdGFsX2J5dGVzGA'
+    'IgASgDUgp0b3RhbEJ5dGVzEh8KC25leHRfb2Zmc2V0GAMgASgDUgpuZXh0T2Zmc2V0EhwKCXRy'
+    'dW5jYXRlZBgEIAEoCFIJdHJ1bmNhdGVkEhsKCWlzX2JpbmFyeRgFIAEoCFIIaXNCaW5hcnkSGg'
+    'oIZW5jb2RpbmcYBiABKAlSCGVuY29kaW5n');
+
+@$core.Deprecated('Use imageFilePreviewDescriptor instead')
+const ImageFilePreview$json = {
+  '1': 'ImageFilePreview',
+  '2': [
+    {'1': 'path', '3': 1, '4': 1, '5': 9, '10': 'path'},
+    {
+      '1': 'meta',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.ImageMeta',
+      '10': 'meta'
+    },
+  ],
+};
+
+/// Descriptor for `ImageFilePreview`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List imageFilePreviewDescriptor = $convert.base64Decode(
+    'ChBJbWFnZUZpbGVQcmV2aWV3EhIKBHBhdGgYASABKAlSBHBhdGgSLAoEbWV0YRgCIAEoCzIYLn'
+    'Bhc3RlZmVycnkudjEuSW1hZ2VNZXRhUgRtZXRh');
+
+@$core.Deprecated('Use dirPreviewDescriptor instead')
+const DirPreview$json = {
+  '1': 'DirPreview',
+  '2': [
+    {
+      '1': 'entries',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.LocalFileEntry',
+      '10': 'entries'
+    },
+    {'1': 'total_count', '3': 2, '4': 1, '5': 5, '10': 'totalCount'},
+    {'1': 'truncated', '3': 3, '4': 1, '5': 8, '10': 'truncated'},
+  ],
+};
+
+/// Descriptor for `DirPreview`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List dirPreviewDescriptor = $convert.base64Decode(
+    'CgpEaXJQcmV2aWV3EjcKB2VudHJpZXMYASADKAsyHS5wYXN0ZWZlcnJ5LnYxLkxvY2FsRmlsZU'
+    'VudHJ5UgdlbnRyaWVzEh8KC3RvdGFsX2NvdW50GAIgASgFUgp0b3RhbENvdW50EhwKCXRydW5j'
+    'YXRlZBgDIAEoCFIJdHJ1bmNhdGVk');
+
+@$core.Deprecated('Use tableRowDescriptor instead')
+const TableRow$json = {
+  '1': 'TableRow',
+  '2': [
+    {'1': 'cells', '3': 1, '4': 3, '5': 9, '10': 'cells'},
+  ],
+};
+
+/// Descriptor for `TableRow`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tableRowDescriptor =
+    $convert.base64Decode('CghUYWJsZVJvdxIUCgVjZWxscxgBIAMoCVIFY2VsbHM=');
+
+@$core.Deprecated('Use tableSheetDescriptor instead')
+const TableSheet$json = {
+  '1': 'TableSheet',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+    {
+      '1': 'rows',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.TableRow',
+      '10': 'rows'
+    },
+    {'1': 'total_rows', '3': 3, '4': 1, '5': 5, '10': 'totalRows'},
+    {'1': 'total_cols', '3': 4, '4': 1, '5': 5, '10': 'totalCols'},
+    {'1': 'truncated', '3': 5, '4': 1, '5': 8, '10': 'truncated'},
+  ],
+};
+
+/// Descriptor for `TableSheet`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tableSheetDescriptor = $convert.base64Decode(
+    'CgpUYWJsZVNoZWV0EhIKBG5hbWUYASABKAlSBG5hbWUSKwoEcm93cxgCIAMoCzIXLnBhc3RlZm'
+    'VycnkudjEuVGFibGVSb3dSBHJvd3MSHQoKdG90YWxfcm93cxgDIAEoBVIJdG90YWxSb3dzEh0K'
+    'CnRvdGFsX2NvbHMYBCABKAVSCXRvdGFsQ29scxIcCgl0cnVuY2F0ZWQYBSABKAhSCXRydW5jYX'
+    'RlZA==');
+
+@$core.Deprecated('Use tablePreviewDescriptor instead')
+const TablePreview$json = {
+  '1': 'TablePreview',
+  '2': [
+    {
+      '1': 'sheets',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.TableSheet',
+      '10': 'sheets'
+    },
+  ],
+};
+
+/// Descriptor for `TablePreview`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List tablePreviewDescriptor = $convert.base64Decode(
+    'CgxUYWJsZVByZXZpZXcSMQoGc2hlZXRzGAEgAygLMhkucGFzdGVmZXJyeS52MS5UYWJsZVNoZW'
+    'V0UgZzaGVldHM=');
+
+@$core.Deprecated('Use documentSectionDescriptor instead')
+const DocumentSection$json = {
+  '1': 'DocumentSection',
+  '2': [
+    {'1': 'heading', '3': 1, '4': 1, '5': 9, '10': 'heading'},
+    {'1': 'text', '3': 2, '4': 1, '5': 9, '10': 'text'},
+    {'1': 'image_paths', '3': 3, '4': 3, '5': 9, '10': 'imagePaths'},
+    {'1': 'subtitle', '3': 4, '4': 1, '5': 9, '10': 'subtitle'},
+  ],
+};
+
+/// Descriptor for `DocumentSection`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List documentSectionDescriptor = $convert.base64Decode(
+    'Cg9Eb2N1bWVudFNlY3Rpb24SGAoHaGVhZGluZxgBIAEoCVIHaGVhZGluZxISCgR0ZXh0GAIgAS'
+    'gJUgR0ZXh0Eh8KC2ltYWdlX3BhdGhzGAMgAygJUgppbWFnZVBhdGhzEhoKCHN1YnRpdGxlGAQg'
+    'ASgJUghzdWJ0aXRsZQ==');
+
+@$core.Deprecated('Use documentPreviewDescriptor instead')
+const DocumentPreview$json = {
+  '1': 'DocumentPreview',
+  '2': [
+    {'1': 'format', '3': 1, '4': 1, '5': 9, '10': 'format'},
+    {'1': 'title', '3': 2, '4': 1, '5': 9, '10': 'title'},
+    {'1': 'cover_image_path', '3': 3, '4': 1, '5': 9, '10': 'coverImagePath'},
+    {
+      '1': 'sections',
+      '3': 4,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.DocumentSection',
+      '10': 'sections'
+    },
+    {'1': 'truncated', '3': 5, '4': 1, '5': 8, '10': 'truncated'},
+  ],
+};
+
+/// Descriptor for `DocumentPreview`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List documentPreviewDescriptor = $convert.base64Decode(
+    'Cg9Eb2N1bWVudFByZXZpZXcSFgoGZm9ybWF0GAEgASgJUgZmb3JtYXQSFAoFdGl0bGUYAiABKA'
+    'lSBXRpdGxlEigKEGNvdmVyX2ltYWdlX3BhdGgYAyABKAlSDmNvdmVySW1hZ2VQYXRoEjoKCHNl'
+    'Y3Rpb25zGAQgAygLMh4ucGFzdGVmZXJyeS52MS5Eb2N1bWVudFNlY3Rpb25SCHNlY3Rpb25zEh'
+    'wKCXRydW5jYXRlZBgFIAEoCFIJdHJ1bmNhdGVk');
+
+@$core.Deprecated('Use previewFileResponseDescriptor instead')
+const PreviewFileResponse$json = {
+  '1': 'PreviewFileResponse',
+  '2': [
+    {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'local_path', '3': 2, '4': 1, '5': 9, '10': 'localPath'},
+    {'1': 'size', '3': 3, '4': 1, '5': 3, '10': 'size'},
+    {'1': 'mime_type', '3': 4, '4': 1, '5': 9, '10': 'mimeType'},
+    {
+      '1': 'text',
+      '3': 10,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.TextPreview',
+      '9': 0,
+      '10': 'text'
+    },
+    {
+      '1': 'image',
+      '3': 11,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.ImageFilePreview',
+      '9': 0,
+      '10': 'image'
+    },
+    {
+      '1': 'dir',
+      '3': 12,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.DirPreview',
+      '9': 0,
+      '10': 'dir'
+    },
+    {
+      '1': 'table',
+      '3': 13,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.TablePreview',
+      '9': 0,
+      '10': 'table'
+    },
+    {
+      '1': 'document',
+      '3': 14,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.DocumentPreview',
+      '9': 0,
+      '10': 'document'
+    },
+  ],
+  '8': [
+    {'1': 'content'},
+  ],
+};
+
+/// Descriptor for `PreviewFileResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List previewFileResponseDescriptor = $convert.base64Decode(
+    'ChNQcmV2aWV3RmlsZVJlc3BvbnNlEhIKBG5hbWUYASABKAlSBG5hbWUSHQoKbG9jYWxfcGF0aB'
+    'gCIAEoCVIJbG9jYWxQYXRoEhIKBHNpemUYAyABKANSBHNpemUSGwoJbWltZV90eXBlGAQgASgJ'
+    'UghtaW1lVHlwZRIwCgR0ZXh0GAogASgLMhoucGFzdGVmZXJyeS52MS5UZXh0UHJldmlld0gAUg'
+    'R0ZXh0EjcKBWltYWdlGAsgASgLMh8ucGFzdGVmZXJyeS52MS5JbWFnZUZpbGVQcmV2aWV3SABS'
+    'BWltYWdlEi0KA2RpchgMIAEoCzIZLnBhc3RlZmVycnkudjEuRGlyUHJldmlld0gAUgNkaXISMw'
+    'oFdGFibGUYDSABKAsyGy5wYXN0ZWZlcnJ5LnYxLlRhYmxlUHJldmlld0gAUgV0YWJsZRI8Cghk'
+    'b2N1bWVudBgOIAEoCzIeLnBhc3RlZmVycnkudjEuRG9jdW1lbnRQcmV2aWV3SABSCGRvY3VtZW'
+    '50QgkKB2NvbnRlbnQ=');
 
 @$core.Deprecated('Use quickPasteStatusDescriptor instead')
 const QuickPasteStatus$json = {

@@ -3229,9 +3229,15 @@ class SetAliasRequest extends $pb.GeneratedMessage {
 class GetClipDetailRequest extends $pb.GeneratedMessage {
   factory GetClipDetailRequest({
     $core.String? clipId,
+    $core.int? textOffset,
+    $core.int? textLimit,
+    $core.bool? includeHtml,
   }) {
     final result = GetClipDetailRequest._();
     if (clipId != null) result.clipId = clipId;
+    if (textOffset != null) result.textOffset = textOffset;
+    if (textLimit != null) result.textLimit = textLimit;
+    if (includeHtml != null) result.includeHtml = includeHtml;
     return result;
   }
 
@@ -3249,6 +3255,9 @@ class GetClipDetailRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
       createEmptyInstance: GetClipDetailRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'clipId')
+    ..aI(2, _omitFieldNames ? '' : 'textOffset')
+    ..aI(3, _omitFieldNames ? '' : 'textLimit')
+    ..aOB(4, _omitFieldNames ? '' : 'includeHtml')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3282,6 +3291,257 @@ class GetClipDetailRequest extends $pb.GeneratedMessage {
   $core.bool hasClipId() => $_has(0);
   @$pb.TagNumber(1)
   void clearClipId() => $_clearField(1);
+
+  /// 文本分页读取（按 rune 计数）：0 表示沿用默认上限（兼容旧版 4000）。
+  /// 内容查看器首次传较大值（如 65536），超长文本按 offset 续拉
+  @$pb.TagNumber(2)
+  $core.int get textOffset => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set textOffset($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTextOffset() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTextOffset() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get textLimit => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set textLimit($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasTextLimit() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearTextLimit() => $_clearField(3);
+
+  /// 为 true 且记录为 CLIP_KIND_HTML 时，返回 html 原文片段
+  @$pb.TagNumber(4)
+  $core.bool get includeHtml => $_getBF(3);
+  @$pb.TagNumber(4)
+  set includeHtml($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasIncludeHtml() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearIncludeHtml() => $_clearField(4);
+}
+
+class ImageMeta extends $pb.GeneratedMessage {
+  factory ImageMeta({
+    $core.int? width,
+    $core.int? height,
+    $core.String? format,
+  }) {
+    final result = ImageMeta._();
+    if (width != null) result.width = width;
+    if (height != null) result.height = height;
+    if (format != null) result.format = format;
+    return result;
+  }
+
+  ImageMeta._();
+
+  factory ImageMeta.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ImageMeta()..mergeFromBuffer(data, registry);
+  factory ImageMeta.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ImageMeta()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ImageMeta',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: ImageMeta.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'width')
+    ..aI(2, _omitFieldNames ? '' : 'height')
+    ..aOS(3, _omitFieldNames ? '' : 'format')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ImageMeta clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ImageMeta copyWith(void Function(ImageMeta) updates) =>
+      super.copyWith((message) => updates(message as ImageMeta)) as ImageMeta;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ImageMeta() / ImageMeta.new instead')
+  static ImageMeta create() => ImageMeta._();
+  static $pb.GeneratedMessage $_createMessage() => ImageMeta._();
+  @$core.override
+  ImageMeta createEmptyInstance() => ImageMeta._();
+  @$core.pragma('dart2js:noInline')
+  static ImageMeta getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ImageMeta>(ImageMeta.$_createMessage);
+  static ImageMeta? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.int get width => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set width($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasWidth() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearWidth() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get height => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set height($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasHeight() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearHeight() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get format => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set format($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasFormat() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearFormat() => $_clearField(3);
+}
+
+class LocalFileEntry extends $pb.GeneratedMessage {
+  factory LocalFileEntry({
+    $core.String? name,
+    $core.String? relativePath,
+    $core.String? localPath,
+    $fixnum.Int64? size,
+    $core.bool? isDir,
+    FilePreviewKind? previewKind,
+    $core.int? imageIndex,
+    $core.String? mimeType,
+  }) {
+    final result = LocalFileEntry._();
+    if (name != null) result.name = name;
+    if (relativePath != null) result.relativePath = relativePath;
+    if (localPath != null) result.localPath = localPath;
+    if (size != null) result.size = size;
+    if (isDir != null) result.isDir = isDir;
+    if (previewKind != null) result.previewKind = previewKind;
+    if (imageIndex != null) result.imageIndex = imageIndex;
+    if (mimeType != null) result.mimeType = mimeType;
+    return result;
+  }
+
+  LocalFileEntry._();
+
+  factory LocalFileEntry.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LocalFileEntry()..mergeFromBuffer(data, registry);
+  factory LocalFileEntry.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LocalFileEntry()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LocalFileEntry',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: LocalFileEntry.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..aOS(2, _omitFieldNames ? '' : 'relativePath')
+    ..aOS(3, _omitFieldNames ? '' : 'localPath')
+    ..aInt64(4, _omitFieldNames ? '' : 'size')
+    ..aOB(5, _omitFieldNames ? '' : 'isDir')
+    ..aE<FilePreviewKind>(6, _omitFieldNames ? '' : 'previewKind',
+        enumValues: FilePreviewKind.values)
+    ..aI(7, _omitFieldNames ? '' : 'imageIndex')
+    ..aOS(8, _omitFieldNames ? '' : 'mimeType')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LocalFileEntry clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LocalFileEntry copyWith(void Function(LocalFileEntry) updates) =>
+      super.copyWith((message) => updates(message as LocalFileEntry))
+          as LocalFileEntry;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LocalFileEntry() / LocalFileEntry.new instead')
+  static LocalFileEntry create() => LocalFileEntry._();
+  static $pb.GeneratedMessage $_createMessage() => LocalFileEntry._();
+  @$core.override
+  LocalFileEntry createEmptyInstance() => LocalFileEntry._();
+  @$core.pragma('dart2js:noInline')
+  static LocalFileEntry getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<LocalFileEntry>(
+          LocalFileEntry.$_createMessage);
+  static LocalFileEntry? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get name => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set name($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasName() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearName() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get relativePath => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set relativePath($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasRelativePath() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearRelativePath() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get localPath => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set localPath($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLocalPath() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLocalPath() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get size => $_getI64(3);
+  @$pb.TagNumber(4)
+  set size($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasSize() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSize() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.bool get isDir => $_getBF(4);
+  @$pb.TagNumber(5)
+  set isDir($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasIsDir() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearIsDir() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  FilePreviewKind get previewKind => $_getN(5);
+  @$pb.TagNumber(6)
+  set previewKind(FilePreviewKind value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasPreviewKind() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPreviewKind() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.int get imageIndex => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set imageIndex($core.int value) => $_setSignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasImageIndex() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearImageIndex() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $core.String get mimeType => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set mimeType($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasMimeType() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearMimeType() => $_clearField(8);
 }
 
 class ClipDetail extends $pb.GeneratedMessage {
@@ -3290,12 +3550,24 @@ class ClipDetail extends $pb.GeneratedMessage {
     $core.int? textLength,
     $core.Iterable<$core.String>? sourcePaths,
     $core.Iterable<$core.String>? localPaths,
+    $core.String? html,
+    $core.int? htmlLength,
+    $core.bool? textTruncated,
+    $core.int? lineCount,
+    ImageMeta? imageMeta,
+    $core.Iterable<LocalFileEntry>? files,
   }) {
     final result = ClipDetail._();
     if (text != null) result.text = text;
     if (textLength != null) result.textLength = textLength;
     if (sourcePaths != null) result.sourcePaths.addAll(sourcePaths);
     if (localPaths != null) result.localPaths.addAll(localPaths);
+    if (html != null) result.html = html;
+    if (htmlLength != null) result.htmlLength = htmlLength;
+    if (textTruncated != null) result.textTruncated = textTruncated;
+    if (lineCount != null) result.lineCount = lineCount;
+    if (imageMeta != null) result.imageMeta = imageMeta;
+    if (files != null) result.files.addAll(files);
     return result;
   }
 
@@ -3316,6 +3588,14 @@ class ClipDetail extends $pb.GeneratedMessage {
     ..aI(2, _omitFieldNames ? '' : 'textLength')
     ..pPS(3, _omitFieldNames ? '' : 'sourcePaths')
     ..pPS(4, _omitFieldNames ? '' : 'localPaths')
+    ..aOS(5, _omitFieldNames ? '' : 'html')
+    ..aI(6, _omitFieldNames ? '' : 'htmlLength')
+    ..aOB(7, _omitFieldNames ? '' : 'textTruncated')
+    ..aI(8, _omitFieldNames ? '' : 'lineCount')
+    ..aOM<ImageMeta>(9, _omitFieldNames ? '' : 'imageMeta',
+        subBuilder: ImageMeta.$_createMessage)
+    ..pPM<LocalFileEntry>(10, _omitFieldNames ? '' : 'files',
+        subBuilder: LocalFileEntry.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3338,7 +3618,7 @@ class ClipDetail extends $pb.GeneratedMessage {
       $pb.GeneratedMessage.$_defaultFor<ClipDetail>(ClipDetail.$_createMessage);
   static ClipDetail? _defaultInstance;
 
-  /// 文字的全文，网页格式给纯文本。最多前 4000 个字，保留换行
+  /// 文字的全文，网页格式给纯文本。未指定 text_limit 时最多前 4000 个字，保留换行
   @$pb.TagNumber(1)
   $core.String get text => $_getSZ(0);
   @$pb.TagNumber(1)
@@ -3348,7 +3628,7 @@ class ClipDetail extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearText() => $_clearField(1);
 
-  /// 全文的字数
+  /// 全文的字数（runes）
   @$pb.TagNumber(2)
   $core.int get textLength => $_getIZ(1);
   @$pb.TagNumber(2)
@@ -3366,6 +3646,1029 @@ class ClipDetail extends $pb.GeneratedMessage {
   /// Android 的「保存」「分享」用它；还没下载或已过期时为空
   @$pb.TagNumber(4)
   $pb.PbList<$core.String> get localPaths => $_getList(3);
+
+  /// include_html=true 且记录为 HTML 时的源码片段与总字数
+  @$pb.TagNumber(5)
+  $core.String get html => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set html($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasHtml() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearHtml() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.int get htmlLength => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set htmlLength($core.int value) => $_setSignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasHtmlLength() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearHtmlLength() => $_clearField(6);
+
+  /// 本次返回后是否还有剩余纯文本未加载
+  @$pb.TagNumber(7)
+  $core.bool get textTruncated => $_getBF(6);
+  @$pb.TagNumber(7)
+  set textTruncated($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasTextTruncated() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearTextTruncated() => $_clearField(7);
+
+  /// 纯文本总行数
+  @$pb.TagNumber(8)
+  $core.int get lineCount => $_getIZ(7);
+  @$pb.TagNumber(8)
+  set lineCount($core.int value) => $_setSignedInt32(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasLineCount() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearLineCount() => $_clearField(8);
+
+  /// 剪贴板图片或单图文件记录的分辨率与格式
+  @$pb.TagNumber(9)
+  ImageMeta get imageMeta => $_getN(8);
+  @$pb.TagNumber(9)
+  set imageMeta(ImageMeta value) => $_setField(9, value);
+  @$pb.TagNumber(9)
+  $core.bool hasImageMeta() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearImageMeta() => $_clearField(9);
+  @$pb.TagNumber(9)
+  ImageMeta ensureImageMeta() => $_ensure(8);
+
+  /// 文件记录的完整本地条目映射
+  @$pb.TagNumber(10)
+  $pb.PbList<LocalFileEntry> get files => $_getList(9);
+}
+
+enum PreviewFileRequest_Owner { clipId, transferId, notSet }
+
+class PreviewFileRequest extends $pb.GeneratedMessage {
+  factory PreviewFileRequest({
+    $core.String? clipId,
+    $core.String? transferId,
+    $core.String? relativePath,
+    $fixnum.Int64? offset,
+    $core.int? limit,
+  }) {
+    final result = PreviewFileRequest._();
+    if (clipId != null) result.clipId = clipId;
+    if (transferId != null) result.transferId = transferId;
+    if (relativePath != null) result.relativePath = relativePath;
+    if (offset != null) result.offset = offset;
+    if (limit != null) result.limit = limit;
+    return result;
+  }
+
+  PreviewFileRequest._();
+
+  factory PreviewFileRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PreviewFileRequest()..mergeFromBuffer(data, registry);
+  factory PreviewFileRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PreviewFileRequest()..mergeFromJson(json, registry);
+
+  static const $core.Map<$core.int, PreviewFileRequest_Owner>
+      _PreviewFileRequest_OwnerByTag = {
+    1: PreviewFileRequest_Owner.clipId,
+    2: PreviewFileRequest_Owner.transferId,
+    0: PreviewFileRequest_Owner.notSet
+  };
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PreviewFileRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: PreviewFileRequest.$_createMessage)
+    ..oo(0, [1, 2])
+    ..aOS(1, _omitFieldNames ? '' : 'clipId')
+    ..aOS(2, _omitFieldNames ? '' : 'transferId')
+    ..aOS(3, _omitFieldNames ? '' : 'relativePath')
+    ..aInt64(4, _omitFieldNames ? '' : 'offset')
+    ..aI(5, _omitFieldNames ? '' : 'limit')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PreviewFileRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PreviewFileRequest copyWith(void Function(PreviewFileRequest) updates) =>
+      super.copyWith((message) => updates(message as PreviewFileRequest))
+          as PreviewFileRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PreviewFileRequest() / PreviewFileRequest.new instead')
+  static PreviewFileRequest create() => PreviewFileRequest._();
+  static $pb.GeneratedMessage $_createMessage() => PreviewFileRequest._();
+  @$core.override
+  PreviewFileRequest createEmptyInstance() => PreviewFileRequest._();
+  @$core.pragma('dart2js:noInline')
+  static PreviewFileRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PreviewFileRequest>(
+          PreviewFileRequest.$_createMessage);
+  static PreviewFileRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  @$pb.TagNumber(2)
+  PreviewFileRequest_Owner whichOwner() =>
+      _PreviewFileRequest_OwnerByTag[$_whichOneof(0)]!;
+  @$pb.TagNumber(1)
+  @$pb.TagNumber(2)
+  void clearOwner() => $_clearField($_whichOneof(0));
+
+  @$pb.TagNumber(1)
+  $core.String get clipId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set clipId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasClipId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearClipId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get transferId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set transferId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTransferId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTransferId() => $_clearField(2);
+
+  /// 来自 LocalFileEntry.relative_path；传 "" 表示列出记录顶层条目
+  @$pb.TagNumber(3)
+  $core.String get relativePath => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set relativePath($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasRelativePath() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearRelativePath() => $_clearField(3);
+
+  /// 文本读取的字节偏移与上限（默认 65536，硬上限 262144）
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get offset => $_getI64(3);
+  @$pb.TagNumber(4)
+  set offset($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasOffset() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearOffset() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.int get limit => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set limit($core.int value) => $_setSignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasLimit() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearLimit() => $_clearField(5);
+}
+
+class TextPreview extends $pb.GeneratedMessage {
+  factory TextPreview({
+    $core.String? content,
+    $fixnum.Int64? totalBytes,
+    $fixnum.Int64? nextOffset,
+    $core.bool? truncated,
+    $core.bool? isBinary,
+    $core.String? encoding,
+  }) {
+    final result = TextPreview._();
+    if (content != null) result.content = content;
+    if (totalBytes != null) result.totalBytes = totalBytes;
+    if (nextOffset != null) result.nextOffset = nextOffset;
+    if (truncated != null) result.truncated = truncated;
+    if (isBinary != null) result.isBinary = isBinary;
+    if (encoding != null) result.encoding = encoding;
+    return result;
+  }
+
+  TextPreview._();
+
+  factory TextPreview.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TextPreview()..mergeFromBuffer(data, registry);
+  factory TextPreview.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TextPreview()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TextPreview',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: TextPreview.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'content')
+    ..aInt64(2, _omitFieldNames ? '' : 'totalBytes')
+    ..aInt64(3, _omitFieldNames ? '' : 'nextOffset')
+    ..aOB(4, _omitFieldNames ? '' : 'truncated')
+    ..aOB(5, _omitFieldNames ? '' : 'isBinary')
+    ..aOS(6, _omitFieldNames ? '' : 'encoding')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TextPreview clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TextPreview copyWith(void Function(TextPreview) updates) =>
+      super.copyWith((message) => updates(message as TextPreview))
+          as TextPreview;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TextPreview() / TextPreview.new instead')
+  static TextPreview create() => TextPreview._();
+  static $pb.GeneratedMessage $_createMessage() => TextPreview._();
+  @$core.override
+  TextPreview createEmptyInstance() => TextPreview._();
+  @$core.pragma('dart2js:noInline')
+  static TextPreview getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TextPreview>(
+          TextPreview.$_createMessage);
+  static TextPreview? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get content => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set content($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasContent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearContent() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get totalBytes => $_getI64(1);
+  @$pb.TagNumber(2)
+  set totalBytes($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTotalBytes() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTotalBytes() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get nextOffset => $_getI64(2);
+  @$pb.TagNumber(3)
+  set nextOffset($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasNextOffset() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearNextOffset() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get truncated => $_getBF(3);
+  @$pb.TagNumber(4)
+  set truncated($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasTruncated() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearTruncated() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.bool get isBinary => $_getBF(4);
+  @$pb.TagNumber(5)
+  set isBinary($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasIsBinary() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearIsBinary() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get encoding => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set encoding($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasEncoding() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearEncoding() => $_clearField(6);
+}
+
+class ImageFilePreview extends $pb.GeneratedMessage {
+  factory ImageFilePreview({
+    $core.String? path,
+    ImageMeta? meta,
+  }) {
+    final result = ImageFilePreview._();
+    if (path != null) result.path = path;
+    if (meta != null) result.meta = meta;
+    return result;
+  }
+
+  ImageFilePreview._();
+
+  factory ImageFilePreview.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ImageFilePreview()..mergeFromBuffer(data, registry);
+  factory ImageFilePreview.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ImageFilePreview()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ImageFilePreview',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: ImageFilePreview.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'path')
+    ..aOM<ImageMeta>(2, _omitFieldNames ? '' : 'meta',
+        subBuilder: ImageMeta.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ImageFilePreview clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ImageFilePreview copyWith(void Function(ImageFilePreview) updates) =>
+      super.copyWith((message) => updates(message as ImageFilePreview))
+          as ImageFilePreview;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ImageFilePreview() / ImageFilePreview.new instead')
+  static ImageFilePreview create() => ImageFilePreview._();
+  static $pb.GeneratedMessage $_createMessage() => ImageFilePreview._();
+  @$core.override
+  ImageFilePreview createEmptyInstance() => ImageFilePreview._();
+  @$core.pragma('dart2js:noInline')
+  static ImageFilePreview getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ImageFilePreview>(
+          ImageFilePreview.$_createMessage);
+  static ImageFilePreview? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get path => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set path($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPath() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPath() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  ImageMeta get meta => $_getN(1);
+  @$pb.TagNumber(2)
+  set meta(ImageMeta value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMeta() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMeta() => $_clearField(2);
+  @$pb.TagNumber(2)
+  ImageMeta ensureMeta() => $_ensure(1);
+}
+
+class DirPreview extends $pb.GeneratedMessage {
+  factory DirPreview({
+    $core.Iterable<LocalFileEntry>? entries,
+    $core.int? totalCount,
+    $core.bool? truncated,
+  }) {
+    final result = DirPreview._();
+    if (entries != null) result.entries.addAll(entries);
+    if (totalCount != null) result.totalCount = totalCount;
+    if (truncated != null) result.truncated = truncated;
+    return result;
+  }
+
+  DirPreview._();
+
+  factory DirPreview.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DirPreview()..mergeFromBuffer(data, registry);
+  factory DirPreview.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DirPreview()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DirPreview',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: DirPreview.$_createMessage)
+    ..pPM<LocalFileEntry>(1, _omitFieldNames ? '' : 'entries',
+        subBuilder: LocalFileEntry.$_createMessage)
+    ..aI(2, _omitFieldNames ? '' : 'totalCount')
+    ..aOB(3, _omitFieldNames ? '' : 'truncated')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DirPreview clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DirPreview copyWith(void Function(DirPreview) updates) =>
+      super.copyWith((message) => updates(message as DirPreview)) as DirPreview;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DirPreview() / DirPreview.new instead')
+  static DirPreview create() => DirPreview._();
+  static $pb.GeneratedMessage $_createMessage() => DirPreview._();
+  @$core.override
+  DirPreview createEmptyInstance() => DirPreview._();
+  @$core.pragma('dart2js:noInline')
+  static DirPreview getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DirPreview>(DirPreview.$_createMessage);
+  static DirPreview? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<LocalFileEntry> get entries => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $core.int get totalCount => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set totalCount($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTotalCount() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTotalCount() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get truncated => $_getBF(2);
+  @$pb.TagNumber(3)
+  set truncated($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasTruncated() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearTruncated() => $_clearField(3);
+}
+
+class TableRow extends $pb.GeneratedMessage {
+  factory TableRow({
+    $core.Iterable<$core.String>? cells,
+  }) {
+    final result = TableRow._();
+    if (cells != null) result.cells.addAll(cells);
+    return result;
+  }
+
+  TableRow._();
+
+  factory TableRow.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TableRow()..mergeFromBuffer(data, registry);
+  factory TableRow.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TableRow()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TableRow',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: TableRow.$_createMessage)
+    ..pPS(1, _omitFieldNames ? '' : 'cells')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TableRow clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TableRow copyWith(void Function(TableRow) updates) =>
+      super.copyWith((message) => updates(message as TableRow)) as TableRow;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TableRow() / TableRow.new instead')
+  static TableRow create() => TableRow._();
+  static $pb.GeneratedMessage $_createMessage() => TableRow._();
+  @$core.override
+  TableRow createEmptyInstance() => TableRow._();
+  @$core.pragma('dart2js:noInline')
+  static TableRow getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TableRow>(TableRow.$_createMessage);
+  static TableRow? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$core.String> get cells => $_getList(0);
+}
+
+class TableSheet extends $pb.GeneratedMessage {
+  factory TableSheet({
+    $core.String? name,
+    $core.Iterable<TableRow>? rows,
+    $core.int? totalRows,
+    $core.int? totalCols,
+    $core.bool? truncated,
+  }) {
+    final result = TableSheet._();
+    if (name != null) result.name = name;
+    if (rows != null) result.rows.addAll(rows);
+    if (totalRows != null) result.totalRows = totalRows;
+    if (totalCols != null) result.totalCols = totalCols;
+    if (truncated != null) result.truncated = truncated;
+    return result;
+  }
+
+  TableSheet._();
+
+  factory TableSheet.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TableSheet()..mergeFromBuffer(data, registry);
+  factory TableSheet.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TableSheet()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TableSheet',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: TableSheet.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..pPM<TableRow>(2, _omitFieldNames ? '' : 'rows',
+        subBuilder: TableRow.$_createMessage)
+    ..aI(3, _omitFieldNames ? '' : 'totalRows')
+    ..aI(4, _omitFieldNames ? '' : 'totalCols')
+    ..aOB(5, _omitFieldNames ? '' : 'truncated')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TableSheet clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TableSheet copyWith(void Function(TableSheet) updates) =>
+      super.copyWith((message) => updates(message as TableSheet)) as TableSheet;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TableSheet() / TableSheet.new instead')
+  static TableSheet create() => TableSheet._();
+  static $pb.GeneratedMessage $_createMessage() => TableSheet._();
+  @$core.override
+  TableSheet createEmptyInstance() => TableSheet._();
+  @$core.pragma('dart2js:noInline')
+  static TableSheet getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TableSheet>(TableSheet.$_createMessage);
+  static TableSheet? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get name => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set name($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasName() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearName() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<TableRow> get rows => $_getList(1);
+
+  @$pb.TagNumber(3)
+  $core.int get totalRows => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set totalRows($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasTotalRows() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearTotalRows() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.int get totalCols => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set totalCols($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasTotalCols() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearTotalCols() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.bool get truncated => $_getBF(4);
+  @$pb.TagNumber(5)
+  set truncated($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasTruncated() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearTruncated() => $_clearField(5);
+}
+
+class TablePreview extends $pb.GeneratedMessage {
+  factory TablePreview({
+    $core.Iterable<TableSheet>? sheets,
+  }) {
+    final result = TablePreview._();
+    if (sheets != null) result.sheets.addAll(sheets);
+    return result;
+  }
+
+  TablePreview._();
+
+  factory TablePreview.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TablePreview()..mergeFromBuffer(data, registry);
+  factory TablePreview.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TablePreview()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TablePreview',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: TablePreview.$_createMessage)
+    ..pPM<TableSheet>(1, _omitFieldNames ? '' : 'sheets',
+        subBuilder: TableSheet.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TablePreview clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TablePreview copyWith(void Function(TablePreview) updates) =>
+      super.copyWith((message) => updates(message as TablePreview))
+          as TablePreview;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TablePreview() / TablePreview.new instead')
+  static TablePreview create() => TablePreview._();
+  static $pb.GeneratedMessage $_createMessage() => TablePreview._();
+  @$core.override
+  TablePreview createEmptyInstance() => TablePreview._();
+  @$core.pragma('dart2js:noInline')
+  static TablePreview getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TablePreview>(
+          TablePreview.$_createMessage);
+  static TablePreview? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<TableSheet> get sheets => $_getList(0);
+}
+
+class DocumentSection extends $pb.GeneratedMessage {
+  factory DocumentSection({
+    $core.String? heading,
+    $core.String? text,
+    $core.Iterable<$core.String>? imagePaths,
+    $core.String? subtitle,
+  }) {
+    final result = DocumentSection._();
+    if (heading != null) result.heading = heading;
+    if (text != null) result.text = text;
+    if (imagePaths != null) result.imagePaths.addAll(imagePaths);
+    if (subtitle != null) result.subtitle = subtitle;
+    return result;
+  }
+
+  DocumentSection._();
+
+  factory DocumentSection.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DocumentSection()..mergeFromBuffer(data, registry);
+  factory DocumentSection.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DocumentSection()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DocumentSection',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: DocumentSection.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'heading')
+    ..aOS(2, _omitFieldNames ? '' : 'text')
+    ..pPS(3, _omitFieldNames ? '' : 'imagePaths')
+    ..aOS(4, _omitFieldNames ? '' : 'subtitle')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DocumentSection clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DocumentSection copyWith(void Function(DocumentSection) updates) =>
+      super.copyWith((message) => updates(message as DocumentSection))
+          as DocumentSection;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DocumentSection() / DocumentSection.new instead')
+  static DocumentSection create() => DocumentSection._();
+  static $pb.GeneratedMessage $_createMessage() => DocumentSection._();
+  @$core.override
+  DocumentSection createEmptyInstance() => DocumentSection._();
+  @$core.pragma('dart2js:noInline')
+  static DocumentSection getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<DocumentSection>(
+          DocumentSection.$_createMessage);
+  static DocumentSection? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get heading => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set heading($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasHeading() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearHeading() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get text => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set text($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasText() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearText() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $pb.PbList<$core.String> get imagePaths => $_getList(2);
+
+  @$pb.TagNumber(4)
+  $core.String get subtitle => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set subtitle($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasSubtitle() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSubtitle() => $_clearField(4);
+}
+
+class DocumentPreview extends $pb.GeneratedMessage {
+  factory DocumentPreview({
+    $core.String? format,
+    $core.String? title,
+    $core.String? coverImagePath,
+    $core.Iterable<DocumentSection>? sections,
+    $core.bool? truncated,
+  }) {
+    final result = DocumentPreview._();
+    if (format != null) result.format = format;
+    if (title != null) result.title = title;
+    if (coverImagePath != null) result.coverImagePath = coverImagePath;
+    if (sections != null) result.sections.addAll(sections);
+    if (truncated != null) result.truncated = truncated;
+    return result;
+  }
+
+  DocumentPreview._();
+
+  factory DocumentPreview.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DocumentPreview()..mergeFromBuffer(data, registry);
+  factory DocumentPreview.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DocumentPreview()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'DocumentPreview',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: DocumentPreview.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'format')
+    ..aOS(2, _omitFieldNames ? '' : 'title')
+    ..aOS(3, _omitFieldNames ? '' : 'coverImagePath')
+    ..pPM<DocumentSection>(4, _omitFieldNames ? '' : 'sections',
+        subBuilder: DocumentSection.$_createMessage)
+    ..aOB(5, _omitFieldNames ? '' : 'truncated')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DocumentPreview clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DocumentPreview copyWith(void Function(DocumentPreview) updates) =>
+      super.copyWith((message) => updates(message as DocumentPreview))
+          as DocumentPreview;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DocumentPreview() / DocumentPreview.new instead')
+  static DocumentPreview create() => DocumentPreview._();
+  static $pb.GeneratedMessage $_createMessage() => DocumentPreview._();
+  @$core.override
+  DocumentPreview createEmptyInstance() => DocumentPreview._();
+  @$core.pragma('dart2js:noInline')
+  static DocumentPreview getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<DocumentPreview>(
+          DocumentPreview.$_createMessage);
+  static DocumentPreview? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get format => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set format($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasFormat() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearFormat() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get title => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set title($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTitle() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTitle() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get coverImagePath => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set coverImagePath($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasCoverImagePath() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCoverImagePath() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<DocumentSection> get sections => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $core.bool get truncated => $_getBF(4);
+  @$pb.TagNumber(5)
+  set truncated($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasTruncated() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearTruncated() => $_clearField(5);
+}
+
+enum PreviewFileResponse_Content { text, image, dir, table, document, notSet }
+
+class PreviewFileResponse extends $pb.GeneratedMessage {
+  factory PreviewFileResponse({
+    $core.String? name,
+    $core.String? localPath,
+    $fixnum.Int64? size,
+    $core.String? mimeType,
+    TextPreview? text,
+    ImageFilePreview? image,
+    DirPreview? dir,
+    TablePreview? table,
+    DocumentPreview? document,
+  }) {
+    final result = PreviewFileResponse._();
+    if (name != null) result.name = name;
+    if (localPath != null) result.localPath = localPath;
+    if (size != null) result.size = size;
+    if (mimeType != null) result.mimeType = mimeType;
+    if (text != null) result.text = text;
+    if (image != null) result.image = image;
+    if (dir != null) result.dir = dir;
+    if (table != null) result.table = table;
+    if (document != null) result.document = document;
+    return result;
+  }
+
+  PreviewFileResponse._();
+
+  factory PreviewFileResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PreviewFileResponse()..mergeFromBuffer(data, registry);
+  factory PreviewFileResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PreviewFileResponse()..mergeFromJson(json, registry);
+
+  static const $core.Map<$core.int, PreviewFileResponse_Content>
+      _PreviewFileResponse_ContentByTag = {
+    10: PreviewFileResponse_Content.text,
+    11: PreviewFileResponse_Content.image,
+    12: PreviewFileResponse_Content.dir,
+    13: PreviewFileResponse_Content.table,
+    14: PreviewFileResponse_Content.document,
+    0: PreviewFileResponse_Content.notSet
+  };
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'PreviewFileResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: PreviewFileResponse.$_createMessage)
+    ..oo(0, [10, 11, 12, 13, 14])
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..aOS(2, _omitFieldNames ? '' : 'localPath')
+    ..aInt64(3, _omitFieldNames ? '' : 'size')
+    ..aOS(4, _omitFieldNames ? '' : 'mimeType')
+    ..aOM<TextPreview>(10, _omitFieldNames ? '' : 'text',
+        subBuilder: TextPreview.$_createMessage)
+    ..aOM<ImageFilePreview>(11, _omitFieldNames ? '' : 'image',
+        subBuilder: ImageFilePreview.$_createMessage)
+    ..aOM<DirPreview>(12, _omitFieldNames ? '' : 'dir',
+        subBuilder: DirPreview.$_createMessage)
+    ..aOM<TablePreview>(13, _omitFieldNames ? '' : 'table',
+        subBuilder: TablePreview.$_createMessage)
+    ..aOM<DocumentPreview>(14, _omitFieldNames ? '' : 'document',
+        subBuilder: DocumentPreview.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PreviewFileResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PreviewFileResponse copyWith(void Function(PreviewFileResponse) updates) =>
+      super.copyWith((message) => updates(message as PreviewFileResponse))
+          as PreviewFileResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use PreviewFileResponse() / PreviewFileResponse.new instead')
+  static PreviewFileResponse create() => PreviewFileResponse._();
+  static $pb.GeneratedMessage $_createMessage() => PreviewFileResponse._();
+  @$core.override
+  PreviewFileResponse createEmptyInstance() => PreviewFileResponse._();
+  @$core.pragma('dart2js:noInline')
+  static PreviewFileResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PreviewFileResponse>(
+          PreviewFileResponse.$_createMessage);
+  static PreviewFileResponse? _defaultInstance;
+
+  @$pb.TagNumber(10)
+  @$pb.TagNumber(11)
+  @$pb.TagNumber(12)
+  @$pb.TagNumber(13)
+  @$pb.TagNumber(14)
+  PreviewFileResponse_Content whichContent() =>
+      _PreviewFileResponse_ContentByTag[$_whichOneof(0)]!;
+  @$pb.TagNumber(10)
+  @$pb.TagNumber(11)
+  @$pb.TagNumber(12)
+  @$pb.TagNumber(13)
+  @$pb.TagNumber(14)
+  void clearContent() => $_clearField($_whichOneof(0));
+
+  @$pb.TagNumber(1)
+  $core.String get name => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set name($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasName() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearName() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get localPath => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set localPath($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLocalPath() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLocalPath() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get size => $_getI64(2);
+  @$pb.TagNumber(3)
+  set size($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSize() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSize() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get mimeType => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set mimeType($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasMimeType() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearMimeType() => $_clearField(4);
+
+  @$pb.TagNumber(10)
+  TextPreview get text => $_getN(4);
+  @$pb.TagNumber(10)
+  set text(TextPreview value) => $_setField(10, value);
+  @$pb.TagNumber(10)
+  $core.bool hasText() => $_has(4);
+  @$pb.TagNumber(10)
+  void clearText() => $_clearField(10);
+  @$pb.TagNumber(10)
+  TextPreview ensureText() => $_ensure(4);
+
+  @$pb.TagNumber(11)
+  ImageFilePreview get image => $_getN(5);
+  @$pb.TagNumber(11)
+  set image(ImageFilePreview value) => $_setField(11, value);
+  @$pb.TagNumber(11)
+  $core.bool hasImage() => $_has(5);
+  @$pb.TagNumber(11)
+  void clearImage() => $_clearField(11);
+  @$pb.TagNumber(11)
+  ImageFilePreview ensureImage() => $_ensure(5);
+
+  @$pb.TagNumber(12)
+  DirPreview get dir => $_getN(6);
+  @$pb.TagNumber(12)
+  set dir(DirPreview value) => $_setField(12, value);
+  @$pb.TagNumber(12)
+  $core.bool hasDir() => $_has(6);
+  @$pb.TagNumber(12)
+  void clearDir() => $_clearField(12);
+  @$pb.TagNumber(12)
+  DirPreview ensureDir() => $_ensure(6);
+
+  @$pb.TagNumber(13)
+  TablePreview get table => $_getN(7);
+  @$pb.TagNumber(13)
+  set table(TablePreview value) => $_setField(13, value);
+  @$pb.TagNumber(13)
+  $core.bool hasTable() => $_has(7);
+  @$pb.TagNumber(13)
+  void clearTable() => $_clearField(13);
+  @$pb.TagNumber(13)
+  TablePreview ensureTable() => $_ensure(7);
+
+  @$pb.TagNumber(14)
+  DocumentPreview get document => $_getN(8);
+  @$pb.TagNumber(14)
+  set document(DocumentPreview value) => $_setField(14, value);
+  @$pb.TagNumber(14)
+  $core.bool hasDocument() => $_has(8);
+  @$pb.TagNumber(14)
+  void clearDocument() => $_clearField(14);
+  @$pb.TagNumber(14)
+  DocumentPreview ensureDocument() => $_ensure(8);
 }
 
 class QuickPasteStatus extends $pb.GeneratedMessage {

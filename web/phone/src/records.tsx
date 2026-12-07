@@ -280,13 +280,33 @@ function Detail({
   const toast = useToast()
   const [full, setFull] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [imgIndex, setImgIndex] = useState(0)
+  const [filePreview, setFilePreview] = useState<WebFilePreview | null>(null)
+  const [previewBusy, setPreviewBusy] = useState(false)
   // 关闭时弹层还要滑出一会儿，内容留着最后一条，不在动画开始前就清空
   const last = useRef<WebRecord | null>(null)
   if (open) last.current = open
   const r = open ?? last.current
-  useEffect(() => setFull(null), [r?.id])
+  useEffect(() => {
+    setFull(null)
+    setImgIndex(0)
+    setFilePreview(null)
+  }, [r?.id])
   const ref = useRef<HTMLDivElement>(null)
-  const thumb = useThumbOptional(r, ref)
+  const thumb = useThumbOptional(r, ref, imgIndex)
+
+  const openFilePreview = async (relPath: string) => {
+    if (!r || r.status !== 'ready') return
+    setPreviewBusy(true)
+    try {
+      const res = await rpc<WebFilePreview>(conn.session, 'preview_file', { clip: r.id, path: relPath, offset: 0 })
+      if (res.kind && res.kind !== 'none') setFilePreview(res)
+    } catch (e) {
+      toast(errorText(e))
+    } finally {
+      setPreviewBusy(false)
+    }
+  }
 
   if (!r) return null
   const text = full ?? r.text
@@ -335,32 +355,64 @@ function Detail({
         )}
         {r.kind !== 'text' && (
           <>
-            {thumb && <img src={thumb} alt="" className="mx-auto mb-3 max-h-56 rounded-md" />}
-            {note && <p className="mb-3 text-center text-[13px] text-dim">{note}</p>}
-            <Group>
-              {(r.kind === 'image' ? [{ name: t('image'), size: r.size } as WebItem] : r.items || []).map((it, i) => {
-                const p = progress[`${r.id}/${i}`]
-                return (
-                  <div key={i}>
-                    {i > 0 && <Separator inset={16} />}
-                    <div className="flex items-center gap-3 px-4 py-3">
-                      {it.dir ? <Folder className="shrink-0 text-dim" /> : r.kind === 'image' ? <ImageIcon className="shrink-0 text-dim" /> : <Document className="shrink-0 text-dim" />}
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-[15px]">{it.name}</div>
-                        <div className="text-[13px] text-dim">{it.dir ? 'ZIP' : humanSize(it.size)}</div>
-                      </div>
-                      {p !== undefined ? (
-                        <span className="px-2 text-[13px] tabular-nums text-dim">{Math.round(p * 100)}%</span>
-                      ) : (
-                        <Button kind="text" className="px-2 py-1 text-[15px]" disabled={!ready} onClick={() => onDownload(r, i)}>
-                          {t('download')}
-                        </Button>
-                      )}
-                    </div>
+            {thumb && (
+              <div className="mb-3 flex flex-col items-center">
+                <div className="checkerboard overflow-hidden rounded-md border border-border">
+                  <img src={thumb} alt="" className="max-h-60 object-contain" />
+                </div>
+                {(r.images ?? 0) > 1 && (
+                  <div className="mt-2 flex items-center gap-3 text-[13px] text-dim">
+                    <Button kind="text" className="px-2 py-1" onClick={() => setImgIndex((i) => (i - 1 + (r.images ?? 1)) % (r.images ?? 1))}>
+                      ‹
+                    </Button>
+                    <span className="tabular-nums">
+                      {imgIndex + 1} / {r.images}
+                    </span>
+                    <Button kind="text" className="px-2 py-1" onClick={() => setImgIndex((i) => (i + 1) % (r.images ?? 1))}>
+                      ›
+                    </Button>
                   </div>
-                )
-              })}
-            </Group>
+                )}
+              </div>
+            )}
+            {note && <p className="mb-3 text-center text-[13px] text-dim">{note}</p>}
+            {filePreview ? (
+              <WebFilePreviewBox
+                preview={filePreview}
+                onBack={() => setFilePreview(null)}
+                onOpenDirItem={(p) => openFilePreview(p)}
+              />
+            ) : (
+              <Group>
+                {(r.kind === 'image' ? [{ name: t('image'), size: r.size } as WebItem] : r.items || []).map((it, i) => {
+                  const p = progress[`${r.id}/${i}`]
+                  return (
+                    <div key={i}>
+                      {i > 0 && <Separator inset={16} />}
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        {it.dir ? <Folder className="shrink-0 text-dim" /> : r.kind === 'image' ? <ImageIcon className="shrink-0 text-dim" /> : <Document className="shrink-0 text-dim" />}
+                        <button
+                          type="button"
+                          disabled={!ready || r.kind === 'image' || previewBusy}
+                          onClick={() => openFilePreview(it.name)}
+                          className="min-w-0 flex-1 text-left disabled:cursor-default"
+                        >
+                          <div className="truncate text-[15px]">{it.name}</div>
+                          <div className="text-[13px] text-dim">{it.dir ? 'ZIP' : humanSize(it.size)}</div>
+                        </button>
+                        {p !== undefined ? (
+                          <span className="px-2 text-[13px] tabular-nums text-dim">{Math.round(p * 100)}%</span>
+                        ) : (
+                          <Button kind="text" className="px-2 py-1 text-[15px]" disabled={!ready} onClick={() => onDownload(r, i)}>
+                            {t('download')}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )
+                })}
+              </Group>
+            )}
           </>
         )}
       </div>
@@ -368,22 +420,326 @@ function Detail({
   )
 }
 
-function useThumbOptional(r: WebRecord | null, ref: React.RefObject<HTMLElement | null>): string {
+interface WebFilePreview {
+  name: string
+  size: number
+  mime: string
+  kind: 'text' | 'dir' | 'table' | 'document' | 'image' | 'pdf' | 'media' | 'none'
+  text?: { content: string; total: number; nextOffset: number; truncated: boolean; binary: boolean }
+  dir?: { entries: Array<{ name: string; path: string; size: number; dir: boolean }>; total: number; truncated: boolean }
+  table?: { sheets: Array<{ name: string; rows: string[][]; totalRows: number; truncated: boolean }> }
+  document?: {
+    format: string
+    title: string
+    cover?: string
+    sections: Array<{ heading: string; subtitle?: string; text: string; images?: string[] }>
+    truncated: boolean
+  }
+}
+
+function isMdFile(name: string): boolean {
+  const n = name.toLowerCase()
+  return n.endsWith('.md') || n.endsWith('.markdown')
+}
+
+function isHtmlFile(name: string): boolean {
+  const n = name.toLowerCase()
+  return n.endsWith('.html') || n.endsWith('.htm')
+}
+
+function renderSimpleMarkdown(md: string): ReactNode[] {
+  const lines = md.replace(/\r\n/g, '\n').split('\n')
+  const out: ReactNode[] = []
+  let i = 0
+  while (i < lines.length) {
+    const line = lines[i]
+    if (line.startsWith('```')) {
+      const codeLines: string[] = []
+      i++
+      while (i < lines.length && !lines[i].startsWith('```')) {
+        codeLines.push(lines[i])
+        i++
+      }
+      i++
+      out.push(
+        <pre key={`c${i}`} className="my-2 overflow-x-auto rounded-md border border-border bg-fill p-2.5 font-mono text-[12px] leading-relaxed">
+          {codeLines.join('\n')}
+        </pre>,
+      )
+      continue
+    }
+    const hm = line.match(/^(#{1,6})\s+(.*)$/)
+    if (hm) {
+      const lvl = hm[1].length
+      const cls = lvl === 1 ? 'text-[18px] font-bold mt-3 mb-1.5' : lvl === 2 ? 'text-[16px] font-bold mt-2.5 mb-1' : 'text-[15px] font-semibold mt-2 mb-1'
+      out.push(
+        <div key={`h${i}`} className={cls}>
+          {hm[2]}
+        </div>,
+      )
+      i++
+      continue
+    }
+    if (line.startsWith('> ')) {
+      out.push(
+        <div key={`q${i}`} className="my-1 border-l-2 border-accent pl-2.5 text-[14px] text-dim">
+          {line.slice(2)}
+        </div>,
+      )
+      i++
+      continue
+    }
+    if (/^[-*+]\s+/.test(line)) {
+      out.push(
+        <div key={`l${i}`} className="my-0.5 flex gap-2 text-[14px] leading-relaxed">
+          <span className="text-accent">•</span>
+          <span className="min-w-0 flex-1 break-words">{line.replace(/^[-*+]\s+/, '')}</span>
+        </div>,
+      )
+      i++
+      continue
+    }
+    if (line.trim() === '') {
+      out.push(<div key={`e${i}`} className="h-2" />)
+    } else {
+      out.push(
+        <p key={`p${i}`} className="my-1 break-words text-[14px] leading-relaxed">
+          {line}
+        </p>,
+      )
+    }
+    i++
+  }
+  return out
+}
+
+function WebFilePreviewBox({
+  preview,
+  onBack,
+  onOpenDirItem,
+}: {
+  preview: WebFilePreview
+  onBack: () => void
+  onOpenDirItem: (relPath: string) => void
+}) {
+  const [sheetIdx, setSheetIdx] = useState(0)
+  const [slideIdx, setSlideIdx] = useState(0)
+  const [showCode, setShowCode] = useState(false)
+  const [wrap, setWrap] = useState(true)
+
+  useEffect(() => {
+    setSheetIdx(0)
+    setSlideIdx(0)
+    setShowCode(false)
+  }, [preview.name, preview.kind])
+
+  const isMd = preview.kind === 'text' && isMdFile(preview.name)
+  const isHtml = preview.kind === 'text' && isHtmlFile(preview.name)
+  const textLines = preview.kind === 'text' && preview.text ? preview.text.content.split('\n') : []
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <Button kind="text" className="px-1 py-1 text-[14px]" onClick={onBack}>
+          ‹ {preview.name}
+        </Button>
+        {(isMd || isHtml) && (
+          <div className="flex items-center gap-1 rounded-md border border-border bg-fill p-0.5 text-[12px]">
+            <button
+              type="button"
+              onClick={() => setShowCode(false)}
+              className={cx('rounded px-2 py-0.5', !showCode ? 'bg-surface font-medium text-accent shadow-xs' : 'text-dim')}
+            >
+              预览
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCode(true)}
+              className={cx('rounded px-2 py-0.5', showCode ? 'bg-surface font-medium text-accent shadow-xs' : 'text-dim')}
+            >
+              代码
+            </button>
+          </div>
+        )}
+        {preview.kind === 'text' && !isMd && !isHtml && preview.text && !preview.text.binary && (
+          <button
+            type="button"
+            onClick={() => setWrap((w) => !w)}
+            className={cx(
+              'rounded-md border px-2 py-0.5 text-[12px]',
+              wrap ? 'border-accent/50 bg-accent/10 text-accent' : 'border-border bg-fill text-dim',
+            )}
+          >
+            换行
+          </button>
+        )}
+      </div>
+      {preview.kind === 'text' && preview.text && !preview.text.binary && (
+        isMd && !showCode ? (
+          <div className="max-h-[52vh] overflow-y-auto rounded-md border border-border bg-surface p-3">
+            {renderSimpleMarkdown(preview.text.content)}
+          </div>
+        ) : isHtml && !showCode ? (
+          <iframe
+            title={preview.name}
+            sandbox="allow-scripts"
+            srcDoc={preview.text.content}
+            className="h-[52vh] w-full rounded-md border border-border bg-white"
+          />
+        ) : (
+          <div className="max-h-[48vh] overflow-auto rounded-md border border-border bg-fill py-2 font-mono text-[12px] leading-relaxed">
+            {textLines.map((ln, idx) => (
+              <div key={idx} className="flex px-2">
+                <span className="mr-3 w-8 shrink-0 select-none text-right text-faint tabular-nums">{idx + 1}</span>
+                <span className={cx('min-w-0 flex-1', wrap ? 'whitespace-pre-wrap break-words' : 'whitespace-pre')}>{ln || ' '}</span>
+              </div>
+            ))}
+          </div>
+        )
+      )}
+      {preview.kind === 'dir' && preview.dir && (
+        <Group>
+          {preview.dir.entries.map((e, idx) => (
+            <div key={idx}>
+              {idx > 0 && <Separator inset={16} />}
+              <button
+                type="button"
+                disabled={!e.path}
+                onClick={() => e.path && onOpenDirItem(e.path)}
+                className="flex w-full items-center gap-3 px-4 py-2.5 text-left disabled:cursor-default"
+              >
+                {e.dir ? <Folder className="shrink-0 text-dim" /> : <Document className="shrink-0 text-dim" />}
+                <span className="min-w-0 flex-1 truncate text-[14px]">{e.dir ? `${e.name}/` : e.name}</span>
+                {!e.dir && e.size > 0 && <span className="text-[12px] text-dim">{humanSize(e.size)}</span>}
+              </button>
+            </div>
+          ))}
+        </Group>
+      )}
+      {preview.kind === 'table' && preview.table && preview.table.sheets.length > 0 && (
+        <div className="space-y-2">
+          {preview.table.sheets.length > 1 && (
+            <div className="flex gap-1.5 overflow-x-auto">
+              {preview.table.sheets.map((s, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setSheetIdx(i)}
+                  className={cx('rounded-md px-2.5 py-1 text-[13px]', i === sheetIdx ? 'bg-accent text-white' : 'bg-fill text-dim')}
+                >
+                  {s.name}
+                </button>
+              ))}
+            </div>
+          )}
+          <div className="max-h-[45vh] overflow-auto rounded-md border border-border">
+            <table className="w-full border-collapse text-[13px]">
+              <tbody>
+                {(preview.table.sheets[sheetIdx] || preview.table.sheets[0]).rows.map((row, ri) => (
+                  <tr key={ri} className={ri === 0 ? 'bg-fill font-medium' : 'border-t border-border'}>
+                    {row.map((cell, ci) => (
+                      <td key={ci} className="max-w-[200px] truncate border-r border-border px-2 py-1 last:border-r-0">
+                        {cell}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      {preview.kind === 'document' && preview.document && (
+        preview.document.format === 'pptx' && preview.document.sections.length > 0 ? (
+          <div className="space-y-2.5">
+            {(() => {
+              const slides = preview.document!.sections
+              const cur = slides[Math.min(slideIdx, slides.length - 1)]
+              return (
+                <>
+                  <div className="overflow-hidden rounded-md border border-border bg-surface shadow-xs">
+                    <div className="h-1 bg-accent" />
+                    <div className="max-h-[44vh] space-y-2.5 overflow-y-auto p-3.5">
+                      {cur.subtitle && <div className="text-[16px] font-bold leading-snug">{cur.subtitle}</div>}
+                      {cur.images && cur.images.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {cur.images.map((src, k) => (
+                            <img key={k} src={src} alt="" className="max-h-40 rounded border border-border object-contain" />
+                          ))}
+                        </div>
+                      )}
+                      {cur.text && (
+                        <div className="whitespace-pre-wrap break-words text-[14px] leading-relaxed">{cur.text}</div>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between border-t border-border bg-fill px-3 py-1.5 text-[12px] text-dim">
+                      <span>{cur.heading}</span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={slideIdx <= 0}
+                          onClick={() => setSlideIdx((n) => Math.max(0, n - 1))}
+                          className="rounded px-2 py-0.5 disabled:opacity-40"
+                        >
+                          ‹
+                        </button>
+                        <span className="tabular-nums">
+                          {slideIdx + 1} / {slides.length}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={slideIdx >= slides.length - 1}
+                          onClick={() => setSlideIdx((n) => Math.min(slides.length - 1, n + 1))}
+                          className="rounded px-2 py-0.5 disabled:opacity-40"
+                        >
+                          ›
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )
+            })()}
+          </div>
+        ) : (
+          <div className="max-h-[50vh] space-y-3 overflow-y-auto">
+            {preview.document.title && <div className="text-[15px] font-semibold">{preview.document.title}</div>}
+            {preview.document.cover && (
+              <div className="checkerboard overflow-hidden rounded-md border border-border">
+                <img src={preview.document.cover} alt="" className="mx-auto max-h-60 object-contain" />
+              </div>
+            )}
+            {preview.document.sections.map((s, i) => (
+              <div key={i} className="rounded-md bg-fill p-3 text-[14px] leading-relaxed whitespace-pre-wrap break-words">
+                {s.heading && <div className="mb-1 text-[12px] font-semibold text-accent">{s.heading}</div>}
+                {s.subtitle && <div className="mb-1 text-[15px] font-semibold">{s.subtitle}</div>}
+                {s.text}
+              </div>
+            ))}
+          </div>
+        )
+      )}
+    </div>
+  )
+}
+
+function useThumbOptional(r: WebRecord | null, ref: React.RefObject<HTMLElement | null>, index = 0): string {
   const conn = useConn()
   const [url, setURL] = useState('')
   useEffect(() => {
     setURL('')
     if (!r || r.status !== 'ready' || !(r.kind === 'image' || (r.images ?? 0) > 0)) return
-    const cached = thumbCache.get(r.id)
+    const key = index > 0 ? `${r.id}#${index}` : r.id
+    const cached = thumbCache.get(key)
     if (cached) {
       setURL(cached)
       return
     }
     let cancelled = false
-    fetchBin(conn.session, 'thumb', { clip: r.id }).then(
+    fetchBin(conn.session, 'thumb', { clip: r.id, item: index }).then(
       (data) => {
         const u = URL.createObjectURL(new Blob([data as BlobPart], { type: 'image/png' }))
-        thumbCache.set(r.id, u)
+        thumbCache.set(key, u)
         if (!cancelled) setURL(u)
       },
       () => {},
@@ -391,7 +747,7 @@ function useThumbOptional(r: WebRecord | null, ref: React.RefObject<HTMLElement 
     return () => {
       cancelled = true
     }
-  }, [r, conn.session, ref])
+  }, [r, conn.session, ref, index])
   return url
 }
 

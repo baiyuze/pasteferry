@@ -55,6 +55,7 @@ const (
 	DaemonService_InstallUpdate_FullMethodName                 = "/pasteferry.v1.DaemonService/InstallUpdate"
 	DaemonService_SetFavorite_FullMethodName                   = "/pasteferry.v1.DaemonService/SetFavorite"
 	DaemonService_GetClipDetail_FullMethodName                 = "/pasteferry.v1.DaemonService/GetClipDetail"
+	DaemonService_PreviewFile_FullMethodName                   = "/pasteferry.v1.DaemonService/PreviewFile"
 	DaemonService_SetAlias_FullMethodName                      = "/pasteferry.v1.DaemonService/SetAlias"
 	DaemonService_QuickPasteSession_FullMethodName             = "/pasteferry.v1.DaemonService/QuickPasteSession"
 	DaemonService_GetQuickPasteStatus_FullMethodName           = "/pasteferry.v1.DaemonService/GetQuickPasteStatus"
@@ -157,8 +158,11 @@ type DaemonServiceClient interface {
 	// 收藏时另存一份，返回新的收藏记录；取消时把收藏放回复制记录的最上面，返回放回去的那一条。
 	// 过程中照常推送 clip_added / clip_removed。已过期或已失败的图片、文件返回 FAILED_PRECONDITION
 	SetFavorite(ctx context.Context, in *SetFavoriteRequest, opts ...grpc.CallOption) (*ClipRecord, error)
-	// 悬停提示框要显示的完整内容。ClipRecord 的 text_preview 最多 120 个字、换行被压平，不够用
+	// 悬停提示框与内容查看器要显示的完整内容。ClipRecord 的 text_preview 最多 120 个字、换行被压平，不够用
 	GetClipDetail(ctx context.Context, in *GetClipDetailRequest, opts ...grpc.CallOption) (*ClipDetail, error)
+	// 读取复制记录或隔空传送中某一个本地文件的预览内容（文本、图片、目录、压缩包、表格或文档提取）。
+	// 见 design/content-preview.md
+	PreviewFile(ctx context.Context, in *PreviewFileRequest, opts ...grpc.CallOption) (*PreviewFileResponse, error)
 	// 给收藏起个别名，列表里显示别名、搜索也认它。alias 为空表示去掉别名
 	SetAlias(ctx context.Context, in *SetAliasRequest, opts ...grpc.CallOption) (*ClipRecord, error)
 	// 快捷粘贴窗口进程启动后一直保持这个调用：往上报自己的状态，往下收设置页发来的命令。
@@ -582,6 +586,16 @@ func (c *daemonServiceClient) GetClipDetail(ctx context.Context, in *GetClipDeta
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ClipDetail)
 	err := c.cc.Invoke(ctx, DaemonService_GetClipDetail_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) PreviewFile(ctx context.Context, in *PreviewFileRequest, opts ...grpc.CallOption) (*PreviewFileResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PreviewFileResponse)
+	err := c.cc.Invoke(ctx, DaemonService_PreviewFile_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -1069,8 +1083,11 @@ type DaemonServiceServer interface {
 	// 收藏时另存一份，返回新的收藏记录；取消时把收藏放回复制记录的最上面，返回放回去的那一条。
 	// 过程中照常推送 clip_added / clip_removed。已过期或已失败的图片、文件返回 FAILED_PRECONDITION
 	SetFavorite(context.Context, *SetFavoriteRequest) (*ClipRecord, error)
-	// 悬停提示框要显示的完整内容。ClipRecord 的 text_preview 最多 120 个字、换行被压平，不够用
+	// 悬停提示框与内容查看器要显示的完整内容。ClipRecord 的 text_preview 最多 120 个字、换行被压平，不够用
 	GetClipDetail(context.Context, *GetClipDetailRequest) (*ClipDetail, error)
+	// 读取复制记录或隔空传送中某一个本地文件的预览内容（文本、图片、目录、压缩包、表格或文档提取）。
+	// 见 design/content-preview.md
+	PreviewFile(context.Context, *PreviewFileRequest) (*PreviewFileResponse, error)
 	// 给收藏起个别名，列表里显示别名、搜索也认它。alias 为空表示去掉别名
 	SetAlias(context.Context, *SetAliasRequest) (*ClipRecord, error)
 	// 快捷粘贴窗口进程启动后一直保持这个调用：往上报自己的状态，往下收设置页发来的命令。
@@ -1255,6 +1272,9 @@ func (UnimplementedDaemonServiceServer) SetFavorite(context.Context, *SetFavorit
 }
 func (UnimplementedDaemonServiceServer) GetClipDetail(context.Context, *GetClipDetailRequest) (*ClipDetail, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetClipDetail not implemented")
+}
+func (UnimplementedDaemonServiceServer) PreviewFile(context.Context, *PreviewFileRequest) (*PreviewFileResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method PreviewFile not implemented")
 }
 func (UnimplementedDaemonServiceServer) SetAlias(context.Context, *SetAliasRequest) (*ClipRecord, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetAlias not implemented")
@@ -1933,6 +1953,24 @@ func _DaemonService_GetClipDetail_Handler(srv interface{}, ctx context.Context, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DaemonServiceServer).GetClipDetail(ctx, req.(*GetClipDetailRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_PreviewFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PreviewFileRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).PreviewFile(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_PreviewFile_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).PreviewFile(ctx, req.(*PreviewFileRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -2775,6 +2813,10 @@ var DaemonService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetClipDetail",
 			Handler:    _DaemonService_GetClipDetail_Handler,
+		},
+		{
+			MethodName: "PreviewFile",
+			Handler:    _DaemonService_PreviewFile_Handler,
 		},
 		{
 			MethodName: "SetAlias",

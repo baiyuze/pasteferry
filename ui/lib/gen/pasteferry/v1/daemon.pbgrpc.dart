@@ -276,12 +276,21 @@ class DaemonServiceClient extends $grpc.Client {
     return $createUnaryCall(_$setFavorite, request, options: options);
   }
 
-  /// 悬停提示框要显示的完整内容。ClipRecord 的 text_preview 最多 120 个字、换行被压平，不够用
+  /// 悬停提示框与内容查看器要显示的完整内容。ClipRecord 的 text_preview 最多 120 个字、换行被压平，不够用
   $grpc.ResponseFuture<$0.ClipDetail> getClipDetail(
     $0.GetClipDetailRequest request, {
     $grpc.CallOptions? options,
   }) {
     return $createUnaryCall(_$getClipDetail, request, options: options);
+  }
+
+  /// 读取复制记录或隔空传送中某一个本地文件的预览内容（文本、图片、目录、压缩包、表格或文档提取）。
+  /// 见 design/content-preview.md
+  $grpc.ResponseFuture<$0.PreviewFileResponse> previewFile(
+    $0.PreviewFileRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$previewFile, request, options: options);
   }
 
   /// 给收藏起个别名，列表里显示别名、搜索也认它。alias 为空表示去掉别名
@@ -763,6 +772,11 @@ class DaemonServiceClient extends $grpc.Client {
           '/pasteferry.v1.DaemonService/GetClipDetail',
           ($0.GetClipDetailRequest value) => value.writeToBuffer(),
           $0.ClipDetail.fromBuffer);
+  static final _$previewFile =
+      $grpc.ClientMethod<$0.PreviewFileRequest, $0.PreviewFileResponse>(
+          '/pasteferry.v1.DaemonService/PreviewFile',
+          ($0.PreviewFileRequest value) => value.writeToBuffer(),
+          $0.PreviewFileResponse.fromBuffer);
   static final _$setAlias =
       $grpc.ClientMethod<$0.SetAliasRequest, $0.ClipRecord>(
           '/pasteferry.v1.DaemonService/SetAlias',
@@ -1201,6 +1215,15 @@ abstract class DaemonServiceBase extends $grpc.Service {
         ($core.List<$core.int> value) =>
             $0.GetClipDetailRequest.fromBuffer(value),
         ($0.ClipDetail value) => value.writeToBuffer()));
+    $addMethod(
+        $grpc.ServiceMethod<$0.PreviewFileRequest, $0.PreviewFileResponse>(
+            'PreviewFile',
+            previewFile_Pre,
+            false,
+            false,
+            ($core.List<$core.int> value) =>
+                $0.PreviewFileRequest.fromBuffer(value),
+            ($0.PreviewFileResponse value) => value.writeToBuffer()));
     $addMethod($grpc.ServiceMethod<$0.SetAliasRequest, $0.ClipRecord>(
         'SetAlias',
         setAlias_Pre,
@@ -1756,6 +1779,14 @@ abstract class DaemonServiceBase extends $grpc.Service {
 
   $async.Future<$0.ClipDetail> getClipDetail(
       $grpc.ServiceCall call, $0.GetClipDetailRequest request);
+
+  $async.Future<$0.PreviewFileResponse> previewFile_Pre($grpc.ServiceCall $call,
+      $async.Future<$0.PreviewFileRequest> $request) async {
+    return previewFile($call, await $request);
+  }
+
+  $async.Future<$0.PreviewFileResponse> previewFile(
+      $grpc.ServiceCall call, $0.PreviewFileRequest request);
 
   $async.Future<$0.ClipRecord> setAlias_Pre($grpc.ServiceCall $call,
       $async.Future<$0.SetAliasRequest> $request) async {

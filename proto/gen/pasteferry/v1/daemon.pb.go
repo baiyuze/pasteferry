@@ -303,6 +303,76 @@ func (ClipboardWriteOutcome) EnumDescriptor() ([]byte, []int) {
 	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{4}
 }
 
+type FilePreviewKind int32
+
+const (
+	FilePreviewKind_FILE_PREVIEW_KIND_UNSPECIFIED FilePreviewKind = 0
+	FilePreviewKind_FILE_PREVIEW_KIND_NONE        FilePreviewKind = 1 // 仅信息卡 + 系统打开
+	FilePreviewKind_FILE_PREVIEW_KIND_IMAGE       FilePreviewKind = 2 // 内联图片预览
+	FilePreviewKind_FILE_PREVIEW_KIND_TEXT        FilePreviewKind = 3 // 内联纯文本/代码/Markdown/HTML 阅读与预览
+	FilePreviewKind_FILE_PREVIEW_KIND_DIR         FilePreviewKind = 4 // 文件夹目录清单
+	FilePreviewKind_FILE_PREVIEW_KIND_ARCHIVE     FilePreviewKind = 5 // 压缩包（.zip/.tar/.tar.gz/.tgz）只读目录清单
+	FilePreviewKind_FILE_PREVIEW_KIND_DOCUMENT    FilePreviewKind = 6 // Word / PPT / RTF / 苹果三件套预览
+	FilePreviewKind_FILE_PREVIEW_KIND_TABLE       FilePreviewKind = 7 // Excel (.xlsx) / CSV / TSV 表格预览
+	FilePreviewKind_FILE_PREVIEW_KIND_PDF         FilePreviewKind = 8 // PDF 多页内联预览
+	FilePreviewKind_FILE_PREVIEW_KIND_MEDIA       FilePreviewKind = 9 // 视频与音频内联播放预览
+)
+
+// Enum value maps for FilePreviewKind.
+var (
+	FilePreviewKind_name = map[int32]string{
+		0: "FILE_PREVIEW_KIND_UNSPECIFIED",
+		1: "FILE_PREVIEW_KIND_NONE",
+		2: "FILE_PREVIEW_KIND_IMAGE",
+		3: "FILE_PREVIEW_KIND_TEXT",
+		4: "FILE_PREVIEW_KIND_DIR",
+		5: "FILE_PREVIEW_KIND_ARCHIVE",
+		6: "FILE_PREVIEW_KIND_DOCUMENT",
+		7: "FILE_PREVIEW_KIND_TABLE",
+		8: "FILE_PREVIEW_KIND_PDF",
+		9: "FILE_PREVIEW_KIND_MEDIA",
+	}
+	FilePreviewKind_value = map[string]int32{
+		"FILE_PREVIEW_KIND_UNSPECIFIED": 0,
+		"FILE_PREVIEW_KIND_NONE":        1,
+		"FILE_PREVIEW_KIND_IMAGE":       2,
+		"FILE_PREVIEW_KIND_TEXT":        3,
+		"FILE_PREVIEW_KIND_DIR":         4,
+		"FILE_PREVIEW_KIND_ARCHIVE":     5,
+		"FILE_PREVIEW_KIND_DOCUMENT":    6,
+		"FILE_PREVIEW_KIND_TABLE":       7,
+		"FILE_PREVIEW_KIND_PDF":         8,
+		"FILE_PREVIEW_KIND_MEDIA":       9,
+	}
+)
+
+func (x FilePreviewKind) Enum() *FilePreviewKind {
+	p := new(FilePreviewKind)
+	*p = x
+	return p
+}
+
+func (x FilePreviewKind) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (FilePreviewKind) Descriptor() protoreflect.EnumDescriptor {
+	return file_pasteferry_v1_daemon_proto_enumTypes[5].Descriptor()
+}
+
+func (FilePreviewKind) Type() protoreflect.EnumType {
+	return &file_pasteferry_v1_daemon_proto_enumTypes[5]
+}
+
+func (x FilePreviewKind) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use FilePreviewKind.Descriptor instead.
+func (FilePreviewKind) EnumDescriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{5}
+}
+
 // 浅色还是深色
 type ThemeMode int32
 
@@ -337,11 +407,11 @@ func (x ThemeMode) String() string {
 }
 
 func (ThemeMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_pasteferry_v1_daemon_proto_enumTypes[5].Descriptor()
+	return file_pasteferry_v1_daemon_proto_enumTypes[6].Descriptor()
 }
 
 func (ThemeMode) Type() protoreflect.EnumType {
-	return &file_pasteferry_v1_daemon_proto_enumTypes[5]
+	return &file_pasteferry_v1_daemon_proto_enumTypes[6]
 }
 
 func (x ThemeMode) Number() protoreflect.EnumNumber {
@@ -350,7 +420,7 @@ func (x ThemeMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ThemeMode.Descriptor instead.
 func (ThemeMode) EnumDescriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{5}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{6}
 }
 
 type ServiceMode int32
@@ -389,11 +459,11 @@ func (x ServiceMode) String() string {
 }
 
 func (ServiceMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_pasteferry_v1_daemon_proto_enumTypes[6].Descriptor()
+	return file_pasteferry_v1_daemon_proto_enumTypes[7].Descriptor()
 }
 
 func (ServiceMode) Type() protoreflect.EnumType {
-	return &file_pasteferry_v1_daemon_proto_enumTypes[6]
+	return &file_pasteferry_v1_daemon_proto_enumTypes[7]
 }
 
 func (x ServiceMode) Number() protoreflect.EnumNumber {
@@ -402,7 +472,7 @@ func (x ServiceMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ServiceMode.Descriptor instead.
 func (ServiceMode) EnumDescriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{6}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{7}
 }
 
 type TransferDirection int32
@@ -438,11 +508,11 @@ func (x TransferDirection) String() string {
 }
 
 func (TransferDirection) Descriptor() protoreflect.EnumDescriptor {
-	return file_pasteferry_v1_daemon_proto_enumTypes[7].Descriptor()
+	return file_pasteferry_v1_daemon_proto_enumTypes[8].Descriptor()
 }
 
 func (TransferDirection) Type() protoreflect.EnumType {
-	return &file_pasteferry_v1_daemon_proto_enumTypes[7]
+	return &file_pasteferry_v1_daemon_proto_enumTypes[8]
 }
 
 func (x TransferDirection) Number() protoreflect.EnumNumber {
@@ -451,7 +521,7 @@ func (x TransferDirection) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TransferDirection.Descriptor instead.
 func (TransferDirection) EnumDescriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{7}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{8}
 }
 
 type Empty struct {
@@ -2900,8 +2970,14 @@ func (x *SetAliasRequest) GetAlias() string {
 }
 
 type GetClipDetailRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ClipId        string                 `protobuf:"bytes,1,opt,name=clip_id,json=clipId,proto3" json:"clip_id,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	ClipId string                 `protobuf:"bytes,1,opt,name=clip_id,json=clipId,proto3" json:"clip_id,omitempty"`
+	// 文本分页读取（按 rune 计数）：0 表示沿用默认上限（兼容旧版 4000）。
+	// 内容查看器首次传较大值（如 65536），超长文本按 offset 续拉
+	TextOffset int32 `protobuf:"varint,2,opt,name=text_offset,json=textOffset,proto3" json:"text_offset,omitempty"`
+	TextLimit  int32 `protobuf:"varint,3,opt,name=text_limit,json=textLimit,proto3" json:"text_limit,omitempty"`
+	// 为 true 且记录为 CLIP_KIND_HTML 时，返回 html 原文片段
+	IncludeHtml   bool `protobuf:"varint,4,opt,name=include_html,json=includeHtml,proto3" json:"include_html,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2943,24 +3019,216 @@ func (x *GetClipDetailRequest) GetClipId() string {
 	return ""
 }
 
+func (x *GetClipDetailRequest) GetTextOffset() int32 {
+	if x != nil {
+		return x.TextOffset
+	}
+	return 0
+}
+
+func (x *GetClipDetailRequest) GetTextLimit() int32 {
+	if x != nil {
+		return x.TextLimit
+	}
+	return 0
+}
+
+func (x *GetClipDetailRequest) GetIncludeHtml() bool {
+	if x != nil {
+		return x.IncludeHtml
+	}
+	return false
+}
+
+type ImageMeta struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Width         int32                  `protobuf:"varint,1,opt,name=width,proto3" json:"width,omitempty"`
+	Height        int32                  `protobuf:"varint,2,opt,name=height,proto3" json:"height,omitempty"`
+	Format        string                 `protobuf:"bytes,3,opt,name=format,proto3" json:"format,omitempty"` // png / jpeg / gif / webp / bmp / heic / tiff
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImageMeta) Reset() {
+	*x = ImageMeta{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImageMeta) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImageMeta) ProtoMessage() {}
+
+func (x *ImageMeta) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImageMeta.ProtoReflect.Descriptor instead.
+func (*ImageMeta) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *ImageMeta) GetWidth() int32 {
+	if x != nil {
+		return x.Width
+	}
+	return 0
+}
+
+func (x *ImageMeta) GetHeight() int32 {
+	if x != nil {
+		return x.Height
+	}
+	return 0
+}
+
+func (x *ImageMeta) GetFormat() string {
+	if x != nil {
+		return x.Format
+	}
+	return ""
+}
+
+type LocalFileEntry struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	RelativePath  string                 `protobuf:"bytes,2,opt,name=relative_path,json=relativePath,proto3" json:"relative_path,omitempty"` // 统一以 '/' 分隔的相对路径，供 PreviewFile 使用
+	LocalPath     string                 `protobuf:"bytes,3,opt,name=local_path,json=localPath,proto3" json:"local_path,omitempty"`          // 本机真实路径（未就绪或已被移走时为空）
+	Size          int64                  `protobuf:"varint,4,opt,name=size,proto3" json:"size,omitempty"`
+	IsDir         bool                   `protobuf:"varint,5,opt,name=is_dir,json=isDir,proto3" json:"is_dir,omitempty"`
+	PreviewKind   FilePreviewKind        `protobuf:"varint,6,opt,name=preview_kind,json=previewKind,proto3,enum=pasteferry.v1.FilePreviewKind" json:"preview_kind,omitempty"`
+	ImageIndex    int32                  `protobuf:"varint,7,opt,name=image_index,json=imageIndex,proto3" json:"image_index,omitempty"` // preview_kind=IMAGE 时对应 GetImagePreview 的 index，否则 -1
+	MimeType      string                 `protobuf:"bytes,8,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LocalFileEntry) Reset() {
+	*x = LocalFileEntry{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LocalFileEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LocalFileEntry) ProtoMessage() {}
+
+func (x *LocalFileEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LocalFileEntry.ProtoReflect.Descriptor instead.
+func (*LocalFileEntry) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *LocalFileEntry) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *LocalFileEntry) GetRelativePath() string {
+	if x != nil {
+		return x.RelativePath
+	}
+	return ""
+}
+
+func (x *LocalFileEntry) GetLocalPath() string {
+	if x != nil {
+		return x.LocalPath
+	}
+	return ""
+}
+
+func (x *LocalFileEntry) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
+func (x *LocalFileEntry) GetIsDir() bool {
+	if x != nil {
+		return x.IsDir
+	}
+	return false
+}
+
+func (x *LocalFileEntry) GetPreviewKind() FilePreviewKind {
+	if x != nil {
+		return x.PreviewKind
+	}
+	return FilePreviewKind_FILE_PREVIEW_KIND_UNSPECIFIED
+}
+
+func (x *LocalFileEntry) GetImageIndex() int32 {
+	if x != nil {
+		return x.ImageIndex
+	}
+	return 0
+}
+
+func (x *LocalFileEntry) GetMimeType() string {
+	if x != nil {
+		return x.MimeType
+	}
+	return ""
+}
+
 type ClipDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// 文字的全文，网页格式给纯文本。最多前 4000 个字，保留换行
+	// 文字的全文，网页格式给纯文本。未指定 text_limit 时最多前 4000 个字，保留换行
 	Text string `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
-	// 全文的字数
+	// 全文的字数（runes）
 	TextLength int32 `protobuf:"varint,2,opt,name=text_length,json=textLength,proto3" json:"text_length,omitempty"`
 	// 本机复制的文件在本机的完整路径
 	SourcePaths []string `protobuf:"bytes,3,rep,name=source_paths,json=sourcePaths,proto3" json:"source_paths,omitempty"`
 	// 图片和文件已在本机时，内容在本机的路径（缓存或收藏目录里，或者本机复制的原文件）。
 	// Android 的「保存」「分享」用它；还没下载或已过期时为空
-	LocalPaths    []string `protobuf:"bytes,4,rep,name=local_paths,json=localPaths,proto3" json:"local_paths,omitempty"`
+	LocalPaths []string `protobuf:"bytes,4,rep,name=local_paths,json=localPaths,proto3" json:"local_paths,omitempty"`
+	// include_html=true 且记录为 HTML 时的源码片段与总字数
+	Html       string `protobuf:"bytes,5,opt,name=html,proto3" json:"html,omitempty"`
+	HtmlLength int32  `protobuf:"varint,6,opt,name=html_length,json=htmlLength,proto3" json:"html_length,omitempty"`
+	// 本次返回后是否还有剩余纯文本未加载
+	TextTruncated bool `protobuf:"varint,7,opt,name=text_truncated,json=textTruncated,proto3" json:"text_truncated,omitempty"`
+	// 纯文本总行数
+	LineCount int32 `protobuf:"varint,8,opt,name=line_count,json=lineCount,proto3" json:"line_count,omitempty"`
+	// 剪贴板图片或单图文件记录的分辨率与格式
+	ImageMeta *ImageMeta `protobuf:"bytes,9,opt,name=image_meta,json=imageMeta,proto3" json:"image_meta,omitempty"`
+	// 文件记录的完整本地条目映射
+	Files         []*LocalFileEntry `protobuf:"bytes,10,rep,name=files,proto3" json:"files,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ClipDetail) Reset() {
 	*x = ClipDetail{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[32]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2972,7 +3240,7 @@ func (x *ClipDetail) String() string {
 func (*ClipDetail) ProtoMessage() {}
 
 func (x *ClipDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[32]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2985,7 +3253,7 @@ func (x *ClipDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClipDetail.ProtoReflect.Descriptor instead.
 func (*ClipDetail) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{32}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ClipDetail) GetText() string {
@@ -3016,6 +3284,822 @@ func (x *ClipDetail) GetLocalPaths() []string {
 	return nil
 }
 
+func (x *ClipDetail) GetHtml() string {
+	if x != nil {
+		return x.Html
+	}
+	return ""
+}
+
+func (x *ClipDetail) GetHtmlLength() int32 {
+	if x != nil {
+		return x.HtmlLength
+	}
+	return 0
+}
+
+func (x *ClipDetail) GetTextTruncated() bool {
+	if x != nil {
+		return x.TextTruncated
+	}
+	return false
+}
+
+func (x *ClipDetail) GetLineCount() int32 {
+	if x != nil {
+		return x.LineCount
+	}
+	return 0
+}
+
+func (x *ClipDetail) GetImageMeta() *ImageMeta {
+	if x != nil {
+		return x.ImageMeta
+	}
+	return nil
+}
+
+func (x *ClipDetail) GetFiles() []*LocalFileEntry {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+type PreviewFileRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Owner:
+	//
+	//	*PreviewFileRequest_ClipId
+	//	*PreviewFileRequest_TransferId
+	Owner isPreviewFileRequest_Owner `protobuf_oneof:"owner"`
+	// 来自 LocalFileEntry.relative_path；传 "" 表示列出记录顶层条目
+	RelativePath string `protobuf:"bytes,3,opt,name=relative_path,json=relativePath,proto3" json:"relative_path,omitempty"`
+	// 文本读取的字节偏移与上限（默认 65536，硬上限 262144）
+	Offset        int64 `protobuf:"varint,4,opt,name=offset,proto3" json:"offset,omitempty"`
+	Limit         int32 `protobuf:"varint,5,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewFileRequest) Reset() {
+	*x = PreviewFileRequest{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewFileRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewFileRequest) ProtoMessage() {}
+
+func (x *PreviewFileRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewFileRequest.ProtoReflect.Descriptor instead.
+func (*PreviewFileRequest) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *PreviewFileRequest) GetOwner() isPreviewFileRequest_Owner {
+	if x != nil {
+		return x.Owner
+	}
+	return nil
+}
+
+func (x *PreviewFileRequest) GetClipId() string {
+	if x != nil {
+		if x, ok := x.Owner.(*PreviewFileRequest_ClipId); ok {
+			return x.ClipId
+		}
+	}
+	return ""
+}
+
+func (x *PreviewFileRequest) GetTransferId() string {
+	if x != nil {
+		if x, ok := x.Owner.(*PreviewFileRequest_TransferId); ok {
+			return x.TransferId
+		}
+	}
+	return ""
+}
+
+func (x *PreviewFileRequest) GetRelativePath() string {
+	if x != nil {
+		return x.RelativePath
+	}
+	return ""
+}
+
+func (x *PreviewFileRequest) GetOffset() int64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *PreviewFileRequest) GetLimit() int32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+type isPreviewFileRequest_Owner interface {
+	isPreviewFileRequest_Owner()
+}
+
+type PreviewFileRequest_ClipId struct {
+	ClipId string `protobuf:"bytes,1,opt,name=clip_id,json=clipId,proto3,oneof"`
+}
+
+type PreviewFileRequest_TransferId struct {
+	TransferId string `protobuf:"bytes,2,opt,name=transfer_id,json=transferId,proto3,oneof"`
+}
+
+func (*PreviewFileRequest_ClipId) isPreviewFileRequest_Owner() {}
+
+func (*PreviewFileRequest_TransferId) isPreviewFileRequest_Owner() {}
+
+type TextPreview struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Content       string                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	TotalBytes    int64                  `protobuf:"varint,2,opt,name=total_bytes,json=totalBytes,proto3" json:"total_bytes,omitempty"`
+	NextOffset    int64                  `protobuf:"varint,3,opt,name=next_offset,json=nextOffset,proto3" json:"next_offset,omitempty"`
+	Truncated     bool                   `protobuf:"varint,4,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	IsBinary      bool                   `protobuf:"varint,5,opt,name=is_binary,json=isBinary,proto3" json:"is_binary,omitempty"`
+	Encoding      string                 `protobuf:"bytes,6,opt,name=encoding,proto3" json:"encoding,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TextPreview) Reset() {
+	*x = TextPreview{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TextPreview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TextPreview) ProtoMessage() {}
+
+func (x *TextPreview) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TextPreview.ProtoReflect.Descriptor instead.
+func (*TextPreview) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *TextPreview) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *TextPreview) GetTotalBytes() int64 {
+	if x != nil {
+		return x.TotalBytes
+	}
+	return 0
+}
+
+func (x *TextPreview) GetNextOffset() int64 {
+	if x != nil {
+		return x.NextOffset
+	}
+	return 0
+}
+
+func (x *TextPreview) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
+func (x *TextPreview) GetIsBinary() bool {
+	if x != nil {
+		return x.IsBinary
+	}
+	return false
+}
+
+func (x *TextPreview) GetEncoding() string {
+	if x != nil {
+		return x.Encoding
+	}
+	return ""
+}
+
+type ImageFilePreview struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Meta          *ImageMeta             `protobuf:"bytes,2,opt,name=meta,proto3" json:"meta,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ImageFilePreview) Reset() {
+	*x = ImageFilePreview{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ImageFilePreview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ImageFilePreview) ProtoMessage() {}
+
+func (x *ImageFilePreview) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ImageFilePreview.ProtoReflect.Descriptor instead.
+func (*ImageFilePreview) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *ImageFilePreview) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *ImageFilePreview) GetMeta() *ImageMeta {
+	if x != nil {
+		return x.Meta
+	}
+	return nil
+}
+
+type DirPreview struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Entries       []*LocalFileEntry      `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
+	TotalCount    int32                  `protobuf:"varint,2,opt,name=total_count,json=totalCount,proto3" json:"total_count,omitempty"`
+	Truncated     bool                   `protobuf:"varint,3,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DirPreview) Reset() {
+	*x = DirPreview{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DirPreview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DirPreview) ProtoMessage() {}
+
+func (x *DirPreview) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DirPreview.ProtoReflect.Descriptor instead.
+func (*DirPreview) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *DirPreview) GetEntries() []*LocalFileEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *DirPreview) GetTotalCount() int32 {
+	if x != nil {
+		return x.TotalCount
+	}
+	return 0
+}
+
+func (x *DirPreview) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
+type TableRow struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Cells         []string               `protobuf:"bytes,1,rep,name=cells,proto3" json:"cells,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TableRow) Reset() {
+	*x = TableRow{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TableRow) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TableRow) ProtoMessage() {}
+
+func (x *TableRow) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TableRow.ProtoReflect.Descriptor instead.
+func (*TableRow) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *TableRow) GetCells() []string {
+	if x != nil {
+		return x.Cells
+	}
+	return nil
+}
+
+type TableSheet struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Rows          []*TableRow            `protobuf:"bytes,2,rep,name=rows,proto3" json:"rows,omitempty"`
+	TotalRows     int32                  `protobuf:"varint,3,opt,name=total_rows,json=totalRows,proto3" json:"total_rows,omitempty"`
+	TotalCols     int32                  `protobuf:"varint,4,opt,name=total_cols,json=totalCols,proto3" json:"total_cols,omitempty"`
+	Truncated     bool                   `protobuf:"varint,5,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TableSheet) Reset() {
+	*x = TableSheet{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TableSheet) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TableSheet) ProtoMessage() {}
+
+func (x *TableSheet) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TableSheet.ProtoReflect.Descriptor instead.
+func (*TableSheet) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *TableSheet) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *TableSheet) GetRows() []*TableRow {
+	if x != nil {
+		return x.Rows
+	}
+	return nil
+}
+
+func (x *TableSheet) GetTotalRows() int32 {
+	if x != nil {
+		return x.TotalRows
+	}
+	return 0
+}
+
+func (x *TableSheet) GetTotalCols() int32 {
+	if x != nil {
+		return x.TotalCols
+	}
+	return 0
+}
+
+func (x *TableSheet) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
+type TablePreview struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Sheets        []*TableSheet          `protobuf:"bytes,1,rep,name=sheets,proto3" json:"sheets,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *TablePreview) Reset() {
+	*x = TablePreview{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[41]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TablePreview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TablePreview) ProtoMessage() {}
+
+func (x *TablePreview) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[41]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TablePreview.ProtoReflect.Descriptor instead.
+func (*TablePreview) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{41}
+}
+
+func (x *TablePreview) GetSheets() []*TableSheet {
+	if x != nil {
+		return x.Sheets
+	}
+	return nil
+}
+
+type DocumentSection struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Heading       string                 `protobuf:"bytes,1,opt,name=heading,proto3" json:"heading,omitempty"`
+	Text          string                 `protobuf:"bytes,2,opt,name=text,proto3" json:"text,omitempty"`
+	ImagePaths    []string               `protobuf:"bytes,3,rep,name=image_paths,json=imagePaths,proto3" json:"image_paths,omitempty"` // 该章节/幻灯片内嵌的配图临时路径
+	Subtitle      string                 `protobuf:"bytes,4,opt,name=subtitle,proto3" json:"subtitle,omitempty"`                       // 幻灯片主标题或章节副标题
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DocumentSection) Reset() {
+	*x = DocumentSection{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[42]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentSection) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentSection) ProtoMessage() {}
+
+func (x *DocumentSection) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[42]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentSection.ProtoReflect.Descriptor instead.
+func (*DocumentSection) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{42}
+}
+
+func (x *DocumentSection) GetHeading() string {
+	if x != nil {
+		return x.Heading
+	}
+	return ""
+}
+
+func (x *DocumentSection) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *DocumentSection) GetImagePaths() []string {
+	if x != nil {
+		return x.ImagePaths
+	}
+	return nil
+}
+
+func (x *DocumentSection) GetSubtitle() string {
+	if x != nil {
+		return x.Subtitle
+	}
+	return ""
+}
+
+type DocumentPreview struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Format         string                 `protobuf:"bytes,1,opt,name=format,proto3" json:"format,omitempty"`
+	Title          string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	CoverImagePath string                 `protobuf:"bytes,3,opt,name=cover_image_path,json=coverImagePath,proto3" json:"cover_image_path,omitempty"`
+	Sections       []*DocumentSection     `protobuf:"bytes,4,rep,name=sections,proto3" json:"sections,omitempty"`
+	Truncated      bool                   `protobuf:"varint,5,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *DocumentPreview) Reset() {
+	*x = DocumentPreview{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[43]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DocumentPreview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DocumentPreview) ProtoMessage() {}
+
+func (x *DocumentPreview) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[43]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DocumentPreview.ProtoReflect.Descriptor instead.
+func (*DocumentPreview) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{43}
+}
+
+func (x *DocumentPreview) GetFormat() string {
+	if x != nil {
+		return x.Format
+	}
+	return ""
+}
+
+func (x *DocumentPreview) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *DocumentPreview) GetCoverImagePath() string {
+	if x != nil {
+		return x.CoverImagePath
+	}
+	return ""
+}
+
+func (x *DocumentPreview) GetSections() []*DocumentSection {
+	if x != nil {
+		return x.Sections
+	}
+	return nil
+}
+
+func (x *DocumentPreview) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
+type PreviewFileResponse struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Name      string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	LocalPath string                 `protobuf:"bytes,2,opt,name=local_path,json=localPath,proto3" json:"local_path,omitempty"`
+	Size      int64                  `protobuf:"varint,3,opt,name=size,proto3" json:"size,omitempty"`
+	MimeType  string                 `protobuf:"bytes,4,opt,name=mime_type,json=mimeType,proto3" json:"mime_type,omitempty"`
+	// Types that are valid to be assigned to Content:
+	//
+	//	*PreviewFileResponse_Text
+	//	*PreviewFileResponse_Image
+	//	*PreviewFileResponse_Dir
+	//	*PreviewFileResponse_Table
+	//	*PreviewFileResponse_Document
+	Content       isPreviewFileResponse_Content `protobuf_oneof:"content"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PreviewFileResponse) Reset() {
+	*x = PreviewFileResponse{}
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PreviewFileResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PreviewFileResponse) ProtoMessage() {}
+
+func (x *PreviewFileResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PreviewFileResponse.ProtoReflect.Descriptor instead.
+func (*PreviewFileResponse) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *PreviewFileResponse) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PreviewFileResponse) GetLocalPath() string {
+	if x != nil {
+		return x.LocalPath
+	}
+	return ""
+}
+
+func (x *PreviewFileResponse) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
+func (x *PreviewFileResponse) GetMimeType() string {
+	if x != nil {
+		return x.MimeType
+	}
+	return ""
+}
+
+func (x *PreviewFileResponse) GetContent() isPreviewFileResponse_Content {
+	if x != nil {
+		return x.Content
+	}
+	return nil
+}
+
+func (x *PreviewFileResponse) GetText() *TextPreview {
+	if x != nil {
+		if x, ok := x.Content.(*PreviewFileResponse_Text); ok {
+			return x.Text
+		}
+	}
+	return nil
+}
+
+func (x *PreviewFileResponse) GetImage() *ImageFilePreview {
+	if x != nil {
+		if x, ok := x.Content.(*PreviewFileResponse_Image); ok {
+			return x.Image
+		}
+	}
+	return nil
+}
+
+func (x *PreviewFileResponse) GetDir() *DirPreview {
+	if x != nil {
+		if x, ok := x.Content.(*PreviewFileResponse_Dir); ok {
+			return x.Dir
+		}
+	}
+	return nil
+}
+
+func (x *PreviewFileResponse) GetTable() *TablePreview {
+	if x != nil {
+		if x, ok := x.Content.(*PreviewFileResponse_Table); ok {
+			return x.Table
+		}
+	}
+	return nil
+}
+
+func (x *PreviewFileResponse) GetDocument() *DocumentPreview {
+	if x != nil {
+		if x, ok := x.Content.(*PreviewFileResponse_Document); ok {
+			return x.Document
+		}
+	}
+	return nil
+}
+
+type isPreviewFileResponse_Content interface {
+	isPreviewFileResponse_Content()
+}
+
+type PreviewFileResponse_Text struct {
+	Text *TextPreview `protobuf:"bytes,10,opt,name=text,proto3,oneof"`
+}
+
+type PreviewFileResponse_Image struct {
+	Image *ImageFilePreview `protobuf:"bytes,11,opt,name=image,proto3,oneof"`
+}
+
+type PreviewFileResponse_Dir struct {
+	Dir *DirPreview `protobuf:"bytes,12,opt,name=dir,proto3,oneof"`
+}
+
+type PreviewFileResponse_Table struct {
+	Table *TablePreview `protobuf:"bytes,13,opt,name=table,proto3,oneof"`
+}
+
+type PreviewFileResponse_Document struct {
+	Document *DocumentPreview `protobuf:"bytes,14,opt,name=document,proto3,oneof"`
+}
+
+func (*PreviewFileResponse_Text) isPreviewFileResponse_Content() {}
+
+func (*PreviewFileResponse_Image) isPreviewFileResponse_Content() {}
+
+func (*PreviewFileResponse_Dir) isPreviewFileResponse_Content() {}
+
+func (*PreviewFileResponse_Table) isPreviewFileResponse_Content() {}
+
+func (*PreviewFileResponse_Document) isPreviewFileResponse_Content() {}
+
 type QuickPasteStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 快捷窗口进程在运行（QuickPasteSession 连着）
@@ -3040,7 +4124,7 @@ type QuickPasteStatus struct {
 
 func (x *QuickPasteStatus) Reset() {
 	*x = QuickPasteStatus{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[33]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3052,7 +4136,7 @@ func (x *QuickPasteStatus) String() string {
 func (*QuickPasteStatus) ProtoMessage() {}
 
 func (x *QuickPasteStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[33]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3065,7 +4149,7 @@ func (x *QuickPasteStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuickPasteStatus.ProtoReflect.Descriptor instead.
 func (*QuickPasteStatus) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{33}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *QuickPasteStatus) GetRunning() bool {
@@ -3129,7 +4213,7 @@ type QuickPasteCommand struct {
 
 func (x *QuickPasteCommand) Reset() {
 	*x = QuickPasteCommand{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[34]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3141,7 +4225,7 @@ func (x *QuickPasteCommand) String() string {
 func (*QuickPasteCommand) ProtoMessage() {}
 
 func (x *QuickPasteCommand) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[34]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3154,7 +4238,7 @@ func (x *QuickPasteCommand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuickPasteCommand.ProtoReflect.Descriptor instead.
 func (*QuickPasteCommand) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{34}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *QuickPasteCommand) GetCommand() string {
@@ -3174,7 +4258,7 @@ type ListDevicesResponse struct {
 
 func (x *ListDevicesResponse) Reset() {
 	*x = ListDevicesResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[35]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3186,7 +4270,7 @@ func (x *ListDevicesResponse) String() string {
 func (*ListDevicesResponse) ProtoMessage() {}
 
 func (x *ListDevicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[35]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3199,7 +4283,7 @@ func (x *ListDevicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDevicesResponse.ProtoReflect.Descriptor instead.
 func (*ListDevicesResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{35}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *ListDevicesResponse) GetSelf() *Device {
@@ -3229,7 +4313,7 @@ type CreatePairingCodeResponse struct {
 
 func (x *CreatePairingCodeResponse) Reset() {
 	*x = CreatePairingCodeResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[36]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3241,7 +4325,7 @@ func (x *CreatePairingCodeResponse) String() string {
 func (*CreatePairingCodeResponse) ProtoMessage() {}
 
 func (x *CreatePairingCodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[36]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3254,7 +4338,7 @@ func (x *CreatePairingCodeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePairingCodeResponse.ProtoReflect.Descriptor instead.
 func (*CreatePairingCodeResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{36}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *CreatePairingCodeResponse) GetCode() string {
@@ -3291,7 +4375,7 @@ type RedeemPairingCodeRequest struct {
 
 func (x *RedeemPairingCodeRequest) Reset() {
 	*x = RedeemPairingCodeRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[37]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3303,7 +4387,7 @@ func (x *RedeemPairingCodeRequest) String() string {
 func (*RedeemPairingCodeRequest) ProtoMessage() {}
 
 func (x *RedeemPairingCodeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[37]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3316,7 +4400,7 @@ func (x *RedeemPairingCodeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedeemPairingCodeRequest.ProtoReflect.Descriptor instead.
 func (*RedeemPairingCodeRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{37}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *RedeemPairingCodeRequest) GetCode() string {
@@ -3344,7 +4428,7 @@ type RedeemPairingCodeResponse struct {
 
 func (x *RedeemPairingCodeResponse) Reset() {
 	*x = RedeemPairingCodeResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[38]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3356,7 +4440,7 @@ func (x *RedeemPairingCodeResponse) String() string {
 func (*RedeemPairingCodeResponse) ProtoMessage() {}
 
 func (x *RedeemPairingCodeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[38]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3369,7 +4453,7 @@ func (x *RedeemPairingCodeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedeemPairingCodeResponse.ProtoReflect.Descriptor instead.
 func (*RedeemPairingCodeResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{38}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *RedeemPairingCodeResponse) GetPeer() *Device {
@@ -3396,7 +4480,7 @@ type ConfirmPairingRequest struct {
 
 func (x *ConfirmPairingRequest) Reset() {
 	*x = ConfirmPairingRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[39]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3408,7 +4492,7 @@ func (x *ConfirmPairingRequest) String() string {
 func (*ConfirmPairingRequest) ProtoMessage() {}
 
 func (x *ConfirmPairingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[39]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3421,7 +4505,7 @@ func (x *ConfirmPairingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmPairingRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmPairingRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{39}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ConfirmPairingRequest) GetPairingSession() string {
@@ -3451,7 +4535,7 @@ type NearbyDevice struct {
 
 func (x *NearbyDevice) Reset() {
 	*x = NearbyDevice{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[40]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3463,7 +4547,7 @@ func (x *NearbyDevice) String() string {
 func (*NearbyDevice) ProtoMessage() {}
 
 func (x *NearbyDevice) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[40]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3476,7 +4560,7 @@ func (x *NearbyDevice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NearbyDevice.ProtoReflect.Descriptor instead.
 func (*NearbyDevice) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{40}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *NearbyDevice) GetId() string {
@@ -3516,7 +4600,7 @@ type NearbyDevices struct {
 
 func (x *NearbyDevices) Reset() {
 	*x = NearbyDevices{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[41]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3528,7 +4612,7 @@ func (x *NearbyDevices) String() string {
 func (*NearbyDevices) ProtoMessage() {}
 
 func (x *NearbyDevices) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[41]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3541,7 +4625,7 @@ func (x *NearbyDevices) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NearbyDevices.ProtoReflect.Descriptor instead.
 func (*NearbyDevices) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{41}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{53}
 }
 
 func (x *NearbyDevices) GetDevices() []*NearbyDevice {
@@ -3560,7 +4644,7 @@ type PairNearbyRequest struct {
 
 func (x *PairNearbyRequest) Reset() {
 	*x = PairNearbyRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[42]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3572,7 +4656,7 @@ func (x *PairNearbyRequest) String() string {
 func (*PairNearbyRequest) ProtoMessage() {}
 
 func (x *PairNearbyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[42]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3585,7 +4669,7 @@ func (x *PairNearbyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PairNearbyRequest.ProtoReflect.Descriptor instead.
 func (*PairNearbyRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{42}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{54}
 }
 
 func (x *PairNearbyRequest) GetId() string {
@@ -3604,7 +4688,7 @@ type UnpairRequest struct {
 
 func (x *UnpairRequest) Reset() {
 	*x = UnpairRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[43]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3616,7 +4700,7 @@ func (x *UnpairRequest) String() string {
 func (*UnpairRequest) ProtoMessage() {}
 
 func (x *UnpairRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[43]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3629,7 +4713,7 @@ func (x *UnpairRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnpairRequest.ProtoReflect.Descriptor instead.
 func (*UnpairRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{43}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{55}
 }
 
 func (x *UnpairRequest) GetDeviceId() string {
@@ -3648,7 +4732,7 @@ type ReconnectRequest struct {
 
 func (x *ReconnectRequest) Reset() {
 	*x = ReconnectRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[44]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3660,7 +4744,7 @@ func (x *ReconnectRequest) String() string {
 func (*ReconnectRequest) ProtoMessage() {}
 
 func (x *ReconnectRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[44]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3673,7 +4757,7 @@ func (x *ReconnectRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReconnectRequest.ProtoReflect.Descriptor instead.
 func (*ReconnectRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{44}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{56}
 }
 
 func (x *ReconnectRequest) GetDeviceId() string {
@@ -3692,7 +4776,7 @@ type ReconnectResponse struct {
 
 func (x *ReconnectResponse) Reset() {
 	*x = ReconnectResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[45]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3704,7 +4788,7 @@ func (x *ReconnectResponse) String() string {
 func (*ReconnectResponse) ProtoMessage() {}
 
 func (x *ReconnectResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[45]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3717,7 +4801,7 @@ func (x *ReconnectResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReconnectResponse.ProtoReflect.Descriptor instead.
 func (*ReconnectResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{45}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{57}
 }
 
 func (x *ReconnectResponse) GetKind() ConnectionKind {
@@ -3737,7 +4821,7 @@ type SetDeviceAddressRequest struct {
 
 func (x *SetDeviceAddressRequest) Reset() {
 	*x = SetDeviceAddressRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[46]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3749,7 +4833,7 @@ func (x *SetDeviceAddressRequest) String() string {
 func (*SetDeviceAddressRequest) ProtoMessage() {}
 
 func (x *SetDeviceAddressRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[46]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3762,7 +4846,7 @@ func (x *SetDeviceAddressRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetDeviceAddressRequest.ProtoReflect.Descriptor instead.
 func (*SetDeviceAddressRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{46}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{58}
 }
 
 func (x *SetDeviceAddressRequest) GetDeviceId() string {
@@ -3858,7 +4942,7 @@ type Config struct {
 
 func (x *Config) Reset() {
 	*x = Config{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[47]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3870,7 +4954,7 @@ func (x *Config) String() string {
 func (*Config) ProtoMessage() {}
 
 func (x *Config) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[47]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3883,7 +4967,7 @@ func (x *Config) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Config.ProtoReflect.Descriptor instead.
 func (*Config) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{47}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{59}
 }
 
 func (x *Config) GetAutoSyncThresholdBytes() int64 {
@@ -4177,7 +5261,7 @@ type OfficialUsage struct {
 
 func (x *OfficialUsage) Reset() {
 	*x = OfficialUsage{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[48]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4189,7 +5273,7 @@ func (x *OfficialUsage) String() string {
 func (*OfficialUsage) ProtoMessage() {}
 
 func (x *OfficialUsage) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[48]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4202,7 +5286,7 @@ func (x *OfficialUsage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OfficialUsage.ProtoReflect.Descriptor instead.
 func (*OfficialUsage) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{48}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{60}
 }
 
 func (x *OfficialUsage) GetAvailable() bool {
@@ -4290,7 +5374,7 @@ type NetworkInfo struct {
 
 func (x *NetworkInfo) Reset() {
 	*x = NetworkInfo{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[49]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4302,7 +5386,7 @@ func (x *NetworkInfo) String() string {
 func (*NetworkInfo) ProtoMessage() {}
 
 func (x *NetworkInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[49]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4315,7 +5399,7 @@ func (x *NetworkInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkInfo.ProtoReflect.Descriptor instead.
 func (*NetworkInfo) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{49}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{61}
 }
 
 func (x *NetworkInfo) GetLocalPort() int32 {
@@ -4375,7 +5459,7 @@ type LanInfo struct {
 
 func (x *LanInfo) Reset() {
 	*x = LanInfo{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[50]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4387,7 +5471,7 @@ func (x *LanInfo) String() string {
 func (*LanInfo) ProtoMessage() {}
 
 func (x *LanInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[50]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4400,7 +5484,7 @@ func (x *LanInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LanInfo.ProtoReflect.Descriptor instead.
 func (*LanInfo) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{50}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{62}
 }
 
 func (x *LanInfo) GetEnabled() bool {
@@ -4459,7 +5543,7 @@ type LanPeer struct {
 
 func (x *LanPeer) Reset() {
 	*x = LanPeer{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[51]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4471,7 +5555,7 @@ func (x *LanPeer) String() string {
 func (*LanPeer) ProtoMessage() {}
 
 func (x *LanPeer) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[51]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4484,7 +5568,7 @@ func (x *LanPeer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LanPeer.ProtoReflect.Descriptor instead.
 func (*LanPeer) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{51}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{63}
 }
 
 func (x *LanPeer) GetDeviceId() string {
@@ -4541,7 +5625,7 @@ type NetworkEgress struct {
 
 func (x *NetworkEgress) Reset() {
 	*x = NetworkEgress{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[52]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4553,7 +5637,7 @@ func (x *NetworkEgress) String() string {
 func (*NetworkEgress) ProtoMessage() {}
 
 func (x *NetworkEgress) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[52]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4566,7 +5650,7 @@ func (x *NetworkEgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkEgress.ProtoReflect.Descriptor instead.
 func (*NetworkEgress) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{52}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{64}
 }
 
 func (x *NetworkEgress) GetAddress() string {
@@ -4624,7 +5708,7 @@ type Status struct {
 
 func (x *Status) Reset() {
 	*x = Status{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[53]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4636,7 +5720,7 @@ func (x *Status) String() string {
 func (*Status) ProtoMessage() {}
 
 func (x *Status) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[53]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4649,7 +5733,7 @@ func (x *Status) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Status.ProtoReflect.Descriptor instead.
 func (*Status) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{53}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{65}
 }
 
 func (x *Status) GetDeviceId() string {
@@ -4760,7 +5844,7 @@ type CheckForUpdateRequest struct {
 
 func (x *CheckForUpdateRequest) Reset() {
 	*x = CheckForUpdateRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[54]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4772,7 +5856,7 @@ func (x *CheckForUpdateRequest) String() string {
 func (*CheckForUpdateRequest) ProtoMessage() {}
 
 func (x *CheckForUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[54]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4785,7 +5869,7 @@ func (x *CheckForUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckForUpdateRequest.ProtoReflect.Descriptor instead.
 func (*CheckForUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{54}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{66}
 }
 
 func (x *CheckForUpdateRequest) GetLanguage() string {
@@ -4807,7 +5891,7 @@ type UpdateRelease struct {
 
 func (x *UpdateRelease) Reset() {
 	*x = UpdateRelease{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[55]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4819,7 +5903,7 @@ func (x *UpdateRelease) String() string {
 func (*UpdateRelease) ProtoMessage() {}
 
 func (x *UpdateRelease) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[55]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4832,7 +5916,7 @@ func (x *UpdateRelease) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRelease.ProtoReflect.Descriptor instead.
 func (*UpdateRelease) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{55}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{67}
 }
 
 func (x *UpdateRelease) GetVersion() string {
@@ -4887,7 +5971,7 @@ type UpdateInfo struct {
 
 func (x *UpdateInfo) Reset() {
 	*x = UpdateInfo{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[56]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4899,7 +5983,7 @@ func (x *UpdateInfo) String() string {
 func (*UpdateInfo) ProtoMessage() {}
 
 func (x *UpdateInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[56]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4912,7 +5996,7 @@ func (x *UpdateInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateInfo.ProtoReflect.Descriptor instead.
 func (*UpdateInfo) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{56}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{68}
 }
 
 func (x *UpdateInfo) GetCurrentVersion() string {
@@ -4987,7 +6071,7 @@ type DownloadUpdateRequest struct {
 
 func (x *DownloadUpdateRequest) Reset() {
 	*x = DownloadUpdateRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[57]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4999,7 +6083,7 @@ func (x *DownloadUpdateRequest) String() string {
 func (*DownloadUpdateRequest) ProtoMessage() {}
 
 func (x *DownloadUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[57]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5012,7 +6096,7 @@ func (x *DownloadUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DownloadUpdateRequest.ProtoReflect.Descriptor instead.
 func (*DownloadUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{57}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{69}
 }
 
 func (x *DownloadUpdateRequest) GetVersion() string {
@@ -5034,7 +6118,7 @@ type UpdateProgress struct {
 
 func (x *UpdateProgress) Reset() {
 	*x = UpdateProgress{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[58]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5046,7 +6130,7 @@ func (x *UpdateProgress) String() string {
 func (*UpdateProgress) ProtoMessage() {}
 
 func (x *UpdateProgress) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[58]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5059,7 +6143,7 @@ func (x *UpdateProgress) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateProgress.ProtoReflect.Descriptor instead.
 func (*UpdateProgress) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{58}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{70}
 }
 
 func (x *UpdateProgress) GetDownloaded() int64 {
@@ -5094,7 +6178,7 @@ type InstallUpdateRequest struct {
 
 func (x *InstallUpdateRequest) Reset() {
 	*x = InstallUpdateRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[59]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5106,7 +6190,7 @@ func (x *InstallUpdateRequest) String() string {
 func (*InstallUpdateRequest) ProtoMessage() {}
 
 func (x *InstallUpdateRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[59]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5119,7 +6203,7 @@ func (x *InstallUpdateRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallUpdateRequest.ProtoReflect.Descriptor instead.
 func (*InstallUpdateRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{59}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{71}
 }
 
 func (x *InstallUpdateRequest) GetVersion() string {
@@ -5149,7 +6233,7 @@ type UpdateResult struct {
 
 func (x *UpdateResult) Reset() {
 	*x = UpdateResult{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[60]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5161,7 +6245,7 @@ func (x *UpdateResult) String() string {
 func (*UpdateResult) ProtoMessage() {}
 
 func (x *UpdateResult) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[60]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5174,7 +6258,7 @@ func (x *UpdateResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateResult.ProtoReflect.Descriptor instead.
 func (*UpdateResult) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{60}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{72}
 }
 
 func (x *UpdateResult) GetFromVersion() string {
@@ -5222,7 +6306,7 @@ type ExportDiagnosticsRequest struct {
 
 func (x *ExportDiagnosticsRequest) Reset() {
 	*x = ExportDiagnosticsRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[61]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5234,7 +6318,7 @@ func (x *ExportDiagnosticsRequest) String() string {
 func (*ExportDiagnosticsRequest) ProtoMessage() {}
 
 func (x *ExportDiagnosticsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[61]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5247,7 +6331,7 @@ func (x *ExportDiagnosticsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExportDiagnosticsRequest.ProtoReflect.Descriptor instead.
 func (*ExportDiagnosticsRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{61}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{73}
 }
 
 func (x *ExportDiagnosticsRequest) GetLogLines() int32 {
@@ -5273,7 +6357,7 @@ type Diagnostics struct {
 
 func (x *Diagnostics) Reset() {
 	*x = Diagnostics{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[62]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5285,7 +6369,7 @@ func (x *Diagnostics) String() string {
 func (*Diagnostics) ProtoMessage() {}
 
 func (x *Diagnostics) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[62]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5298,7 +6382,7 @@ func (x *Diagnostics) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Diagnostics.ProtoReflect.Descriptor instead.
 func (*Diagnostics) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{62}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{74}
 }
 
 func (x *Diagnostics) GetReport() string {
@@ -5317,7 +6401,7 @@ type SetVerboseLogRequest struct {
 
 func (x *SetVerboseLogRequest) Reset() {
 	*x = SetVerboseLogRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[63]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5329,7 +6413,7 @@ func (x *SetVerboseLogRequest) String() string {
 func (*SetVerboseLogRequest) ProtoMessage() {}
 
 func (x *SetVerboseLogRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[63]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5342,7 +6426,7 @@ func (x *SetVerboseLogRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVerboseLogRequest.ProtoReflect.Descriptor instead.
 func (*SetVerboseLogRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{63}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{75}
 }
 
 func (x *SetVerboseLogRequest) GetMinutes() int32 {
@@ -5362,7 +6446,7 @@ type GetImagePreviewRequest struct {
 
 func (x *GetImagePreviewRequest) Reset() {
 	*x = GetImagePreviewRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[64]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5374,7 +6458,7 @@ func (x *GetImagePreviewRequest) String() string {
 func (*GetImagePreviewRequest) ProtoMessage() {}
 
 func (x *GetImagePreviewRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[64]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5387,7 +6471,7 @@ func (x *GetImagePreviewRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetImagePreviewRequest.ProtoReflect.Descriptor instead.
 func (*GetImagePreviewRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{64}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{76}
 }
 
 func (x *GetImagePreviewRequest) GetClipId() string {
@@ -5415,7 +6499,7 @@ type GetImagePreviewResponse struct {
 
 func (x *GetImagePreviewResponse) Reset() {
 	*x = GetImagePreviewResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[65]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5427,7 +6511,7 @@ func (x *GetImagePreviewResponse) String() string {
 func (*GetImagePreviewResponse) ProtoMessage() {}
 
 func (x *GetImagePreviewResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[65]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5440,7 +6524,7 @@ func (x *GetImagePreviewResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetImagePreviewResponse.ProtoReflect.Descriptor instead.
 func (*GetImagePreviewResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{65}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{77}
 }
 
 func (x *GetImagePreviewResponse) GetPath() string {
@@ -5479,7 +6563,7 @@ type SendFilesRequest struct {
 
 func (x *SendFilesRequest) Reset() {
 	*x = SendFilesRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[66]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5491,7 +6575,7 @@ func (x *SendFilesRequest) String() string {
 func (*SendFilesRequest) ProtoMessage() {}
 
 func (x *SendFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[66]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5504,7 +6588,7 @@ func (x *SendFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SendFilesRequest.ProtoReflect.Descriptor instead.
 func (*SendFilesRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{66}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{78}
 }
 
 func (x *SendFilesRequest) GetDeviceId() string {
@@ -5544,7 +6628,7 @@ type TransferRef struct {
 
 func (x *TransferRef) Reset() {
 	*x = TransferRef{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[67]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5556,7 +6640,7 @@ func (x *TransferRef) String() string {
 func (*TransferRef) ProtoMessage() {}
 
 func (x *TransferRef) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[67]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5569,7 +6653,7 @@ func (x *TransferRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransferRef.ProtoReflect.Descriptor instead.
 func (*TransferRef) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{67}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{79}
 }
 
 func (x *TransferRef) GetId() string {
@@ -5625,7 +6709,7 @@ type Transfer struct {
 
 func (x *Transfer) Reset() {
 	*x = Transfer{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[68]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5637,7 +6721,7 @@ func (x *Transfer) String() string {
 func (*Transfer) ProtoMessage() {}
 
 func (x *Transfer) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[68]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5650,7 +6734,7 @@ func (x *Transfer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Transfer.ProtoReflect.Descriptor instead.
 func (*Transfer) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{68}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{80}
 }
 
 func (x *Transfer) GetId() string {
@@ -5840,7 +6924,7 @@ type AnswerIncomingRequest struct {
 
 func (x *AnswerIncomingRequest) Reset() {
 	*x = AnswerIncomingRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[69]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5852,7 +6936,7 @@ func (x *AnswerIncomingRequest) String() string {
 func (*AnswerIncomingRequest) ProtoMessage() {}
 
 func (x *AnswerIncomingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[69]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5865,7 +6949,7 @@ func (x *AnswerIncomingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerIncomingRequest.ProtoReflect.Descriptor instead.
 func (*AnswerIncomingRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{69}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{81}
 }
 
 func (x *AnswerIncomingRequest) GetTransferId() string {
@@ -5900,7 +6984,7 @@ type ListTransfersRequest struct {
 
 func (x *ListTransfersRequest) Reset() {
 	*x = ListTransfersRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[70]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5912,7 +6996,7 @@ func (x *ListTransfersRequest) String() string {
 func (*ListTransfersRequest) ProtoMessage() {}
 
 func (x *ListTransfersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[70]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5925,7 +7009,7 @@ func (x *ListTransfersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTransfersRequest.ProtoReflect.Descriptor instead.
 func (*ListTransfersRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{70}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{82}
 }
 
 func (x *ListTransfersRequest) GetDirection() TransferDirection {
@@ -5958,7 +7042,7 @@ type ListTransfersResponse struct {
 
 func (x *ListTransfersResponse) Reset() {
 	*x = ListTransfersResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[71]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -5970,7 +7054,7 @@ func (x *ListTransfersResponse) String() string {
 func (*ListTransfersResponse) ProtoMessage() {}
 
 func (x *ListTransfersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[71]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -5983,7 +7067,7 @@ func (x *ListTransfersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTransfersResponse.ProtoReflect.Descriptor instead.
 func (*ListTransfersResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{71}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{83}
 }
 
 func (x *ListTransfersResponse) GetTransfers() []*Transfer {
@@ -6004,7 +7088,7 @@ type DeleteTransfersRequest struct {
 
 func (x *DeleteTransfersRequest) Reset() {
 	*x = DeleteTransfersRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[72]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6016,7 +7100,7 @@ func (x *DeleteTransfersRequest) String() string {
 func (*DeleteTransfersRequest) ProtoMessage() {}
 
 func (x *DeleteTransfersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[72]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6029,7 +7113,7 @@ func (x *DeleteTransfersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteTransfersRequest.ProtoReflect.Descriptor instead.
 func (*DeleteTransfersRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{72}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{84}
 }
 
 func (x *DeleteTransfersRequest) GetIds() []string {
@@ -6062,7 +7146,7 @@ type CheckReceiveDirRequest struct {
 
 func (x *CheckReceiveDirRequest) Reset() {
 	*x = CheckReceiveDirRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[73]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[85]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6074,7 +7158,7 @@ func (x *CheckReceiveDirRequest) String() string {
 func (*CheckReceiveDirRequest) ProtoMessage() {}
 
 func (x *CheckReceiveDirRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[73]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[85]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6087,7 +7171,7 @@ func (x *CheckReceiveDirRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckReceiveDirRequest.ProtoReflect.Descriptor instead.
 func (*CheckReceiveDirRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{73}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{85}
 }
 
 func (x *CheckReceiveDirRequest) GetPath() string {
@@ -6111,7 +7195,7 @@ type CheckReceiveDirResponse struct {
 
 func (x *CheckReceiveDirResponse) Reset() {
 	*x = CheckReceiveDirResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[74]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[86]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6123,7 +7207,7 @@ func (x *CheckReceiveDirResponse) String() string {
 func (*CheckReceiveDirResponse) ProtoMessage() {}
 
 func (x *CheckReceiveDirResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[74]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[86]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6136,7 +7220,7 @@ func (x *CheckReceiveDirResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckReceiveDirResponse.ProtoReflect.Descriptor instead.
 func (*CheckReceiveDirResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{74}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{86}
 }
 
 func (x *CheckReceiveDirResponse) GetOk() bool {
@@ -6176,7 +7260,7 @@ type SubmitTextRequest struct {
 
 func (x *SubmitTextRequest) Reset() {
 	*x = SubmitTextRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[75]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[87]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6188,7 +7272,7 @@ func (x *SubmitTextRequest) String() string {
 func (*SubmitTextRequest) ProtoMessage() {}
 
 func (x *SubmitTextRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[75]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[87]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6201,7 +7285,7 @@ func (x *SubmitTextRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitTextRequest.ProtoReflect.Descriptor instead.
 func (*SubmitTextRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{75}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{87}
 }
 
 func (x *SubmitTextRequest) GetText() string {
@@ -6220,7 +7304,7 @@ type SubmitFilesRequest struct {
 
 func (x *SubmitFilesRequest) Reset() {
 	*x = SubmitFilesRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[76]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[88]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6232,7 +7316,7 @@ func (x *SubmitFilesRequest) String() string {
 func (*SubmitFilesRequest) ProtoMessage() {}
 
 func (x *SubmitFilesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[76]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[88]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6245,7 +7329,7 @@ func (x *SubmitFilesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmitFilesRequest.ProtoReflect.Descriptor instead.
 func (*SubmitFilesRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{76}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{88}
 }
 
 func (x *SubmitFilesRequest) GetPaths() []string {
@@ -6276,7 +7360,7 @@ type WebShareStatus struct {
 
 func (x *WebShareStatus) Reset() {
 	*x = WebShareStatus{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[77]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[89]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6288,7 +7372,7 @@ func (x *WebShareStatus) String() string {
 func (*WebShareStatus) ProtoMessage() {}
 
 func (x *WebShareStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[77]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[89]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6301,7 +7385,7 @@ func (x *WebShareStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebShareStatus.ProtoReflect.Descriptor instead.
 func (*WebShareStatus) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{77}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{89}
 }
 
 func (x *WebShareStatus) GetEnabled() bool {
@@ -6372,7 +7456,7 @@ type WebSession struct {
 
 func (x *WebSession) Reset() {
 	*x = WebSession{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[78]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[90]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6384,7 +7468,7 @@ func (x *WebSession) String() string {
 func (*WebSession) ProtoMessage() {}
 
 func (x *WebSession) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[78]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[90]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6397,7 +7481,7 @@ func (x *WebSession) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebSession.ProtoReflect.Descriptor instead.
 func (*WebSession) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{78}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{90}
 }
 
 func (x *WebSession) GetId() string {
@@ -6437,7 +7521,7 @@ type SetWebShareRequest struct {
 
 func (x *SetWebShareRequest) Reset() {
 	*x = SetWebShareRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[79]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[91]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6449,7 +7533,7 @@ func (x *SetWebShareRequest) String() string {
 func (*SetWebShareRequest) ProtoMessage() {}
 
 func (x *SetWebShareRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[79]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[91]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6462,7 +7546,7 @@ func (x *SetWebShareRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetWebShareRequest.ProtoReflect.Descriptor instead.
 func (*SetWebShareRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{79}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{91}
 }
 
 func (x *SetWebShareRequest) GetEnabled() bool {
@@ -6481,7 +7565,7 @@ type NewWebShareInviteRequest struct {
 
 func (x *NewWebShareInviteRequest) Reset() {
 	*x = NewWebShareInviteRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[80]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[92]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6493,7 +7577,7 @@ func (x *NewWebShareInviteRequest) String() string {
 func (*NewWebShareInviteRequest) ProtoMessage() {}
 
 func (x *NewWebShareInviteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[80]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[92]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6506,7 +7590,7 @@ func (x *NewWebShareInviteRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NewWebShareInviteRequest.ProtoReflect.Descriptor instead.
 func (*NewWebShareInviteRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{80}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{92}
 }
 
 func (x *NewWebShareInviteRequest) GetAddress() string {
@@ -6530,7 +7614,7 @@ type WebShareInvite struct {
 
 func (x *WebShareInvite) Reset() {
 	*x = WebShareInvite{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[81]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[93]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6542,7 +7626,7 @@ func (x *WebShareInvite) String() string {
 func (*WebShareInvite) ProtoMessage() {}
 
 func (x *WebShareInvite) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[81]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[93]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6555,7 +7639,7 @@ func (x *WebShareInvite) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebShareInvite.ProtoReflect.Descriptor instead.
 func (*WebShareInvite) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{81}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{93}
 }
 
 func (x *WebShareInvite) GetId() string {
@@ -6602,7 +7686,7 @@ type WebShareInviteRef struct {
 
 func (x *WebShareInviteRef) Reset() {
 	*x = WebShareInviteRef{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[82]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[94]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6614,7 +7698,7 @@ func (x *WebShareInviteRef) String() string {
 func (*WebShareInviteRef) ProtoMessage() {}
 
 func (x *WebShareInviteRef) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[82]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[94]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6627,7 +7711,7 @@ func (x *WebShareInviteRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebShareInviteRef.ProtoReflect.Descriptor instead.
 func (*WebShareInviteRef) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{82}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{94}
 }
 
 func (x *WebShareInviteRef) GetId() string {
@@ -6646,7 +7730,7 @@ type WebSessionRef struct {
 
 func (x *WebSessionRef) Reset() {
 	*x = WebSessionRef{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[83]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[95]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6658,7 +7742,7 @@ func (x *WebSessionRef) String() string {
 func (*WebSessionRef) ProtoMessage() {}
 
 func (x *WebSessionRef) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[83]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[95]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6671,7 +7755,7 @@ func (x *WebSessionRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WebSessionRef.ProtoReflect.Descriptor instead.
 func (*WebSessionRef) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{83}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{95}
 }
 
 func (x *WebSessionRef) GetId() string {
@@ -6694,7 +7778,7 @@ type ThemeInfo struct {
 
 func (x *ThemeInfo) Reset() {
 	*x = ThemeInfo{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[84]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[96]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6706,7 +7790,7 @@ func (x *ThemeInfo) String() string {
 func (*ThemeInfo) ProtoMessage() {}
 
 func (x *ThemeInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[84]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[96]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6719,7 +7803,7 @@ func (x *ThemeInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThemeInfo.ProtoReflect.Descriptor instead.
 func (*ThemeInfo) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{84}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{96}
 }
 
 func (x *ThemeInfo) GetId() string {
@@ -6759,7 +7843,7 @@ type ListThemesResponse struct {
 
 func (x *ListThemesResponse) Reset() {
 	*x = ListThemesResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[85]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[97]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6771,7 +7855,7 @@ func (x *ListThemesResponse) String() string {
 func (*ListThemesResponse) ProtoMessage() {}
 
 func (x *ListThemesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[85]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[97]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6784,7 +7868,7 @@ func (x *ListThemesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListThemesResponse.ProtoReflect.Descriptor instead.
 func (*ListThemesResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{85}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{97}
 }
 
 func (x *ListThemesResponse) GetThemes() []*ThemeInfo {
@@ -6804,7 +7888,7 @@ type GetThemeRequest struct {
 
 func (x *GetThemeRequest) Reset() {
 	*x = GetThemeRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[86]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[98]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6816,7 +7900,7 @@ func (x *GetThemeRequest) String() string {
 func (*GetThemeRequest) ProtoMessage() {}
 
 func (x *GetThemeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[86]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[98]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6829,7 +7913,7 @@ func (x *GetThemeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetThemeRequest.ProtoReflect.Descriptor instead.
 func (*GetThemeRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{86}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{98}
 }
 
 func (x *GetThemeRequest) GetId() string {
@@ -6855,7 +7939,7 @@ type ThemeJson struct {
 
 func (x *ThemeJson) Reset() {
 	*x = ThemeJson{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[87]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[99]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6867,7 +7951,7 @@ func (x *ThemeJson) String() string {
 func (*ThemeJson) ProtoMessage() {}
 
 func (x *ThemeJson) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[87]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[99]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6880,7 +7964,7 @@ func (x *ThemeJson) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThemeJson.ProtoReflect.Descriptor instead.
 func (*ThemeJson) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{87}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{99}
 }
 
 func (x *ThemeJson) GetJson() string {
@@ -6900,7 +7984,7 @@ type PutThemeRequest struct {
 
 func (x *PutThemeRequest) Reset() {
 	*x = PutThemeRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[88]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[100]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6912,7 +7996,7 @@ func (x *PutThemeRequest) String() string {
 func (*PutThemeRequest) ProtoMessage() {}
 
 func (x *PutThemeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[88]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[100]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6925,7 +8009,7 @@ func (x *PutThemeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutThemeRequest.ProtoReflect.Descriptor instead.
 func (*PutThemeRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{88}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{100}
 }
 
 func (x *PutThemeRequest) GetJson() string {
@@ -6956,7 +8040,7 @@ type ThemeWarning struct {
 
 func (x *ThemeWarning) Reset() {
 	*x = ThemeWarning{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[89]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[101]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -6968,7 +8052,7 @@ func (x *ThemeWarning) String() string {
 func (*ThemeWarning) ProtoMessage() {}
 
 func (x *ThemeWarning) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[89]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[101]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -6981,7 +8065,7 @@ func (x *ThemeWarning) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThemeWarning.ProtoReflect.Descriptor instead.
 func (*ThemeWarning) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{89}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{101}
 }
 
 func (x *ThemeWarning) GetMode() string {
@@ -7029,7 +8113,7 @@ type PutThemeResponse struct {
 
 func (x *PutThemeResponse) Reset() {
 	*x = PutThemeResponse{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[90]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[102]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7041,7 +8125,7 @@ func (x *PutThemeResponse) String() string {
 func (*PutThemeResponse) ProtoMessage() {}
 
 func (x *PutThemeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[90]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[102]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7054,7 +8138,7 @@ func (x *PutThemeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutThemeResponse.ProtoReflect.Descriptor instead.
 func (*PutThemeResponse) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{90}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{102}
 }
 
 func (x *PutThemeResponse) GetId() string {
@@ -7080,7 +8164,7 @@ type ThemeRef struct {
 
 func (x *ThemeRef) Reset() {
 	*x = ThemeRef{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[91]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[103]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7092,7 +8176,7 @@ func (x *ThemeRef) String() string {
 func (*ThemeRef) ProtoMessage() {}
 
 func (x *ThemeRef) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[91]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[103]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7105,7 +8189,7 @@ func (x *ThemeRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThemeRef.ProtoReflect.Descriptor instead.
 func (*ThemeRef) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{91}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{103}
 }
 
 func (x *ThemeRef) GetId() string {
@@ -7125,7 +8209,7 @@ type ImportBackgroundRequest struct {
 
 func (x *ImportBackgroundRequest) Reset() {
 	*x = ImportBackgroundRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[92]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[104]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7137,7 +8221,7 @@ func (x *ImportBackgroundRequest) String() string {
 func (*ImportBackgroundRequest) ProtoMessage() {}
 
 func (x *ImportBackgroundRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[92]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[104]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7150,7 +8234,7 @@ func (x *ImportBackgroundRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportBackgroundRequest.ProtoReflect.Descriptor instead.
 func (*ImportBackgroundRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{92}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{104}
 }
 
 func (x *ImportBackgroundRequest) GetPath() string {
@@ -7187,7 +8271,7 @@ type BackgroundInfo struct {
 
 func (x *BackgroundInfo) Reset() {
 	*x = BackgroundInfo{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[93]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[105]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7199,7 +8283,7 @@ func (x *BackgroundInfo) String() string {
 func (*BackgroundInfo) ProtoMessage() {}
 
 func (x *BackgroundInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[93]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[105]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7212,7 +8296,7 @@ func (x *BackgroundInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BackgroundInfo.ProtoReflect.Descriptor instead.
 func (*BackgroundInfo) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{93}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{105}
 }
 
 func (x *BackgroundInfo) GetSha256() string {
@@ -7288,7 +8372,7 @@ type GetBackgroundRequest struct {
 
 func (x *GetBackgroundRequest) Reset() {
 	*x = GetBackgroundRequest{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[94]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[106]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7300,7 +8384,7 @@ func (x *GetBackgroundRequest) String() string {
 func (*GetBackgroundRequest) ProtoMessage() {}
 
 func (x *GetBackgroundRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[94]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[106]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7313,7 +8397,7 @@ func (x *GetBackgroundRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetBackgroundRequest.ProtoReflect.Descriptor instead.
 func (*GetBackgroundRequest) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{94}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{106}
 }
 
 func (x *GetBackgroundRequest) GetSha256() string {
@@ -7340,7 +8424,7 @@ type BackgroundImage struct {
 
 func (x *BackgroundImage) Reset() {
 	*x = BackgroundImage{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[95]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[107]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7352,7 +8436,7 @@ func (x *BackgroundImage) String() string {
 func (*BackgroundImage) ProtoMessage() {}
 
 func (x *BackgroundImage) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[95]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[107]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7365,7 +8449,7 @@ func (x *BackgroundImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BackgroundImage.ProtoReflect.Descriptor instead.
 func (*BackgroundImage) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{95}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{107}
 }
 
 func (x *BackgroundImage) GetData() []byte {
@@ -7391,7 +8475,7 @@ type BackgroundRef struct {
 
 func (x *BackgroundRef) Reset() {
 	*x = BackgroundRef{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[96]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[108]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7403,7 +8487,7 @@ func (x *BackgroundRef) String() string {
 func (*BackgroundRef) ProtoMessage() {}
 
 func (x *BackgroundRef) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[96]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[108]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7416,7 +8500,7 @@ func (x *BackgroundRef) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BackgroundRef.ProtoReflect.Descriptor instead.
 func (*BackgroundRef) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{96}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{108}
 }
 
 func (x *BackgroundRef) GetSha256() string {
@@ -7435,7 +8519,7 @@ type ThemesChanged struct {
 
 func (x *ThemesChanged) Reset() {
 	*x = ThemesChanged{}
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[97]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[109]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -7447,7 +8531,7 @@ func (x *ThemesChanged) String() string {
 func (*ThemesChanged) ProtoMessage() {}
 
 func (x *ThemesChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_pasteferry_v1_daemon_proto_msgTypes[97]
+	mi := &file_pasteferry_v1_daemon_proto_msgTypes[109]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -7460,7 +8544,7 @@ func (x *ThemesChanged) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ThemesChanged.ProtoReflect.Descriptor instead.
 func (*ThemesChanged) Descriptor() ([]byte, []int) {
-	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{97}
+	return file_pasteferry_v1_daemon_proto_rawDescGZIP(), []int{109}
 }
 
 func (x *ThemesChanged) GetIds() []string {
@@ -7675,9 +8759,29 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"\bfavorite\x18\x02 \x01(\bR\bfavorite\"@\n" +
 	"\x0fSetAliasRequest\x12\x17\n" +
 	"\aclip_id\x18\x01 \x01(\tR\x06clipId\x12\x14\n" +
-	"\x05alias\x18\x02 \x01(\tR\x05alias\"/\n" +
+	"\x05alias\x18\x02 \x01(\tR\x05alias\"\x92\x01\n" +
 	"\x14GetClipDetailRequest\x12\x17\n" +
-	"\aclip_id\x18\x01 \x01(\tR\x06clipId\"\x85\x01\n" +
+	"\aclip_id\x18\x01 \x01(\tR\x06clipId\x12\x1f\n" +
+	"\vtext_offset\x18\x02 \x01(\x05R\n" +
+	"textOffset\x12\x1d\n" +
+	"\n" +
+	"text_limit\x18\x03 \x01(\x05R\ttextLimit\x12!\n" +
+	"\finclude_html\x18\x04 \x01(\bR\vincludeHtml\"Q\n" +
+	"\tImageMeta\x12\x14\n" +
+	"\x05width\x18\x01 \x01(\x05R\x05width\x12\x16\n" +
+	"\x06height\x18\x02 \x01(\x05R\x06height\x12\x16\n" +
+	"\x06format\x18\x03 \x01(\tR\x06format\"\x94\x02\n" +
+	"\x0eLocalFileEntry\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
+	"\rrelative_path\x18\x02 \x01(\tR\frelativePath\x12\x1d\n" +
+	"\n" +
+	"local_path\x18\x03 \x01(\tR\tlocalPath\x12\x12\n" +
+	"\x04size\x18\x04 \x01(\x03R\x04size\x12\x15\n" +
+	"\x06is_dir\x18\x05 \x01(\bR\x05isDir\x12A\n" +
+	"\fpreview_kind\x18\x06 \x01(\x0e2\x1e.pasteferry.v1.FilePreviewKindR\vpreviewKind\x12\x1f\n" +
+	"\vimage_index\x18\a \x01(\x05R\n" +
+	"imageIndex\x12\x1b\n" +
+	"\tmime_type\x18\b \x01(\tR\bmimeType\"\xee\x02\n" +
 	"\n" +
 	"ClipDetail\x12\x12\n" +
 	"\x04text\x18\x01 \x01(\tR\x04text\x12\x1f\n" +
@@ -7685,7 +8789,81 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"textLength\x12!\n" +
 	"\fsource_paths\x18\x03 \x03(\tR\vsourcePaths\x12\x1f\n" +
 	"\vlocal_paths\x18\x04 \x03(\tR\n" +
-	"localPaths\"\x89\x02\n" +
+	"localPaths\x12\x12\n" +
+	"\x04html\x18\x05 \x01(\tR\x04html\x12\x1f\n" +
+	"\vhtml_length\x18\x06 \x01(\x05R\n" +
+	"htmlLength\x12%\n" +
+	"\x0etext_truncated\x18\a \x01(\bR\rtextTruncated\x12\x1d\n" +
+	"\n" +
+	"line_count\x18\b \x01(\x05R\tlineCount\x127\n" +
+	"\n" +
+	"image_meta\x18\t \x01(\v2\x18.pasteferry.v1.ImageMetaR\timageMeta\x123\n" +
+	"\x05files\x18\n" +
+	" \x03(\v2\x1d.pasteferry.v1.LocalFileEntryR\x05files\"\xae\x01\n" +
+	"\x12PreviewFileRequest\x12\x19\n" +
+	"\aclip_id\x18\x01 \x01(\tH\x00R\x06clipId\x12!\n" +
+	"\vtransfer_id\x18\x02 \x01(\tH\x00R\n" +
+	"transferId\x12#\n" +
+	"\rrelative_path\x18\x03 \x01(\tR\frelativePath\x12\x16\n" +
+	"\x06offset\x18\x04 \x01(\x03R\x06offset\x12\x14\n" +
+	"\x05limit\x18\x05 \x01(\x05R\x05limitB\a\n" +
+	"\x05owner\"\xc0\x01\n" +
+	"\vTextPreview\x12\x18\n" +
+	"\acontent\x18\x01 \x01(\tR\acontent\x12\x1f\n" +
+	"\vtotal_bytes\x18\x02 \x01(\x03R\n" +
+	"totalBytes\x12\x1f\n" +
+	"\vnext_offset\x18\x03 \x01(\x03R\n" +
+	"nextOffset\x12\x1c\n" +
+	"\ttruncated\x18\x04 \x01(\bR\ttruncated\x12\x1b\n" +
+	"\tis_binary\x18\x05 \x01(\bR\bisBinary\x12\x1a\n" +
+	"\bencoding\x18\x06 \x01(\tR\bencoding\"T\n" +
+	"\x10ImageFilePreview\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12,\n" +
+	"\x04meta\x18\x02 \x01(\v2\x18.pasteferry.v1.ImageMetaR\x04meta\"\x84\x01\n" +
+	"\n" +
+	"DirPreview\x127\n" +
+	"\aentries\x18\x01 \x03(\v2\x1d.pasteferry.v1.LocalFileEntryR\aentries\x12\x1f\n" +
+	"\vtotal_count\x18\x02 \x01(\x05R\n" +
+	"totalCount\x12\x1c\n" +
+	"\ttruncated\x18\x03 \x01(\bR\ttruncated\" \n" +
+	"\bTableRow\x12\x14\n" +
+	"\x05cells\x18\x01 \x03(\tR\x05cells\"\xa9\x01\n" +
+	"\n" +
+	"TableSheet\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12+\n" +
+	"\x04rows\x18\x02 \x03(\v2\x17.pasteferry.v1.TableRowR\x04rows\x12\x1d\n" +
+	"\n" +
+	"total_rows\x18\x03 \x01(\x05R\ttotalRows\x12\x1d\n" +
+	"\n" +
+	"total_cols\x18\x04 \x01(\x05R\ttotalCols\x12\x1c\n" +
+	"\ttruncated\x18\x05 \x01(\bR\ttruncated\"A\n" +
+	"\fTablePreview\x121\n" +
+	"\x06sheets\x18\x01 \x03(\v2\x19.pasteferry.v1.TableSheetR\x06sheets\"|\n" +
+	"\x0fDocumentSection\x12\x18\n" +
+	"\aheading\x18\x01 \x01(\tR\aheading\x12\x12\n" +
+	"\x04text\x18\x02 \x01(\tR\x04text\x12\x1f\n" +
+	"\vimage_paths\x18\x03 \x03(\tR\n" +
+	"imagePaths\x12\x1a\n" +
+	"\bsubtitle\x18\x04 \x01(\tR\bsubtitle\"\xc3\x01\n" +
+	"\x0fDocumentPreview\x12\x16\n" +
+	"\x06format\x18\x01 \x01(\tR\x06format\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x12(\n" +
+	"\x10cover_image_path\x18\x03 \x01(\tR\x0ecoverImagePath\x12:\n" +
+	"\bsections\x18\x04 \x03(\v2\x1e.pasteferry.v1.DocumentSectionR\bsections\x12\x1c\n" +
+	"\ttruncated\x18\x05 \x01(\bR\ttruncated\"\x91\x03\n" +
+	"\x13PreviewFileResponse\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"local_path\x18\x02 \x01(\tR\tlocalPath\x12\x12\n" +
+	"\x04size\x18\x03 \x01(\x03R\x04size\x12\x1b\n" +
+	"\tmime_type\x18\x04 \x01(\tR\bmimeType\x120\n" +
+	"\x04text\x18\n" +
+	" \x01(\v2\x1a.pasteferry.v1.TextPreviewH\x00R\x04text\x127\n" +
+	"\x05image\x18\v \x01(\v2\x1f.pasteferry.v1.ImageFilePreviewH\x00R\x05image\x12-\n" +
+	"\x03dir\x18\f \x01(\v2\x19.pasteferry.v1.DirPreviewH\x00R\x03dir\x123\n" +
+	"\x05table\x18\r \x01(\v2\x1b.pasteferry.v1.TablePreviewH\x00R\x05table\x12<\n" +
+	"\bdocument\x18\x0e \x01(\v2\x1e.pasteferry.v1.DocumentPreviewH\x00R\bdocumentB\t\n" +
+	"\acontent\"\x89\x02\n" +
 	"\x10QuickPasteStatus\x12\x18\n" +
 	"\arunning\x18\x01 \x01(\bR\arunning\x12!\n" +
 	"\fhotkey_error\x18\x02 \x01(\tR\vhotkeyError\x12\x16\n" +
@@ -8075,7 +9253,18 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"#CLIPBOARD_WRITE_OUTCOME_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fCLIPBOARD_WRITE_OUTCOME_APPLIED\x10\x01\x12%\n" +
 	"!CLIPBOARD_WRITE_OUTCOME_PRESERVED\x10\x02\x12\"\n" +
-	"\x1eCLIPBOARD_WRITE_OUTCOME_FAILED\x10\x03*R\n" +
+	"\x1eCLIPBOARD_WRITE_OUTCOME_FAILED\x10\x03*\xb8\x02\n" +
+	"\x0fFilePreviewKind\x12!\n" +
+	"\x1dFILE_PREVIEW_KIND_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16FILE_PREVIEW_KIND_NONE\x10\x01\x12\x1b\n" +
+	"\x17FILE_PREVIEW_KIND_IMAGE\x10\x02\x12\x1a\n" +
+	"\x16FILE_PREVIEW_KIND_TEXT\x10\x03\x12\x19\n" +
+	"\x15FILE_PREVIEW_KIND_DIR\x10\x04\x12\x1d\n" +
+	"\x19FILE_PREVIEW_KIND_ARCHIVE\x10\x05\x12\x1e\n" +
+	"\x1aFILE_PREVIEW_KIND_DOCUMENT\x10\x06\x12\x1b\n" +
+	"\x17FILE_PREVIEW_KIND_TABLE\x10\a\x12\x19\n" +
+	"\x15FILE_PREVIEW_KIND_PDF\x10\b\x12\x1b\n" +
+	"\x17FILE_PREVIEW_KIND_MEDIA\x10\t*R\n" +
 	"\tThemeMode\x12\x1a\n" +
 	"\x16THEME_MODE_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10THEME_MODE_LIGHT\x10\x01\x12\x13\n" +
@@ -8088,7 +9277,7 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"\x11TransferDirection\x12\"\n" +
 	"\x1eTRANSFER_DIRECTION_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bTRANSFER_DIRECTION_OUTGOING\x10\x01\x12\x1f\n" +
-	"\x1bTRANSFER_DIRECTION_INCOMING\x10\x022\xb4+\n" +
+	"\x1bTRANSFER_DIRECTION_INCOMING\x10\x022\x8a,\n" +
 	"\rDaemonService\x12D\n" +
 	"\tSubscribe\x12\x1f.pasteferry.v1.SubscribeRequest\x1a\x14.pasteferry.v1.Event0\x01\x12T\n" +
 	"\vListHistory\x12!.pasteferry.v1.ListHistoryRequest\x1a\".pasteferry.v1.ListHistoryResponse\x12J\n" +
@@ -8122,7 +9311,8 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"\x0eDownloadUpdate\x12$.pasteferry.v1.DownloadUpdateRequest\x1a\x1d.pasteferry.v1.UpdateProgress0\x01\x12J\n" +
 	"\rInstallUpdate\x12#.pasteferry.v1.InstallUpdateRequest\x1a\x14.pasteferry.v1.Empty\x12K\n" +
 	"\vSetFavorite\x12!.pasteferry.v1.SetFavoriteRequest\x1a\x19.pasteferry.v1.ClipRecord\x12O\n" +
-	"\rGetClipDetail\x12#.pasteferry.v1.GetClipDetailRequest\x1a\x19.pasteferry.v1.ClipDetail\x12E\n" +
+	"\rGetClipDetail\x12#.pasteferry.v1.GetClipDetailRequest\x1a\x19.pasteferry.v1.ClipDetail\x12T\n" +
+	"\vPreviewFile\x12!.pasteferry.v1.PreviewFileRequest\x1a\".pasteferry.v1.PreviewFileResponse\x12E\n" +
 	"\bSetAlias\x12\x1e.pasteferry.v1.SetAliasRequest\x1a\x19.pasteferry.v1.ClipRecord\x12Z\n" +
 	"\x11QuickPasteSession\x12\x1f.pasteferry.v1.QuickPasteStatus\x1a .pasteferry.v1.QuickPasteCommand(\x010\x01\x12L\n" +
 	"\x13GetQuickPasteStatus\x12\x14.pasteferry.v1.Empty\x1a\x1f.pasteferry.v1.QuickPasteStatus\x12O\n" +
@@ -8181,316 +9371,344 @@ func file_pasteferry_v1_daemon_proto_rawDescGZIP() []byte {
 	return file_pasteferry_v1_daemon_proto_rawDescData
 }
 
-var file_pasteferry_v1_daemon_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_pasteferry_v1_daemon_proto_msgTypes = make([]protoimpl.MessageInfo, 99)
+var file_pasteferry_v1_daemon_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
+var file_pasteferry_v1_daemon_proto_msgTypes = make([]protoimpl.MessageInfo, 111)
 var file_pasteferry_v1_daemon_proto_goTypes = []any{
 	(ClipKind)(0),                      // 0: pasteferry.v1.ClipKind
 	(ClipStatus)(0),                    // 1: pasteferry.v1.ClipStatus
 	(ConnectionKind)(0),                // 2: pasteferry.v1.ConnectionKind
 	(ClipboardPermission)(0),           // 3: pasteferry.v1.ClipboardPermission
 	(ClipboardWriteOutcome)(0),         // 4: pasteferry.v1.ClipboardWriteOutcome
-	(ThemeMode)(0),                     // 5: pasteferry.v1.ThemeMode
-	(ServiceMode)(0),                   // 6: pasteferry.v1.ServiceMode
-	(TransferDirection)(0),             // 7: pasteferry.v1.TransferDirection
-	(*Empty)(nil),                      // 8: pasteferry.v1.Empty
-	(*ClipItem)(nil),                   // 9: pasteferry.v1.ClipItem
-	(*ClipRecord)(nil),                 // 10: pasteferry.v1.ClipRecord
-	(*SubscribeRequest)(nil),           // 11: pasteferry.v1.SubscribeRequest
-	(*TransferProgress)(nil),           // 12: pasteferry.v1.TransferProgress
-	(*Device)(nil),                     // 13: pasteferry.v1.Device
-	(*Event)(nil),                      // 14: pasteferry.v1.Event
-	(*AppNotice)(nil),                  // 15: pasteferry.v1.AppNotice
-	(*Profile)(nil),                    // 16: pasteferry.v1.Profile
-	(*SetDisplayNameRequest)(nil),      // 17: pasteferry.v1.SetDisplayNameRequest
-	(*SetAvatarRequest)(nil),           // 18: pasteferry.v1.SetAvatarRequest
-	(*GetAvatarRequest)(nil),           // 19: pasteferry.v1.GetAvatarRequest
-	(*Avatar)(nil),                     // 20: pasteferry.v1.Avatar
-	(*FriendRef)(nil),                  // 21: pasteferry.v1.FriendRef
-	(*SetFriendAutoAcceptRequest)(nil), // 22: pasteferry.v1.SetFriendAutoAcceptRequest
-	(*Friend)(nil),                     // 23: pasteferry.v1.Friend
-	(*ListFriendsResponse)(nil),        // 24: pasteferry.v1.ListFriendsResponse
-	(*FriendRequest)(nil),              // 25: pasteferry.v1.FriendRequest
-	(*Stranger)(nil),                   // 26: pasteferry.v1.Stranger
-	(*Strangers)(nil),                  // 27: pasteferry.v1.Strangers
-	(*PasteFilesResponse)(nil),         // 28: pasteferry.v1.PasteFilesResponse
-	(*NotificationStatus)(nil),         // 29: pasteferry.v1.NotificationStatus
-	(*NotificationAction)(nil),         // 30: pasteferry.v1.NotificationAction
-	(*ClipboardWriteResult)(nil),       // 31: pasteferry.v1.ClipboardWriteResult
-	(*ListHistoryRequest)(nil),         // 32: pasteferry.v1.ListHistoryRequest
-	(*ListHistoryResponse)(nil),        // 33: pasteferry.v1.ListHistoryResponse
-	(*DeleteHistoryRequest)(nil),       // 34: pasteferry.v1.DeleteHistoryRequest
-	(*FetchRequest)(nil),               // 35: pasteferry.v1.FetchRequest
-	(*ApplyToClipboardRequest)(nil),    // 36: pasteferry.v1.ApplyToClipboardRequest
-	(*SetFavoriteRequest)(nil),         // 37: pasteferry.v1.SetFavoriteRequest
-	(*SetAliasRequest)(nil),            // 38: pasteferry.v1.SetAliasRequest
-	(*GetClipDetailRequest)(nil),       // 39: pasteferry.v1.GetClipDetailRequest
-	(*ClipDetail)(nil),                 // 40: pasteferry.v1.ClipDetail
-	(*QuickPasteStatus)(nil),           // 41: pasteferry.v1.QuickPasteStatus
-	(*QuickPasteCommand)(nil),          // 42: pasteferry.v1.QuickPasteCommand
-	(*ListDevicesResponse)(nil),        // 43: pasteferry.v1.ListDevicesResponse
-	(*CreatePairingCodeResponse)(nil),  // 44: pasteferry.v1.CreatePairingCodeResponse
-	(*RedeemPairingCodeRequest)(nil),   // 45: pasteferry.v1.RedeemPairingCodeRequest
-	(*RedeemPairingCodeResponse)(nil),  // 46: pasteferry.v1.RedeemPairingCodeResponse
-	(*ConfirmPairingRequest)(nil),      // 47: pasteferry.v1.ConfirmPairingRequest
-	(*NearbyDevice)(nil),               // 48: pasteferry.v1.NearbyDevice
-	(*NearbyDevices)(nil),              // 49: pasteferry.v1.NearbyDevices
-	(*PairNearbyRequest)(nil),          // 50: pasteferry.v1.PairNearbyRequest
-	(*UnpairRequest)(nil),              // 51: pasteferry.v1.UnpairRequest
-	(*ReconnectRequest)(nil),           // 52: pasteferry.v1.ReconnectRequest
-	(*ReconnectResponse)(nil),          // 53: pasteferry.v1.ReconnectResponse
-	(*SetDeviceAddressRequest)(nil),    // 54: pasteferry.v1.SetDeviceAddressRequest
-	(*Config)(nil),                     // 55: pasteferry.v1.Config
-	(*OfficialUsage)(nil),              // 56: pasteferry.v1.OfficialUsage
-	(*NetworkInfo)(nil),                // 57: pasteferry.v1.NetworkInfo
-	(*LanInfo)(nil),                    // 58: pasteferry.v1.LanInfo
-	(*LanPeer)(nil),                    // 59: pasteferry.v1.LanPeer
-	(*NetworkEgress)(nil),              // 60: pasteferry.v1.NetworkEgress
-	(*Status)(nil),                     // 61: pasteferry.v1.Status
-	(*CheckForUpdateRequest)(nil),      // 62: pasteferry.v1.CheckForUpdateRequest
-	(*UpdateRelease)(nil),              // 63: pasteferry.v1.UpdateRelease
-	(*UpdateInfo)(nil),                 // 64: pasteferry.v1.UpdateInfo
-	(*DownloadUpdateRequest)(nil),      // 65: pasteferry.v1.DownloadUpdateRequest
-	(*UpdateProgress)(nil),             // 66: pasteferry.v1.UpdateProgress
-	(*InstallUpdateRequest)(nil),       // 67: pasteferry.v1.InstallUpdateRequest
-	(*UpdateResult)(nil),               // 68: pasteferry.v1.UpdateResult
-	(*ExportDiagnosticsRequest)(nil),   // 69: pasteferry.v1.ExportDiagnosticsRequest
-	(*Diagnostics)(nil),                // 70: pasteferry.v1.Diagnostics
-	(*SetVerboseLogRequest)(nil),       // 71: pasteferry.v1.SetVerboseLogRequest
-	(*GetImagePreviewRequest)(nil),     // 72: pasteferry.v1.GetImagePreviewRequest
-	(*GetImagePreviewResponse)(nil),    // 73: pasteferry.v1.GetImagePreviewResponse
-	(*SendFilesRequest)(nil),           // 74: pasteferry.v1.SendFilesRequest
-	(*TransferRef)(nil),                // 75: pasteferry.v1.TransferRef
-	(*Transfer)(nil),                   // 76: pasteferry.v1.Transfer
-	(*AnswerIncomingRequest)(nil),      // 77: pasteferry.v1.AnswerIncomingRequest
-	(*ListTransfersRequest)(nil),       // 78: pasteferry.v1.ListTransfersRequest
-	(*ListTransfersResponse)(nil),      // 79: pasteferry.v1.ListTransfersResponse
-	(*DeleteTransfersRequest)(nil),     // 80: pasteferry.v1.DeleteTransfersRequest
-	(*CheckReceiveDirRequest)(nil),     // 81: pasteferry.v1.CheckReceiveDirRequest
-	(*CheckReceiveDirResponse)(nil),    // 82: pasteferry.v1.CheckReceiveDirResponse
-	(*SubmitTextRequest)(nil),          // 83: pasteferry.v1.SubmitTextRequest
-	(*SubmitFilesRequest)(nil),         // 84: pasteferry.v1.SubmitFilesRequest
-	(*WebShareStatus)(nil),             // 85: pasteferry.v1.WebShareStatus
-	(*WebSession)(nil),                 // 86: pasteferry.v1.WebSession
-	(*SetWebShareRequest)(nil),         // 87: pasteferry.v1.SetWebShareRequest
-	(*NewWebShareInviteRequest)(nil),   // 88: pasteferry.v1.NewWebShareInviteRequest
-	(*WebShareInvite)(nil),             // 89: pasteferry.v1.WebShareInvite
-	(*WebShareInviteRef)(nil),          // 90: pasteferry.v1.WebShareInviteRef
-	(*WebSessionRef)(nil),              // 91: pasteferry.v1.WebSessionRef
-	(*ThemeInfo)(nil),                  // 92: pasteferry.v1.ThemeInfo
-	(*ListThemesResponse)(nil),         // 93: pasteferry.v1.ListThemesResponse
-	(*GetThemeRequest)(nil),            // 94: pasteferry.v1.GetThemeRequest
-	(*ThemeJson)(nil),                  // 95: pasteferry.v1.ThemeJson
-	(*PutThemeRequest)(nil),            // 96: pasteferry.v1.PutThemeRequest
-	(*ThemeWarning)(nil),               // 97: pasteferry.v1.ThemeWarning
-	(*PutThemeResponse)(nil),           // 98: pasteferry.v1.PutThemeResponse
-	(*ThemeRef)(nil),                   // 99: pasteferry.v1.ThemeRef
-	(*ImportBackgroundRequest)(nil),    // 100: pasteferry.v1.ImportBackgroundRequest
-	(*BackgroundInfo)(nil),             // 101: pasteferry.v1.BackgroundInfo
-	(*GetBackgroundRequest)(nil),       // 102: pasteferry.v1.GetBackgroundRequest
-	(*BackgroundImage)(nil),            // 103: pasteferry.v1.BackgroundImage
-	(*BackgroundRef)(nil),              // 104: pasteferry.v1.BackgroundRef
-	(*ThemesChanged)(nil),              // 105: pasteferry.v1.ThemesChanged
-	nil,                                // 106: pasteferry.v1.ThemeInfo.NameEntry
+	(FilePreviewKind)(0),               // 5: pasteferry.v1.FilePreviewKind
+	(ThemeMode)(0),                     // 6: pasteferry.v1.ThemeMode
+	(ServiceMode)(0),                   // 7: pasteferry.v1.ServiceMode
+	(TransferDirection)(0),             // 8: pasteferry.v1.TransferDirection
+	(*Empty)(nil),                      // 9: pasteferry.v1.Empty
+	(*ClipItem)(nil),                   // 10: pasteferry.v1.ClipItem
+	(*ClipRecord)(nil),                 // 11: pasteferry.v1.ClipRecord
+	(*SubscribeRequest)(nil),           // 12: pasteferry.v1.SubscribeRequest
+	(*TransferProgress)(nil),           // 13: pasteferry.v1.TransferProgress
+	(*Device)(nil),                     // 14: pasteferry.v1.Device
+	(*Event)(nil),                      // 15: pasteferry.v1.Event
+	(*AppNotice)(nil),                  // 16: pasteferry.v1.AppNotice
+	(*Profile)(nil),                    // 17: pasteferry.v1.Profile
+	(*SetDisplayNameRequest)(nil),      // 18: pasteferry.v1.SetDisplayNameRequest
+	(*SetAvatarRequest)(nil),           // 19: pasteferry.v1.SetAvatarRequest
+	(*GetAvatarRequest)(nil),           // 20: pasteferry.v1.GetAvatarRequest
+	(*Avatar)(nil),                     // 21: pasteferry.v1.Avatar
+	(*FriendRef)(nil),                  // 22: pasteferry.v1.FriendRef
+	(*SetFriendAutoAcceptRequest)(nil), // 23: pasteferry.v1.SetFriendAutoAcceptRequest
+	(*Friend)(nil),                     // 24: pasteferry.v1.Friend
+	(*ListFriendsResponse)(nil),        // 25: pasteferry.v1.ListFriendsResponse
+	(*FriendRequest)(nil),              // 26: pasteferry.v1.FriendRequest
+	(*Stranger)(nil),                   // 27: pasteferry.v1.Stranger
+	(*Strangers)(nil),                  // 28: pasteferry.v1.Strangers
+	(*PasteFilesResponse)(nil),         // 29: pasteferry.v1.PasteFilesResponse
+	(*NotificationStatus)(nil),         // 30: pasteferry.v1.NotificationStatus
+	(*NotificationAction)(nil),         // 31: pasteferry.v1.NotificationAction
+	(*ClipboardWriteResult)(nil),       // 32: pasteferry.v1.ClipboardWriteResult
+	(*ListHistoryRequest)(nil),         // 33: pasteferry.v1.ListHistoryRequest
+	(*ListHistoryResponse)(nil),        // 34: pasteferry.v1.ListHistoryResponse
+	(*DeleteHistoryRequest)(nil),       // 35: pasteferry.v1.DeleteHistoryRequest
+	(*FetchRequest)(nil),               // 36: pasteferry.v1.FetchRequest
+	(*ApplyToClipboardRequest)(nil),    // 37: pasteferry.v1.ApplyToClipboardRequest
+	(*SetFavoriteRequest)(nil),         // 38: pasteferry.v1.SetFavoriteRequest
+	(*SetAliasRequest)(nil),            // 39: pasteferry.v1.SetAliasRequest
+	(*GetClipDetailRequest)(nil),       // 40: pasteferry.v1.GetClipDetailRequest
+	(*ImageMeta)(nil),                  // 41: pasteferry.v1.ImageMeta
+	(*LocalFileEntry)(nil),             // 42: pasteferry.v1.LocalFileEntry
+	(*ClipDetail)(nil),                 // 43: pasteferry.v1.ClipDetail
+	(*PreviewFileRequest)(nil),         // 44: pasteferry.v1.PreviewFileRequest
+	(*TextPreview)(nil),                // 45: pasteferry.v1.TextPreview
+	(*ImageFilePreview)(nil),           // 46: pasteferry.v1.ImageFilePreview
+	(*DirPreview)(nil),                 // 47: pasteferry.v1.DirPreview
+	(*TableRow)(nil),                   // 48: pasteferry.v1.TableRow
+	(*TableSheet)(nil),                 // 49: pasteferry.v1.TableSheet
+	(*TablePreview)(nil),               // 50: pasteferry.v1.TablePreview
+	(*DocumentSection)(nil),            // 51: pasteferry.v1.DocumentSection
+	(*DocumentPreview)(nil),            // 52: pasteferry.v1.DocumentPreview
+	(*PreviewFileResponse)(nil),        // 53: pasteferry.v1.PreviewFileResponse
+	(*QuickPasteStatus)(nil),           // 54: pasteferry.v1.QuickPasteStatus
+	(*QuickPasteCommand)(nil),          // 55: pasteferry.v1.QuickPasteCommand
+	(*ListDevicesResponse)(nil),        // 56: pasteferry.v1.ListDevicesResponse
+	(*CreatePairingCodeResponse)(nil),  // 57: pasteferry.v1.CreatePairingCodeResponse
+	(*RedeemPairingCodeRequest)(nil),   // 58: pasteferry.v1.RedeemPairingCodeRequest
+	(*RedeemPairingCodeResponse)(nil),  // 59: pasteferry.v1.RedeemPairingCodeResponse
+	(*ConfirmPairingRequest)(nil),      // 60: pasteferry.v1.ConfirmPairingRequest
+	(*NearbyDevice)(nil),               // 61: pasteferry.v1.NearbyDevice
+	(*NearbyDevices)(nil),              // 62: pasteferry.v1.NearbyDevices
+	(*PairNearbyRequest)(nil),          // 63: pasteferry.v1.PairNearbyRequest
+	(*UnpairRequest)(nil),              // 64: pasteferry.v1.UnpairRequest
+	(*ReconnectRequest)(nil),           // 65: pasteferry.v1.ReconnectRequest
+	(*ReconnectResponse)(nil),          // 66: pasteferry.v1.ReconnectResponse
+	(*SetDeviceAddressRequest)(nil),    // 67: pasteferry.v1.SetDeviceAddressRequest
+	(*Config)(nil),                     // 68: pasteferry.v1.Config
+	(*OfficialUsage)(nil),              // 69: pasteferry.v1.OfficialUsage
+	(*NetworkInfo)(nil),                // 70: pasteferry.v1.NetworkInfo
+	(*LanInfo)(nil),                    // 71: pasteferry.v1.LanInfo
+	(*LanPeer)(nil),                    // 72: pasteferry.v1.LanPeer
+	(*NetworkEgress)(nil),              // 73: pasteferry.v1.NetworkEgress
+	(*Status)(nil),                     // 74: pasteferry.v1.Status
+	(*CheckForUpdateRequest)(nil),      // 75: pasteferry.v1.CheckForUpdateRequest
+	(*UpdateRelease)(nil),              // 76: pasteferry.v1.UpdateRelease
+	(*UpdateInfo)(nil),                 // 77: pasteferry.v1.UpdateInfo
+	(*DownloadUpdateRequest)(nil),      // 78: pasteferry.v1.DownloadUpdateRequest
+	(*UpdateProgress)(nil),             // 79: pasteferry.v1.UpdateProgress
+	(*InstallUpdateRequest)(nil),       // 80: pasteferry.v1.InstallUpdateRequest
+	(*UpdateResult)(nil),               // 81: pasteferry.v1.UpdateResult
+	(*ExportDiagnosticsRequest)(nil),   // 82: pasteferry.v1.ExportDiagnosticsRequest
+	(*Diagnostics)(nil),                // 83: pasteferry.v1.Diagnostics
+	(*SetVerboseLogRequest)(nil),       // 84: pasteferry.v1.SetVerboseLogRequest
+	(*GetImagePreviewRequest)(nil),     // 85: pasteferry.v1.GetImagePreviewRequest
+	(*GetImagePreviewResponse)(nil),    // 86: pasteferry.v1.GetImagePreviewResponse
+	(*SendFilesRequest)(nil),           // 87: pasteferry.v1.SendFilesRequest
+	(*TransferRef)(nil),                // 88: pasteferry.v1.TransferRef
+	(*Transfer)(nil),                   // 89: pasteferry.v1.Transfer
+	(*AnswerIncomingRequest)(nil),      // 90: pasteferry.v1.AnswerIncomingRequest
+	(*ListTransfersRequest)(nil),       // 91: pasteferry.v1.ListTransfersRequest
+	(*ListTransfersResponse)(nil),      // 92: pasteferry.v1.ListTransfersResponse
+	(*DeleteTransfersRequest)(nil),     // 93: pasteferry.v1.DeleteTransfersRequest
+	(*CheckReceiveDirRequest)(nil),     // 94: pasteferry.v1.CheckReceiveDirRequest
+	(*CheckReceiveDirResponse)(nil),    // 95: pasteferry.v1.CheckReceiveDirResponse
+	(*SubmitTextRequest)(nil),          // 96: pasteferry.v1.SubmitTextRequest
+	(*SubmitFilesRequest)(nil),         // 97: pasteferry.v1.SubmitFilesRequest
+	(*WebShareStatus)(nil),             // 98: pasteferry.v1.WebShareStatus
+	(*WebSession)(nil),                 // 99: pasteferry.v1.WebSession
+	(*SetWebShareRequest)(nil),         // 100: pasteferry.v1.SetWebShareRequest
+	(*NewWebShareInviteRequest)(nil),   // 101: pasteferry.v1.NewWebShareInviteRequest
+	(*WebShareInvite)(nil),             // 102: pasteferry.v1.WebShareInvite
+	(*WebShareInviteRef)(nil),          // 103: pasteferry.v1.WebShareInviteRef
+	(*WebSessionRef)(nil),              // 104: pasteferry.v1.WebSessionRef
+	(*ThemeInfo)(nil),                  // 105: pasteferry.v1.ThemeInfo
+	(*ListThemesResponse)(nil),         // 106: pasteferry.v1.ListThemesResponse
+	(*GetThemeRequest)(nil),            // 107: pasteferry.v1.GetThemeRequest
+	(*ThemeJson)(nil),                  // 108: pasteferry.v1.ThemeJson
+	(*PutThemeRequest)(nil),            // 109: pasteferry.v1.PutThemeRequest
+	(*ThemeWarning)(nil),               // 110: pasteferry.v1.ThemeWarning
+	(*PutThemeResponse)(nil),           // 111: pasteferry.v1.PutThemeResponse
+	(*ThemeRef)(nil),                   // 112: pasteferry.v1.ThemeRef
+	(*ImportBackgroundRequest)(nil),    // 113: pasteferry.v1.ImportBackgroundRequest
+	(*BackgroundInfo)(nil),             // 114: pasteferry.v1.BackgroundInfo
+	(*GetBackgroundRequest)(nil),       // 115: pasteferry.v1.GetBackgroundRequest
+	(*BackgroundImage)(nil),            // 116: pasteferry.v1.BackgroundImage
+	(*BackgroundRef)(nil),              // 117: pasteferry.v1.BackgroundRef
+	(*ThemesChanged)(nil),              // 118: pasteferry.v1.ThemesChanged
+	nil,                                // 119: pasteferry.v1.ThemeInfo.NameEntry
 }
 var file_pasteferry_v1_daemon_proto_depIdxs = []int32{
 	0,   // 0: pasteferry.v1.ClipRecord.kind:type_name -> pasteferry.v1.ClipKind
 	1,   // 1: pasteferry.v1.ClipRecord.status:type_name -> pasteferry.v1.ClipStatus
-	9,   // 2: pasteferry.v1.ClipRecord.items:type_name -> pasteferry.v1.ClipItem
+	10,  // 2: pasteferry.v1.ClipRecord.items:type_name -> pasteferry.v1.ClipItem
 	2,   // 3: pasteferry.v1.Device.connection:type_name -> pasteferry.v1.ConnectionKind
-	10,  // 4: pasteferry.v1.Event.clip_added:type_name -> pasteferry.v1.ClipRecord
-	10,  // 5: pasteferry.v1.Event.clip_updated:type_name -> pasteferry.v1.ClipRecord
-	12,  // 6: pasteferry.v1.Event.progress:type_name -> pasteferry.v1.TransferProgress
-	13,  // 7: pasteferry.v1.Event.device_changed:type_name -> pasteferry.v1.Device
+	11,  // 4: pasteferry.v1.Event.clip_added:type_name -> pasteferry.v1.ClipRecord
+	11,  // 5: pasteferry.v1.Event.clip_updated:type_name -> pasteferry.v1.ClipRecord
+	13,  // 6: pasteferry.v1.Event.progress:type_name -> pasteferry.v1.TransferProgress
+	14,  // 7: pasteferry.v1.Event.device_changed:type_name -> pasteferry.v1.Device
 	3,   // 8: pasteferry.v1.Event.permission_changed:type_name -> pasteferry.v1.ClipboardPermission
-	61,  // 9: pasteferry.v1.Event.status_changed:type_name -> pasteferry.v1.Status
-	31,  // 10: pasteferry.v1.Event.clipboard_written:type_name -> pasteferry.v1.ClipboardWriteResult
-	55,  // 11: pasteferry.v1.Event.config_changed:type_name -> pasteferry.v1.Config
-	41,  // 12: pasteferry.v1.Event.quick_paste_changed:type_name -> pasteferry.v1.QuickPasteStatus
-	76,  // 13: pasteferry.v1.Event.transfer_changed:type_name -> pasteferry.v1.Transfer
-	23,  // 14: pasteferry.v1.Event.friend_changed:type_name -> pasteferry.v1.Friend
-	25,  // 15: pasteferry.v1.Event.friend_request:type_name -> pasteferry.v1.FriendRequest
-	16,  // 16: pasteferry.v1.Event.profile_changed:type_name -> pasteferry.v1.Profile
-	85,  // 17: pasteferry.v1.Event.web_share_changed:type_name -> pasteferry.v1.WebShareStatus
-	15,  // 18: pasteferry.v1.Event.notice:type_name -> pasteferry.v1.AppNotice
-	105, // 19: pasteferry.v1.Event.themes_changed:type_name -> pasteferry.v1.ThemesChanged
+	74,  // 9: pasteferry.v1.Event.status_changed:type_name -> pasteferry.v1.Status
+	32,  // 10: pasteferry.v1.Event.clipboard_written:type_name -> pasteferry.v1.ClipboardWriteResult
+	68,  // 11: pasteferry.v1.Event.config_changed:type_name -> pasteferry.v1.Config
+	54,  // 12: pasteferry.v1.Event.quick_paste_changed:type_name -> pasteferry.v1.QuickPasteStatus
+	89,  // 13: pasteferry.v1.Event.transfer_changed:type_name -> pasteferry.v1.Transfer
+	24,  // 14: pasteferry.v1.Event.friend_changed:type_name -> pasteferry.v1.Friend
+	26,  // 15: pasteferry.v1.Event.friend_request:type_name -> pasteferry.v1.FriendRequest
+	17,  // 16: pasteferry.v1.Event.profile_changed:type_name -> pasteferry.v1.Profile
+	98,  // 17: pasteferry.v1.Event.web_share_changed:type_name -> pasteferry.v1.WebShareStatus
+	16,  // 18: pasteferry.v1.Event.notice:type_name -> pasteferry.v1.AppNotice
+	118, // 19: pasteferry.v1.Event.themes_changed:type_name -> pasteferry.v1.ThemesChanged
 	2,   // 20: pasteferry.v1.Friend.connection:type_name -> pasteferry.v1.ConnectionKind
-	23,  // 21: pasteferry.v1.ListFriendsResponse.friends:type_name -> pasteferry.v1.Friend
-	26,  // 22: pasteferry.v1.Strangers.strangers:type_name -> pasteferry.v1.Stranger
+	24,  // 21: pasteferry.v1.ListFriendsResponse.friends:type_name -> pasteferry.v1.Friend
+	27,  // 22: pasteferry.v1.Strangers.strangers:type_name -> pasteferry.v1.Stranger
 	4,   // 23: pasteferry.v1.ClipboardWriteResult.outcome:type_name -> pasteferry.v1.ClipboardWriteOutcome
 	0,   // 24: pasteferry.v1.ListHistoryRequest.kind_filter:type_name -> pasteferry.v1.ClipKind
-	10,  // 25: pasteferry.v1.ListHistoryResponse.records:type_name -> pasteferry.v1.ClipRecord
-	13,  // 26: pasteferry.v1.ListDevicesResponse.self:type_name -> pasteferry.v1.Device
-	13,  // 27: pasteferry.v1.ListDevicesResponse.peers:type_name -> pasteferry.v1.Device
-	13,  // 28: pasteferry.v1.RedeemPairingCodeResponse.peer:type_name -> pasteferry.v1.Device
-	48,  // 29: pasteferry.v1.NearbyDevices.devices:type_name -> pasteferry.v1.NearbyDevice
-	2,   // 30: pasteferry.v1.ReconnectResponse.kind:type_name -> pasteferry.v1.ConnectionKind
-	6,   // 31: pasteferry.v1.Config.service_mode:type_name -> pasteferry.v1.ServiceMode
-	5,   // 32: pasteferry.v1.Config.theme_mode:type_name -> pasteferry.v1.ThemeMode
-	60,  // 33: pasteferry.v1.NetworkInfo.egresses:type_name -> pasteferry.v1.NetworkEgress
-	58,  // 34: pasteferry.v1.NetworkInfo.lan:type_name -> pasteferry.v1.LanInfo
-	59,  // 35: pasteferry.v1.LanInfo.peers:type_name -> pasteferry.v1.LanPeer
-	3,   // 36: pasteferry.v1.Status.clipboard_permission:type_name -> pasteferry.v1.ClipboardPermission
-	56,  // 37: pasteferry.v1.Status.official_usage:type_name -> pasteferry.v1.OfficialUsage
-	68,  // 38: pasteferry.v1.Status.last_update:type_name -> pasteferry.v1.UpdateResult
-	63,  // 39: pasteferry.v1.UpdateInfo.releases:type_name -> pasteferry.v1.UpdateRelease
-	7,   // 40: pasteferry.v1.Transfer.direction:type_name -> pasteferry.v1.TransferDirection
-	9,   // 41: pasteferry.v1.Transfer.items:type_name -> pasteferry.v1.ClipItem
-	7,   // 42: pasteferry.v1.ListTransfersRequest.direction:type_name -> pasteferry.v1.TransferDirection
-	76,  // 43: pasteferry.v1.ListTransfersResponse.transfers:type_name -> pasteferry.v1.Transfer
-	7,   // 44: pasteferry.v1.DeleteTransfersRequest.direction:type_name -> pasteferry.v1.TransferDirection
-	86,  // 45: pasteferry.v1.WebShareStatus.sessions:type_name -> pasteferry.v1.WebSession
-	106, // 46: pasteferry.v1.ThemeInfo.name:type_name -> pasteferry.v1.ThemeInfo.NameEntry
-	92,  // 47: pasteferry.v1.ListThemesResponse.themes:type_name -> pasteferry.v1.ThemeInfo
-	97,  // 48: pasteferry.v1.PutThemeResponse.warnings:type_name -> pasteferry.v1.ThemeWarning
-	11,  // 49: pasteferry.v1.DaemonService.Subscribe:input_type -> pasteferry.v1.SubscribeRequest
-	32,  // 50: pasteferry.v1.DaemonService.ListHistory:input_type -> pasteferry.v1.ListHistoryRequest
-	34,  // 51: pasteferry.v1.DaemonService.DeleteHistory:input_type -> pasteferry.v1.DeleteHistoryRequest
-	35,  // 52: pasteferry.v1.DaemonService.Fetch:input_type -> pasteferry.v1.FetchRequest
-	36,  // 53: pasteferry.v1.DaemonService.ApplyToClipboard:input_type -> pasteferry.v1.ApplyToClipboardRequest
-	72,  // 54: pasteferry.v1.DaemonService.GetImagePreview:input_type -> pasteferry.v1.GetImagePreviewRequest
-	8,   // 55: pasteferry.v1.DaemonService.ListDevices:input_type -> pasteferry.v1.Empty
-	8,   // 56: pasteferry.v1.DaemonService.CreatePairingCode:input_type -> pasteferry.v1.Empty
-	45,  // 57: pasteferry.v1.DaemonService.RedeemPairingCode:input_type -> pasteferry.v1.RedeemPairingCodeRequest
-	47,  // 58: pasteferry.v1.DaemonService.ConfirmPairing:input_type -> pasteferry.v1.ConfirmPairingRequest
-	51,  // 59: pasteferry.v1.DaemonService.Unpair:input_type -> pasteferry.v1.UnpairRequest
-	52,  // 60: pasteferry.v1.DaemonService.Reconnect:input_type -> pasteferry.v1.ReconnectRequest
-	54,  // 61: pasteferry.v1.DaemonService.SetDeviceAddress:input_type -> pasteferry.v1.SetDeviceAddressRequest
-	8,   // 62: pasteferry.v1.DaemonService.WatchNearby:input_type -> pasteferry.v1.Empty
-	50,  // 63: pasteferry.v1.DaemonService.PairNearby:input_type -> pasteferry.v1.PairNearbyRequest
-	8,   // 64: pasteferry.v1.DaemonService.GetConfig:input_type -> pasteferry.v1.Empty
-	55,  // 65: pasteferry.v1.DaemonService.UpdateConfig:input_type -> pasteferry.v1.Config
-	8,   // 66: pasteferry.v1.DaemonService.GetStatus:input_type -> pasteferry.v1.Empty
-	8,   // 67: pasteferry.v1.DaemonService.RequestClipboardPermission:input_type -> pasteferry.v1.Empty
-	8,   // 68: pasteferry.v1.DaemonService.RequestLocalNetworkPermission:input_type -> pasteferry.v1.Empty
-	8,   // 69: pasteferry.v1.DaemonService.GetNotificationStatus:input_type -> pasteferry.v1.Empty
-	8,   // 70: pasteferry.v1.DaemonService.RequestNotificationPermission:input_type -> pasteferry.v1.Empty
-	30,  // 71: pasteferry.v1.DaemonService.ActivateNotification:input_type -> pasteferry.v1.NotificationAction
-	8,   // 72: pasteferry.v1.DaemonService.GetNetwork:input_type -> pasteferry.v1.Empty
-	69,  // 73: pasteferry.v1.DaemonService.ExportDiagnostics:input_type -> pasteferry.v1.ExportDiagnosticsRequest
-	71,  // 74: pasteferry.v1.DaemonService.SetVerboseLog:input_type -> pasteferry.v1.SetVerboseLogRequest
-	62,  // 75: pasteferry.v1.DaemonService.CheckForUpdate:input_type -> pasteferry.v1.CheckForUpdateRequest
-	65,  // 76: pasteferry.v1.DaemonService.DownloadUpdate:input_type -> pasteferry.v1.DownloadUpdateRequest
-	67,  // 77: pasteferry.v1.DaemonService.InstallUpdate:input_type -> pasteferry.v1.InstallUpdateRequest
-	37,  // 78: pasteferry.v1.DaemonService.SetFavorite:input_type -> pasteferry.v1.SetFavoriteRequest
-	39,  // 79: pasteferry.v1.DaemonService.GetClipDetail:input_type -> pasteferry.v1.GetClipDetailRequest
-	38,  // 80: pasteferry.v1.DaemonService.SetAlias:input_type -> pasteferry.v1.SetAliasRequest
-	41,  // 81: pasteferry.v1.DaemonService.QuickPasteSession:input_type -> pasteferry.v1.QuickPasteStatus
-	8,   // 82: pasteferry.v1.DaemonService.GetQuickPasteStatus:input_type -> pasteferry.v1.Empty
-	42,  // 83: pasteferry.v1.DaemonService.SendQuickPasteCommand:input_type -> pasteferry.v1.QuickPasteCommand
-	74,  // 84: pasteferry.v1.DaemonService.SendFiles:input_type -> pasteferry.v1.SendFilesRequest
-	75,  // 85: pasteferry.v1.DaemonService.CancelTransfer:input_type -> pasteferry.v1.TransferRef
-	75,  // 86: pasteferry.v1.DaemonService.ResumeTransfer:input_type -> pasteferry.v1.TransferRef
-	78,  // 87: pasteferry.v1.DaemonService.ListTransfers:input_type -> pasteferry.v1.ListTransfersRequest
-	80,  // 88: pasteferry.v1.DaemonService.DeleteTransfers:input_type -> pasteferry.v1.DeleteTransfersRequest
-	8,   // 89: pasteferry.v1.DaemonService.MarkTransfersSeen:input_type -> pasteferry.v1.Empty
-	81,  // 90: pasteferry.v1.DaemonService.CheckReceiveDir:input_type -> pasteferry.v1.CheckReceiveDirRequest
-	77,  // 91: pasteferry.v1.DaemonService.AnswerIncoming:input_type -> pasteferry.v1.AnswerIncomingRequest
-	8,   // 92: pasteferry.v1.DaemonService.GetProfile:input_type -> pasteferry.v1.Empty
-	17,  // 93: pasteferry.v1.DaemonService.SetDisplayName:input_type -> pasteferry.v1.SetDisplayNameRequest
-	18,  // 94: pasteferry.v1.DaemonService.SetAvatar:input_type -> pasteferry.v1.SetAvatarRequest
-	8,   // 95: pasteferry.v1.DaemonService.ResetAvatar:input_type -> pasteferry.v1.Empty
-	19,  // 96: pasteferry.v1.DaemonService.GetAvatar:input_type -> pasteferry.v1.GetAvatarRequest
-	8,   // 97: pasteferry.v1.DaemonService.CreateFriendCode:input_type -> pasteferry.v1.Empty
-	45,  // 98: pasteferry.v1.DaemonService.RedeemFriendCode:input_type -> pasteferry.v1.RedeemPairingCodeRequest
-	47,  // 99: pasteferry.v1.DaemonService.ConfirmFriend:input_type -> pasteferry.v1.ConfirmPairingRequest
-	8,   // 100: pasteferry.v1.DaemonService.ListFriends:input_type -> pasteferry.v1.Empty
-	21,  // 101: pasteferry.v1.DaemonService.RemoveFriend:input_type -> pasteferry.v1.FriendRef
-	22,  // 102: pasteferry.v1.DaemonService.SetFriendAutoAccept:input_type -> pasteferry.v1.SetFriendAutoAcceptRequest
-	21,  // 103: pasteferry.v1.DaemonService.BlockDevice:input_type -> pasteferry.v1.FriendRef
-	83,  // 104: pasteferry.v1.DaemonService.SubmitText:input_type -> pasteferry.v1.SubmitTextRequest
-	84,  // 105: pasteferry.v1.DaemonService.SubmitFiles:input_type -> pasteferry.v1.SubmitFilesRequest
-	8,   // 106: pasteferry.v1.DaemonService.GetWebShare:input_type -> pasteferry.v1.Empty
-	87,  // 107: pasteferry.v1.DaemonService.SetWebShare:input_type -> pasteferry.v1.SetWebShareRequest
-	88,  // 108: pasteferry.v1.DaemonService.NewWebShareInvite:input_type -> pasteferry.v1.NewWebShareInviteRequest
-	90,  // 109: pasteferry.v1.DaemonService.CloseWebShareInvite:input_type -> pasteferry.v1.WebShareInviteRef
-	91,  // 110: pasteferry.v1.DaemonService.RemoveWebSession:input_type -> pasteferry.v1.WebSessionRef
-	8,   // 111: pasteferry.v1.DaemonService.PasteFiles:input_type -> pasteferry.v1.Empty
-	8,   // 112: pasteferry.v1.DaemonService.WatchStrangers:input_type -> pasteferry.v1.Empty
-	8,   // 113: pasteferry.v1.DaemonService.ListThemes:input_type -> pasteferry.v1.Empty
-	94,  // 114: pasteferry.v1.DaemonService.GetTheme:input_type -> pasteferry.v1.GetThemeRequest
-	96,  // 115: pasteferry.v1.DaemonService.PutTheme:input_type -> pasteferry.v1.PutThemeRequest
-	99,  // 116: pasteferry.v1.DaemonService.DeleteTheme:input_type -> pasteferry.v1.ThemeRef
-	100, // 117: pasteferry.v1.DaemonService.ImportBackground:input_type -> pasteferry.v1.ImportBackgroundRequest
-	102, // 118: pasteferry.v1.DaemonService.GetBackground:input_type -> pasteferry.v1.GetBackgroundRequest
-	104, // 119: pasteferry.v1.DaemonService.DeleteBackground:input_type -> pasteferry.v1.BackgroundRef
-	104, // 120: pasteferry.v1.DaemonService.AnalyzeBackground:input_type -> pasteferry.v1.BackgroundRef
-	14,  // 121: pasteferry.v1.DaemonService.Subscribe:output_type -> pasteferry.v1.Event
-	33,  // 122: pasteferry.v1.DaemonService.ListHistory:output_type -> pasteferry.v1.ListHistoryResponse
-	8,   // 123: pasteferry.v1.DaemonService.DeleteHistory:output_type -> pasteferry.v1.Empty
-	8,   // 124: pasteferry.v1.DaemonService.Fetch:output_type -> pasteferry.v1.Empty
-	8,   // 125: pasteferry.v1.DaemonService.ApplyToClipboard:output_type -> pasteferry.v1.Empty
-	73,  // 126: pasteferry.v1.DaemonService.GetImagePreview:output_type -> pasteferry.v1.GetImagePreviewResponse
-	43,  // 127: pasteferry.v1.DaemonService.ListDevices:output_type -> pasteferry.v1.ListDevicesResponse
-	44,  // 128: pasteferry.v1.DaemonService.CreatePairingCode:output_type -> pasteferry.v1.CreatePairingCodeResponse
-	46,  // 129: pasteferry.v1.DaemonService.RedeemPairingCode:output_type -> pasteferry.v1.RedeemPairingCodeResponse
-	8,   // 130: pasteferry.v1.DaemonService.ConfirmPairing:output_type -> pasteferry.v1.Empty
-	8,   // 131: pasteferry.v1.DaemonService.Unpair:output_type -> pasteferry.v1.Empty
-	53,  // 132: pasteferry.v1.DaemonService.Reconnect:output_type -> pasteferry.v1.ReconnectResponse
-	8,   // 133: pasteferry.v1.DaemonService.SetDeviceAddress:output_type -> pasteferry.v1.Empty
-	49,  // 134: pasteferry.v1.DaemonService.WatchNearby:output_type -> pasteferry.v1.NearbyDevices
-	46,  // 135: pasteferry.v1.DaemonService.PairNearby:output_type -> pasteferry.v1.RedeemPairingCodeResponse
-	55,  // 136: pasteferry.v1.DaemonService.GetConfig:output_type -> pasteferry.v1.Config
-	55,  // 137: pasteferry.v1.DaemonService.UpdateConfig:output_type -> pasteferry.v1.Config
-	61,  // 138: pasteferry.v1.DaemonService.GetStatus:output_type -> pasteferry.v1.Status
-	8,   // 139: pasteferry.v1.DaemonService.RequestClipboardPermission:output_type -> pasteferry.v1.Empty
-	8,   // 140: pasteferry.v1.DaemonService.RequestLocalNetworkPermission:output_type -> pasteferry.v1.Empty
-	29,  // 141: pasteferry.v1.DaemonService.GetNotificationStatus:output_type -> pasteferry.v1.NotificationStatus
-	29,  // 142: pasteferry.v1.DaemonService.RequestNotificationPermission:output_type -> pasteferry.v1.NotificationStatus
-	8,   // 143: pasteferry.v1.DaemonService.ActivateNotification:output_type -> pasteferry.v1.Empty
-	57,  // 144: pasteferry.v1.DaemonService.GetNetwork:output_type -> pasteferry.v1.NetworkInfo
-	70,  // 145: pasteferry.v1.DaemonService.ExportDiagnostics:output_type -> pasteferry.v1.Diagnostics
-	61,  // 146: pasteferry.v1.DaemonService.SetVerboseLog:output_type -> pasteferry.v1.Status
-	64,  // 147: pasteferry.v1.DaemonService.CheckForUpdate:output_type -> pasteferry.v1.UpdateInfo
-	66,  // 148: pasteferry.v1.DaemonService.DownloadUpdate:output_type -> pasteferry.v1.UpdateProgress
-	8,   // 149: pasteferry.v1.DaemonService.InstallUpdate:output_type -> pasteferry.v1.Empty
-	10,  // 150: pasteferry.v1.DaemonService.SetFavorite:output_type -> pasteferry.v1.ClipRecord
-	40,  // 151: pasteferry.v1.DaemonService.GetClipDetail:output_type -> pasteferry.v1.ClipDetail
-	10,  // 152: pasteferry.v1.DaemonService.SetAlias:output_type -> pasteferry.v1.ClipRecord
-	42,  // 153: pasteferry.v1.DaemonService.QuickPasteSession:output_type -> pasteferry.v1.QuickPasteCommand
-	41,  // 154: pasteferry.v1.DaemonService.GetQuickPasteStatus:output_type -> pasteferry.v1.QuickPasteStatus
-	8,   // 155: pasteferry.v1.DaemonService.SendQuickPasteCommand:output_type -> pasteferry.v1.Empty
-	76,  // 156: pasteferry.v1.DaemonService.SendFiles:output_type -> pasteferry.v1.Transfer
-	8,   // 157: pasteferry.v1.DaemonService.CancelTransfer:output_type -> pasteferry.v1.Empty
-	8,   // 158: pasteferry.v1.DaemonService.ResumeTransfer:output_type -> pasteferry.v1.Empty
-	79,  // 159: pasteferry.v1.DaemonService.ListTransfers:output_type -> pasteferry.v1.ListTransfersResponse
-	8,   // 160: pasteferry.v1.DaemonService.DeleteTransfers:output_type -> pasteferry.v1.Empty
-	8,   // 161: pasteferry.v1.DaemonService.MarkTransfersSeen:output_type -> pasteferry.v1.Empty
-	82,  // 162: pasteferry.v1.DaemonService.CheckReceiveDir:output_type -> pasteferry.v1.CheckReceiveDirResponse
-	8,   // 163: pasteferry.v1.DaemonService.AnswerIncoming:output_type -> pasteferry.v1.Empty
-	16,  // 164: pasteferry.v1.DaemonService.GetProfile:output_type -> pasteferry.v1.Profile
-	16,  // 165: pasteferry.v1.DaemonService.SetDisplayName:output_type -> pasteferry.v1.Profile
-	16,  // 166: pasteferry.v1.DaemonService.SetAvatar:output_type -> pasteferry.v1.Profile
-	16,  // 167: pasteferry.v1.DaemonService.ResetAvatar:output_type -> pasteferry.v1.Profile
-	20,  // 168: pasteferry.v1.DaemonService.GetAvatar:output_type -> pasteferry.v1.Avatar
-	44,  // 169: pasteferry.v1.DaemonService.CreateFriendCode:output_type -> pasteferry.v1.CreatePairingCodeResponse
-	25,  // 170: pasteferry.v1.DaemonService.RedeemFriendCode:output_type -> pasteferry.v1.FriendRequest
-	8,   // 171: pasteferry.v1.DaemonService.ConfirmFriend:output_type -> pasteferry.v1.Empty
-	24,  // 172: pasteferry.v1.DaemonService.ListFriends:output_type -> pasteferry.v1.ListFriendsResponse
-	8,   // 173: pasteferry.v1.DaemonService.RemoveFriend:output_type -> pasteferry.v1.Empty
-	23,  // 174: pasteferry.v1.DaemonService.SetFriendAutoAccept:output_type -> pasteferry.v1.Friend
-	8,   // 175: pasteferry.v1.DaemonService.BlockDevice:output_type -> pasteferry.v1.Empty
-	10,  // 176: pasteferry.v1.DaemonService.SubmitText:output_type -> pasteferry.v1.ClipRecord
-	10,  // 177: pasteferry.v1.DaemonService.SubmitFiles:output_type -> pasteferry.v1.ClipRecord
-	85,  // 178: pasteferry.v1.DaemonService.GetWebShare:output_type -> pasteferry.v1.WebShareStatus
-	85,  // 179: pasteferry.v1.DaemonService.SetWebShare:output_type -> pasteferry.v1.WebShareStatus
-	89,  // 180: pasteferry.v1.DaemonService.NewWebShareInvite:output_type -> pasteferry.v1.WebShareInvite
-	8,   // 181: pasteferry.v1.DaemonService.CloseWebShareInvite:output_type -> pasteferry.v1.Empty
-	85,  // 182: pasteferry.v1.DaemonService.RemoveWebSession:output_type -> pasteferry.v1.WebShareStatus
-	28,  // 183: pasteferry.v1.DaemonService.PasteFiles:output_type -> pasteferry.v1.PasteFilesResponse
-	27,  // 184: pasteferry.v1.DaemonService.WatchStrangers:output_type -> pasteferry.v1.Strangers
-	93,  // 185: pasteferry.v1.DaemonService.ListThemes:output_type -> pasteferry.v1.ListThemesResponse
-	95,  // 186: pasteferry.v1.DaemonService.GetTheme:output_type -> pasteferry.v1.ThemeJson
-	98,  // 187: pasteferry.v1.DaemonService.PutTheme:output_type -> pasteferry.v1.PutThemeResponse
-	8,   // 188: pasteferry.v1.DaemonService.DeleteTheme:output_type -> pasteferry.v1.Empty
-	101, // 189: pasteferry.v1.DaemonService.ImportBackground:output_type -> pasteferry.v1.BackgroundInfo
-	103, // 190: pasteferry.v1.DaemonService.GetBackground:output_type -> pasteferry.v1.BackgroundImage
-	8,   // 191: pasteferry.v1.DaemonService.DeleteBackground:output_type -> pasteferry.v1.Empty
-	101, // 192: pasteferry.v1.DaemonService.AnalyzeBackground:output_type -> pasteferry.v1.BackgroundInfo
-	121, // [121:193] is the sub-list for method output_type
-	49,  // [49:121] is the sub-list for method input_type
-	49,  // [49:49] is the sub-list for extension type_name
-	49,  // [49:49] is the sub-list for extension extendee
-	0,   // [0:49] is the sub-list for field type_name
+	11,  // 25: pasteferry.v1.ListHistoryResponse.records:type_name -> pasteferry.v1.ClipRecord
+	5,   // 26: pasteferry.v1.LocalFileEntry.preview_kind:type_name -> pasteferry.v1.FilePreviewKind
+	41,  // 27: pasteferry.v1.ClipDetail.image_meta:type_name -> pasteferry.v1.ImageMeta
+	42,  // 28: pasteferry.v1.ClipDetail.files:type_name -> pasteferry.v1.LocalFileEntry
+	41,  // 29: pasteferry.v1.ImageFilePreview.meta:type_name -> pasteferry.v1.ImageMeta
+	42,  // 30: pasteferry.v1.DirPreview.entries:type_name -> pasteferry.v1.LocalFileEntry
+	48,  // 31: pasteferry.v1.TableSheet.rows:type_name -> pasteferry.v1.TableRow
+	49,  // 32: pasteferry.v1.TablePreview.sheets:type_name -> pasteferry.v1.TableSheet
+	51,  // 33: pasteferry.v1.DocumentPreview.sections:type_name -> pasteferry.v1.DocumentSection
+	45,  // 34: pasteferry.v1.PreviewFileResponse.text:type_name -> pasteferry.v1.TextPreview
+	46,  // 35: pasteferry.v1.PreviewFileResponse.image:type_name -> pasteferry.v1.ImageFilePreview
+	47,  // 36: pasteferry.v1.PreviewFileResponse.dir:type_name -> pasteferry.v1.DirPreview
+	50,  // 37: pasteferry.v1.PreviewFileResponse.table:type_name -> pasteferry.v1.TablePreview
+	52,  // 38: pasteferry.v1.PreviewFileResponse.document:type_name -> pasteferry.v1.DocumentPreview
+	14,  // 39: pasteferry.v1.ListDevicesResponse.self:type_name -> pasteferry.v1.Device
+	14,  // 40: pasteferry.v1.ListDevicesResponse.peers:type_name -> pasteferry.v1.Device
+	14,  // 41: pasteferry.v1.RedeemPairingCodeResponse.peer:type_name -> pasteferry.v1.Device
+	61,  // 42: pasteferry.v1.NearbyDevices.devices:type_name -> pasteferry.v1.NearbyDevice
+	2,   // 43: pasteferry.v1.ReconnectResponse.kind:type_name -> pasteferry.v1.ConnectionKind
+	7,   // 44: pasteferry.v1.Config.service_mode:type_name -> pasteferry.v1.ServiceMode
+	6,   // 45: pasteferry.v1.Config.theme_mode:type_name -> pasteferry.v1.ThemeMode
+	73,  // 46: pasteferry.v1.NetworkInfo.egresses:type_name -> pasteferry.v1.NetworkEgress
+	71,  // 47: pasteferry.v1.NetworkInfo.lan:type_name -> pasteferry.v1.LanInfo
+	72,  // 48: pasteferry.v1.LanInfo.peers:type_name -> pasteferry.v1.LanPeer
+	3,   // 49: pasteferry.v1.Status.clipboard_permission:type_name -> pasteferry.v1.ClipboardPermission
+	69,  // 50: pasteferry.v1.Status.official_usage:type_name -> pasteferry.v1.OfficialUsage
+	81,  // 51: pasteferry.v1.Status.last_update:type_name -> pasteferry.v1.UpdateResult
+	76,  // 52: pasteferry.v1.UpdateInfo.releases:type_name -> pasteferry.v1.UpdateRelease
+	8,   // 53: pasteferry.v1.Transfer.direction:type_name -> pasteferry.v1.TransferDirection
+	10,  // 54: pasteferry.v1.Transfer.items:type_name -> pasteferry.v1.ClipItem
+	8,   // 55: pasteferry.v1.ListTransfersRequest.direction:type_name -> pasteferry.v1.TransferDirection
+	89,  // 56: pasteferry.v1.ListTransfersResponse.transfers:type_name -> pasteferry.v1.Transfer
+	8,   // 57: pasteferry.v1.DeleteTransfersRequest.direction:type_name -> pasteferry.v1.TransferDirection
+	99,  // 58: pasteferry.v1.WebShareStatus.sessions:type_name -> pasteferry.v1.WebSession
+	119, // 59: pasteferry.v1.ThemeInfo.name:type_name -> pasteferry.v1.ThemeInfo.NameEntry
+	105, // 60: pasteferry.v1.ListThemesResponse.themes:type_name -> pasteferry.v1.ThemeInfo
+	110, // 61: pasteferry.v1.PutThemeResponse.warnings:type_name -> pasteferry.v1.ThemeWarning
+	12,  // 62: pasteferry.v1.DaemonService.Subscribe:input_type -> pasteferry.v1.SubscribeRequest
+	33,  // 63: pasteferry.v1.DaemonService.ListHistory:input_type -> pasteferry.v1.ListHistoryRequest
+	35,  // 64: pasteferry.v1.DaemonService.DeleteHistory:input_type -> pasteferry.v1.DeleteHistoryRequest
+	36,  // 65: pasteferry.v1.DaemonService.Fetch:input_type -> pasteferry.v1.FetchRequest
+	37,  // 66: pasteferry.v1.DaemonService.ApplyToClipboard:input_type -> pasteferry.v1.ApplyToClipboardRequest
+	85,  // 67: pasteferry.v1.DaemonService.GetImagePreview:input_type -> pasteferry.v1.GetImagePreviewRequest
+	9,   // 68: pasteferry.v1.DaemonService.ListDevices:input_type -> pasteferry.v1.Empty
+	9,   // 69: pasteferry.v1.DaemonService.CreatePairingCode:input_type -> pasteferry.v1.Empty
+	58,  // 70: pasteferry.v1.DaemonService.RedeemPairingCode:input_type -> pasteferry.v1.RedeemPairingCodeRequest
+	60,  // 71: pasteferry.v1.DaemonService.ConfirmPairing:input_type -> pasteferry.v1.ConfirmPairingRequest
+	64,  // 72: pasteferry.v1.DaemonService.Unpair:input_type -> pasteferry.v1.UnpairRequest
+	65,  // 73: pasteferry.v1.DaemonService.Reconnect:input_type -> pasteferry.v1.ReconnectRequest
+	67,  // 74: pasteferry.v1.DaemonService.SetDeviceAddress:input_type -> pasteferry.v1.SetDeviceAddressRequest
+	9,   // 75: pasteferry.v1.DaemonService.WatchNearby:input_type -> pasteferry.v1.Empty
+	63,  // 76: pasteferry.v1.DaemonService.PairNearby:input_type -> pasteferry.v1.PairNearbyRequest
+	9,   // 77: pasteferry.v1.DaemonService.GetConfig:input_type -> pasteferry.v1.Empty
+	68,  // 78: pasteferry.v1.DaemonService.UpdateConfig:input_type -> pasteferry.v1.Config
+	9,   // 79: pasteferry.v1.DaemonService.GetStatus:input_type -> pasteferry.v1.Empty
+	9,   // 80: pasteferry.v1.DaemonService.RequestClipboardPermission:input_type -> pasteferry.v1.Empty
+	9,   // 81: pasteferry.v1.DaemonService.RequestLocalNetworkPermission:input_type -> pasteferry.v1.Empty
+	9,   // 82: pasteferry.v1.DaemonService.GetNotificationStatus:input_type -> pasteferry.v1.Empty
+	9,   // 83: pasteferry.v1.DaemonService.RequestNotificationPermission:input_type -> pasteferry.v1.Empty
+	31,  // 84: pasteferry.v1.DaemonService.ActivateNotification:input_type -> pasteferry.v1.NotificationAction
+	9,   // 85: pasteferry.v1.DaemonService.GetNetwork:input_type -> pasteferry.v1.Empty
+	82,  // 86: pasteferry.v1.DaemonService.ExportDiagnostics:input_type -> pasteferry.v1.ExportDiagnosticsRequest
+	84,  // 87: pasteferry.v1.DaemonService.SetVerboseLog:input_type -> pasteferry.v1.SetVerboseLogRequest
+	75,  // 88: pasteferry.v1.DaemonService.CheckForUpdate:input_type -> pasteferry.v1.CheckForUpdateRequest
+	78,  // 89: pasteferry.v1.DaemonService.DownloadUpdate:input_type -> pasteferry.v1.DownloadUpdateRequest
+	80,  // 90: pasteferry.v1.DaemonService.InstallUpdate:input_type -> pasteferry.v1.InstallUpdateRequest
+	38,  // 91: pasteferry.v1.DaemonService.SetFavorite:input_type -> pasteferry.v1.SetFavoriteRequest
+	40,  // 92: pasteferry.v1.DaemonService.GetClipDetail:input_type -> pasteferry.v1.GetClipDetailRequest
+	44,  // 93: pasteferry.v1.DaemonService.PreviewFile:input_type -> pasteferry.v1.PreviewFileRequest
+	39,  // 94: pasteferry.v1.DaemonService.SetAlias:input_type -> pasteferry.v1.SetAliasRequest
+	54,  // 95: pasteferry.v1.DaemonService.QuickPasteSession:input_type -> pasteferry.v1.QuickPasteStatus
+	9,   // 96: pasteferry.v1.DaemonService.GetQuickPasteStatus:input_type -> pasteferry.v1.Empty
+	55,  // 97: pasteferry.v1.DaemonService.SendQuickPasteCommand:input_type -> pasteferry.v1.QuickPasteCommand
+	87,  // 98: pasteferry.v1.DaemonService.SendFiles:input_type -> pasteferry.v1.SendFilesRequest
+	88,  // 99: pasteferry.v1.DaemonService.CancelTransfer:input_type -> pasteferry.v1.TransferRef
+	88,  // 100: pasteferry.v1.DaemonService.ResumeTransfer:input_type -> pasteferry.v1.TransferRef
+	91,  // 101: pasteferry.v1.DaemonService.ListTransfers:input_type -> pasteferry.v1.ListTransfersRequest
+	93,  // 102: pasteferry.v1.DaemonService.DeleteTransfers:input_type -> pasteferry.v1.DeleteTransfersRequest
+	9,   // 103: pasteferry.v1.DaemonService.MarkTransfersSeen:input_type -> pasteferry.v1.Empty
+	94,  // 104: pasteferry.v1.DaemonService.CheckReceiveDir:input_type -> pasteferry.v1.CheckReceiveDirRequest
+	90,  // 105: pasteferry.v1.DaemonService.AnswerIncoming:input_type -> pasteferry.v1.AnswerIncomingRequest
+	9,   // 106: pasteferry.v1.DaemonService.GetProfile:input_type -> pasteferry.v1.Empty
+	18,  // 107: pasteferry.v1.DaemonService.SetDisplayName:input_type -> pasteferry.v1.SetDisplayNameRequest
+	19,  // 108: pasteferry.v1.DaemonService.SetAvatar:input_type -> pasteferry.v1.SetAvatarRequest
+	9,   // 109: pasteferry.v1.DaemonService.ResetAvatar:input_type -> pasteferry.v1.Empty
+	20,  // 110: pasteferry.v1.DaemonService.GetAvatar:input_type -> pasteferry.v1.GetAvatarRequest
+	9,   // 111: pasteferry.v1.DaemonService.CreateFriendCode:input_type -> pasteferry.v1.Empty
+	58,  // 112: pasteferry.v1.DaemonService.RedeemFriendCode:input_type -> pasteferry.v1.RedeemPairingCodeRequest
+	60,  // 113: pasteferry.v1.DaemonService.ConfirmFriend:input_type -> pasteferry.v1.ConfirmPairingRequest
+	9,   // 114: pasteferry.v1.DaemonService.ListFriends:input_type -> pasteferry.v1.Empty
+	22,  // 115: pasteferry.v1.DaemonService.RemoveFriend:input_type -> pasteferry.v1.FriendRef
+	23,  // 116: pasteferry.v1.DaemonService.SetFriendAutoAccept:input_type -> pasteferry.v1.SetFriendAutoAcceptRequest
+	22,  // 117: pasteferry.v1.DaemonService.BlockDevice:input_type -> pasteferry.v1.FriendRef
+	96,  // 118: pasteferry.v1.DaemonService.SubmitText:input_type -> pasteferry.v1.SubmitTextRequest
+	97,  // 119: pasteferry.v1.DaemonService.SubmitFiles:input_type -> pasteferry.v1.SubmitFilesRequest
+	9,   // 120: pasteferry.v1.DaemonService.GetWebShare:input_type -> pasteferry.v1.Empty
+	100, // 121: pasteferry.v1.DaemonService.SetWebShare:input_type -> pasteferry.v1.SetWebShareRequest
+	101, // 122: pasteferry.v1.DaemonService.NewWebShareInvite:input_type -> pasteferry.v1.NewWebShareInviteRequest
+	103, // 123: pasteferry.v1.DaemonService.CloseWebShareInvite:input_type -> pasteferry.v1.WebShareInviteRef
+	104, // 124: pasteferry.v1.DaemonService.RemoveWebSession:input_type -> pasteferry.v1.WebSessionRef
+	9,   // 125: pasteferry.v1.DaemonService.PasteFiles:input_type -> pasteferry.v1.Empty
+	9,   // 126: pasteferry.v1.DaemonService.WatchStrangers:input_type -> pasteferry.v1.Empty
+	9,   // 127: pasteferry.v1.DaemonService.ListThemes:input_type -> pasteferry.v1.Empty
+	107, // 128: pasteferry.v1.DaemonService.GetTheme:input_type -> pasteferry.v1.GetThemeRequest
+	109, // 129: pasteferry.v1.DaemonService.PutTheme:input_type -> pasteferry.v1.PutThemeRequest
+	112, // 130: pasteferry.v1.DaemonService.DeleteTheme:input_type -> pasteferry.v1.ThemeRef
+	113, // 131: pasteferry.v1.DaemonService.ImportBackground:input_type -> pasteferry.v1.ImportBackgroundRequest
+	115, // 132: pasteferry.v1.DaemonService.GetBackground:input_type -> pasteferry.v1.GetBackgroundRequest
+	117, // 133: pasteferry.v1.DaemonService.DeleteBackground:input_type -> pasteferry.v1.BackgroundRef
+	117, // 134: pasteferry.v1.DaemonService.AnalyzeBackground:input_type -> pasteferry.v1.BackgroundRef
+	15,  // 135: pasteferry.v1.DaemonService.Subscribe:output_type -> pasteferry.v1.Event
+	34,  // 136: pasteferry.v1.DaemonService.ListHistory:output_type -> pasteferry.v1.ListHistoryResponse
+	9,   // 137: pasteferry.v1.DaemonService.DeleteHistory:output_type -> pasteferry.v1.Empty
+	9,   // 138: pasteferry.v1.DaemonService.Fetch:output_type -> pasteferry.v1.Empty
+	9,   // 139: pasteferry.v1.DaemonService.ApplyToClipboard:output_type -> pasteferry.v1.Empty
+	86,  // 140: pasteferry.v1.DaemonService.GetImagePreview:output_type -> pasteferry.v1.GetImagePreviewResponse
+	56,  // 141: pasteferry.v1.DaemonService.ListDevices:output_type -> pasteferry.v1.ListDevicesResponse
+	57,  // 142: pasteferry.v1.DaemonService.CreatePairingCode:output_type -> pasteferry.v1.CreatePairingCodeResponse
+	59,  // 143: pasteferry.v1.DaemonService.RedeemPairingCode:output_type -> pasteferry.v1.RedeemPairingCodeResponse
+	9,   // 144: pasteferry.v1.DaemonService.ConfirmPairing:output_type -> pasteferry.v1.Empty
+	9,   // 145: pasteferry.v1.DaemonService.Unpair:output_type -> pasteferry.v1.Empty
+	66,  // 146: pasteferry.v1.DaemonService.Reconnect:output_type -> pasteferry.v1.ReconnectResponse
+	9,   // 147: pasteferry.v1.DaemonService.SetDeviceAddress:output_type -> pasteferry.v1.Empty
+	62,  // 148: pasteferry.v1.DaemonService.WatchNearby:output_type -> pasteferry.v1.NearbyDevices
+	59,  // 149: pasteferry.v1.DaemonService.PairNearby:output_type -> pasteferry.v1.RedeemPairingCodeResponse
+	68,  // 150: pasteferry.v1.DaemonService.GetConfig:output_type -> pasteferry.v1.Config
+	68,  // 151: pasteferry.v1.DaemonService.UpdateConfig:output_type -> pasteferry.v1.Config
+	74,  // 152: pasteferry.v1.DaemonService.GetStatus:output_type -> pasteferry.v1.Status
+	9,   // 153: pasteferry.v1.DaemonService.RequestClipboardPermission:output_type -> pasteferry.v1.Empty
+	9,   // 154: pasteferry.v1.DaemonService.RequestLocalNetworkPermission:output_type -> pasteferry.v1.Empty
+	30,  // 155: pasteferry.v1.DaemonService.GetNotificationStatus:output_type -> pasteferry.v1.NotificationStatus
+	30,  // 156: pasteferry.v1.DaemonService.RequestNotificationPermission:output_type -> pasteferry.v1.NotificationStatus
+	9,   // 157: pasteferry.v1.DaemonService.ActivateNotification:output_type -> pasteferry.v1.Empty
+	70,  // 158: pasteferry.v1.DaemonService.GetNetwork:output_type -> pasteferry.v1.NetworkInfo
+	83,  // 159: pasteferry.v1.DaemonService.ExportDiagnostics:output_type -> pasteferry.v1.Diagnostics
+	74,  // 160: pasteferry.v1.DaemonService.SetVerboseLog:output_type -> pasteferry.v1.Status
+	77,  // 161: pasteferry.v1.DaemonService.CheckForUpdate:output_type -> pasteferry.v1.UpdateInfo
+	79,  // 162: pasteferry.v1.DaemonService.DownloadUpdate:output_type -> pasteferry.v1.UpdateProgress
+	9,   // 163: pasteferry.v1.DaemonService.InstallUpdate:output_type -> pasteferry.v1.Empty
+	11,  // 164: pasteferry.v1.DaemonService.SetFavorite:output_type -> pasteferry.v1.ClipRecord
+	43,  // 165: pasteferry.v1.DaemonService.GetClipDetail:output_type -> pasteferry.v1.ClipDetail
+	53,  // 166: pasteferry.v1.DaemonService.PreviewFile:output_type -> pasteferry.v1.PreviewFileResponse
+	11,  // 167: pasteferry.v1.DaemonService.SetAlias:output_type -> pasteferry.v1.ClipRecord
+	55,  // 168: pasteferry.v1.DaemonService.QuickPasteSession:output_type -> pasteferry.v1.QuickPasteCommand
+	54,  // 169: pasteferry.v1.DaemonService.GetQuickPasteStatus:output_type -> pasteferry.v1.QuickPasteStatus
+	9,   // 170: pasteferry.v1.DaemonService.SendQuickPasteCommand:output_type -> pasteferry.v1.Empty
+	89,  // 171: pasteferry.v1.DaemonService.SendFiles:output_type -> pasteferry.v1.Transfer
+	9,   // 172: pasteferry.v1.DaemonService.CancelTransfer:output_type -> pasteferry.v1.Empty
+	9,   // 173: pasteferry.v1.DaemonService.ResumeTransfer:output_type -> pasteferry.v1.Empty
+	92,  // 174: pasteferry.v1.DaemonService.ListTransfers:output_type -> pasteferry.v1.ListTransfersResponse
+	9,   // 175: pasteferry.v1.DaemonService.DeleteTransfers:output_type -> pasteferry.v1.Empty
+	9,   // 176: pasteferry.v1.DaemonService.MarkTransfersSeen:output_type -> pasteferry.v1.Empty
+	95,  // 177: pasteferry.v1.DaemonService.CheckReceiveDir:output_type -> pasteferry.v1.CheckReceiveDirResponse
+	9,   // 178: pasteferry.v1.DaemonService.AnswerIncoming:output_type -> pasteferry.v1.Empty
+	17,  // 179: pasteferry.v1.DaemonService.GetProfile:output_type -> pasteferry.v1.Profile
+	17,  // 180: pasteferry.v1.DaemonService.SetDisplayName:output_type -> pasteferry.v1.Profile
+	17,  // 181: pasteferry.v1.DaemonService.SetAvatar:output_type -> pasteferry.v1.Profile
+	17,  // 182: pasteferry.v1.DaemonService.ResetAvatar:output_type -> pasteferry.v1.Profile
+	21,  // 183: pasteferry.v1.DaemonService.GetAvatar:output_type -> pasteferry.v1.Avatar
+	57,  // 184: pasteferry.v1.DaemonService.CreateFriendCode:output_type -> pasteferry.v1.CreatePairingCodeResponse
+	26,  // 185: pasteferry.v1.DaemonService.RedeemFriendCode:output_type -> pasteferry.v1.FriendRequest
+	9,   // 186: pasteferry.v1.DaemonService.ConfirmFriend:output_type -> pasteferry.v1.Empty
+	25,  // 187: pasteferry.v1.DaemonService.ListFriends:output_type -> pasteferry.v1.ListFriendsResponse
+	9,   // 188: pasteferry.v1.DaemonService.RemoveFriend:output_type -> pasteferry.v1.Empty
+	24,  // 189: pasteferry.v1.DaemonService.SetFriendAutoAccept:output_type -> pasteferry.v1.Friend
+	9,   // 190: pasteferry.v1.DaemonService.BlockDevice:output_type -> pasteferry.v1.Empty
+	11,  // 191: pasteferry.v1.DaemonService.SubmitText:output_type -> pasteferry.v1.ClipRecord
+	11,  // 192: pasteferry.v1.DaemonService.SubmitFiles:output_type -> pasteferry.v1.ClipRecord
+	98,  // 193: pasteferry.v1.DaemonService.GetWebShare:output_type -> pasteferry.v1.WebShareStatus
+	98,  // 194: pasteferry.v1.DaemonService.SetWebShare:output_type -> pasteferry.v1.WebShareStatus
+	102, // 195: pasteferry.v1.DaemonService.NewWebShareInvite:output_type -> pasteferry.v1.WebShareInvite
+	9,   // 196: pasteferry.v1.DaemonService.CloseWebShareInvite:output_type -> pasteferry.v1.Empty
+	98,  // 197: pasteferry.v1.DaemonService.RemoveWebSession:output_type -> pasteferry.v1.WebShareStatus
+	29,  // 198: pasteferry.v1.DaemonService.PasteFiles:output_type -> pasteferry.v1.PasteFilesResponse
+	28,  // 199: pasteferry.v1.DaemonService.WatchStrangers:output_type -> pasteferry.v1.Strangers
+	106, // 200: pasteferry.v1.DaemonService.ListThemes:output_type -> pasteferry.v1.ListThemesResponse
+	108, // 201: pasteferry.v1.DaemonService.GetTheme:output_type -> pasteferry.v1.ThemeJson
+	111, // 202: pasteferry.v1.DaemonService.PutTheme:output_type -> pasteferry.v1.PutThemeResponse
+	9,   // 203: pasteferry.v1.DaemonService.DeleteTheme:output_type -> pasteferry.v1.Empty
+	114, // 204: pasteferry.v1.DaemonService.ImportBackground:output_type -> pasteferry.v1.BackgroundInfo
+	116, // 205: pasteferry.v1.DaemonService.GetBackground:output_type -> pasteferry.v1.BackgroundImage
+	9,   // 206: pasteferry.v1.DaemonService.DeleteBackground:output_type -> pasteferry.v1.Empty
+	114, // 207: pasteferry.v1.DaemonService.AnalyzeBackground:output_type -> pasteferry.v1.BackgroundInfo
+	135, // [135:208] is the sub-list for method output_type
+	62,  // [62:135] is the sub-list for method input_type
+	62,  // [62:62] is the sub-list for extension type_name
+	62,  // [62:62] is the sub-list for extension extendee
+	0,   // [0:62] is the sub-list for field type_name
 }
 
 func init() { file_pasteferry_v1_daemon_proto_init() }
@@ -8520,14 +9738,25 @@ func file_pasteferry_v1_daemon_proto_init() {
 		(*Event_Notice)(nil),
 		(*Event_ThemesChanged)(nil),
 	}
-	file_pasteferry_v1_daemon_proto_msgTypes[47].OneofWrappers = []any{}
+	file_pasteferry_v1_daemon_proto_msgTypes[35].OneofWrappers = []any{
+		(*PreviewFileRequest_ClipId)(nil),
+		(*PreviewFileRequest_TransferId)(nil),
+	}
+	file_pasteferry_v1_daemon_proto_msgTypes[44].OneofWrappers = []any{
+		(*PreviewFileResponse_Text)(nil),
+		(*PreviewFileResponse_Image)(nil),
+		(*PreviewFileResponse_Dir)(nil),
+		(*PreviewFileResponse_Table)(nil),
+		(*PreviewFileResponse_Document)(nil),
+	}
+	file_pasteferry_v1_daemon_proto_msgTypes[59].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pasteferry_v1_daemon_proto_rawDesc), len(file_pasteferry_v1_daemon_proto_rawDesc)),
-			NumEnums:      8,
-			NumMessages:   99,
+			NumEnums:      9,
+			NumMessages:   111,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

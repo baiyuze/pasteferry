@@ -50,8 +50,12 @@ import (
 	"unsafe"
 )
 
-// Mac 上由 ImageIO 转换的格式
-var converted = map[string]bool{".heic": true, ".heif": true, ".tif": true, ".tiff": true}
+// Mac 上由系统 ImageIO 零依赖转换的原生图片与专业格式（含 AVIF / PSD / ICO / ICNS / 相机 RAW）
+var converted = map[string]bool{
+	".heic": true, ".heif": true, ".tif": true, ".tiff": true,
+	".avif": true, ".psd": true, ".ico": true, ".icns": true, ".tga": true,
+	".dng": true, ".cr2": true, ".cr3": true, ".nef": true, ".arw": true, ".raf": true,
+}
 
 func convert(src, dst string, maxPixels int) error {
 	cSrc, cDst := C.CString(src), C.CString(dst)

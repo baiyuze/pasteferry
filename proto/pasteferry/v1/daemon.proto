@@ -75,8 +75,11 @@ service DaemonService {
   // 收藏时另存一份，返回新的收藏记录；取消时把收藏放回复制记录的最上面，返回放回去的那一条。
   // 过程中照常推送 clip_added / clip_removed。已过期或已失败的图片、文件返回 FAILED_PRECONDITION
   rpc SetFavorite(SetFavoriteRequest) returns (ClipRecord);
-  // 悬停提示框要显示的完整内容。ClipRecord 的 text_preview 最多 120 个字、换行被压平，不够用
+  // 悬停提示框与内容查看器要显示的完整内容。ClipRecord 的 text_preview 最多 120 个字、换行被压平，不够用
   rpc GetClipDetail(GetClipDetailRequest) returns (ClipDetail);
+  // 读取复制记录或隔空传送中某一个本地文件的预览内容（文本、图片、目录、压缩包、表格或文档提取）。
+  // 见 design/content-preview.md
+  rpc PreviewFile(PreviewFileRequest) returns (PreviewFileResponse);
   // 给收藏起个别名，列表里显示别名、搜索也认它。alias 为空表示去掉别名
   rpc SetAlias(SetAliasRequest) returns (ClipRecord);
 
@@ -511,18 +514,142 @@ message SetAliasRequest {
 
 message GetClipDetailRequest {
   string clip_id = 1;
+  // 文本分页读取（按 rune 计数）：0 表示沿用默认上限（兼容旧版 4000）。
+  // 内容查看器首次传较大值（如 65536），超长文本按 offset 续拉
+  int32 text_offset = 2;
+  int32 text_limit = 3;
+  // 为 true 且记录为 CLIP_KIND_HTML 时，返回 html 原文片段
+  bool include_html = 4;
+}
+
+message ImageMeta {
+  int32 width = 1;
+  int32 height = 2;
+  string format = 3; // png / jpeg / gif / webp / bmp / heic / tiff
+}
+
+enum FilePreviewKind {
+  FILE_PREVIEW_KIND_UNSPECIFIED = 0;
+  FILE_PREVIEW_KIND_NONE = 1;     // 仅信息卡 + 系统打开
+  FILE_PREVIEW_KIND_IMAGE = 2;    // 内联图片预览
+  FILE_PREVIEW_KIND_TEXT = 3;     // 内联纯文本/代码/Markdown/HTML 阅读与预览
+  FILE_PREVIEW_KIND_DIR = 4;      // 文件夹目录清单
+  FILE_PREVIEW_KIND_ARCHIVE = 5;  // 压缩包（.zip/.tar/.tar.gz/.tgz）只读目录清单
+  FILE_PREVIEW_KIND_DOCUMENT = 6; // Word / PPT / RTF / 苹果三件套预览
+  FILE_PREVIEW_KIND_TABLE = 7;    // Excel (.xlsx) / CSV / TSV 表格预览
+  FILE_PREVIEW_KIND_PDF = 8;      // PDF 多页内联预览
+  FILE_PREVIEW_KIND_MEDIA = 9;    // 视频与音频内联播放预览
+}
+
+message LocalFileEntry {
+  string name = 1;
+  string relative_path = 2;       // 统一以 '/' 分隔的相对路径，供 PreviewFile 使用
+  string local_path = 3;          // 本机真实路径（未就绪或已被移走时为空）
+  int64 size = 4;
+  bool is_dir = 5;
+  FilePreviewKind preview_kind = 6;
+  int32 image_index = 7;          // preview_kind=IMAGE 时对应 GetImagePreview 的 index，否则 -1
+  string mime_type = 8;
 }
 
 message ClipDetail {
-  // 文字的全文，网页格式给纯文本。最多前 4000 个字，保留换行
+  // 文字的全文，网页格式给纯文本。未指定 text_limit 时最多前 4000 个字，保留换行
   string text = 1;
-  // 全文的字数
+  // 全文的字数（runes）
   int32 text_length = 2;
   // 本机复制的文件在本机的完整路径
   repeated string source_paths = 3;
   // 图片和文件已在本机时，内容在本机的路径（缓存或收藏目录里，或者本机复制的原文件）。
   // Android 的「保存」「分享」用它；还没下载或已过期时为空
   repeated string local_paths = 4;
+  // include_html=true 且记录为 HTML 时的源码片段与总字数
+  string html = 5;
+  int32 html_length = 6;
+  // 本次返回后是否还有剩余纯文本未加载
+  bool text_truncated = 7;
+  // 纯文本总行数
+  int32 line_count = 8;
+  // 剪贴板图片或单图文件记录的分辨率与格式
+  ImageMeta image_meta = 9;
+  // 文件记录的完整本地条目映射
+  repeated LocalFileEntry files = 10;
+}
+
+message PreviewFileRequest {
+  oneof owner {
+    string clip_id = 1;
+    string transfer_id = 2;
+  }
+  // 来自 LocalFileEntry.relative_path；传 "" 表示列出记录顶层条目
+  string relative_path = 3;
+  // 文本读取的字节偏移与上限（默认 65536，硬上限 262144）
+  int64 offset = 4;
+  int32 limit = 5;
+}
+
+message TextPreview {
+  string content = 1;
+  int64 total_bytes = 2;
+  int64 next_offset = 3;
+  bool truncated = 4;
+  bool is_binary = 5;
+  string encoding = 6;
+}
+
+message ImageFilePreview {
+  string path = 1;
+  ImageMeta meta = 2;
+}
+
+message DirPreview {
+  repeated LocalFileEntry entries = 1;
+  int32 total_count = 2;
+  bool truncated = 3;
+}
+
+message TableRow {
+  repeated string cells = 1;
+}
+
+message TableSheet {
+  string name = 1;
+  repeated TableRow rows = 2;
+  int32 total_rows = 3;
+  int32 total_cols = 4;
+  bool truncated = 5;
+}
+
+message TablePreview {
+  repeated TableSheet sheets = 1;
+}
+
+message DocumentSection {
+  string heading = 1;
+  string text = 2;
+  repeated string image_paths = 3; // 该章节/幻灯片内嵌的配图临时路径
+  string subtitle = 4;             // 幻灯片主标题或章节副标题
+}
+
+message DocumentPreview {
+  string format = 1;
+  string title = 2;
+  string cover_image_path = 3;
+  repeated DocumentSection sections = 4;
+  bool truncated = 5;
+}
+
+message PreviewFileResponse {
+  string name = 1;
+  string local_path = 2;
+  int64 size = 3;
+  string mime_type = 4;
+  oneof content {
+    TextPreview text = 10;
+    ImageFilePreview image = 11;
+    DirPreview dir = 12;
+    TablePreview table = 13;
+    DocumentPreview document = 14;
+  }
 }
 
 // ─────────────────────────── 快捷粘贴窗口 ───────────────────────────
