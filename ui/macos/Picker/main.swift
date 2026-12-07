@@ -139,8 +139,9 @@ final class PickerPanel: NSPanel {
 }
 
 final class PickerController: NSObject, NSWindowDelegate {
-    /// 100% 时的大小，与 Dart 那边的 PickerView.windowSize 一致；界面缩放时乘以 [scale]
+    /// 100% 时的大小，与 Dart 那边的 PickerView.windowSize 一致；展开预览时扩宽到 920
     static let baseSize = NSSize(width: 560, height: 460)
+    static let expandedWidth: CGFloat = 920
 
     let engine: FlutterEngine
     let flutter: FlutterViewController
@@ -149,6 +150,7 @@ final class PickerController: NSObject, NSWindowDelegate {
 
     /// 界面缩放的倍数（setScale）
     private var scale: CGFloat = 1
+    private var previewExpanded = false
     private var dartReady = false
     private var pendingShow = false
     private var suspended = false
@@ -220,6 +222,21 @@ final class PickerController: NSObject, NSWindowDelegate {
             let screen = panel.isVisible ? panel.screen : NSScreen.main
             if let area = (screen ?? NSScreen.main)?.visibleFrame { resize(in: area) }
             if panel.isVisible { place() }
+            result(nil)
+        case "setPreviewExpanded":
+            previewExpanded = args["expanded"] as? Bool ?? false
+            let screen = panel.isVisible ? panel.screen : NSScreen.main
+            if let area = (screen ?? NSScreen.main)?.visibleFrame {
+                let size = resize(in: area)
+                if panel.isVisible {
+                    var origin = panel.frame.origin
+                    if origin.x + size.width > area.maxX {
+                        origin.x = max(area.minX, area.maxX - size.width)
+                        panel.setFrameOrigin(origin)
+                    }
+                    panel.invalidateShadow()
+                }
+            }
             result(nil)
         case "quit":
             GlobalHotkey.shared.unregister()
@@ -312,7 +329,8 @@ final class PickerController: NSObject, NSWindowDelegate {
     /// 按界面缩放调窗口大小，不超出 [area]（屏幕太小时 Flutter 那边自己降倍数）
     @discardableResult
     private func resize(in area: NSRect) -> NSSize {
-        let size = NSSize(width: min((Self.baseSize.width * scale).rounded(), area.width),
+        let baseW = previewExpanded ? Self.expandedWidth : Self.baseSize.width
+        let size = NSSize(width: min((baseW * scale).rounded(), area.width),
                           height: min((Self.baseSize.height * scale).rounded(), area.height))
         if panel.frame.size != size { panel.setContentSize(size) }
         return size

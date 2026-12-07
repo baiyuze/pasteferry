@@ -15,6 +15,7 @@ import 'host.dart';
 import 'ui.dart';
 import '../widgets/star_banner.dart';
 import 'record_actions.dart';
+import 'record_detail_page.dart';
 import '../widgets/backdrop.dart';
 
 /// 复制记录（design/phone-sync.md 3.2.4 节）：搜索、按类型筛选、列表；点开看详情，长按删除。
@@ -36,6 +37,8 @@ class _RecordsTabState extends State<RecordsTab> {
     final source = state.searching ? (state.searchResults ?? const <ClipRecord>[]) : state.records;
     final records = source.where(_filter.matches).toList();
 
+    final groups = groupRecordsByDay(records);
+    final now = DateTime.now();
     return SafeArea(
       bottom: false,
       child: CustomScrollView(
@@ -81,28 +84,62 @@ class _RecordsTabState extends State<RecordsTab> {
                 ),
               ),
             )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.xl),
-              sliver: DecoratedSliver(
-                decoration: BoxDecoration(
-                  color: context.panel(p.surface),
-                  borderRadius: BorderRadius.circular(context.shape.lg),
-                  border: Border.all(color: p.border),
+          else ...[
+            for (var g = 0; g < groups.length; g++) ...[
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  Insets.lg + 4,
+                  g == 0 ? 0 : Insets.md,
+                  Insets.lg + 4,
+                  Insets.xs + 2,
                 ),
-                sliver: SliverList.separated(
-                  itemCount: records.length,
-                  // 分隔线从文字处开始：左边距 16 + 图标 40 + 间距 12
-                  separatorBuilder: (_, _) => const ThemedDivider(indent: 68, height: 1),
-                  itemBuilder: (context, i) => _RecordRow(
-                    record: records[i],
-                    first: i == 0,
-                    last: i == records.length - 1,
-                    query: state.searching ? state.searchQuery : null,
+                sliver: SliverToBoxAdapter(
+                  child: Row(
+                    children: [
+                      Text(
+                        dayGroupLabel(groups[g].day, l, now: now),
+                        style: context.text.labelMedium?.copyWith(
+                          color: p.textDim,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${groups[g].records.length}',
+                        style: context.text.labelSmall?.copyWith(color: p.textFaint),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  Insets.lg,
+                  0,
+                  Insets.lg,
+                  g == groups.length - 1 ? Insets.xl : 0,
+                ),
+                sliver: DecoratedSliver(
+                  decoration: BoxDecoration(
+                    color: context.panel(p.surface),
+                    borderRadius: BorderRadius.circular(context.shape.lg),
+                    border: Border.all(color: p.border),
+                  ),
+                  sliver: SliverList.separated(
+                    itemCount: groups[g].records.length,
+                    // 分隔线从文字处开始：左边距 16 + 图标 40 + 间距 12
+                    separatorBuilder: (_, _) => const ThemedDivider(indent: 68, height: 1),
+                    itemBuilder: (context, i) => _RecordRow(
+                      record: groups[g].records[i],
+                      first: i == 0,
+                      last: i == groups[g].records.length - 1,
+                      query: state.searching ? state.searchQuery : null,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ],
       ),
     );
@@ -133,7 +170,7 @@ class _RecordRow extends StatelessWidget {
         top: first ? Radius.circular(context.shape.lg) : Radius.zero,
         bottom: last ? Radius.circular(context.shape.lg) : Radius.zero,
       ),
-      onTap: () => showRecordSheet(context, r),
+      onTap: () => openRecordDetail(context, r, query: query),
       onLongPress: () => confirmDelete(context, r),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(Insets.lg, Insets.md, Insets.sm, Insets.md),
@@ -306,207 +343,6 @@ Future<void> confirmDelete(BuildContext context, ClipRecord r) async {
   }
 }
 
-/// 点开一条记录：全文、图片预览或文件列表，下面是「复制 / 保存 / 分享」。
-Future<void> showRecordSheet(BuildContext context, ClipRecord r) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (_) => _RecordSheet(id: r.id, initial: r),
-);
+/// 点开一条记录：跳入独立详情页（全文、高清图片/全屏缩放、多图滑动、文件/压缩包/文档预览与系统打开）。
+Future<void> showRecordSheet(BuildContext context, ClipRecord r) => openRecordDetail(context, r);
 
-class _RecordSheet extends StatelessWidget {
-  const _RecordSheet({required this.id, required this.initial});
-
-  final String id;
-  final ClipRecord initial;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final r = state.recordById(id) ?? initial;
-    final l = context.l10n;
-    final p = context.palette;
-    final media = isMedia(r);
-    final busy = r.status == ClipStatus.CLIP_STATUS_FETCHING;
-    final note = statusNote(r);
-    const buttonSize = Size(0, 44);
-
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(Insets.lg, 0, Insets.lg, Insets.lg),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              '${recordSource(r)} · ${relativeTime(recordTime(r))}',
-              style: TextStyle(fontSize: 13, color: p.textDim),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: Insets.md),
-            Flexible(
-              child: SingleChildScrollView(
-                child: media ? _MediaBody(record: r) : _FullText(record: r),
-              ),
-            ),
-            if (note != null) ...[
-              const SizedBox(height: Insets.md),
-              Text(
-                r.status == ClipStatus.CLIP_STATUS_REMOTE_ONLY ? '$note · ${l.mDownloadHint}' : note,
-                style: TextStyle(fontSize: 13, color: p.textDim),
-                textAlign: TextAlign.center,
-              ),
-            ],
-            if (busy) ...[
-              const SizedBox(height: Insets.sm),
-              ThemedProgressBar(value: state.progressOf(r.id), minHeight: 3),
-            ],
-            const SizedBox(height: Insets.lg),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: buttonSize),
-              onPressed: busy ? null : () => runRecordAction(context, r, RecordAction.copy),
-              icon: Icon(AppIcons.copy, size: 20),
-              label: Text(l.mCopy),
-            ),
-            if (media) ...[
-              const SizedBox(height: Insets.md),
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      style: secondaryButtonStyle(context).copyWith(minimumSize: const WidgetStatePropertyAll(buttonSize)),
-                      onPressed: busy ? null : () => runRecordAction(context, r, RecordAction.save),
-                      icon: Icon(AppIcons.download, size: 20),
-                      label: Text(l.save),
-                    ),
-                  ),
-                  const SizedBox(width: Insets.md),
-                  Expanded(
-                    child: FilledButton.icon(
-                      style: secondaryButtonStyle(context).copyWith(minimumSize: const WidgetStatePropertyAll(buttonSize)),
-                      onPressed: busy ? null : () => runRecordAction(context, r, RecordAction.share),
-                      icon: Icon(AppIcons.share, size: 20),
-                      label: Text(l.mShare),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: Insets.xs),
-            TextButton(
-              style: TextButton.styleFrom(foregroundColor: p.danger),
-              onPressed: () async {
-                Navigator.pop(context);
-                await confirmDelete(context, r);
-              },
-              child: Text(l.deleteRecord),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FullText extends StatelessWidget {
-  const _FullText({required this.record});
-
-  final ClipRecord record;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.read(context);
-    final l = context.l10n;
-    final p = context.palette;
-    return FutureBuilder<ClipDetail>(
-      future: state.clipDetail(record.id),
-      builder: (context, snap) {
-        final d = snap.data;
-        final text = d?.text ?? record.textPreview;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(Insets.md),
-              decoration: BoxDecoration(color: p.fill, borderRadius: BorderRadius.circular(context.shape.md)),
-              child: SelectableText(text, style: const TextStyle(fontSize: 16, height: 1.6)),
-            ),
-            if (d != null && d.textLength > text.runes.length) ...[
-              const SizedBox(height: Insets.sm),
-              Text(l.mTextTruncated(text.runes.length, d.textLength), style: TextStyle(fontSize: 13, color: p.textDim)),
-            ],
-          ],
-        );
-      },
-    );
-  }
-}
-
-/// 图片和文件：有缩略图时放在上面，下面一组列出名字和大小，和网页的详情一样。
-class _MediaBody extends StatelessWidget {
-  const _MediaBody({required this.record});
-
-  final ClipRecord record;
-
-  @override
-  Widget build(BuildContext context) {
-    final r = record;
-    final p = context.palette;
-    final l = context.l10n;
-    final items = r.kind == ClipKind.CLIP_KIND_IMAGE
-        ? [ClipItem(name: l.imageRecord, size: r.totalSize)]
-        : r.items;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (r.status == ClipStatus.CLIP_STATUS_READY && r.imageCount > 0) ...[
-          Center(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(context.shape.md),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 224),
-                child: _Preview(clipId: r.id, fallback: const SizedBox.shrink()),
-              ),
-            ),
-          ),
-          const SizedBox(height: Insets.md),
-        ],
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: context.panel(p.surface),
-            borderRadius: BorderRadius.circular(context.shape.lg),
-            border: Border.all(color: p.border),
-          ),
-          child: Column(
-            children: [
-              for (var i = 0; i < items.length; i++) ...[
-                if (i > 0) const ThemedDivider(indent: Insets.lg, height: 1),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.lg, vertical: Insets.md),
-                  child: Row(
-                    children: [
-                      Icon(items[i].isDir ? AppIcons.folder : kindIcon(r), size: 22, color: p.textDim),
-                      const SizedBox(width: Insets.md),
-                      Expanded(
-                        child: Text(
-                          items[i].name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 15),
-                        ),
-                      ),
-                      if (items[i].size > 0)
-                        Text(humanBytes(items[i].size.toInt()), style: TextStyle(fontSize: 13, color: p.textDim)),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter/foundation.dart';
 import 'package:grpc/grpc.dart';
 
@@ -559,11 +560,54 @@ class PickerState extends ChangeNotifier implements RecordDetails {
     } catch (_) {}
   }
 
-  // ─────────────────────────── 悬停提示框 ───────────────────────────
+  // ─────────────────────────── 预览与悬停提示框 ───────────────────────────
+
+  bool _previewExpanded = false;
+  bool get previewExpanded => _previewExpanded;
+
+  Future<void> setPreviewExpanded(bool expanded) async {
+    if (_previewExpanded == expanded) return;
+    _previewExpanded = expanded;
+    notifyListeners();
+    await host.setPreviewExpanded(expanded);
+  }
+
+  Future<void> togglePreviewExpanded() => setPreviewExpanded(!_previewExpanded);
 
   @override
   Future<ClipDetail> clipDetail(String clipId) async =>
       _details[clipId] ??= await _client.getClipDetail(GetClipDetailRequest(clipId: clipId));
+
+  @override
+  Future<ClipDetail> clipDetailPage(
+    String clipId, {
+    int textOffset = 0,
+    int textLimit = 65536,
+    bool includeHtml = false,
+  }) => _client.getClipDetail(
+    GetClipDetailRequest(
+      clipId: clipId,
+      textOffset: textOffset,
+      textLimit: textLimit,
+      includeHtml: includeHtml,
+    ),
+  );
+
+  @override
+  Future<PreviewFileResponse> previewClipFile(
+    String clipId, {
+    String relativePath = '',
+    int offset = 0,
+    int limit = 65536,
+  }) => _client.previewFile(
+    PreviewFileRequest(
+      clipId: clipId,
+      relativePath: relativePath,
+      offset: Int64(offset),
+      limit: limit,
+    ),
+    options: CallOptions(timeout: const Duration(seconds: 20)),
+  );
 
   @override
   Future<GetImagePreviewResponse> imagePreview(String clipId, {int index = 0}) => _client.getImagePreview(

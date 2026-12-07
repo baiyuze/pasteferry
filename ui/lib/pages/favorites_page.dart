@@ -12,8 +12,9 @@ import '../records.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/favorite_actions.dart';
-import '../widgets/image_preview_dialog.dart';
 import '../widgets/record_hover.dart';
+import '../widgets/record_viewer/checkerboard.dart';
+import '../widgets/record_viewer/record_preview_pane.dart';
 import '../pixel_theme.dart';
 import '../pixel_art.dart';
 import '../widgets/backdrop.dart';
@@ -34,6 +35,8 @@ class _FavoritesPageState extends State<FavoritesPage> {
   final _search = TextEditingController();
   final _searchFocus = FocusNode();
   AppState? _state;
+  String? _selectedId;
+  bool _splitEnabled = true;
 
   @override
   void didChangeDependencies() {
@@ -50,100 +53,193 @@ class _FavoritesPageState extends State<FavoritesPage> {
     super.dispose();
   }
 
+  ClipRecord? _resolveSelected(List<ClipRecord>? records) {
+    if (records == null || records.isEmpty) return null;
+    if (_selectedId != null) {
+      for (final r in records) {
+        if (r.id == _selectedId) return r;
+      }
+    }
+    return records.first;
+  }
+
+  void _stepSelection(List<ClipRecord>? records, int delta) {
+    if (records == null || records.isEmpty) return;
+    final cur = _resolveSelected(records);
+    final idx = cur == null ? 0 : records.indexWhere((r) => r.id == cur.id);
+    final next = (idx + delta).clamp(0, records.length - 1);
+    setState(() => _selectedId = records[next].id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
     final searching = state.searchingFavorites;
     final all = state.favorites;
-    // 搜索结果还没回来时为 null，这时列表先空着，不闪一下「没有找到」
     final records = (searching ? state.favoriteResults : all)?.where(_filter.matches).toList();
     final l = context.l10n;
+    final highlight = searching ? state.favoriteQuery : null;
 
-    final page = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        PageHeader(
-          title: l.navFavorites,
-          subtitle: searching && records != null
-              ? l.searchResultCount(records.length)
-              : all.isEmpty
-                  ? null
-                  : l.favoritesSubtitle(all.length, humanBytes(state.favoritesBytes)),
-        ),
-        if (all.isNotEmpty || searching)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.md),
-            // 类型筛选在窄窗口里放不下时（文字长的语言）换到搜索框下面
-            child: AdaptiveRow(
-              alignEnd: false,
-              gap: Insets.md,
-              runGap: Insets.sm,
-              children: [
-                SearchField(
-                  controller: _search,
-                  focusNode: _searchFocus,
-                  hint: l.favoritesSearchHint,
-                  clearTooltip: l.searchClear,
-                  onChanged: state.searchFavorites,
-                ),
-                Segmented<RecordFilter>(
-                  value: _filter,
-                  segments: [for (final f in RecordFilter.values) (f, f.label(l))],
-                  onChanged: (f) => setState(() => _filter = f),
+    final page = LayoutBuilder(
+      builder: (context, constraints) {
+        final canSplit = constraints.maxWidth >= 720;
+        final showSplit = canSplit && _splitEnabled && records != null && records.isNotEmpty;
+        final selected = showSplit ? _resolveSelected(records) : null;
+
+        Widget buildList({required EdgeInsets padding}) => CustomScrollView(
+              slivers: [
+                SliverPadding(
+                  padding: padding,
+                  sliver: DecoratedSliver(
+                    decoration: BoxDecoration(
+                      color: context.panel(context.palette.surface),
+                      borderRadius: BorderRadius.circular(context.shape.md),
+                      border: Border.all(color: context.palette.border),
+                    ),
+                    sliver: SliverPadding(
+                      padding: const EdgeInsets.all(Insets.xs),
+                      sliver: SliverList.separated(
+                        itemCount: records!.length,
+                        separatorBuilder: (_, _) => const ThemedDivider(indent: 52, endIndent: 8),
+                        itemBuilder: (_, i) {
+                          final r = records[i];
+                          return _FavoriteRow(
+                            key: ValueKey(r.id),
+                            record: r,
+                            highlight: highlight,
+                            selected: selected?.id == r.id,
+                            enableHoverCard: !showSplit,
+                            onSelect: () {
+                              if (showSplit) {
+                                setState(() => _selectedId = r.id);
+                              } else {
+                                showRecordViewerDialog(context, r.id, highlight: highlight);
+                              }
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ),
                 ),
               ],
+            );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            PageHeader(
+              title: l.navFavorites,
+              subtitle: searching && records != null
+                  ? l.searchResultCount(records.length)
+                  : all.isEmpty
+                      ? null
+                      : l.favoritesSubtitle(all.length, humanBytes(state.favoritesBytes)),
+              actions: [
+                if (canSplit && all.isNotEmpty)
+                  IconAction(
+                    icon: AppIcons.sidebarRight,
+                    color: _splitEnabled ? context.palette.accent : null,
+                    tooltip: l.previewTogglePane,
+                    onTap: () => setState(() => _splitEnabled = !_splitEnabled),
+                  ),
+              ],
             ),
-          ),
-        Expanded(
-          child: records == null
-              ? const SizedBox.shrink()
-              : records.isEmpty && searching
-                  ? EmptyState(
-                      icon: AppIcons.search,
-                      title: l.searchEmptyTitle(state.favoriteQuery),
-                      description: l.searchEmptyBody,
-                    )
-                  : records.isEmpty
+            if (all.isNotEmpty || searching)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.md),
+                child: AdaptiveRow(
+                  alignEnd: false,
+                  gap: Insets.md,
+                  runGap: Insets.sm,
+                  children: [
+                    SearchField(
+                      controller: _search,
+                      focusNode: _searchFocus,
+                      hint: l.favoritesSearchHint,
+                      clearTooltip: l.searchClear,
+                      onChanged: state.searchFavorites,
+                    ),
+                    Segmented<RecordFilter>(
+                      value: _filter,
+                      segments: [for (final f in RecordFilter.values) (f, f.label(l))],
+                      onChanged: (f) => setState(() => _filter = f),
+                    ),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: records == null
+                  ? const SizedBox.shrink()
+                  : records.isEmpty && searching
                       ? EmptyState(
-                          icon: all.isEmpty ? AppIcons.star : AppIcons.filter,
-                          title: all.isEmpty ? l.favoritesEmptyTitle : l.historyEmptyFilteredTitle,
-                          description: all.isEmpty ? l.favoritesEmptyBody : null,
+                          icon: AppIcons.search,
+                          title: l.searchEmptyTitle(state.favoriteQuery),
+                          description: l.searchEmptyBody,
                         )
-                      : CustomScrollView(
-                          slivers: [
-                            SliverPadding(
-                              padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
-                              sliver: DecoratedSliver(
-                                decoration: BoxDecoration(
-                                  color: context.panel(context.palette.surface),
-                                  borderRadius: BorderRadius.circular(context.shape.md),
-                                  border: Border.all(color: context.palette.border),
-                                ),
-                                sliver: SliverPadding(
-                                  padding: const EdgeInsets.all(Insets.xs),
-                                  sliver: SliverList.separated(
-                                    itemCount: records.length,
-                                    separatorBuilder: (_, _) => const ThemedDivider(indent: 44, endIndent: 8),
-                                    itemBuilder: (_, i) => _FavoriteRow(
-                                      key: ValueKey(records[i].id),
-                                      record: records[i],
-                                      highlight: searching ? state.favoriteQuery : null,
-                                    ),
+                      : records.isEmpty
+                          ? EmptyState(
+                              icon: all.isEmpty ? AppIcons.star : AppIcons.filter,
+                              title: all.isEmpty ? l.favoritesEmptyTitle : l.historyEmptyFilteredTitle,
+                              description: all.isEmpty ? l.favoritesEmptyBody : null,
+                            )
+                          : showSplit
+                              ? Padding(
+                                  padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      SizedBox(
+                                        width: (constraints.maxWidth * 0.43).clamp(300.0, 440.0),
+                                        child: buildList(padding: EdgeInsets.zero),
+                                      ),
+                                      const SizedBox(width: Insets.md),
+                                      Expanded(
+                                        child: Container(
+                                          clipBehavior: Clip.antiAlias,
+                                          decoration: BoxDecoration(
+                                            color: context.panel(context.palette.surface),
+                                            borderRadius: BorderRadius.circular(context.shape.md),
+                                            border: Border.all(color: context.palette.border),
+                                          ),
+                                          child: selected == null
+                                              ? Center(
+                                                  child: Text(
+                                                    l.previewSelectPrompt,
+                                                    style: context.text.bodyMedium?.copyWith(color: context.palette.textDim),
+                                                  ),
+                                                )
+                                              : RecordPreviewPane(
+                                                  record: selected,
+                                                  details: state,
+                                                  highlight: highlight,
+                                                  onExpandDialog: () =>
+                                                      showRecordViewerDialog(context, selected.id, highlight: highlight),
+                                                ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-        ),
-      ],
+                                )
+                              : buildList(padding: const EdgeInsets.fromLTRB(Insets.xl, 0, Insets.xl, Insets.xl)),
+            ),
+          ],
+        );
+      },
     );
 
-    // ⌘F（Windows、Linux 上是 Ctrl+F）跳到搜索框
     return CallbackShortcuts(
       bindings: {
         SingleActivator(LogicalKeyboardKey.keyF, meta: Platform.isMacOS, control: !Platform.isMacOS):
             _searchFocus.requestFocus,
+        if (!_searchFocus.hasFocus) ...{
+          const SingleActivator(LogicalKeyboardKey.arrowDown): () => _stepSelection(records, 1),
+          const SingleActivator(LogicalKeyboardKey.arrowUp): () => _stepSelection(records, -1),
+          const SingleActivator(LogicalKeyboardKey.space): () {
+            final cur = _resolveSelected(records);
+            if (cur != null) showRecordViewerDialog(context, cur.id, highlight: highlight);
+          },
+        },
       },
       child: Focus(autofocus: true, child: page),
     );
@@ -151,10 +247,20 @@ class _FavoritesPageState extends State<FavoritesPage> {
 }
 
 class _FavoriteRow extends StatefulWidget {
-  const _FavoriteRow({super.key, required this.record, this.highlight});
+  const _FavoriteRow({
+    super.key,
+    required this.record,
+    this.highlight,
+    this.selected = false,
+    this.enableHoverCard = true,
+    required this.onSelect,
+  });
 
   final ClipRecord record;
   final String? highlight;
+  final bool selected;
+  final bool enableHoverCard;
+  final VoidCallback onSelect;
 
   @override
   State<_FavoriteRow> createState() => _FavoriteRowState();
@@ -165,38 +271,49 @@ class _FavoriteRowState extends State<_FavoriteRow> {
   bool _busy = false;
 
   @override
-  Widget build(BuildContext context) =>
-      RecordHover(record: widget.record, details: AppScope.read(context), child: _content(context));
+  Widget build(BuildContext context) {
+    final child = _content(context);
+    if (!widget.enableHoverCard) return child;
+    return RecordHover(record: widget.record, details: AppScope.read(context), child: child);
+  }
 
   Widget _content(BuildContext context) {
     final r = widget.record;
     final p = context.palette;
     final l = context.l10n;
-    final previewable = r.imageCount > 0 && r.status == ClipStatus.CLIP_STATUS_READY;
+    final state = AppScope.of(context);
     final detail = switch (r.status) {
       ClipStatus.CLIP_STATUS_FETCHING => l.favoriteSaving,
       ClipStatus.CLIP_STATUS_FAILED => r.error.isEmpty ? l.transferFailed : r.error,
       _ => null,
     };
+    final selectedBar = context.shape.pixel && widget.selected;
 
     return MouseRegion(
-      cursor: previewable ? SystemMouseCursors.click : MouseCursor.defer,
+      cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: InkWell(
-        onTap: previewable ? () => showImagePreview(context, r.id) : null,
+        onTap: widget.onSelect,
         borderRadius: BorderRadius.circular(context.shape.sm),
         child: Container(
           constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
-          decoration: BoxDecoration(
-            color: _hovered ? p.hover : Colors.transparent,
-            borderRadius: BorderRadius.circular(context.shape.sm),
-          ),
+          decoration: selectedBar
+              ? BoxDecoration(
+                  color: p.selection,
+                  border: BorderDirectional(start: BorderSide(color: p.accent, width: 3)),
+                )
+              : BoxDecoration(
+                  color: widget.selected
+                      ? p.accent.withValues(alpha: 0.12)
+                      : (_hovered ? p.hover : Colors.transparent),
+                  borderRadius: BorderRadius.circular(context.shape.sm),
+                ),
           child: Row(
             children: [
-              Icon(kindIcon(r), size: 18, color: p.textDim),
-              const SizedBox(width: Insets.md),
+              RecordLeadingThumb(record: r, details: state, size: 32, iconSize: 18),
+              const SizedBox(width: Insets.sm + 2),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,6 +405,7 @@ class _FavoriteRowState extends State<_FavoriteRow> {
           ],
         );
       default:
+        final compactSplit = !widget.enableHoverCard;
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -296,10 +414,16 @@ class _FavoriteRowState extends State<_FavoriteRow> {
               maintainSize: true,
               maintainAnimation: true,
               maintainState: true,
-              child: TextButton(
-                onPressed: () => _run(() => AppScope.read(context).applyToClipboard(r.id), l.putOnClipboardDone),
-                child: Text(l.putOnClipboard),
-              ),
+              child: compactSplit
+                  ? IconAction(
+                      icon: AppIcons.copy,
+                      tooltip: l.putOnClipboard,
+                      onTap: () => _run(() => AppScope.read(context).applyToClipboard(r.id), l.putOnClipboardDone),
+                    )
+                  : TextButton(
+                      onPressed: () => _run(() => AppScope.read(context).applyToClipboard(r.id), l.putOnClipboardDone),
+                      child: Text(l.putOnClipboard),
+                    ),
             ),
             rename,
             unfavorite,

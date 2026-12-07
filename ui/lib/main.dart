@@ -32,6 +32,7 @@ import 'notices.dart';
 import 'pixel_art.dart';
 import 'external_share.dart';
 import 'widgets/external_share_host.dart';
+import 'widgets/record_viewer/preview_toolbar.dart';
 
 /// 带 --picker 启动的是快捷粘贴窗口进程，见 picker/picker_main.dart。
 void main(List<String> args) {
@@ -77,6 +78,9 @@ class _PasteFerryAppState extends State<PasteFerryApp> {
   @override
   void initState() {
     super.initState();
+    // 严格限制图片内存缓存上限（64 MB / 80 张），防止连续预览大量图片或 PDF 页导致内存膨胀
+    PaintingBinding.instance.imageCache.maximumSize = 80;
+    PaintingBinding.instance.imageCache.maximumSizeBytes = 64 << 20;
     _state = widget.state ?? (AppState()..connect());
     if (widget.state == null) installApplicationLifecycle(_state);
     if (widget.state == null) _state.theme.addListener(_syncWindowScale);
@@ -225,6 +229,9 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.hidden || state == AppLifecycleState.paused) {
+      PreviewLifecycle.releaseAllHeavyResources();
+    }
     if (mounted) setState(() => _lifecycle = state);
   }
 

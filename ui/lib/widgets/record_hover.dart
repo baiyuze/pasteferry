@@ -11,10 +11,23 @@ import '../records.dart';
 import '../theme.dart';
 import 'common.dart';
 
-/// 悬停提示框要的数据：完整的文字与图片在本机的位置。AppState 与快捷窗口各自提供。
+/// 悬停提示框与统一内容查看器要的数据：完整文本、分页拉取、图片路径与文件内预览。
+/// AppState 与快捷窗口各自提供。
 abstract interface class RecordDetails {
   Future<ClipDetail> clipDetail(String clipId);
+  Future<ClipDetail> clipDetailPage(
+    String clipId, {
+    int textOffset = 0,
+    int textLimit = 65536,
+    bool includeHtml = false,
+  });
   Future<GetImagePreviewResponse> imagePreview(String clipId, {int index = 0});
+  Future<PreviewFileResponse> previewClipFile(
+    String clipId, {
+    String relativePath = '',
+    int offset = 0,
+    int limit = 65536,
+  });
 }
 
 /// 鼠标在一行上停约 0.5 秒，弹出提示框显示完整内容：文字的全文、放大的图片、完整的文件列表。

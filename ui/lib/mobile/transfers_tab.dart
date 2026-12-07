@@ -11,6 +11,7 @@ import '../widgets/send_dialog.dart';
 import '../pixel_theme.dart';
 import 'host.dart';
 import 'file_picker.dart';
+import 'record_detail_page.dart';
 import 'ui.dart';
 
 /// 手机上的隔空传送（design/android-send-files.md）：挑一台设备发文件，看收发进度，
@@ -151,16 +152,21 @@ class _TransfersTabState extends State<TransfersTab> {
               title: l.friendHistory,
               children: [
                 for (final t in rows)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Insets.lg,
-                      Insets.md,
-                      Insets.lg,
-                      Insets.md,
-                    ),
-                    child: MobileTransferCard(
-                      transfer: t,
-                      actions: _actions(t),
+                  InkWell(
+                    onTap: t.status == 'done' && t.paths.any((p) => p.isNotEmpty)
+                        ? () => openTransferDetail(context, t)
+                        : null,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Insets.lg,
+                        Insets.md,
+                        Insets.lg,
+                        Insets.md,
+                      ),
+                      child: MobileTransferCard(
+                        transfer: t,
+                        actions: _actions(t),
+                      ),
                     ),
                   ),
               ],
@@ -221,6 +227,8 @@ class _TransfersTabState extends State<TransfersTab> {
         ),
     ];
     final buttons = <Widget>[
+      if (done && t.paths.any((p) => p.isNotEmpty))
+        action(AppIcons.eye, l.previewPickerToggle, () => openTransferDetail(context, t)),
       if (done && t.direction == TransferDirection.TRANSFER_DIRECTION_INCOMING)
         action(AppIcons.download, l.save, () => _save(t), primary: true),
       if (resumable)

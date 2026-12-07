@@ -2731,6 +2731,142 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get shareMenuDone => '文件管理器菜单已更新。';
+
+  @override
+  String get previewTogglePane => '切换预览面板';
+
+  @override
+  String get previewSelectPrompt => '选择一条记录以查看详情';
+
+  @override
+  String get previewOpenFile => '打开';
+
+  @override
+  String get previewOpenInBrowser => '在浏览器打开';
+
+  @override
+  String get previewQuickLook => '快速查看';
+
+  @override
+  String get previewNoApp => '未找到可打开此文件的应用。';
+
+  @override
+  String get previewWrapLines => '换行';
+
+  @override
+  String get previewMonospace => '等宽';
+
+  @override
+  String get previewFormatted => '格式化';
+
+  @override
+  String get previewRaw => '原始';
+
+  @override
+  String get previewPlainText => '纯文本';
+
+  @override
+  String get previewHtmlSource => 'HTML 源码';
+
+  @override
+  String get previewLoadMore => '加载更多';
+
+  @override
+  String previewLinesCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get previewMetaType => '类型';
+
+  @override
+  String get previewMetaSize => '大小';
+
+  @override
+  String get previewMetaSource => '来源';
+
+  @override
+  String get previewMetaDimensions => '尺寸';
+
+  @override
+  String get previewMetaFormat => '格式';
+
+  @override
+  String get previewMetaPath => '位置';
+
+  @override
+  String get previewMetaRetention => '保留';
+
+  @override
+  String get previewPermanent => '永久保留';
+
+  @override
+  String get previewBinaryUnsupported => '此文件为二进制格式，无法直接阅读，请用系统应用打开。';
+
+  @override
+  String get previewNoInline => '此文件类型暂不支持内联预览，可点击打开使用系统应用查看。';
+
+  @override
+  String get previewBackToList => '返回文件清单';
+
+  @override
+  String get previewEmptyFolder => '空文件夹';
+
+  @override
+  String get previewArchiveContents => '压缩包内容';
+
+  @override
+  String get previewToggleBackdrop => '切换底纹';
+
+  @override
+  String get previewCopyPlain => '复制纯文本';
+
+  @override
+  String get previewCopyFormatted => '复制格式化结果';
+
+  @override
+  String get previewPickerToggle => '预览';
+
+  @override
+  String get previewFileMoved => '原文件已移动或删除。';
+
+  @override
+  String previewTableTruncated(int rows, int total) {
+    return '当前显示前 $rows 行（共 $total 行）';
+  }
+
+  @override
+  String get previewDocTruncated => '内容较长，仅展示前段用于快速预览';
+
+  @override
+  String get previewFullscreen => '全屏查看';
+
+  @override
+  String previewPdfPage(int current, int total) {
+    return '第 $current / $total 页';
+  }
+
+  @override
+  String get previewModePreview => '预览';
+
+  @override
+  String get previewModeCode => '代码';
+
+  @override
+  String get previewModeVisual => '视觉预览';
+
+  @override
+  String get previewModeOutline => '文本大纲';
+
+  @override
+  String get previewLegacyDocHint =>
+      '旧版 .doc 受系统预览引擎限制可能出现排版偏移，复杂表格建议点「打开」查看原版。';
+
+  @override
+  String get dateToday => '今天';
+
+  @override
+  String get dateYesterday => '昨天';
 }
 
 /// The translations for Chinese, as used in Hong Kong, using the Han script (`zh_Hant_HK`).
@@ -5460,6 +5596,142 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String get shareMenuDone => '檔案管理員選單已更新。';
+
+  @override
+  String get previewTogglePane => '切換預覽面板';
+
+  @override
+  String get previewSelectPrompt => '選擇一筆記錄以檢視詳情';
+
+  @override
+  String get previewOpenFile => '開啟';
+
+  @override
+  String get previewOpenInBrowser => '在瀏覽器開啟';
+
+  @override
+  String get previewQuickLook => '快速檢視';
+
+  @override
+  String get previewNoApp => '找不到可開啟此檔案的應用程式。';
+
+  @override
+  String get previewWrapLines => '換行';
+
+  @override
+  String get previewMonospace => '等寬';
+
+  @override
+  String get previewFormatted => '格式化';
+
+  @override
+  String get previewRaw => '原始';
+
+  @override
+  String get previewPlainText => '純文字';
+
+  @override
+  String get previewHtmlSource => 'HTML 原始碼';
+
+  @override
+  String get previewLoadMore => '載入更多';
+
+  @override
+  String previewLinesCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get previewMetaType => '類型';
+
+  @override
+  String get previewMetaSize => '大小';
+
+  @override
+  String get previewMetaSource => '來源';
+
+  @override
+  String get previewMetaDimensions => '尺寸';
+
+  @override
+  String get previewMetaFormat => '格式';
+
+  @override
+  String get previewMetaPath => '位置';
+
+  @override
+  String get previewMetaRetention => '保留';
+
+  @override
+  String get previewPermanent => '永久保留';
+
+  @override
+  String get previewBinaryUnsupported => '此檔案為二進位格式，無法直接閱讀，請使用系統應用程式開啟。';
+
+  @override
+  String get previewNoInline => '此檔案類型暫不支援內嵌預覽，可點選開啟使用系統應用程式檢視。';
+
+  @override
+  String get previewBackToList => '返回檔案清單';
+
+  @override
+  String get previewEmptyFolder => '空資料夾';
+
+  @override
+  String get previewArchiveContents => '壓縮檔內容';
+
+  @override
+  String get previewToggleBackdrop => '切換底紋';
+
+  @override
+  String get previewCopyPlain => '複製純文字';
+
+  @override
+  String get previewCopyFormatted => '複製格式化結果';
+
+  @override
+  String get previewPickerToggle => '預覽';
+
+  @override
+  String get previewFileMoved => '原始檔案已移動或刪除。';
+
+  @override
+  String previewTableTruncated(int rows, int total) {
+    return '目前顯示前 $rows 列（共 $total 列）';
+  }
+
+  @override
+  String get previewDocTruncated => '內容較長，僅顯示前段供快速預覽';
+
+  @override
+  String get previewFullscreen => '全螢幕檢視';
+
+  @override
+  String previewPdfPage(int current, int total) {
+    return '第 $current / $total 頁';
+  }
+
+  @override
+  String get previewModePreview => 'Preview';
+
+  @override
+  String get previewModeCode => 'Code';
+
+  @override
+  String get previewModeVisual => 'Visual';
+
+  @override
+  String get previewModeOutline => 'Outline';
+
+  @override
+  String get previewLegacyDocHint =>
+      'Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.';
+
+  @override
+  String get dateToday => '今天';
+
+  @override
+  String get dateYesterday => '尋日';
 }
 
 /// The translations for Chinese, as used in Taiwan, using the Han script (`zh_Hant_TW`).
@@ -8189,4 +8461,140 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get shareMenuDone => '檔案管理員選單已更新。';
+
+  @override
+  String get previewTogglePane => '切換預覽面板';
+
+  @override
+  String get previewSelectPrompt => '選擇一筆記錄以檢視詳情';
+
+  @override
+  String get previewOpenFile => '開啟';
+
+  @override
+  String get previewOpenInBrowser => '在瀏覽器開啟';
+
+  @override
+  String get previewQuickLook => '快速檢視';
+
+  @override
+  String get previewNoApp => '找不到可開啟此檔案的應用程式。';
+
+  @override
+  String get previewWrapLines => '換行';
+
+  @override
+  String get previewMonospace => '等寬';
+
+  @override
+  String get previewFormatted => '格式化';
+
+  @override
+  String get previewRaw => '原始';
+
+  @override
+  String get previewPlainText => '純文字';
+
+  @override
+  String get previewHtmlSource => 'HTML 原始碼';
+
+  @override
+  String get previewLoadMore => '載入更多';
+
+  @override
+  String previewLinesCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get previewMetaType => '類型';
+
+  @override
+  String get previewMetaSize => '大小';
+
+  @override
+  String get previewMetaSource => '來源';
+
+  @override
+  String get previewMetaDimensions => '尺寸';
+
+  @override
+  String get previewMetaFormat => '格式';
+
+  @override
+  String get previewMetaPath => '位置';
+
+  @override
+  String get previewMetaRetention => '保留';
+
+  @override
+  String get previewPermanent => '永久保留';
+
+  @override
+  String get previewBinaryUnsupported => '此檔案為二進位格式，無法直接閱讀，請使用系統應用程式開啟。';
+
+  @override
+  String get previewNoInline => '此檔案類型暫不支援內嵌預覽，可點選開啟使用系統應用程式檢視。';
+
+  @override
+  String get previewBackToList => '返回檔案清單';
+
+  @override
+  String get previewEmptyFolder => '空資料夾';
+
+  @override
+  String get previewArchiveContents => '壓縮檔內容';
+
+  @override
+  String get previewToggleBackdrop => '切換底紋';
+
+  @override
+  String get previewCopyPlain => '複製純文字';
+
+  @override
+  String get previewCopyFormatted => '複製格式化結果';
+
+  @override
+  String get previewPickerToggle => '預覽';
+
+  @override
+  String get previewFileMoved => '原始檔案已移動或刪除。';
+
+  @override
+  String previewTableTruncated(int rows, int total) {
+    return '目前顯示前 $rows 列（共 $total 列）';
+  }
+
+  @override
+  String get previewDocTruncated => '內容較長，僅顯示前段供快速預覽';
+
+  @override
+  String get previewFullscreen => '全螢幕檢視';
+
+  @override
+  String previewPdfPage(int current, int total) {
+    return '第 $current / $total 頁';
+  }
+
+  @override
+  String get previewModePreview => 'Preview';
+
+  @override
+  String get previewModeCode => 'Code';
+
+  @override
+  String get previewModeVisual => 'Visual';
+
+  @override
+  String get previewModeOutline => 'Outline';
+
+  @override
+  String get previewLegacyDocHint =>
+      'Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.';
+
+  @override
+  String get dateToday => '今天';
+
+  @override
+  String get dateYesterday => '昨天';
 }

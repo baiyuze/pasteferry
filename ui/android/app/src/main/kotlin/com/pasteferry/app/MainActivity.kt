@@ -29,6 +29,7 @@ class MainActivity : FlutterActivity() {
     private var pendingNotification: MethodChannel.Result? = null
     private var pendingSave: Pair<List<String>, MethodChannel.Result>? = null
     private var pendingPick: MethodChannel.Result? = null
+    private var mediaController: AndroidMediaController? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,6 +56,11 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        mediaController = AndroidMediaController(flutterEngine.renderer)
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            "com.pasteferry.app/web_preview_view",
+            AndroidWebPreviewFactory(),
+        )
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "pasteferry/host")
             .setMethodCallHandler(::handle)
     }
@@ -66,11 +72,14 @@ class MainActivity : FlutterActivity() {
 
     override fun onStop() {
         super.onStop()
+        mediaController?.disposeAll()
         // 关了「后台保持连接」：离开前台就断开，回来再连（3.2.5 节）
         if (!Prefs.keepAlive(this) && !isChangingConfigurations) Core.stop()
     }
 
     override fun onDestroy() {
+        mediaController?.disposeAll()
+        mediaController = null
         io.shutdown()
         super.onDestroy()
     }
@@ -145,6 +154,80 @@ class MainActivity : FlutterActivity() {
                         result.success(false)
                     }
                 }
+            }
+            "openFile" -> {
+                val path = call.argument<String>("path") ?: ""
+                if (path.isEmpty()) {
+                    result.error("invalid", "Empty path", null)
+                } else {
+                    try {
+                        val file = java.io.File(path)
+                        val uri = MediaSharing(this).uriFor(path)
+                        val mime = FileSaver.mimeOf(file)
+                        val view = Intent(Intent.ACTION_VIEW).apply {
+                            setDataAndType(uri, mime)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(view)
+                        result.success(true)
+                    } catch (e: ActivityNotFoundException) {
+                        result.error("no_app", "No app can open this file", null)
+                    } catch (e: Exception) {
+                        Log.w("PasteFerry", "Cannot open file", e)
+                        result.error("open_failed", e.message ?: "Cannot open file", null)
+                    }
+                }
+            }
+            "fileThumbnail" -> {
+                val path = call.argument<String>("path") ?: ""
+                val maxSize = call.argument<Int>("maxSize") ?: 512
+                background(result) { PreviewHelper(this).fileThumbnail(path, maxSize) }
+            }
+            "pdfPage" -> {
+                val path = call.argument<String>("path") ?: ""
+                val page = call.argument<Int>("page") ?: 0
+                val maxSize = call.argument<Int>("maxSize") ?: 1280
+                background(result) { PreviewHelper(this).renderPdfPage(java.io.File(path), page, maxSize) }
+            }
+            "mediaOpen" -> {
+                val path = call.argument<String>("path") ?: ""
+                val mc = mediaController
+                if (mc == null) {
+                    result.error("unavailable", "Media controller not ready", null)
+                } else {
+                    background(result) { mc.open(path) }
+                }
+            }
+            "mediaPlay" -> {
+                mediaController?.play(call.argument<Int>("playerId") ?: 0)
+                result.success(true)
+            }
+            "mediaPause" -> {
+                mediaController?.pause(call.argument<Int>("playerId") ?: 0)
+                result.success(true)
+            }
+            "mediaSeek" -> {
+                mediaController?.seek(
+                    call.argument<Int>("playerId") ?: 0,
+                    call.argument<Int>("positionMs") ?: 0,
+                )
+                result.success(true)
+            }
+            "mediaSetVolume" -> {
+                val vol = (call.argument<Number>("volume") ?: 1.0).toFloat()
+                mediaController?.setVolume(call.argument<Int>("playerId") ?: 0, vol)
+                result.success(true)
+            }
+            "mediaStatus" -> {
+                result.success(mediaController?.status(call.argument<Int>("playerId") ?: 0))
+            }
+            "mediaDispose" -> {
+                mediaController?.dispose(call.argument<Int>("playerId") ?: 0)
+                result.success(true)
+            }
+            "releasePreviews" -> {
+                mediaController?.disposeAll()
+                result.success(true)
             }
             else -> result.notImplemented()
         }

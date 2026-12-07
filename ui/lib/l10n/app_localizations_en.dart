@@ -2962,4 +2962,142 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareMenuDone => 'File manager menus updated.';
+
+  @override
+  String get previewTogglePane => 'Toggle preview pane';
+
+  @override
+  String get previewSelectPrompt => 'Select an item to preview';
+
+  @override
+  String get previewOpenFile => 'Open';
+
+  @override
+  String get previewOpenInBrowser => 'Open in browser';
+
+  @override
+  String get previewQuickLook => 'Quick Look';
+
+  @override
+  String get previewNoApp => 'No app found to open this file.';
+
+  @override
+  String get previewWrapLines => 'Wrap';
+
+  @override
+  String get previewMonospace => 'Mono';
+
+  @override
+  String get previewFormatted => 'Formatted';
+
+  @override
+  String get previewRaw => 'Raw';
+
+  @override
+  String get previewPlainText => 'Plain text';
+
+  @override
+  String get previewHtmlSource => 'HTML';
+
+  @override
+  String get previewLoadMore => 'Load more';
+
+  @override
+  String previewLinesCount(int count) {
+    return '$count lines';
+  }
+
+  @override
+  String get previewMetaType => 'Type';
+
+  @override
+  String get previewMetaSize => 'Size';
+
+  @override
+  String get previewMetaSource => 'Source';
+
+  @override
+  String get previewMetaDimensions => 'Dimensions';
+
+  @override
+  String get previewMetaFormat => 'Format';
+
+  @override
+  String get previewMetaPath => 'Location';
+
+  @override
+  String get previewMetaRetention => 'Retention';
+
+  @override
+  String get previewPermanent => 'Saved forever';
+
+  @override
+  String get previewBinaryUnsupported =>
+      'Binary file cannot be previewed as text. Open it with a system app.';
+
+  @override
+  String get previewNoInline =>
+      'No inline preview for this file type. Open it with a system app.';
+
+  @override
+  String get previewBackToList => 'Back to files';
+
+  @override
+  String get previewEmptyFolder => 'Empty folder';
+
+  @override
+  String get previewArchiveContents => 'Archive contents';
+
+  @override
+  String get previewToggleBackdrop => 'Toggle backdrop';
+
+  @override
+  String get previewCopyPlain => 'Copy plain text';
+
+  @override
+  String get previewCopyFormatted => 'Copy formatted';
+
+  @override
+  String get previewPickerToggle => 'Preview';
+
+  @override
+  String get previewFileMoved => 'File is no longer at its original location.';
+
+  @override
+  String previewTableTruncated(int rows, int total) {
+    return 'Showing first $rows of $total rows';
+  }
+
+  @override
+  String get previewDocTruncated => 'Content truncated for quick preview';
+
+  @override
+  String get previewFullscreen => 'Full screen';
+
+  @override
+  String previewPdfPage(int current, int total) {
+    return 'Page $current / $total';
+  }
+
+  @override
+  String get previewModePreview => 'Preview';
+
+  @override
+  String get previewModeCode => 'Code';
+
+  @override
+  String get previewModeVisual => 'Visual';
+
+  @override
+  String get previewModeOutline => 'Outline';
+
+  @override
+  String get previewLegacyDocHint =>
+      'Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.';
+
+  @override
+  String get dateToday => 'Today';
+
+  @override
+  String get dateYesterday => 'Yesterday';
 }

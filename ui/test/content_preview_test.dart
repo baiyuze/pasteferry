@@ -1,0 +1,131 @@
+import 'package:fixnum/fixnum.dart' show Int64;
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:pasteferry_ui/app_state.dart';
+import 'package:pasteferry_ui/gen/pasteferry/v1/daemon.pb.dart';
+import 'package:pasteferry_ui/main.dart';
+import 'package:pasteferry_ui/mobile/mobile_app.dart';
+import 'package:pasteferry_ui/mobile/record_detail_page.dart';
+import 'package:pasteferry_ui/widgets/record_viewer/record_preview_pane.dart';
+import 'package:pasteferry_ui/widgets/record_viewer/smart_text.dart';
+
+class _PreviewTestState extends AppState {
+  _PreviewTestState(List<ClipRecord> initial) {
+    debugSeed(
+      self: Device(id: 'self', name: 'Test Mac', platform: 'darwin'),
+      status: Status(version: '2.15.0', deviceId: 'self', deviceName: 'Test Mac'),
+      config: Config(deviceName: 'Test Mac', historyTtlSeconds: Int64(86400)),
+      records: initial,
+    );
+  }
+
+  final Map<String, ClipDetail> details = {};
+  final Map<String, PreviewFileResponse> filePreviews = {};
+
+  @override
+  Future<ClipDetail> requestClipDetail(String clipId) async =>
+      details[clipId] ?? ClipDetail(text: recordById(clipId)?.textPreview ?? '');
+
+  @override
+  Future<ClipDetail> requestClipDetailPage(
+    String clipId, {
+    int textOffset = 0,
+    int textLimit = 65536,
+    bool includeHtml = false,
+  }) async => details[clipId] ?? ClipDetail(text: recordById(clipId)?.textPreview ?? '');
+
+  @override
+  Future<PreviewFileResponse> requestPreviewFile(PreviewFileRequest req) async =>
+      filePreviews[req.relativePath] ?? PreviewFileResponse(name: req.relativePath);
+}
+
+void main() {
+  test('smart_text parses color, json, url, and code locally', () {
+    final c = ParsedColor.tryParse('#2563EB');
+    expect(c, isNotNull);
+    expect(c!.hex, '#2563EB');
+    expect(c.rgb, 'rgb(37, 99, 235)');
+
+    final formatted = tryFormatJson('{"a":1,"b":[2,3]}');
+    expect(formatted, isNotNull);
+    expect(formatted, contains('\n'));
+
+    final u = ParsedUrl.tryParse('https://pasteferry.cc/download?os=win&arch=x64');
+    expect(u, isNotNull);
+    expect(u!.host, 'pasteferry.cc');
+    expect(u.path, '/download');
+    expect(u.params.length, 2);
+
+    expect(looksLikeCode('docker compose up -d'), isTrue);
+  });
+
+  testWidgets('Desktop HistoryPage shows split preview pane on wide window and dialog on narrow window', (tester) async {
+    final now = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
+    final rec = ClipRecord(
+      id: 'txt-1',
+      kind: ClipKind.CLIP_KIND_TEXT,
+      status: ClipStatus.CLIP_STATUS_READY,
+      outgoing: true,
+      textPreview: '#2563EB',
+      createdAtUnix: now,
+    );
+    final state = _PreviewTestState([rec])
+      ..details['txt-1'] = ClipDetail(text: '#2563EB', textLength: 7, lineCount: 1);
+
+    // 1. Wide window: Master-Detail split pane visible automatically
+    tester.view.physicalSize = const Size(1200, 760);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(PasteFerryApp(state: state));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordPreviewPane), findsOneWidget);
+    expect(find.text('rgb(37, 99, 235)'), findsOneWidget);
+
+    // 2. Narrow window: split pane collapses; tapping row opens RecordViewerDialog
+    tester.view.physicalSize = const Size(760, 560);
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordPreviewPane), findsNothing);
+
+    await tester.tap(find.text('#2563EB').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordViewerDialog), findsOneWidget);
+    expect(find.text('rgb(37, 99, 235)'), findsOneWidget);
+  });
+
+  testWidgets('Android RecordsTab opens RecordDetailPage with full text and actions', (tester) async {
+    final now = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
+    final rec = ClipRecord(
+      id: 'link-1',
+      kind: ClipKind.CLIP_KIND_TEXT,
+      status: ClipStatus.CLIP_STATUS_READY,
+      isLink: true,
+      originDeviceName: 'MacBook Pro',
+      textPreview: 'https://github.com/baiyuze/pasteferry',
+      createdAtUnix: now,
+    );
+    final state = _PreviewTestState([rec])
+      ..details['link-1'] = ClipDetail(
+        text: 'https://github.com/baiyuze/pasteferry?tab=readme',
+        textLength: 48,
+        lineCount: 1,
+      );
+
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MobileApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('https://github.com/baiyuze/pasteferry'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordDetailPage), findsOneWidget);
+    expect(find.text('github.com'), findsOneWidget);
+  });
+}

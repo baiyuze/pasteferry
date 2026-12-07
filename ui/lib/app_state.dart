@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform, pid;
 
+import 'package:fixnum/fixnum.dart' show Int64;
 import 'package:flutter/foundation.dart';
 import 'package:grpc/grpc.dart';
 
@@ -1432,9 +1433,76 @@ class AppState extends ChangeNotifier implements RecordDetails {
   Future<List<String>> localPaths(String clipId) async =>
       (await requestClipDetail(clipId)).localPaths;
 
+  /// 内容查看器使用的完整详情：支持文本分页、HTML 原文、行数、图片头信息与本地文件条目映射。
+  @override
+  Future<ClipDetail> clipDetailPage(
+    String clipId, {
+    int textOffset = 0,
+    int textLimit = 65536,
+    bool includeHtml = false,
+  }) => requestClipDetailPage(
+    clipId,
+    textOffset: textOffset,
+    textLimit: textLimit,
+    includeHtml: includeHtml,
+  );
+
   @protected
   Future<ClipDetail> requestClipDetail(String clipId) =>
       _client.getClipDetail(GetClipDetailRequest(clipId: clipId));
+
+  @protected
+  Future<ClipDetail> requestClipDetailPage(
+    String clipId, {
+    int textOffset = 0,
+    int textLimit = 65536,
+    bool includeHtml = false,
+  }) => _client.getClipDetail(
+    GetClipDetailRequest(
+      clipId: clipId,
+      textOffset: textOffset,
+      textLimit: textLimit,
+      includeHtml: includeHtml,
+    ),
+  );
+
+  /// 安全预览复制记录中的某一个本地文件（文本、图片、目录、压缩包、表格或文档提取）。
+  @override
+  Future<PreviewFileResponse> previewClipFile(
+    String clipId, {
+    String relativePath = '',
+    int offset = 0,
+    int limit = 65536,
+  }) => requestPreviewFile(
+    PreviewFileRequest(
+      clipId: clipId,
+      relativePath: relativePath,
+      offset: Int64(offset),
+      limit: limit,
+    ),
+  );
+
+  /// 安全预览隔空传送记录中的某一个本地文件。
+  Future<PreviewFileResponse> previewTransferFile(
+    String transferId, {
+    String relativePath = '',
+    int offset = 0,
+    int limit = 65536,
+  }) => requestPreviewFile(
+    PreviewFileRequest(
+      transferId: transferId,
+      relativePath: relativePath,
+      offset: Int64(offset),
+      limit: limit,
+    ),
+  );
+
+  @protected
+  Future<PreviewFileResponse> requestPreviewFile(PreviewFileRequest req) =>
+      _client.previewFile(
+        req,
+        options: CallOptions(timeout: const Duration(seconds: 20)),
+      );
 
   // ─────────────────────────── 快捷粘贴窗口 ───────────────────────────
 
@@ -1509,6 +1577,11 @@ class AppState extends ChangeNotifier implements RecordDetails {
 
   Future<void> applyToClipboard(String clipId) =>
       _client.applyToClipboard(ApplyToClipboardRequest(clipId: clipId));
+
+  Future<void> applyPlainTextToClipboard(String clipId) =>
+      _client.applyToClipboard(
+        ApplyToClipboardRequest(clipId: clipId, plainText: true),
+      );
 
   /// 手机发送页：把文字当成本机复制，进记录并发给在线的设备，不写手机自己的剪贴板（design/phone-sync.md 3.2.3 节）
   Future<ClipRecord> submitText(String text) async {

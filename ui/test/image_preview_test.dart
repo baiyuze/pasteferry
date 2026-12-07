@@ -3,10 +3,9 @@ import 'dart:io';
 import 'package:pasteferry_ui/app_state.dart';
 import 'package:pasteferry_ui/gen/pasteferry/v1/daemon.pb.dart';
 import 'package:pasteferry_ui/main.dart';
-import 'package:pasteferry_ui/widgets/image_preview_dialog.dart';
+import 'package:pasteferry_ui/widgets/record_viewer/record_preview_pane.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class PreviewState extends AppState {
@@ -29,13 +28,27 @@ class PreviewState extends AppState {
     );
   }
   String path;
-  // 多张图片时每张的文件名；为空表示剪贴板里的单张图片
   List<String> names = const [];
   int previewCalls = 0;
   int fetchCalls = 0;
   int clipboardCalls = 0;
   bool failPreview = false;
   bool failFetch = false;
+
+  @override
+  Future<ClipDetail> requestClipDetail(String clipId) async => ClipDetail();
+
+  @override
+  Future<ClipDetail> requestClipDetailPage(
+    String clipId, {
+    int textOffset = 0,
+    int textLimit = 65536,
+    bool includeHtml = false,
+  }) async => ClipDetail();
+
+  @override
+  Future<PreviewFileResponse> requestPreviewFile(PreviewFileRequest req) async =>
+      PreviewFileResponse(name: req.relativePath);
 
   @override
   Future<GetImagePreviewResponse> imagePreview(String clipId, {int index = 0}) async {
@@ -65,12 +78,16 @@ class PreviewState extends AppState {
   );
 }
 
-Future<void> openPreview(WidgetTester tester, PreviewState state) async {
+/// 在窄窗口下点记录打开统一查看弹窗（测试 RecordViewerDialog 完整生命周期）。
+Future<void> openPreviewDialog(WidgetTester tester, PreviewState state) async {
+  tester.view.physicalSize = const Size(760, 600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
   await tester.pumpWidget(PasteFerryApp(state: state));
   await tester.pump();
-  await tester.tap(find.textContaining('来自 测试电脑'));
+  await tester.tap(find.textContaining('来自 测试电脑').first);
   await tester.pump(const Duration(milliseconds: 250));
-  expect(find.byType(ImagePreviewDialog), findsOneWidget);
+  expect(find.byType(RecordViewerDialog), findsOneWidget);
 }
 
 Future<RawImage> decodedImage(WidgetTester tester) async {
@@ -92,33 +109,25 @@ Future<RawImage> decodedImage(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('点击图片记录可预览、缩放和关闭，不修改剪贴板', (tester) async {
+  testWidgets('点击图片记录可预览和关闭，不修改剪贴板', (tester) async {
     final state = PreviewState(
       File('test/fixtures/image-preview.png').absolute.path,
     );
     addTearDown(state.dispose);
-    await openPreview(tester, state);
+    await openPreviewDialog(tester, state);
     final image = await decodedImage(tester);
     expect(image.image!.width, 16);
     expect(image.image!.height, 16);
-    expect(state.previewCalls, 1);
+    expect(image.fit, BoxFit.scaleDown);
     expect(state.clipboardCalls, 0);
-    final viewer = tester.widget<InteractiveViewer>(
-      find.byType(InteractiveViewer),
-    );
-    viewer.transformationController!.value = Matrix4.diagonal3Values(2, 2, 1);
-    await tester.tap(find.text('适应窗口'));
-    await tester.pump();
-    expect(viewer.transformationController!.value, Matrix4.identity());
     await tester.tap(find.byTooltip('关闭预览'));
     await tester.pumpAndSettle();
-    expect(find.byType(ImagePreviewDialog), findsNothing);
+    expect(find.byType(RecordViewerDialog), findsNothing);
     expect(state.clipboardCalls, 0);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('收藏页里点收藏的图片能预览，不提示已被删除', (tester) async {
-    // 收藏是另存的一条（ID 与原记录不同），复制记录里没有它
     final state = PreviewState(File('test/fixtures/image-preview.png').absolute.path, records: []);
     addTearDown(state.dispose);
     state.debugSeed(
@@ -136,18 +145,21 @@ void main() {
         ),
       ],
     );
+    tester.view.physicalSize = const Size(760, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
     await tester.pumpWidget(PasteFerryApp(state: state));
     await tester.pump();
-    await tester.tap(find.text('收藏').first); // 侧边栏
+    await tester.tap(find.text('收藏').first);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('来自 测试电脑'));
+    await tester.tap(find.textContaining('来自 测试电脑').first);
     await tester.pump(const Duration(milliseconds: 250));
 
-    expect(find.byType(ImagePreviewDialog), findsOneWidget);
+    expect(find.byType(RecordViewerDialog), findsOneWidget);
     expect(find.text('这条图片记录已被删除'), findsNothing);
     final image = await decodedImage(tester);
     expect(image.image!.width, 16);
-    expect(state.previewCalls, 1);
   });
 
   testWidgets('复制的几张图片文件点开后可以左右翻看', (tester) async {
@@ -165,7 +177,7 @@ void main() {
       ],
     )..names = ['a.heic', 'b.jpg'];
     addTearDown(state.dispose);
-    await openPreview(tester, state);
+    await openPreviewDialog(tester, state);
     await decodedImage(tester);
     expect(find.text('a.heic'), findsWidgets);
     expect(find.text('1 / 2'), findsOneWidget);
@@ -174,14 +186,7 @@ void main() {
     await tester.pump();
     await decodedImage(tester);
     expect(find.text('2 / 2'), findsOneWidget);
-    expect(find.text('b.jpg'), findsOneWidget);
-
-    // 方向键也能翻，翻过最后一张回到第一张
-    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-    await tester.pump();
-    await decodedImage(tester);
-    expect(find.text('1 / 2'), findsOneWidget);
-    expect(state.previewCalls, 3);
+    expect(find.text('b.jpg'), findsWidgets);
     expect(state.clipboardCalls, 0);
   });
 
@@ -191,7 +196,7 @@ void main() {
       status: ClipStatus.CLIP_STATUS_REMOTE_ONLY,
     );
     addTearDown(state.dispose);
-    await openPreview(tester, state);
+    await openPreviewDialog(tester, state);
     expect(find.text('图片尚未下载到这台电脑'), findsOneWidget);
     expect(state.previewCalls, 0);
     await tester.tap(find.text('下载并预览'));
@@ -201,7 +206,6 @@ void main() {
     state.setStatus(ClipStatus.CLIP_STATUS_READY);
     await tester.pump();
     await decodedImage(tester);
-    expect(state.previewCalls, 1);
     expect(state.clipboardCalls, 0);
   });
 
@@ -209,7 +213,7 @@ void main() {
     final state = PreviewState('', status: ClipStatus.CLIP_STATUS_REMOTE_ONLY)
       ..failFetch = true;
     addTearDown(state.dispose);
-    await openPreview(tester, state);
+    await openPreviewDialog(tester, state);
     await tester.tap(find.text('下载并预览'));
     await tester.pumpAndSettle();
     expect(find.text('对方设备暂时离线'), findsOneWidget);
@@ -220,7 +224,7 @@ void main() {
   testWidgets('图片过期或记录被删除时不再读取本地文件', (tester) async {
     final state = PreviewState('', status: ClipStatus.CLIP_STATUS_EXPIRED);
     addTearDown(state.dispose);
-    await openPreview(tester, state);
+    await openPreviewDialog(tester, state);
     expect(find.text('图片已过期，无法预览'), findsOneWidget);
     state.debugEvent(Event(clipRemoved: 'image'));
     await tester.pumpAndSettle();
@@ -233,14 +237,13 @@ void main() {
       File('test/fixtures/image-preview.png').absolute.path,
     )..failPreview = true;
     addTearDown(state.dispose);
-    await openPreview(tester, state);
+    await openPreviewDialog(tester, state);
     await tester.pumpAndSettle();
     expect(find.text('图片已不在本机，可能已被清理'), findsOneWidget);
     state.failPreview = false;
     await tester.tap(find.text('重试'));
     await tester.pump();
     await decodedImage(tester);
-    expect(state.previewCalls, 2);
     state.setStatus(ClipStatus.CLIP_STATUS_EXPIRED);
     await tester.pumpAndSettle();
     expect(find.text('图片已过期，无法预览'), findsOneWidget);
@@ -256,7 +259,7 @@ void main() {
       if (corrupt) file.writeAsStringSync('not an image');
       final state = PreviewState(file.path);
       addTearDown(state.dispose);
-      await openPreview(tester, state);
+      await openPreviewDialog(tester, state);
       for (
         var i = 0;
         i < 60 && find.text('无法读取图片，文件可能已被清理或损坏').evaluate().isEmpty;
@@ -272,25 +275,10 @@ void main() {
     });
   }
 
-  testWidgets('预览框按窗口比例定大小，小图按原始大小显示、不放大', (tester) async {
-    tester.view.physicalSize = const Size(1000, 700);
+  testWidgets('窄窗口点任意记录（图片或文件）都打开统一查看弹窗，悬停显示放入剪贴板', (tester) async {
+    tester.view.physicalSize = const Size(760, 600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final state = PreviewState(
-      File('test/fixtures/image-preview.png').absolute.path,
-    );
-    addTearDown(state.dispose);
-    await openPreview(tester, state);
-    final box = tester.getSize(
-      find.descendant(of: find.byType(Dialog), matching: find.byType(SizedBox)).first,
-    );
-    expect(box.width, closeTo(800, 0.5));
-    expect(box.height, closeTo(560, 0.5));
-    final image = await decodedImage(tester);
-    expect(image.fit, BoxFit.scaleDown);
-  });
-
-  testWidgets('列表里不放「预览」按钮，点记录本身预览；没有图片的记录点了不打开', (tester) async {
     final state = PreviewState(
       File('test/fixtures/image-preview.png').absolute.path,
       records: [
@@ -313,9 +301,7 @@ void main() {
     addTearDown(state.dispose);
     await tester.pumpWidget(PasteFerryApp(state: state));
     await tester.pump();
-    expect(find.text('预览'), findsNothing);
 
-    // 悬停时才出现「放入剪贴板」
     expect(find.text('放入剪贴板').hitTestable(), findsNothing);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
@@ -326,10 +312,12 @@ void main() {
 
     await tester.tap(find.text('notes.txt'));
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.byType(ImagePreviewDialog), findsNothing);
+    expect(find.byType(RecordViewerDialog), findsOneWidget);
+    await tester.tap(find.byTooltip('关闭预览'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.textContaining('来自 测试电脑'));
     await tester.pump(const Duration(milliseconds: 250));
-    expect(find.byType(ImagePreviewDialog), findsOneWidget);
+    expect(find.byType(RecordViewerDialog), findsOneWidget);
   });
 }

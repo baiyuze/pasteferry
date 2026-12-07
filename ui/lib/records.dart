@@ -91,6 +91,53 @@ String shortDate(DateTime t, {DateTime? now}) {
   return t.year == n.year ? md : '${t.year} $md';
 }
 
+/// 按本地自然日归类的记录分组。
+class RecordDayGroup {
+  const RecordDayGroup({
+    required this.key,
+    required this.day,
+    required this.records,
+  });
+
+  /// 形如 `2026-12-07` 的自然日键。
+  final String key;
+  final DateTime day;
+  final List<ClipRecord> records;
+}
+
+String recordDayKey(DateTime t) =>
+    '${t.year}-${t.month.toString().padLeft(2, '0')}-${t.day.toString().padLeft(2, '0')}';
+
+/// 按记录创建时间所在的本地自然日顺序归类（保留原有时间倒序，不打乱搜索或历史排序）。
+List<RecordDayGroup> groupRecordsByDay(List<ClipRecord> records) {
+  final out = <RecordDayGroup>[];
+  final indexByKey = <String, int>{};
+  for (final r in records) {
+    final t = recordTime(r);
+    final day = DateTime(t.year, t.month, t.day);
+    final key = recordDayKey(day);
+    final existing = indexByKey[key];
+    if (existing != null) {
+      out[existing].records.add(r);
+    } else {
+      indexByKey[key] = out.length;
+      out.add(RecordDayGroup(key: key, day: day, records: [r]));
+    }
+  }
+  return out;
+}
+
+/// 自然日分组标题：今天 / 昨天 / 同年 M月D日 / 跨年 YYYY M月D日。
+String dayGroupLabel(DateTime day, AppLocalizations l, {DateTime? now}) {
+  final n = now ?? DateTime.now();
+  final today = DateTime(n.year, n.month, n.day);
+  final diff = today.difference(DateTime(day.year, day.month, day.day)).inDays;
+  if (diff == 0) return l.dateToday;
+  if (diff == 1) return l.dateYesterday;
+  final md = l.monthDay(day.month, day.day);
+  return day.year == n.year ? md : '${day.year} $md';
+}
+
 /// 把 [text] 里所有不分大小写匹配 [query] 的片段套上 [mark] 样式。
 /// 转小写后长度变了的少数字符（如土耳其语的 İ）对不上位置，这时不标。
 List<TextSpan> highlightMatches(String text, String? query, TextStyle mark) {

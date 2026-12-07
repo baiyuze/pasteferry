@@ -61,6 +61,7 @@ class PickerWindow {
   DWORD hotkey_error_ = 0;
   // 界面缩放的倍数（setScale），窗口按它放大
   double ui_scale_ = 1.0;
+  bool preview_expanded_ = false;
 };
 
 #endif  // RUNNER_PICKER_WINDOW_H_

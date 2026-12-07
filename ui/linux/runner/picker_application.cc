@@ -23,6 +23,7 @@
 // 与 Mac、Windows 的外壳用同一个通道 pasteferry/picker，方法见 lib/picker/picker_host.dart。
 
 static const int kWidth = 560;
+static const int kExpandedWidth = 920;
 static const int kHeight = 460;
 
 struct _PickerApplication {
@@ -37,6 +38,7 @@ struct _PickerApplication {
   gboolean pending_show;
   gboolean suspended;
   double ui_scale;  // 界面缩放的倍数（setScale），窗口按它放大
+  gboolean preview_expanded;
 
   // 快捷键
   gchar* hotkey;  // 设置里的写法，如 "alt+v"
@@ -426,7 +428,8 @@ static void portal_start(PickerApplication* self) {
 // 窗口不能拖动改大小，跟着 view 的 size request 走
 static void resize(PickerApplication* self, GdkMonitor* monitor, int* width) {
   const double scale = self->ui_scale > 0 ? self->ui_scale : 1.0;
-  int w = static_cast<int>(kWidth * scale + 0.5);
+  const int base_w = self->preview_expanded ? kExpandedWidth : kWidth;
+  int w = static_cast<int>(base_w * scale + 0.5);
   int h = static_cast<int>(kHeight * scale + 0.5);
   if (monitor != nullptr) {
     GdkRectangle area;
@@ -671,6 +674,14 @@ static void method_call_cb(FlMethodChannel*, FlMethodCall* call, gpointer data) 
   } else if (g_strcmp0(m, "setScale") == 0) {
     // 界面缩放：收起时也先调好大小，Flutter 那边趁这时按新大小排好版，呼出时不闪
     self->ui_scale = lookup_double(args, "scale", 1.0);
+    if (gtk_widget_get_visible(GTK_WIDGET(self->window))) {
+      place(self);
+    } else {
+      resize(self, window_monitor(self), nullptr);
+    }
+    respond(call, nullptr);
+  } else if (g_strcmp0(m, "setPreviewExpanded") == 0) {
+    self->preview_expanded = lookup_bool(args, "expanded");
     if (gtk_widget_get_visible(GTK_WIDGET(self->window))) {
       place(self);
     } else {

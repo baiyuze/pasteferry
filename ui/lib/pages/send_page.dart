@@ -22,6 +22,7 @@ import '../widgets/nearby_dialog.dart';
 import '../widgets/pairing_dialog.dart';
 import '../widgets/radar.dart';
 import '../widgets/record_hover.dart';
+import '../widgets/record_viewer/record_preview_pane.dart';
 import '../widgets/send_dialog.dart';
 import 'devices_page.dart' show platformIcon;
 import '../pixel_art.dart';
@@ -1078,6 +1079,13 @@ class _TransferRowState extends State<_TransferRow> {
     Widget button(IconData icon, String label, VoidCallback onTap) => widget.narrow
         ? IconAction(icon: icon, tooltip: label, onTap: onTap)
         : OutlinedButton(onPressed: onTap, child: Text(label));
+    if (t.status == 'done' && _present.isNotEmpty) {
+      buttons.add(IconAction(
+        icon: AppIcons.eye,
+        tooltip: l.previewPickerToggle,
+        onTap: () => showTransferViewerDialog(context, t),
+      ));
+    }
     if (!_out && t.status == 'done' && _present.isNotEmpty) {
       buttons.add(button(AppIcons.folder, revealLabel(l), () => revealFile(_present.first)));
     }
@@ -1135,6 +1143,8 @@ class _TransferRowState extends State<_TransferRow> {
       context: context,
       position: RelativeRect.fromLTRB(pos.dx, pos.dy, pos.dx, pos.dy),
       items: [
+        if (t.status == 'done' && _present.isNotEmpty)
+          PopupMenuItem(value: 'preview', child: Text(l.previewPickerToggle)),
         if (reveal) PopupMenuItem(value: 'reveal', child: Text(revealLabel(l))),
         if (path != null) PopupMenuItem(value: 'copy', child: Text(l.transferCopyPath)),
         if (_finished) PopupMenuItem(value: 'remove', child: Text(l.transferRemove)),
@@ -1142,6 +1152,8 @@ class _TransferRowState extends State<_TransferRow> {
     );
     if (!context.mounted) return;
     switch (choice) {
+      case 'preview':
+        await showTransferViewerDialog(context, t);
       case 'reveal':
         revealFile(_present.first);
       case 'copy':
@@ -1163,8 +1175,24 @@ class _TransferDetails implements RecordDetails {
   Future<ClipDetail> clipDetail(String clipId) async => ClipDetail(sourcePaths: t.paths);
 
   @override
+  Future<ClipDetail> clipDetailPage(
+    String clipId, {
+    int textOffset = 0,
+    int textLimit = 65536,
+    bool includeHtml = false,
+  }) => clipDetail(clipId);
+
+  @override
   Future<GetImagePreviewResponse> imagePreview(String clipId, {int index = 0}) async =>
       GetImagePreviewResponse(count: 0);
+
+  @override
+  Future<PreviewFileResponse> previewClipFile(
+    String clipId, {
+    String relativePath = '',
+    int offset = 0,
+    int limit = 65536,
+  }) async => PreviewFileResponse();
 }
 
 

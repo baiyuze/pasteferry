@@ -15,6 +15,7 @@ constexpr wchar_t kWindowClass[] = L"PASTEFERRY_PICKER_WINDOW";
 // 不能叫「PasteFerry」：主程序再次打开时按这个标题找已有的主窗口（见 main.cpp）
 constexpr wchar_t kWindowTitle[] = L"PasteFerry Quick Paste";
 constexpr int kWidth = 560;
+constexpr int kExpandedWidth = 920;
 constexpr int kHeight = 460;
 constexpr int kHotkeyId = 1;
 
@@ -326,6 +327,24 @@ void PickerWindow::HandleMethodCall(const flutter::MethodCall<EncodableValue>& c
       ::SetWindowPos(hwnd_, nullptr, 0, 0, size.cx, size.cy, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
     }
     result->Success();
+  } else if (m == "setPreviewExpanded") {
+    preview_expanded_ = BoolArg(call, "expanded");
+    HMONITOR monitor = ::MonitorFromWindow(hwnd_, MONITOR_DEFAULTTONEAREST);
+    const SIZE size = SizeFor(monitor);
+    if (::IsWindowVisible(hwnd_)) {
+      RECT cur{};
+      ::GetWindowRect(hwnd_, &cur);
+      MONITORINFO info{sizeof(info)};
+      int x = cur.left;
+      if (::GetMonitorInfo(monitor, &info)) {
+        const RECT& work = info.rcWork;
+        if (x + size.cx > work.right) x = std::max<int>(work.left, work.right - size.cx);
+      }
+      ::SetWindowPos(hwnd_, HWND_TOPMOST, x, cur.top, size.cx, size.cy, SWP_NOACTIVATE);
+    } else {
+      ::SetWindowPos(hwnd_, nullptr, 0, 0, size.cx, size.cy, SWP_NOMOVE | SWP_NOZORDER | SWP_NOACTIVATE);
+    }
+    result->Success();
   } else if (m == "quit") {
     // 关掉了快捷粘贴：结束消息循环，进程正常退出，后台服务不再拉起它
     result->Success();
@@ -410,7 +429,8 @@ void PickerWindow::Place() {
 // 屏幕太小时 Flutter 那边自己降倍数
 SIZE PickerWindow::SizeFor(HMONITOR monitor) const {
   const double scale = FlutterDesktopGetDpiForMonitor(monitor) / 96.0 * ui_scale_;
-  LONG w = static_cast<LONG>(kWidth * scale);
+  const int base_w = preview_expanded_ ? kExpandedWidth : kWidth;
+  LONG w = static_cast<LONG>(base_w * scale);
   LONG h = static_cast<LONG>(kHeight * scale);
   MONITORINFO info{sizeof(info)};
   if (::GetMonitorInfo(monitor, &info)) {

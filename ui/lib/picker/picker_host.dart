@@ -68,6 +68,8 @@ class PickerHost {
   Future<void> ready() => _invoke('ready');
   Future<void> quit() => _invoke('quit');
   Future<void> setScale(double scale) => _invoke('setScale', {'scale': scale});
+  Future<void> setPreviewExpanded(bool expanded) =>
+      _invoke('setPreviewExpanded', {'expanded': expanded});
 
   Future<CommitResult> commit({required bool paste}) async {
     final r = await _invoke('commit', {'paste': paste});

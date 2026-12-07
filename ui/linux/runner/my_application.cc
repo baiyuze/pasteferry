@@ -76,6 +76,9 @@ static void lifecycle_method(FlMethodChannel*, FlMethodCall* call, gpointer data
   if (g_strcmp0(fl_method_call_get_name(call), "hideWindow") == 0) {
     gtk_widget_hide(GTK_WIDGET(self->window));
     fl_method_call_respond_success(call, nullptr, nullptr);
+  } else if (g_strcmp0(fl_method_call_get_name(call), "releasePreviews") == 0) {
+    g_autoptr(FlValue) ok = fl_value_new_bool(TRUE);
+    fl_method_call_respond_success(call, ok, nullptr);
   } else if (g_strcmp0(fl_method_call_get_name(call), "setUiScale") == 0) {
     FlValue* args = fl_method_call_get_args(call);
     FlValue* v = args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_MAP

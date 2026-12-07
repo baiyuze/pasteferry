@@ -91,6 +91,14 @@ abstract final class AppIcons {
   // 侧边栏的「服务」：两个平台都用 Material 的云
   static IconData get cloud => pixel ? PixelIcons.cloud : Icons.cloud_outlined;
   static IconData get wifiOff => _pick(CupertinoIcons.wifi_slash, FluentIcons.wifi_off_24_regular, PixelIcons.cellularSignal0);
+  // 内容查看与预览
+  static IconData get eye => _pick(CupertinoIcons.eye, FluentIcons.eye_24_regular, PixelIcons.search);
+  static IconData get openExternal =>
+      _pick(CupertinoIcons.arrow_up_right_square, FluentIcons.open_24_regular, PixelIcons.link);
+  static IconData get sidebarRight =>
+      _pick(CupertinoIcons.sidebar_right, FluentIcons.panel_right_24_regular, PixelIcons.files);
+  static IconData get expand =>
+      _pick(CupertinoIcons.arrow_up_left_arrow_down_right, FluentIcons.full_screen_maximize_24_regular, PixelIcons.target);
 }
 
 /// 像素主题的图标：Pixelarticons（MIT），由 tools/pixel-theme/build_assets.py 挑出界面用到的几十个，

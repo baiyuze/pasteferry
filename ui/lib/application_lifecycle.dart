@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import 'app_state.dart';
 import 'i18n.dart';
+import 'widgets/record_viewer/preview_toolbar.dart';
 
 final appNavigatorKey = GlobalKey<NavigatorState>();
 const _channel = MethodChannel('com.pasteferry.app/lifecycle');
@@ -121,8 +122,10 @@ Future<void> _closeWindow(BuildContext context) async {
       await marker.parent.create(recursive: true);
       await marker.writeAsString('1');
     }
+    PreviewLifecycle.releaseAllHeavyResources();
     await _channel.invokeMethod<void>('hideWindow');
   } on FileSystemException {
+    PreviewLifecycle.releaseAllHeavyResources();
     await _channel.invokeMethod<void>('hideWindow');
   } finally {
     _busy = false;

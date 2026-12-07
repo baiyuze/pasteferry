@@ -13,6 +13,7 @@ import '../theme.dart';
 import '../widgets/common.dart' show committedText, humanBytes, relativeTime;
 import '../widgets/backdrop.dart';
 import '../widgets/record_hover.dart';
+import '../widgets/record_viewer/record_preview_pane.dart';
 import '../pixel_theme.dart';
 import 'picker_state.dart';
 
@@ -169,6 +170,13 @@ class _PickerViewState extends State<PickerView> {
       }
       return KeyEventResult.handled;
     }
+    final togglePreview = (_mac && kb.isMetaPressed && k == LogicalKeyboardKey.keyY) ||
+        (!_mac && _alt && k == LogicalKeyboardKey.keyP) ||
+        (k == LogicalKeyboardKey.space && _search.text.isEmpty && e is KeyDownEvent);
+    if (togglePreview) {
+      s.togglePreviewExpanded();
+      return KeyEventResult.handled;
+    }
     if (k == LogicalKeyboardKey.arrowDown || (_mac && kb.isControlPressed && k == LogicalKeyboardKey.keyN)) {
       s.moveSelection(1);
       return KeyEventResult.handled;
@@ -245,16 +253,61 @@ class _PickerViewState extends State<PickerView> {
             window: 'picker',
             child: ListenableBuilder(
               listenable: s,
-              builder: (context, _) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _searchBar(context),
-                  _tabs(context),
-                  Divider(height: 1, color: p.separator),
-                  Expanded(child: _list(context)),
-                  Divider(height: 1, color: p.separator),
-                  _footer(context),
-                ],
+              builder: (context, _) => LayoutBuilder(
+                builder: (context, box) {
+                  final list = s.visible;
+                  final current = s.selected < list.length ? list[s.selected] : null;
+                  final sideSplit = s.previewExpanded && box.maxWidth >= 700;
+                  final overlayPreview = s.previewExpanded && !sideSplit && current != null;
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _searchBar(context),
+                      _tabs(context),
+                      Divider(height: 1, color: p.separator),
+                      Expanded(
+                        child: sideSplit
+                            ? Row(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  SizedBox(width: 520, child: _list(context)),
+                                  VerticalDivider(width: 1, thickness: 1, color: p.separator),
+                                  Expanded(
+                                    child: current == null
+                                        ? const SizedBox.shrink()
+                                        : RecordPreviewPane(
+                                            record: current,
+                                            details: s,
+                                            compact: true,
+                                            highlight: s.query.trim().isEmpty ? null : s.query.trim(),
+                                          ),
+                                  ),
+                                ],
+                              )
+                            : Stack(
+                                children: [
+                                  _list(context),
+                                  if (overlayPreview)
+                                    Positioned.fill(
+                                      child: Container(
+                                        color: p.surface.withValues(alpha: 0.96),
+                                        child: RecordPreviewPane(
+                                          record: current,
+                                          details: s,
+                                          compact: true,
+                                          highlight: s.query.trim().isEmpty ? null : s.query.trim(),
+                                          onClose: () => s.setPreviewExpanded(false),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                      ),
+                      Divider(height: 1, color: p.separator),
+                      _footer(context),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -291,7 +344,23 @@ class _PickerViewState extends State<PickerView> {
               ),
             ),
           ),
-          const SizedBox(width: Insets.md),
+          const SizedBox(width: Insets.sm),
+          IconButton(
+            tooltip: l.previewPickerToggle,
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 28, height: 28),
+            onPressed: () {
+              s.togglePreviewExpanded();
+              _focus.requestFocus();
+            },
+            icon: Icon(
+              AppIcons.sidebarRight,
+              size: 16,
+              color: s.previewExpanded ? p.accent : p.textFaint,
+            ),
+          ),
+          const SizedBox(width: Insets.sm),
         ],
       ),
     );
@@ -433,6 +502,10 @@ class _PickerViewState extends State<PickerView> {
             if (s.tab != PickerTab.favorites) _KeyHint(keys: [shift, enter], label: l.pickerPlainText),
             _KeyHint(keys: [cmd, enter], label: l.pickerCopyOnly),
             _KeyHint(keys: [cmd, const _Key('D')], label: fav),
+            _KeyHint(
+              keys: _mac ? [cmd, const _Key('Y')] : [const _Key('Alt'), const _Key('P')],
+              label: l.previewPickerToggle,
+            ),
             _KeyHint(keys: [_Key(_mac ? 'esc' : 'Esc')], label: l.close),
           ],
         ),
@@ -536,10 +609,7 @@ class _PickerRow extends StatelessWidget {
       if (r.favorite) appL10n.favoritedAt(shortDate(favoritedTime(r))) else relativeTime(recordTime(r)),
     ].join(' · ');
 
-    return RecordHover(
-      record: r,
-      details: state,
-      child: MouseRegion(
+    final rowBody = MouseRegion(
         // 只认鼠标移动：键盘上下移动时列表滚动，不能让鼠标下面的那一行把选中抢走
         onHover: (_) => state.select(index),
         cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
@@ -604,7 +674,13 @@ class _PickerRow extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      );
+
+    if (state.previewExpanded) return rowBody;
+    return RecordHover(
+      record: r,
+      details: state,
+      child: rowBody,
     );
   }
 

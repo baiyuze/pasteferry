@@ -4917,6 +4917,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'File manager menus updated.'**
   String get shareMenuDone;
+
+  /// No description provided for @previewTogglePane.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle preview pane'**
+  String get previewTogglePane;
+
+  /// No description provided for @previewSelectPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Select an item to preview'**
+  String get previewSelectPrompt;
+
+  /// No description provided for @previewOpenFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get previewOpenFile;
+
+  /// No description provided for @previewOpenInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in browser'**
+  String get previewOpenInBrowser;
+
+  /// No description provided for @previewQuickLook.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick Look'**
+  String get previewQuickLook;
+
+  /// No description provided for @previewNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No app found to open this file.'**
+  String get previewNoApp;
+
+  /// No description provided for @previewWrapLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap'**
+  String get previewWrapLines;
+
+  /// No description provided for @previewMonospace.
+  ///
+  /// In en, this message translates to:
+  /// **'Mono'**
+  String get previewMonospace;
+
+  /// No description provided for @previewFormatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Formatted'**
+  String get previewFormatted;
+
+  /// No description provided for @previewRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw'**
+  String get previewRaw;
+
+  /// No description provided for @previewPlainText.
+  ///
+  /// In en, this message translates to:
+  /// **'Plain text'**
+  String get previewPlainText;
+
+  /// No description provided for @previewHtmlSource.
+  ///
+  /// In en, this message translates to:
+  /// **'HTML'**
+  String get previewHtmlSource;
+
+  /// No description provided for @previewLoadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get previewLoadMore;
+
+  /// No description provided for @previewLinesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lines'**
+  String previewLinesCount(int count);
+
+  /// No description provided for @previewMetaType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get previewMetaType;
+
+  /// No description provided for @previewMetaSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get previewMetaSize;
+
+  /// No description provided for @previewMetaSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get previewMetaSource;
+
+  /// No description provided for @previewMetaDimensions.
+  ///
+  /// In en, this message translates to:
+  /// **'Dimensions'**
+  String get previewMetaDimensions;
+
+  /// No description provided for @previewMetaFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get previewMetaFormat;
+
+  /// No description provided for @previewMetaPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get previewMetaPath;
+
+  /// No description provided for @previewMetaRetention.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention'**
+  String get previewMetaRetention;
+
+  /// No description provided for @previewPermanent.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved forever'**
+  String get previewPermanent;
+
+  /// No description provided for @previewBinaryUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Binary file cannot be previewed as text. Open it with a system app.'**
+  String get previewBinaryUnsupported;
+
+  /// No description provided for @previewNoInline.
+  ///
+  /// In en, this message translates to:
+  /// **'No inline preview for this file type. Open it with a system app.'**
+  String get previewNoInline;
+
+  /// No description provided for @previewBackToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to files'**
+  String get previewBackToList;
+
+  /// No description provided for @previewEmptyFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty folder'**
+  String get previewEmptyFolder;
+
+  /// No description provided for @previewArchiveContents.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive contents'**
+  String get previewArchiveContents;
+
+  /// No description provided for @previewToggleBackdrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Toggle backdrop'**
+  String get previewToggleBackdrop;
+
+  /// No description provided for @previewCopyPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy plain text'**
+  String get previewCopyPlain;
+
+  /// No description provided for @previewCopyFormatted.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy formatted'**
+  String get previewCopyFormatted;
+
+  /// No description provided for @previewPickerToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewPickerToggle;
+
+  /// No description provided for @previewFileMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'File is no longer at its original location.'**
+  String get previewFileMoved;
+
+  /// No description provided for @previewTableTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing first {rows} of {total} rows'**
+  String previewTableTruncated(int rows, int total);
+
+  /// No description provided for @previewDocTruncated.
+  ///
+  /// In en, this message translates to:
+  /// **'Content truncated for quick preview'**
+  String get previewDocTruncated;
+
+  /// No description provided for @previewFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Full screen'**
+  String get previewFullscreen;
+
+  /// No description provided for @previewPdfPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {current} / {total}'**
+  String previewPdfPage(int current, int total);
+
+  /// No description provided for @previewModePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get previewModePreview;
+
+  /// No description provided for @previewModeCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get previewModeCode;
+
+  /// No description provided for @previewModeVisual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual'**
+  String get previewModeVisual;
+
+  /// No description provided for @previewModeOutline.
+  ///
+  /// In en, this message translates to:
+  /// **'Outline'**
+  String get previewModeOutline;
+
+  /// No description provided for @previewLegacyDocHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.'**
+  String get previewLegacyDocHint;
+
+  /// No description provided for @dateToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dateToday;
+
+  /// No description provided for @dateYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get dateYesterday;
 }
 
 class _AppLocalizationsDelegate

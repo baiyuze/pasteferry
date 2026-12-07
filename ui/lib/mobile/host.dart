@@ -39,6 +39,53 @@ abstract final class Host {
   static Future<bool> openUrl(String url) async =>
       await _channel.invokeMethod<bool>('openUrl', {'url': url}) ?? false;
 
+  /// 用系统其他 App 打开文件（Intent.ACTION_VIEW + FileProvider）。
+  /// 找不到可打开的应用时抛 PlatformException(code: 'no_app')。
+  static Future<bool> openFile(String path) async =>
+      await _channel.invokeMethod<bool>('openFile', {'path': path}) ?? false;
+
+  /// 系统原生缩略图（PDF 首页 / 视频封面），返回 {'path': ..., 'pageCount'?: ...} 或 null。
+  static Future<Map<String, Object?>?> fileThumbnail(String path, {int maxSize = 512}) async {
+    final got = await _channel.invokeMapMethod<String, Object?>('fileThumbnail', {
+      'path': path,
+      'maxSize': maxSize,
+    });
+    return got;
+  }
+
+  /// Android PdfRenderer 渲染指定页，返回 {'path': ..., 'pageCount': ..., 'page': ...} 或 null。
+  static Future<Map<String, Object?>?> pdfPage(String path, {required int page, int maxSize = 1280}) async {
+    final got = await _channel.invokeMapMethod<String, Object?>('pdfPage', {
+      'path': path,
+      'page': page,
+      'maxSize': maxSize,
+    });
+    return got;
+  }
+
+  static Future<Map<String, Object?>?> mediaOpen(String path) =>
+      _channel.invokeMapMethod<String, Object?>('mediaOpen', {'path': path});
+
+  static Future<void> mediaPlay(int playerId) =>
+      _channel.invokeMethod<void>('mediaPlay', {'playerId': playerId});
+
+  static Future<void> mediaPause(int playerId) =>
+      _channel.invokeMethod<void>('mediaPause', {'playerId': playerId});
+
+  static Future<void> mediaSeek(int playerId, int positionMs) =>
+      _channel.invokeMethod<void>('mediaSeek', {'playerId': playerId, 'positionMs': positionMs});
+
+  static Future<void> mediaSetVolume(int playerId, double volume) =>
+      _channel.invokeMethod<void>('mediaSetVolume', {'playerId': playerId, 'volume': volume});
+
+  static Future<Map<String, Object?>?> mediaStatus(int playerId) =>
+      _channel.invokeMapMethod<String, Object?>('mediaStatus', {'playerId': playerId});
+
+  static Future<void> mediaDispose(int playerId) =>
+      _channel.invokeMethod<void>('mediaDispose', {'playerId': playerId});
+
+  static Future<void> releasePreviews() => _channel.invokeMethod<void>('releasePreviews');
+
   /// 当前网络是 Wi-Fi 或有线网
   static Future<bool> onLan() async => await _channel.invokeMethod<bool>('onLan') ?? true;
 

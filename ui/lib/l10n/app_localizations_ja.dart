@@ -2762,4 +2762,141 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get shareMenuDone => 'ファイルマネージャーのメニューを更新しました。';
+
+  @override
+  String get previewTogglePane => 'プレビューパネルを切替';
+
+  @override
+  String get previewSelectPrompt => '項目を選択してプレビュー';
+
+  @override
+  String get previewOpenFile => '開く';
+
+  @override
+  String get previewOpenInBrowser => 'ブラウザで開く';
+
+  @override
+  String get previewQuickLook => 'クイックルック';
+
+  @override
+  String get previewNoApp => 'このファイルを開けるアプリが見つかりません。';
+
+  @override
+  String get previewWrapLines => '折り返し';
+
+  @override
+  String get previewMonospace => '等幅';
+
+  @override
+  String get previewFormatted => '整形';
+
+  @override
+  String get previewRaw => '原文';
+
+  @override
+  String get previewPlainText => 'プレーンテキスト';
+
+  @override
+  String get previewHtmlSource => 'HTML';
+
+  @override
+  String get previewLoadMore => 'さらに読み込む';
+
+  @override
+  String previewLinesCount(int count) {
+    return '$count 行';
+  }
+
+  @override
+  String get previewMetaType => '種類';
+
+  @override
+  String get previewMetaSize => 'サイズ';
+
+  @override
+  String get previewMetaSource => '送信元';
+
+  @override
+  String get previewMetaDimensions => 'サイズ(px)';
+
+  @override
+  String get previewMetaFormat => '形式';
+
+  @override
+  String get previewMetaPath => '場所';
+
+  @override
+  String get previewMetaRetention => '保存期間';
+
+  @override
+  String get previewPermanent => '無期限';
+
+  @override
+  String get previewBinaryUnsupported =>
+      'バイナリファイルはテキストとして表示できません。システムアプリで開いてください。';
+
+  @override
+  String get previewNoInline => 'この形式はインラインプレビュー非対応です。システムアプリで開いてください。';
+
+  @override
+  String get previewBackToList => 'ファイル一覧へ戻る';
+
+  @override
+  String get previewEmptyFolder => '空のフォルダ';
+
+  @override
+  String get previewArchiveContents => 'アーカイブの内容';
+
+  @override
+  String get previewToggleBackdrop => '背景を切替';
+
+  @override
+  String get previewCopyPlain => 'プレーンテキストをコピー';
+
+  @override
+  String get previewCopyFormatted => '整形結果をコピー';
+
+  @override
+  String get previewPickerToggle => 'プレビュー';
+
+  @override
+  String get previewFileMoved => '元のファイルは移動または削除されました。';
+
+  @override
+  String previewTableTruncated(int rows, int total) {
+    return '先頭 $rows 行を表示中（全 $total 行）';
+  }
+
+  @override
+  String get previewDocTruncated => 'クイックプレビューのため一部のみ表示しています';
+
+  @override
+  String get previewFullscreen => '全画面表示';
+
+  @override
+  String previewPdfPage(int current, int total) {
+    return '$current / $total ページ';
+  }
+
+  @override
+  String get previewModePreview => 'プレビュー';
+
+  @override
+  String get previewModeCode => 'コード';
+
+  @override
+  String get previewModeVisual => 'ビジュアル';
+
+  @override
+  String get previewModeOutline => 'テキスト';
+
+  @override
+  String get previewLegacyDocHint =>
+      '古い .doc 形式はシステムプレビューでレイアウトがずれることがあります。正確に確認するには「開く」を使用してください。';
+
+  @override
+  String get dateToday => '今日';
+
+  @override
+  String get dateYesterday => '昨日';
 }

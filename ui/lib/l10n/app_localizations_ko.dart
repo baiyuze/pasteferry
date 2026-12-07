@@ -2782,4 +2782,141 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get shareMenuDone => '파일 관리자 메뉴가 업데이트되었습니다.';
+
+  @override
+  String get previewTogglePane => '미리보기 패널 전환';
+
+  @override
+  String get previewSelectPrompt => '항목을 선택하여 미리보기';
+
+  @override
+  String get previewOpenFile => '열기';
+
+  @override
+  String get previewOpenInBrowser => '브라우저에서 열기';
+
+  @override
+  String get previewQuickLook => '훑어보기';
+
+  @override
+  String get previewNoApp => '이 파일을 열 수 있는 앱이 없습니다.';
+
+  @override
+  String get previewWrapLines => '줄 바꿈';
+
+  @override
+  String get previewMonospace => '고정폭';
+
+  @override
+  String get previewFormatted => '서식 지정';
+
+  @override
+  String get previewRaw => '원본';
+
+  @override
+  String get previewPlainText => '일반 텍스트';
+
+  @override
+  String get previewHtmlSource => 'HTML';
+
+  @override
+  String get previewLoadMore => '더 불러오기';
+
+  @override
+  String previewLinesCount(int count) {
+    return '$count줄';
+  }
+
+  @override
+  String get previewMetaType => '유형';
+
+  @override
+  String get previewMetaSize => '크기';
+
+  @override
+  String get previewMetaSource => '출처';
+
+  @override
+  String get previewMetaDimensions => '해상도';
+
+  @override
+  String get previewMetaFormat => '형식';
+
+  @override
+  String get previewMetaPath => '위치';
+
+  @override
+  String get previewMetaRetention => '보관';
+
+  @override
+  String get previewPermanent => '영구 보관';
+
+  @override
+  String get previewBinaryUnsupported =>
+      '바이너리 파일은 텍스트로 미리볼 수 없습니다. 시스템 앱으로 열어 주세요.';
+
+  @override
+  String get previewNoInline => '이 파일 형식은 인라인 미리보기를 지원하지 않습니다. 시스템 앱으로 열어 주세요.';
+
+  @override
+  String get previewBackToList => '파일 목록으로';
+
+  @override
+  String get previewEmptyFolder => '빈 폴더';
+
+  @override
+  String get previewArchiveContents => '압축 파일 내용';
+
+  @override
+  String get previewToggleBackdrop => '배경 전환';
+
+  @override
+  String get previewCopyPlain => '일반 텍스트 복사';
+
+  @override
+  String get previewCopyFormatted => '서식 결과 복사';
+
+  @override
+  String get previewPickerToggle => '미리보기';
+
+  @override
+  String get previewFileMoved => '원본 파일이 이동되었거나 삭제되었습니다.';
+
+  @override
+  String previewTableTruncated(int rows, int total) {
+    return '전체 $total행 중 $rows행 표시';
+  }
+
+  @override
+  String get previewDocTruncated => '빠른 미리보기를 위해 일부만 표시됩니다';
+
+  @override
+  String get previewFullscreen => '전체 화면';
+
+  @override
+  String previewPdfPage(int current, int total) {
+    return '$current / $total 페이지';
+  }
+
+  @override
+  String get previewModePreview => '미리보기';
+
+  @override
+  String get previewModeCode => '코드';
+
+  @override
+  String get previewModeVisual => '시각 미리보기';
+
+  @override
+  String get previewModeOutline => '텍스트 개요';
+
+  @override
+  String get previewLegacyDocHint =>
+      '구형 .doc 파일은 시스템 미리보기에서 표가 어긋날 수 있습니다. 원본 확인은 열기를 사용하세요.';
+
+  @override
+  String get dateToday => '오늘';
+
+  @override
+  String get dateYesterday => '어제';
 }
