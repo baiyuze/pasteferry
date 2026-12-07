@@ -5,7 +5,7 @@
 在 GitHub Release 与 Gitee 发行版的附件都传好之后运行，再单独提交推送：清单一出现，
 已安装的 App 就会提示更新，这时安装包必须已经能下载。
 
-检查最新版本 18 种语言的更新日志都齐全、release/ 里正好是发布的 15 个文件且与 SHA256SUMS 一致、
+检查最新版本 18 种语言的更新日志都齐全、release/ 里正好是发布的 17 个文件且与 SHA256SUMS 一致、
 版本号与 tools/site/build.py 一致。签名用 client-core/cmd/updatesign，私钥在 macOS 钥匙串里。
 
 端到端测试时把安装包放在本地的测试服务器上，清单写到别处，不碰 updates/：
@@ -40,10 +40,12 @@ ASSETS = {
     "linux-arm64-deb": "PasteFerry-linux-arm64.deb",
     "linux-amd64-tar": "PasteFerry-linux-amd64.tar.gz",
     "linux-arm64-tar": "PasteFerry-linux-arm64.tar.gz",
+    "linux-amd64-cli": "pasteferry-cli-linux-amd64.tar.gz",
+    "linux-arm64-cli": "pasteferry-cli-linux-arm64.tar.gz",
 }
 # 与 Release 一起发布的全部文件：客户端用不到服务器包，但它们在 SHA256SUMS 里。
-# 2.7.0 起加了一个 Android APK（15 个），它不是自动更新的安装包，所以不在上面的 ASSETS 里。
-RELEASE_FILES = 15
+# 2.7.0 起加了一个 Android APK（15 个），之后加入 2 个 Linux 无桌面 CLI 客户端包（共 17 个）。
+RELEASE_FILES = 17
 
 # notes.py 每一条的语言顺序 → 清单里的语言代码
 LANGS = ["en", "zh-Hans", "ja", "zh-Hant-TW", "zh-Hant-HK"]

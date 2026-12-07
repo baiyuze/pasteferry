@@ -212,4 +212,5 @@ jobs:
           path: |
             dist/linux/PasteFerry-linux-${{ matrix.arch }}.deb
             dist/linux/PasteFerry-linux-${{ matrix.arch }}.tar.gz
+            dist/linux/pasteferry-cli-linux-${{ matrix.arch }}.tar.gz
           if-no-files-found: error

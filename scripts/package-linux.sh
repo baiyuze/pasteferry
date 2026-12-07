@@ -4,8 +4,11 @@
 #   ./scripts/package-linux.sh
 #
 # 产出放在 dist/linux/：
-#   PasteFerry-linux-<arch>.deb     Debian、Ubuntu 及其衍生版，装在 /opt/PasteFerry，自动出现在应用菜单里
-#   PasteFerry-linux-<arch>.tar.gz  其他发行版：解压即用，运行里面的 install.sh 加进应用菜单
+#   PasteFerry-linux-<arch>.deb          Debian、Ubuntu 及其衍生版，装在 /opt/PasteFerry，自动出现在应用菜单里
+#   PasteFerry-linux-<arch>.tar.gz       其他发行版：解压即用，运行里面的 install.sh 加进应用菜单
+#   pasteferry-cli-linux-<arch>.tar.gz   无桌面 Linux（服务器、NAS、容器）：纯命令行客户端与后台服务
+#
+# 传入 CLI_ONLY=1 时只编译并打包 pasteferry-cli-linux-<arch>.tar.gz（不需要安装 Flutter 与 GTK）。
 #
 # <arch> 是 amd64 或 arm64，取决于运行脚本的机器：Flutter 不能交叉编译 Linux 桌面程序，
 # 所以 CI 在两种架构的机器上各跑一次。
@@ -37,6 +40,25 @@ echo "▶ 后台服务与命令行（${VERSION}，${ARCH}）"
     -o "../$APP/pasteferryd" ./cmd/pasteferryd)
 (cd client-core && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "../$APP/pasteferry-cli" ./cmd/pasteferry-cli)
 
+# ── pasteferry-cli-linux-<arch>.tar.gz：无桌面纯命令行客户端 ──
+echo "▶ pasteferry-cli-linux-$ARCH.tar.gz"
+CLI_NAME="pasteferry-cli-linux-$ARCH"
+CLI_DIR="$OUT/cli/$CLI_NAME"
+mkdir -p "$CLI_DIR"
+install -m 755 "$APP/pasteferryd" "$CLI_DIR/pasteferryd"
+install -m 755 "$APP/pasteferry-cli" "$CLI_DIR/pasteferry-cli"
+install -m 755 tools/linux/install-cli.sh "$CLI_DIR/install.sh"
+tar -C "$OUT/cli" -czf "$OUT/$CLI_NAME.tar.gz" --owner=0 --group=0 "$CLI_NAME"
+rm -rf "$OUT/cli"
+
+if [[ ${CLI_ONLY:-} == 1 ]]; then
+    rm -rf "$APP"
+    echo
+    echo "完成（仅 CLI）："
+    ls -lh "$OUT/$CLI_NAME.tar.gz"
+    exit 0
+fi
+
 echo "▶ 界面"
 (cd ui && flutter build linux --release --build-name "$VERSION" --dart-define=APP_VERSION="$VERSION" \
     --dart-define=APP_BUILD="$APP_BUILD")
@@ -47,7 +69,7 @@ echo "▶ PasteFerry-linux-$ARCH.tar.gz"
 TAR=$OUT/tar/PasteFerry
 mkdir -p "$TAR/share"
 cp -R "$APP/." "$TAR/"
-cp tools/linux/install.sh tools/linux/uninstall.sh "$TAR/"
+cp tools/linux/install.sh tools/linux/install-cli.sh tools/linux/uninstall.sh "$TAR/"
 cp tools/linux/com.pasteferry.app.desktop tools/linux/icons/*.png "$TAR/share/"
 tar -C "$OUT/tar" -czf "$OUT/PasteFerry-linux-$ARCH.tar.gz" --owner=0 --group=0 PasteFerry
 
@@ -104,4 +126,4 @@ dpkg-deb --build --root-owner-group "$DEB" "$OUT/PasteFerry-linux-$ARCH.deb" >/d
 rm -rf "$OUT/tar" "$DEB"
 echo
 echo "完成："
-ls -lh "$OUT"/PasteFerry-linux-*
+ls -lh "$OUT"/PasteFerry-linux-* "$OUT"/pasteferry-cli-linux-*

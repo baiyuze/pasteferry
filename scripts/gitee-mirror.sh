@@ -5,7 +5,7 @@
 #   2. 建与 GitHub Release 同名、同正文的发行版
 #   3. 只保留最近 KEEP 个发行版（含这一版）的附件：Gitee 每个仓库的附件总共只有 1 GB，一版约 370 MB。
 #      先清理再上传，否则上传途中会同时有三版的附件，超出 1 GB，Gitee 拒收（返回 400）
-#   4. 上传 release/ 里的 15 个文件（含 Android APK；已有的同名文件跳过，可以重复运行）
+#   4. 上传 release/ 里的 17 个文件（含 Android APK 与 Linux 无桌面 CLI 包；已有的同名文件跳过，可以重复运行）
 #
 #   ./scripts/gitee-mirror.sh vX.Y.Z "PasteFerry X.Y.Z — Summary" <正文文件>
 #
@@ -28,7 +28,7 @@ KEEP=${KEEP:-2}
 API=https://gitee.com/api/v5/repos/$OWNER/$REPO
 
 TOKEN=$(security find-generic-password -s pasteferry-gitee-token -w)
-[[ $(find release -maxdepth 1 -type f | wc -l) -eq 15 ]] || { echo "release/ 里应当正好有 15 个文件" >&2; exit 1; }
+[[ $(find release -maxdepth 1 -type f | wc -l) -eq 17 ]] || { echo "release/ 里应当正好有 17 个文件" >&2; exit 1; }
 git rev-parse -q --verify "refs/tags/$TAG^{commit}" >/dev/null || { echo "本地没有 tag $TAG" >&2; exit 1; }
 [[ -f $NOTES ]] || { echo "找不到正文文件 $NOTES" >&2; exit 1; }
 
@@ -87,7 +87,7 @@ for f in release/*; do
 done
 
 echo "▶ 核对匿名下载"
-for f in PasteFerry.dmg PasteFerry-Setup.exe PasteFerry-linux-amd64.deb SHA256SUMS; do
+for f in PasteFerry.dmg PasteFerry-Setup.exe PasteFerry-linux-amd64.deb pasteferry-cli-linux-amd64.tar.gz SHA256SUMS; do
     code=$(curl -s -o /dev/null -L -r 0-0 -w '%{http_code}' "https://gitee.com/$OWNER/$REPO/releases/download/$TAG/$f")
     echo "  $code  $f"
 done
