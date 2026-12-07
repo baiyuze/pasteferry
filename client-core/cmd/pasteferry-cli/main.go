@@ -70,7 +70,7 @@ func main() {
 				}
 				return
 			}
-			fmt.Println("用法: pasteferry-cli [-json] [-data-dir DIR] <version|status|devices|history|config [get]|...>")
+			_ = printHelp(os.Stdout, "")
 			return
 		}
 		reportError(err, 2)
@@ -81,8 +81,7 @@ func main() {
 		if jsonOutput {
 			reportError(errors.New("缺少命令：version、status、devices、history 或 config get"), 2)
 		}
-		fmt.Fprintln(os.Stderr,
-			"用法: pasteferry-cli [-json] [-data-dir DIR] <version|status|watch|history|config [get]|devices|nat|pair|join CODE [ADDRESS]|nearby [NAME]|address DEVICE ADDR|send [-relay] [-note TEXT] DEVICE PATH...|transfers [-v]|cancel ID|friends|friend code|add|remove|auto|accept [ID] [always]|decline [ID]|name NAME|avatar PATH|reset|receive-from [off|friends|everyone]|web [on|off|invite [ADDR]|remove ID]|mcp>")
+		_ = printHelp(os.Stderr, "")
 		os.Exit(2)
 	}
 
@@ -97,6 +96,15 @@ func run(cmd, dataDir string) error {
 			return err
 		}
 	}
+	if cmd == "help" {
+		if flag.NArg() > 2 {
+			return errors.New("用法: pasteferry-cli help [命令]")
+		}
+		return printHelp(os.Stdout, flag.Arg(1))
+	}
+	if !jsonOutput && hasHelpFlag(flag.Args()[1:]) {
+		return printHelp(os.Stdout, cmd)
+	}
 	if cmd == "version" {
 		if flag.NArg() != 1 {
 			return errors.New("用法: pasteferry-cli version")
@@ -107,8 +115,11 @@ func run(cmd, dataDir string) error {
 		fmt.Println(version)
 		return nil
 	}
-	if cmd == "config" && (flag.NArg() > 2 || (flag.NArg() == 2 && flag.Arg(1) != "get")) {
-		return errors.New("用法: pasteferry-cli config [get]")
+	if cmd == "service" {
+		return serviceCommand(dataDir, flag.Args()[1:])
+	}
+	if cmd == "update" {
+		return updateCommand(context.Background(), dataDir, flag.Args()[1:])
 	}
 	paths, err := resolvePaths(dataDir)
 	if err != nil {
@@ -158,7 +169,7 @@ func run(cmd, dataDir string) error {
 	case "history":
 		return showHistory(ctx, client)
 	case "config":
-		return showConfig(ctx, client)
+		return configCommand(ctx, client, flag.Args()[1:])
 	case "devices":
 		return showDevices(ctx, client)
 	case "nat":
@@ -171,10 +182,16 @@ func run(cmd, dataDir string) error {
 		return nearbyPairing(ctx, client, flag.Arg(1))
 	case "address":
 		return setAddress(ctx, client, flag.Arg(1), flag.Arg(2))
+	case "unpair":
+		return unpairDevice(ctx, client, flag.Arg(1))
+	case "reconnect":
+		return reconnectDevice(ctx, client, flag.Arg(1))
 	case "send":
 		return sendFiles(ctx, client, flag.Args()[1:])
 	case "transfers":
 		return showTransfers(ctx, client, flag.Arg(1) == "-v")
+	case "resume":
+		return resumeTransfer(ctx, client, flag.Arg(1))
 	case "cancel":
 		return cancelTransfer(ctx, client, flag.Arg(1))
 	case "friends":
@@ -662,8 +679,35 @@ func printEvent(ev *pb.Event) {
 		s := p.StatusChanged
 		fmt.Printf("[%s] i 状态    信令=%v 对端=%d 授权=%s\n", ts,
 			s.GetSignalingConnected(), s.GetPeersOnline(), s.GetClipboardPermission())
+	case *pb.Event_TransferChanged:
+		t := p.TransferChanged
+		dir := "↓收文件"
+		if t.GetDirection() == pb.TransferDirection_TRANSFER_DIRECTION_OUTGOING {
+			dir = "↑发文件"
+		}
+		fmt.Printf("[%s] %s  %s  %s  %s\n", ts, dir, t.GetDeviceName(), humanBytes(t.GetTotalBytes()), transferLine(t))
+		if t.GetStatus() == "asking" && t.GetDirection() == pb.TransferDirection_TRANSFER_DIRECTION_INCOMING {
+			fmt.Printf("           待确认：运行 pasteferry-cli accept %s 接收，或 pasteferry-cli decline %s 拒绝\n", t.GetId(), t.GetId())
+		}
+		if t.GetStatus() == "done" && t.GetDirection() == pb.TransferDirection_TRANSFER_DIRECTION_INCOMING {
+			for _, path := range t.GetPaths() {
+				fmt.Printf("           已保存：%s\n", path)
+			}
+		}
+	case *pb.Event_TransferRemoved:
+		fmt.Printf("[%s] - 移除传输 %s\n", ts, p.TransferRemoved)
+	case *pb.Event_FriendRequest:
+		r := p.FriendRequest
+		fmt.Printf("[%s] ★ 好友请求 %s · %s（%s）\n", ts, r.GetDisplayName(), r.GetDeviceName(), r.GetPlatform())
+	case *pb.Event_FriendChanged:
+		f := p.FriendChanged
+		fmt.Printf("[%s] ★ 好友更新 %s · %s  在线=%v\n", ts, f.GetDisplayName(), f.GetDeviceName(), f.GetOnline())
+	case *pb.Event_FriendRemoved:
+		fmt.Printf("[%s] - 移除好友 %s\n", ts, p.FriendRemoved)
+	case *pb.Event_ConfigChanged:
+		fmt.Printf("[%s] ~ 配置已更新\n", ts)
 	default:
-		fmt.Printf("[%s] ? 未知事件 %T\n", ts, p)
+		fmt.Printf("[%s] ? 事件 %T\n", ts, p)
 	}
 }
 
@@ -704,30 +748,6 @@ func preview(r *pb.ClipRecord) string {
 	default:
 		return fmt.Sprintf("%s 等 %d 项", r.GetItems()[0].GetName(), n)
 	}
-}
-
-func showConfig(ctx context.Context, c pb.DaemonServiceClient) error {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-
-	cfg, err := c.GetConfig(ctx, &pb.Empty{})
-	if err != nil {
-		return err
-	}
-	fmt.Printf("设备名称      %s\n", cfg.GetDeviceName())
-	server := cfg.GetSignalingUrl()
-	if server == "" {
-		server = "（未设置）"
-	}
-	fmt.Printf("信令地址      %s\n", server)
-	fmt.Printf("局域网发现    %v\n", !cfg.GetLanDisabled())
-	fmt.Printf("自动同步阈值  %s\n", humanBytes(cfg.GetAutoSyncThresholdBytes()))
-	fmt.Printf("历史保留      %s\n", time.Duration(cfg.GetHistoryTtlSeconds())*time.Second)
-	fmt.Printf("缓存保留      %s\n", time.Duration(cfg.GetCacheTtlSeconds())*time.Second)
-	fmt.Printf("同步类型      文本=%v HTML=%v 图片=%v 文件=%v\n",
-		cfg.GetSyncText(), cfg.GetSyncHtml(), cfg.GetSyncImage(), cfg.GetSyncFile())
-	fmt.Printf("自动写剪贴板  %v\n", cfg.GetAutoApplyToClipboard())
-	return nil
 }
 
 func boolText(b bool, yes, no string) string {

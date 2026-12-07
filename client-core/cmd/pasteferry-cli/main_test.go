@@ -130,19 +130,31 @@ func startQueryServer(t *testing.T, s *queryServer) string {
 	if s.history == nil {
 		s.history = &pb.ListHistoryResponse{}
 	}
+	return startGRPCServerWithCounter(t, s, &s.calls)
+}
+
+func startAuthGRPCServer(t *testing.T, srv pb.DaemonServiceServer) string {
+	t.Helper()
+	return startGRPCServerWithCounter(t, srv, nil)
+}
+
+func startGRPCServerWithCounter(t *testing.T, srv pb.DaemonServiceServer, calls *atomic.Int32) string {
+	t.Helper()
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
 	server := grpc.NewServer(grpc.UnaryInterceptor(func(ctx context.Context, req any, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (any, error) {
-		s.calls.Add(1)
+		if calls != nil {
+			calls.Add(1)
+		}
 		md, _ := metadata.FromIncomingContext(ctx)
 		if strings.Join(md.Get("x-pasteferry-token"), "") != "test-private-token" {
 			return nil, status.Error(codes.Unauthenticated, "invalid token")
 		}
 		return handler(ctx, req)
 	}))
-	pb.RegisterDaemonServiceServer(server, s)
+	pb.RegisterDaemonServiceServer(server, srv)
 	go server.Serve(listener)
 	t.Cleanup(server.Stop)
 	dir := t.TempDir()

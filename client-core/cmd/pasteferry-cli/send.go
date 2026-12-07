@@ -176,9 +176,37 @@ func cancelTransfer(ctx context.Context, c pb.DaemonServiceClient, prefix string
 	if prefix == "" {
 		return errors.New("用法: cancel ID（pasteferry-cli transfers -v 查看 ID）")
 	}
-	resp, err := c.ListTransfers(ctx, &pb.ListTransfersRequest{Limit: 200})
+	t, err := findTransferByPrefix(ctx, c, prefix)
 	if err != nil {
 		return err
+	}
+	if _, err := c.CancelTransfer(ctx, &pb.TransferRef{Id: t.GetId()}); err != nil {
+		return err
+	}
+	fmt.Println("已取消")
+	return nil
+}
+
+// resumeTransfer 从断点继续一批已中断的发出任务，ID 可以只写开头几位。
+func resumeTransfer(ctx context.Context, c pb.DaemonServiceClient, prefix string) error {
+	if prefix == "" {
+		return errors.New("用法: resume ID（pasteferry-cli transfers -v 查看 ID）")
+	}
+	t, err := findTransferByPrefix(ctx, c, prefix)
+	if err != nil {
+		return err
+	}
+	if _, err := c.ResumeTransfer(ctx, &pb.TransferRef{Id: t.GetId()}); err != nil {
+		return err
+	}
+	fmt.Println("已请求从断点继续传输（可用 pasteferry-cli transfers 或 watch 查看进度）")
+	return nil
+}
+
+func findTransferByPrefix(ctx context.Context, c pb.DaemonServiceClient, prefix string) (*pb.Transfer, error) {
+	resp, err := c.ListTransfers(ctx, &pb.ListTransfersRequest{Limit: 200})
+	if err != nil {
+		return nil, err
 	}
 	var match []*pb.Transfer
 	for _, t := range resp.GetTransfers() {
@@ -188,16 +216,12 @@ func cancelTransfer(ctx context.Context, c pb.DaemonServiceClient, prefix string
 	}
 	switch len(match) {
 	case 0:
-		return fmt.Errorf("没有 ID 以 %q 开头的传输", prefix)
+		return nil, fmt.Errorf("没有 ID 以 %q 开头的传输", prefix)
 	case 1:
+		return match[0], nil
 	default:
-		return fmt.Errorf("有 %d 个传输的 ID 以 %q 开头，请多写几位", len(match), prefix)
+		return nil, fmt.Errorf("有 %d 个传输的 ID 以 %q 开头，请多写几位", len(match), prefix)
 	}
-	if _, err := c.CancelTransfer(ctx, &pb.TransferRef{Id: match[0].GetId()}); err != nil {
-		return err
-	}
-	fmt.Println("已取消")
-	return nil
 }
 
 // declineText 把对方不收的原因说成人话；其他错误原样返回
