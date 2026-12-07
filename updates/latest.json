@@ -1,65 +1,207 @@
 {
   "schema": 1,
-  "latest": "2.15.1",
-  "date": "2026-12-04",
+  "latest": "2.16.0",
+  "date": "2026-12-07",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.15.1/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.0/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.15.1/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.0/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 29452006,
-      "sha256": "40347f728975f28b266f76de7fec4eff7e99fa3afdeea19b61141b163d8ca462"
+      "size": 30979194,
+      "sha256": "874766a7b986108552b0c09e867845324e655b759c3552346b6e2f14a4680fef"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 31635650,
-      "sha256": "60665db70ac6828b8bf6577e69f6fd591b5ff5e0a821ac7f41b1d0b16e1d649f"
+      "size": 33263424,
+      "sha256": "c19fb3a6d7c0d473f3071ed32c7589eef663ca6222062e7915577cab201b9306"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 57881647,
-      "sha256": "10590b2571ac33052236772cb7d24ccaa35f1cec532edfcabdf6c78b0d11a5f4"
+      "size": 61027476,
+      "sha256": "6c492814ffe6f3e1532062384a918ec07c9a41952b70d8398352007e128b02ba"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 27553643,
-      "sha256": "135b9f6784e80943d944f63f2f236205d57f37b36e848d18c36171269fd52d88"
+      "size": 28563851,
+      "sha256": "d9f7ddffd6812f1654a0ba3a52cc84922398495cd6fa071bb106ffe034d91447"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 35569286,
-      "sha256": "50820ab0c51cd4b982086a7bd9da1ed67ec04ee90b6edcb63bf413fe3bf12c31"
+      "size": 37091155,
+      "sha256": "832670184c0c1321a216aa3eb8a126d2acf1e9edcc23c98fd28801c45cc6f9ec"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 26998232,
-      "sha256": "c1d016a5273a9b2d6d2163b805fa6fc67d7fc84bbb13a890830975cc043d8317"
+      "size": 28223402,
+      "sha256": "8835bd5177a9694926e96e7db9872d7d0c5e95d3518b0d564d4c2fee09de2777"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 25336374,
-      "sha256": "76b1a0b6324502cc58b251f32c761acf468a592fbd473091a5d05ff8009dc2c9"
+      "size": 26464218,
+      "sha256": "f1c60574450edb27f0b2fda30498aa3570a54980150fe6b37306f8c9737c5f55"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 33098874,
-      "sha256": "bed90553a84769f6cfb9c9fcac7e9ed668442eda4e8b305e3b8e5b12f68f7a95"
+      "size": 34625817,
+      "sha256": "072cf2677e3ea75a85006d7ef9b1b8471c169e7a3437fe047a56e2c6e11ef752"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 31266165,
-      "sha256": "84b9ff7b6a1a989d80ecc855210963dc3ed8b26037b57e2924885ba61f298a43"
+      "size": 32701524,
+      "sha256": "4818d5023eadc7e88b17ef46506b516a76f254c1b10fa757bca21810eca9b60f"
+    },
+    "linux-amd64-cli": {
+      "name": "pasteferry-cli-linux-amd64.tar.gz",
+      "size": 18395846,
+      "sha256": "b5262424b452d7f1d3c30130614b55b8cb946f81a44519b7e2622d74bbe63666"
+    },
+    "linux-arm64-cli": {
+      "name": "pasteferry-cli-linux-arm64.tar.gz",
+      "size": 16916873,
+      "sha256": "b451341e910a25711ca427a40fc9fa877d5f1d51c581f2f0dc437fd04ee9e53f"
     }
   },
   "releases": [
+    {
+      "version": "2.16.0",
+      "date": "2026-12-07",
+      "notes": {
+        "en": {
+          "changes": [
+            "Inline content preview: Click any item in History, Favorites, Send Files, Quick Paste or the phone web page to preview text, code, Markdown, HTML, images, PDFs, Office documents, videos, audio and folder trees directly inside PasteFerry. On images, you can inspect resolution, size, format and file path, switch the background grid, or save a copy.",
+            "History grouped by day: History now groups items under Today, Yesterday and earlier dates with item counts. On your computer, click a date header to collapse or expand that day.",
+            "Headless Linux CLI client: New pasteferry-cli-linux-amd64.tar.gz and pasteferry-cli-linux-arm64.tar.gz packages let you run PasteFerry on Linux servers, NAS devices and containers without a desktop environment, with built-in commands for configuration, service management and updates."
+          ]
+        },
+        "zh-Hans": {
+          "changes": [
+            "内容直接预览：在复制记录、收藏、隔空传送、快捷粘贴或手机网页里点开记录，可直接预览文本、代码、Markdown、HTML、图片、PDF、Office 文档、音视频和文件夹目录。图片还会直接展示尺寸、大小、格式和文件路径，并支持切换底纹和另存。",
+            "复制记录按天归类：复制记录现已按「今天」「昨天」及具体日期分组，并显示每天条数；电脑版点击日期栏可折叠或展开当天记录。",
+            "Linux 无桌面命令行客户端：新增 pasteferry-cli-linux-amd64.tar.gz 与 pasteferry-cli-linux-arm64.tar.gz 安装包，可在没有桌面环境的 Linux 服务器、NAS 和容器里直接运行隔空贴，内置配置、后台服务管理与自动更新命令。"
+          ]
+        },
+        "ja": {
+          "changes": [
+            "コンテンツのインラインプレビュー：履歴、お気に入り、ファイル送信、クイック貼り付け、スマホ用ウェブページから、テキスト、コード、Markdown、HTML、画像、PDF、Office 文書、動画・音声、フォルダ構成をそのまま確認できます。画像では解像度やサイズ、形式、保存パスを確認し、背景グリッドの切り替えや別名保存も行えます。",
+            "履歴の日別グループ表示：コピー履歴を「今日」「昨日」および日付ごとに件数付きでまとめました。パソコン版では日付ヘッダーをクリックして開閉できます。",
+            "デスクトップなし Linux 向け CLI クライアント：pasteferry-cli-linux-amd64.tar.gz と pasteferry-cli-linux-arm64.tar.gz を追加しました。デスクトップ環境のない Linux サーバーや NAS、コンテナ上で動作し、設定・サービス管理・更新コマンドを備えています。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "changes": [
+            "內容直接預覽：在複製記錄、收藏、隔空傳送、快速貼上或手機網頁中點開記錄，可直接預覽文字、程式碼、Markdown、HTML、圖片、PDF、Office 文件、影音和資料夾目錄。圖片還會直接顯示尺寸、大小、格式與檔案路徑，並支援切換底紋和另存。",
+            "複製記錄按天歸類：複製記錄現已依「今天」「昨天」與具體日期分組，並顯示每天筆數；電腦版點擊日期列可折疊或展開當天記錄。",
+            "Linux 無桌面命令列用戶端：新增 pasteferry-cli-linux-amd64.tar.gz 與 pasteferry-cli-linux-arm64.tar.gz 安裝包，可在沒有桌面環境的 Linux 伺服器、NAS 與容器裡直接執行隔空貼，內建設定、背景服務管理與自動更新指令。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "changes": [
+            "內容直接預覽：在複製記錄、收藏、隔空傳送、快速貼上或手機網頁中點開記錄，可直接預覽文字、程式碼、Markdown、HTML、圖片、PDF、Office 文件、影音同資料夾目錄。圖片亦會直接顯示尺寸、大小、格式及檔案路徑，並支援切換底紋同另存。",
+            "複製記錄按日歸類：複製記錄現已按「今天」「尋日」同具體日期分組，並顯示每日條數；電腦版點擊日期欄可摺疊或展開當日記錄。",
+            "Linux 無桌面命令列用戶端：新增 pasteferry-cli-linux-amd64.tar.gz 與 pasteferry-cli-linux-arm64.tar.gz 安裝包，可在沒有桌面環境的 Linux 伺服器、NAS 同容器內直接運行隔空貼，內建設定、背景服務管理同自動更新指令。"
+          ]
+        },
+        "ar": {
+          "changes": [
+            "معاينة المحتوى مباشرةً: انقر على أي عنصر في السجل أو المفضلة أو إرسال الملفات أو اللصق السريع أو صفحة الهاتف لمعاينة النصوص والأكواد وMarkdown وHTML والصور وملفات PDF ومستندات Office والفيديو والصوت والمجلدات داخل PasteFerry مباشرةً، مع عرض أبعاد الصورة ومسار الملف وخيار حفظ نسخة.",
+            "تجميع السجل حسب اليوم: يتم الآن تجميع عناصر السجل تحت اليوم وأمس والتواريخ السابقة مع عدد العناصر، ويمكنك على الكمبيوتر النقر على عنوان التاريخ لطيّ اليوم أو توسيعه.",
+            "عميل سطر أوامر لـ Linux بدون واجهة رسومية: تتيح الحزم الجديدة pasteferry-cli-linux-amd64.tar.gz وarm64.tar.gz تشغيل PasteFerry على خوادم Linux وNAS والحاويات مع أوامر مدمجة للإعداد وإدارة الخدمة والتحديث."
+          ]
+        },
+        "de": {
+          "changes": [
+            "Direkte Inhaltsvorschau: Klicke in Verlauf, Favoriten, Dateien senden, Schnelleinfügen oder der Handy-Webseite auf einen Eintrag, um Text, Code, Markdown, HTML, Bilder, PDFs, Office-Dokumente, Videos, Audio und Ordnerstrukturen direkt in PasteFerry anzuzeigen. Bei Bildern siehst du Auflösung, Größe, Format und Dateipfad und kannst das Hintergrundraster umschalten oder eine Kopie speichern.",
+            "Verlauf nach Tagen gruppiert: Der Verlauf ordnet Einträge jetzt nach Heute, Gestern und früheren Tagen mit Anzahl. Auf dem Computer kannst du einen Tageskopf anklicken, um den Tag ein- oder auszuklappen.",
+            "Headless-Linux-CLI-Client: Mit den neuen Paketen pasteferry-cli-linux-amd64.tar.gz und arm64.tar.gz läuft PasteFerry auch auf Linux-Servern, NAS-Geräten und in Containern ohne Desktop, inklusive Befehlen für Konfiguration, Dienstverwaltung und Updates."
+          ]
+        },
+        "es": {
+          "changes": [
+            "Vista previa integrada: Haz clic en cualquier elemento de Historial, Favoritos, Enviar archivos, Pegado rápido o la página web del teléfono para ver texto, código, Markdown, HTML, imágenes, PDF, documentos de Office, vídeos, audio y carpetas directamente en PasteFerry. En imágenes puedes ver resolución, tamaño, formato y ruta, cambiar la cuadrícula de fondo o guardar una copia.",
+            "Historial agrupado por día: El historial agrupa ahora los elementos en Hoy, Ayer y fechas anteriores con contador. En tu computadora, haz clic en la cabecera de fecha para contraer o expandir ese día.",
+            "Cliente CLI para Linux sin escritorio: Los nuevos paquetes pasteferry-cli-linux-amd64.tar.gz y arm64.tar.gz permiten ejecutar PasteFerry en servidores Linux, NAS y contenedores con comandos integrados de configuración, servicio y actualización."
+          ]
+        },
+        "fr": {
+          "changes": [
+            "Aperçu intégré du contenu : Cliquez sur un élément dans Historique, Favoris, Envoyer des fichiers, Collage rapide ou la page web mobile pour prévisualiser texte, code, Markdown, HTML, images, PDF, documents Office, vidéos, audio et dossiers directement dans PasteFerry. Pour les images, affichez résolution, taille, format et chemin, changez la grille de fond ou enregistrez une copie.",
+            "Historique regroupé par jour : L’historique classe désormais les éléments par Aujourd’hui, Hier et dates précédentes avec compteur. Sur ordinateur, cliquez sur un en-tête de date pour replier ou déplier la journée.",
+            "Client CLI Linux sans bureau : Les nouveaux paquets pasteferry-cli-linux-amd64.tar.gz et arm64.tar.gz permettent d’exécuter PasteFerry sur des serveurs Linux, NAS et conteneurs, avec commandes intégrées de configuration, de service et de mise à jour."
+          ]
+        },
+        "id": {
+          "changes": [
+            "Pratinjau konten langsung: Klik item di Riwayat, Favorit, Kirim File, Tempel Cepat, atau halaman web ponsel untuk melihat teks, kode, Markdown, HTML, gambar, PDF, dokumen Office, video, audio, dan struktur folder langsung di dalam PasteFerry. Pada gambar, kamu dapat melihat resolusi, ukuran, format, dan jalur file, mengganti latar kotak-kotak, atau menyimpan salinan.",
+            "Riwayat dikelompokkan per hari: Riwayat kini mengelompokkan item berdasarkan Hari ini, Kemarin, dan tanggal sebelumnya beserta jumlahnya. Di komputer, klik judul tanggal untuk melipat atau membukanya.",
+            "Klien CLI Linux tanpa desktop: Paket baru pasteferry-cli-linux-amd64.tar.gz dan arm64.tar.gz memungkinkan PasteFerry berjalan di server Linux, NAS, dan kontainer dengan perintah bawaan untuk konfigurasi, layanan, dan pembaruan."
+          ]
+        },
+        "it": {
+          "changes": [
+            "Anteprima contenuti integrata: Fai clic su qualsiasi elemento in Cronologia, Preferiti, Invia file, Incolla rapido o nella pagina web del telefono per vedere testo, codice, Markdown, HTML, immagini, PDF, documenti Office, video, audio e cartelle direttamente in PasteFerry. Per le immagini puoi vedere risoluzione, dimensione, formato e percorso, cambiare la griglia di sfondo o salvare una copia.",
+            "Cronologia raggruppata per giorno: La cronologia raggruppa ora gli elementi sotto Oggi, Ieri e date precedenti con il conteggio. Su computer, fai clic sull’intestazione della data per comprimere o espandere la giornata.",
+            "Client CLI Linux senza desktop: I nuovi pacchetti pasteferry-cli-linux-amd64.tar.gz e arm64.tar.gz consentono di eseguire PasteFerry su server Linux, NAS e container con comandi integrati per configurazione, servizio e aggiornamenti."
+          ]
+        },
+        "ko": {
+          "changes": [
+            "콘텐츠 인라인 미리보기: 복사 기록, 즐겨찾기, 파일 전송, 빠른 붙여넣기 및 모바일 웹에서 텍스트, 코드, Markdown, HTML, 이미지, PDF, Office 문서, 동영상·오디오, 폴더 구조를 PasteFerry 안에서 바로 미리 볼 수 있습니다. 이미지는 해상도·크기·형식·파일 경로를 표시하고 배경 격자 전환과 사본 저장을 지원합니다.",
+            "복사 기록 날짜별 묶음: 복사 기록이 오늘, 어제 및 날짜별로 개수와 함께 묶여 표시됩니다. 컴퓨터에서는 날짜 헤더를 클릭해 접거나 펼칠 수 있습니다.",
+            "데스크톱 없는 Linux용 CLI 클라이언트: 새로 추가된 pasteferry-cli-linux-amd64.tar.gz 및 arm64.tar.gz 패키지로 Linux 서버, NAS, 컨테이너에서 설정·서비스 관리·업데이트 명령과 함께 PasteFerry를 실행할 수 있습니다."
+          ]
+        },
+        "pl": {
+          "changes": [
+            "Wbudowany podgląd treści: Kliknij element w Historii, Ulubionych, Wysyłaniu plików, Szybkim wklejaniu lub na stronie mobilnej, aby podejrzeć tekst, kod, Markdown, HTML, obrazy, PDF, dokumenty Office, wideo, audio i foldery bezpośrednio w PasteFerry. Dla obrazów zobaczysz rozdzielczość, rozmiar, format i ścieżkę pliku oraz zapiszesz kopię.",
+            "Historia grupowana według dni: Historia grupuje teraz elementy w sekcjach Dzisiaj, Wczoraj i wcześniejsze daty z liczbą wpisów. Na komputerze kliknij nagłówek daty, aby zwinąć lub rozwinąć dzień.",
+            "Klient CLI dla Linuksa bez pulpitu: Nowe pakiety pasteferry-cli-linux-amd64.tar.gz i arm64.tar.gz pozwalają uruchamiać PasteFerry na serwerach Linux, NAS i w kontenerach z wbudowanymi poleceniami konfiguracji, usługi i aktualizacji."
+          ]
+        },
+        "pt-BR": {
+          "changes": [
+            "Pré-visualização integrada: Clique em qualquer item no Histórico, Favoritos, Enviar arquivos, Colagem rápida ou página web no celular para visualizar texto, código, Markdown, HTML, imagens, PDFs, documentos do Office, vídeos, áudio e pastas direto no PasteFerry. Em imagens, veja resolução, tamanho, formato e caminho, alterne a grade de fundo ou salve uma cópia.",
+            "Histórico agrupado por dia: O histórico agora agrupa itens em Hoje, Ontem e datas anteriores com contagem. No computador, clique no cabeçalho da data para recolher ou expandir o dia.",
+            "Cliente CLI para Linux sem desktop: Os novos pacotes pasteferry-cli-linux-amd64.tar.gz e arm64.tar.gz permitem rodar o PasteFerry em servidores Linux, NAS e contêineres com comandos integrados para configuração, serviço e atualizações."
+          ]
+        },
+        "ru": {
+          "changes": [
+            "Встроенный просмотр содержимого: Нажмите на элемент в Истории, Избранном, Отправке файлов, Быстрой вставке или мобильной веб-странице, чтобы открыть текст, код, Markdown, HTML, изображения, PDF, документы Office, видео, аудио и папки прямо в PasteFerry. Для изображений отображаются разрешение, размер, формат и путь к файлу, есть переключение сетки фона и сохранение копии.",
+            "Группировка истории по дням: История теперь группирует записи по разделам Сегодня, Вчера и по датам с количеством записей. На компьютере заголовок даты можно нажать, чтобы свернуть или развернуть день.",
+            "Консольный клиент для Linux без графической среды: Новые архивы pasteferry-cli-linux-amd64.tar.gz и arm64.tar.gz позволяют запускать PasteFerry на серверах Linux, NAS и в контейнерах со встроенными командами настройки, службы и обновления."
+          ]
+        },
+        "tr": {
+          "changes": [
+            "Uygulama içi içerik önizleme: Geçmiş, Favoriler, Dosya Gönder, Hızlı Yapıştır veya telefon web sayfasındaki bir öğeye tıklayarak metin, kod, Markdown, HTML, görsel, PDF, Office belgeleri, video, ses ve klasör ağaçlarını doğrudan PasteFerry içinde önizleyin. Görsellerde çözünürlük, boyut, biçim ve dosya yolunu görebilir, arka plan ızgarasını değiştirebilir veya kopya kaydedebilirsiniz.",
+            "Güne göre gruplanmış geçmiş: Geçmiş artık öğeleri Bugün, Dün ve önceki tarihler altında adet bilgisiyle gruplar. Bilgisayarda gün başlığına tıklayarak o günü daraltabilir veya genişletebilirsiniz.",
+            "Masaüstüsüz Linux CLI istemcisi: Yeni pasteferry-cli-linux-amd64.tar.gz ve arm64.tar.gz paketleri, masaüstü ortamı olmayan Linux sunucularında, NAS cihazlarında ve kapsayıcılarda yapılandırma, servis yönetimi ve güncelleme komutlarıyla PasteFerry çalıştırmanızı sağlar."
+          ]
+        },
+        "uk": {
+          "changes": [
+            "Вбудований перегляд вмісту: Натисніть елемент в Історії, Вибраному, Надсиланні файлів, Швидкому вставленні або на мобільній вебсторінці, щоб переглянути текст, код, Markdown, HTML, зображення, PDF, документи Office, відео, аудіо й папки просто в PasteFerry. Для зображень показуються роздільність, розмір, формат і шлях до файлу, а також доступні перемикання фонової сітки й збереження копії.",
+            "Групування історії за днями: Історія тепер групує записи за розділами Сьогодні, Вчора та датами з кількістю записів. На комп’ютері натисніть заголовок дати, щоб згорнути або розгорнути день.",
+            "Консольний клієнт для Linux без стільниці: Нові пакети pasteferry-cli-linux-amd64.tar.gz та arm64.tar.gz дають змогу запускати PasteFerry на серверах Linux, NAS і в контейнерах із вбудованими командами налаштування, служби та оновлення."
+          ]
+        },
+        "vi": {
+          "changes": [
+            "Xem trước nội dung trực tiếp: Nhấn vào bất kỳ mục nào trong Lịch sử, Yêu thích, Gửi tệp, Dán nhanh hoặc trang web điện thoại để xem văn bản, mã nguồn, Markdown, HTML, ảnh, PDF, tài liệu Office, video, âm thanh và cây thư mục ngay trong PasteFerry. Với ảnh, bạn có thể xem độ phân giải, dung lượng, định dạng, đường dẫn tệp, đổi nền caro hoặc lưu bản sao.",
+            "Nhóm lịch sử theo ngày: Lịch sử nay nhóm mục theo Hôm nay, Hôm qua và các ngày trước kèm số lượng. Trên máy tính, nhấn tiêu đề ngày để thu gọn hoặc mở rộng.",
+            "Ứng dụng CLI cho Linux không có giao diện: Gói pasteferry-cli-linux-amd64.tar.gz và arm64.tar.gz mới cho phép chạy PasteFerry trên máy chủ Linux, NAS và container với sẵn lệnh cấu hình, quản lý dịch vụ và cập nhật."
+          ]
+        }
+      }
+    },
     {
       "version": "2.15.1",
       "date": "2026-12-04",
@@ -1154,210 +1296,6 @@
           ],
           "fixes": [
             "Kết nối chuyển tiếp không còn bị ngắt sau vài giây mạng nghẽn; trước đây, trên Wi-Fi bỏ túi, thiết bị bị kẹt ở \"Đang kết nối…\" và việc truyền tệp bị dừng. Nay chuyển tiếp bị nghẽn có tối đa 35 giây để phục hồi, và phần chẩn đoán ghi lại lý do chuyển tiếp kết thúc."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.12.2",
-      "date": "2026-11-15",
-      "notes": {
-        "en": {
-          "changes": [
-            "System file sharing: Send files from Android's share sheet, Finder's Services menu and Windows' classic context menu (Show more options on Windows 11). On Linux, install Nautilus and Dolphin entries in Settings > Send Files.",
-            "Send confirmation: Review shared files and choose one paired receiving device before sending. Pending batches survive reopening the app, and imported attachments remain available for paused transfers.",
-            "Localized sharing: Sharing menus follow the system language, and confirmation screens follow the app language across all 18 supported languages."
-          ],
-          "fixes": [
-            "Mac quick paste recovery: Registered helpers that fail to start are no longer treated as ready. PasteFerry waits for the helper session, limits automatic retries and offers a manual repair action with error details.",
-            "Windows installers now close a running app correctly instead of hiding its window and aborting an upgrade. Repeat installations also leave Windows Explorer running when it has loaded the sharing extension."
-          ]
-        },
-        "zh-Hans": {
-          "changes": [
-            "系统文件分享：从安卓分享面板、Finder 的“服务”和 Windows 经典右键菜单发送文件；Windows 11 请先点“显示更多选项”。Linux 在“设置 > 隔空传送”中安装 Nautilus 和 Dolphin 菜单入口。",
-            "发送确认：先核对分享的文件，选择一台已配对的接收设备，再确认发送。重新打开应用后仍可处理待发送的批次，已导入的附件在传输暂停时也会保留。",
-            "分享多语言：系统分享菜单跟随系统语言，确认窗口跟随应用语言，完整覆盖现有的 18 种语言。"
-          ],
-          "fixes": [
-            "Mac 快捷窗口恢复：已登记但启动失败的辅助程序不再被当作就绪。应用会等待窗口会话，限制自动重试次数；仍失败时提供手动修复入口和错误详情。",
-            "Windows 安装程序现在能正确退出正在运行的应用，不再因窗口被隐藏而取消升级。 重复安装时，即使资源管理器已加载分享插件，也会保持其运行并完成安装。"
-          ]
-        },
-        "ja": {
-          "changes": [
-            "システムからファイルを共有：Android の共有シート、Finder の「サービス」、Windows の従来の右クリックメニューから送信できます。Windows 11 は「その他のオプションを表示」から開きます。Linux は「設定 > ファイル送信」で Nautilus と Dolphin のメニューを追加できます。",
-            "送信前の確認：共有ファイルを確認し、ペアリング済みの送信先を1台選んでから送信します。アプリを開き直しても未送信のファイルは残り、一時停止した転送用の添付ファイルも保持されます。",
-            "共有の多言語対応：共有メニューはシステム言語、確認画面はアプリの言語に従い、対応する18言語をすべて利用できます。"
-          ],
-          "fixes": [
-            "Mac のクイックペーストを復旧：登録済みでも起動に失敗したヘルパーを準備完了と判定しなくなりました。セッションの接続を待ち、自動再試行の回数を制限します。復旧しない場合は手動修復とエラー詳細を表示します。",
-            "Windows のインストーラーが実行中のアプリを正しく終了し、ウィンドウが非表示になって更新が中止される問題を修正しました。 共有拡張機能が読み込まれていても、エクスプローラーを終了せずに再インストールできます。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "changes": [
-            "系統檔案分享：從安卓分享面板、Finder 的「服務」和 Windows 傳統右鍵選單傳送檔案；Windows 11 請先點「顯示其他選項」。Linux 在「設定 > 隔空傳送」中安裝 Nautilus 和 Dolphin 選單入口。",
-            "傳送確認：先核對分享的檔案，選擇一台已配對的接收裝置，再確認傳送。重新開啟應用程式後仍可處理待傳送的批次，已匯入的附件在傳輸暫停時也會保留。",
-            "分享多語言：系統分享選單依照系統語言，確認視窗依照應用程式語言，完整支援現有的 18 種語言。"
-          ],
-          "fixes": [
-            "Mac 快捷視窗復原：已登記但啟動失敗的輔助程式不再被視為就緒。應用程式會等待視窗工作階段，限制自動重試次數；仍失敗時提供手動修復入口和錯誤詳情。",
-            "Windows 安裝程式現在能正確結束執行中的應用程式，不再因視窗被隱藏而取消升級。 重複安裝時，即使檔案總管已載入分享擴充功能，也會保持其執行並完成安裝。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "changes": [
-            "系統檔案分享：從安卓分享面板、Finder 的「服務」和 Windows 傳統右鍵選單傳送檔案；Windows 11 請先按「顯示更多選項」。Linux 在「設定 > 隔空傳送」中安裝 Nautilus 和 Dolphin 選單入口。",
-            "傳送確認：先核對分享的檔案，選擇一部已配對的接收裝置，再確認傳送。重新開啟應用程式後仍可處理待傳送的批次，已匯入的附件在傳輸暫停時也會保留。",
-            "分享多語言：系統分享選單跟隨系統語言，確認視窗跟隨應用程式語言，完整支援現有的 18 種語言。"
-          ],
-          "fixes": [
-            "Mac 快捷視窗復原：已登記但啟動失敗的輔助程式不再被視為就緒。應用程式會等待視窗連線，限制自動重試次數；仍失敗時提供手動修復入口和錯誤詳情。",
-            "Windows 安裝程式現在能正確結束執行中的應用程式，不再因視窗被隱藏而取消升級。 重複安裝時，即使檔案總管已載入分享擴充功能，也會保持其執行並完成安裝。"
-          ]
-        },
-        "ar": {
-          "changes": [
-            "مشاركة الملفات من لوحة Android وخدمات Finder والقائمة التقليدية في Windows؛ في Windows 11 اختر إظهار المزيد من الخيارات. ثبّت قوائم Nautilus وDolphin من الإعدادات > إرسال الملفات.",
-            "راجع الملفات واختر جهازًا مقترنًا واحدًا ثم أكّد الإرسال. تبقى الدفعات المعلقة بعد إعادة فتح التطبيق، وتُحفظ المرفقات للتحويلات المتوقفة.",
-            "المشاركة بلغات متعددة: تتبع قوائم المشاركة لغة النظام وشاشات التأكيد لغة التطبيق، مع دعم اللغات الـ18 كلها."
-          ],
-          "fixes": [
-            "إصلاح اللصق السريع على Mac: لا يعني تسجيل المساعد أنه جاهز. ينتظر التطبيق اتصاله، ويحدّ المحاولات التلقائية، ويعرض إصلاحًا يدويًا وتفاصيل الخطأ عند الفشل.",
-            "تُغلق أدوات تثبيت Windows التطبيق الجاري بصورة صحيحة بدل إخفاء نافذته وإلغاء الترقية. تستمر إعادة التثبيت دون إغلاق مستكشف Windows حتى عند تحميل إضافة المشاركة."
-          ]
-        },
-        "de": {
-          "changes": [
-            "Dateien über Androids Teilen-Menü, Finder-Dienste und das klassische Windows-Kontextmenü senden (Weitere Optionen anzeigen unter Windows 11). Nautilus- und Dolphin-Menüs unter Einstellungen > Dateien senden installieren.",
-            "Geteilte Dateien prüfen, ein gekoppeltes Empfangsgerät wählen und das Senden bestätigen. Ausstehende Stapel bleiben nach erneutem Öffnen erhalten, importierte Anhänge für pausierte Übertragungen verfügbar.",
-            "Mehrsprachiges Teilen: Freigabemenüs folgen der Systemsprache, Bestätigungsdialoge der App-Sprache. Alle 18 unterstützten Sprachen sind abgedeckt."
-          ],
-          "fixes": [
-            "Mac-Schnelleinfügen: Registrierte, nicht gestartete Helfer gelten nicht mehr als bereit. Begrenzte automatische Wiederholungen, Sitzungsprüfung und manuelle Reparatur mit Fehlerdetails.",
-            "Windows-Installer beenden eine laufende App korrekt, statt ihr Fenster auszublenden und das Upgrade abzubrechen. Auch bei geladenem Freigabe-Plugin bleibt Windows Explorer während einer erneuten Installation geöffnet."
-          ]
-        },
-        "es": {
-          "changes": [
-            "Envía archivos desde Compartir de Android, Servicios de Finder y el menú clásico de Windows (Mostrar más opciones en Windows 11). Instala los menús de Nautilus y Dolphin en Ajustes > Enviar archivos.",
-            "Revisa los archivos, elige un único dispositivo vinculado y confirma el envío. Los lotes pendientes se conservan al reabrir la aplicación y los adjuntos importados siguen disponibles para transferencias pausadas.",
-            "Compartir en varios idiomas: los menús siguen el idioma del sistema y las pantallas de confirmación el de la aplicación, con los 18 idiomas disponibles."
-          ],
-          "fixes": [
-            "Pegado rápido en Mac: un auxiliar registrado que no arranca ya no se considera listo. Se espera su sesión, se limitan los reintentos y se ofrece reparación manual con detalles del error.",
-            "El instalador de Windows cierra correctamente la aplicación abierta en lugar de ocultar su ventana y cancelar la actualización. La reinstalación mantiene abierto el Explorador de Windows aunque haya cargado la extensión para compartir."
-          ]
-        },
-        "fr": {
-          "changes": [
-            "Envoyez depuis le partage Android, les Services du Finder et le menu classique Windows (Afficher plus d’options sous Windows 11). Installez les menus Nautilus et Dolphin dans Réglages > Envoi de fichiers.",
-            "Vérifiez les fichiers, choisissez un seul appareil jumelé et confirmez. Les lots en attente restent après réouverture, et les pièces importées sont conservées pour les transferts en pause.",
-            "Partage multilingue : les menus suivent la langue du système et les écrans de confirmation celle de l’application, dans les 18 langues prises en charge."
-          ],
-          "fixes": [
-            "Collage rapide sur Mac : un auxiliaire enregistré mais non démarré n’est plus considéré comme prêt. Attente de sa session, tentatives limitées et réparation manuelle avec détails de l’erreur.",
-            "Le programme d’installation Windows ferme correctement l’application ouverte au lieu de masquer sa fenêtre et d’annuler la mise à niveau. La réinstallation laisse aussi l’Explorateur Windows ouvert lorsque l’extension de partage est chargée."
-          ]
-        },
-        "id": {
-          "changes": [
-            "Kirim berkas dari lembar berbagi Android, Layanan Finder, dan menu klasik Windows (Tampilkan opsi lainnya di Windows 11). Pasang menu Nautilus dan Dolphin di Pengaturan > Kirim Berkas.",
-            "Periksa berkas, pilih satu perangkat yang dipasangkan, lalu konfirmasi. Antrean tetap ada setelah aplikasi dibuka kembali, dan lampiran disimpan untuk transfer yang dijeda.",
-            "Berbagi multibahasa: menu mengikuti bahasa sistem dan layar konfirmasi mengikuti bahasa aplikasi, mencakup seluruh 18 bahasa yang didukung."
-          ],
-          "fixes": [
-            "Tempel cepat Mac: pembantu yang terdaftar tetapi gagal dimulai tidak lagi dianggap siap. Aplikasi menunggu sesi, membatasi percobaan otomatis, dan menyediakan perbaikan manual beserta detail kesalahan.",
-            "Pemasang Windows kini menutup aplikasi yang berjalan dengan benar, bukan menyembunyikan jendelanya dan membatalkan pembaruan. Pemasangan ulang juga membiarkan Windows Explorer tetap berjalan saat ekstensi berbagi dimuat."
-          ]
-        },
-        "it": {
-          "changes": [
-            "Invia dal menu Condividi di Android, dai Servizi del Finder e dal menu classico Windows (Mostra altre opzioni in Windows 11). Installa i menu Nautilus e Dolphin in Impostazioni > Invio file.",
-            "Controlla i file, scegli un solo dispositivo abbinato e conferma. I lotti in attesa restano dopo la riapertura e gli allegati importati vengono conservati per i trasferimenti in pausa.",
-            "Condivisione multilingue: i menu seguono la lingua del sistema e le schermate di conferma quella dell’app, in tutte le 18 lingue supportate."
-          ],
-          "fixes": [
-            "Incolla rapido su Mac: un helper registrato che non si avvia non è più considerato pronto. Attesa della sessione, tentativi limitati e riparazione manuale con dettagli errore.",
-            "Il programma di installazione Windows chiude correttamente l’app in esecuzione invece di nasconderne la finestra e interrompere l’aggiornamento. La reinstallazione lascia aperto Esplora file anche quando l’estensione di condivisione è caricata."
-          ]
-        },
-        "ko": {
-          "changes": [
-            "Android 공유 패널, Finder 서비스, Windows 기본 오른쪽 클릭 메뉴에서 파일을 보냅니다. Windows 11은 더 많은 옵션 표시를 선택합니다. Linux에서는 설정 > 파일 보내기에서 Nautilus와 Dolphin 메뉴를 설치합니다.",
-            "공유 파일을 확인하고 페어링된 받는 기기 한 대를 선택한 뒤 전송을 확인합니다. 앱을 다시 열어도 대기 목록이 유지되고 일시 중지한 전송의 첨부 파일도 보관됩니다.",
-            "다국어 공유: 공유 메뉴는 시스템 언어를, 확인 화면은 앱 언어를 따르며 지원하는 18개 언어를 모두 제공합니다."
-          ],
-          "fixes": [
-            "Mac 빠른 붙여넣기: 등록되었지만 시작하지 못한 도우미를 준비 완료로 간주하지 않습니다. 세션을 기다리고 자동 재시도를 제한하며 수동 복구와 오류 세부 정보를 제공합니다.",
-            "Windows 설치 프로그램이 실행 중인 앱을 올바르게 종료하므로 창만 숨겨져 업그레이드가 취소되지 않습니다. 공유 확장 기능이 로드되어 있어도 파일 탐색기를 종료하지 않고 다시 설치할 수 있습니다."
-          ]
-        },
-        "pl": {
-          "changes": [
-            "Wysyłaj z panelu udostępniania Androida, Usług Findera i klasycznego menu Windows (Pokaż więcej opcji w Windows 11). Menu Nautilusa i Dolphina zainstalujesz w Ustawienia > Wysyłanie plików.",
-            "Sprawdź pliki, wybierz jedno sparowane urządzenie i potwierdź. Oczekujące partie pozostają po ponownym otwarciu aplikacji, a załączniki są zachowywane dla wstrzymanych transferów.",
-            "Udostępnianie w wielu językach: menu używają języka systemu, a ekrany potwierdzenia języka aplikacji. Obsługiwane jest wszystkich 18 języków."
-          ],
-          "fixes": [
-            "Szybkie wklejanie na Macu: zarejestrowany, nieuruchomiony pomocnik nie jest już uznawany za gotowy. Oczekiwanie na sesję, ograniczone próby i ręczna naprawa ze szczegółami błędu.",
-            "Instalator Windows prawidłowo zamyka uruchomioną aplikację zamiast ukrywać jej okno i przerywać aktualizację. Ponowna instalacja pozostawia Eksplorator Windows uruchomiony również po załadowaniu rozszerzenia udostępniania."
-          ]
-        },
-        "pt-BR": {
-          "changes": [
-            "Envie pelo compartilhamento do Android, Serviços do Finder e menu clássico do Windows (Mostrar mais opções no Windows 11). Instale os menus do Nautilus e Dolphin em Configurações > Enviar arquivos.",
-            "Confira os arquivos, escolha um único dispositivo pareado e confirme. Os lotes pendentes permanecem após reabrir o app e os anexos são mantidos para transferências pausadas.",
-            "Compartilhamento multilíngue: os menus seguem o idioma do sistema e as telas de confirmação o do aplicativo, com suporte aos 18 idiomas."
-          ],
-          "fixes": [
-            "Colagem rápida no Mac: um auxiliar registrado que falha ao iniciar não é mais considerado pronto. O app espera a sessão, limita as tentativas e oferece reparo manual com detalhes do erro.",
-            "O instalador do Windows agora fecha corretamente o aplicativo aberto, em vez de ocultar a janela e cancelar a atualização. A reinstalação também mantém o Explorador de Arquivos aberto quando a extensão de compartilhamento está carregada."
-          ]
-        },
-        "ru": {
-          "changes": [
-            "Отправляйте через меню Android, Службы Finder и классическое меню Windows (Показать дополнительные параметры в Windows 11). Меню Nautilus и Dolphin устанавливаются в Настройки > Отправка файлов.",
-            "Проверьте файлы, выберите одно сопряжённое устройство и подтвердите отправку. Очередь сохраняется при повторном открытии приложения, вложения остаются для приостановленных передач.",
-            "Многоязычная отправка: меню используют язык системы, а экраны подтверждения — язык приложения. Поддерживаются все 18 языков."
-          ],
-          "fixes": [
-            "Быстрая вставка на Mac: зарегистрированный, но не запущенный помощник больше не считается готовым. Ожидание сеанса, ограниченные повторы и ручное восстановление со сведениями об ошибке.",
-            "Установщик Windows корректно завершает работающую программу, а не скрывает её окно и прерывает обновление. Повторная установка также не закрывает Проводник Windows, если в нём загружено расширение отправки файлов."
-          ]
-        },
-        "tr": {
-          "changes": [
-            "Android paylaşım paneli, Finder Servisleri ve Windows klasik menüsünden dosya gönderin (Windows 11: Daha fazla seçenek göster). Nautilus ve Dolphin menülerini Ayarlar > Dosya Gönder bölümünden kurun.",
-            "Dosyaları inceleyin, eşleştirilmiş bir alıcı seçin ve onaylayın. Uygulama yeniden açıldığında bekleyen gruplar korunur; içe aktarılan ekler duraklatılan aktarımlar için saklanır.",
-            "Çok dilli paylaşım: menüler sistem dilini, onay ekranları uygulama dilini izler. Desteklenen 18 dilin tamamı kullanılabilir."
-          ],
-          "fixes": [
-            "Mac hızlı yapıştırma: kayıtlı olup başlatılamayan yardımcı artık hazır sayılmaz. Oturum beklenir, otomatik denemeler sınırlandırılır ve hata ayrıntılarıyla manuel onarım sunulur.",
-            "Windows yükleyicisi artık pencereyi gizleyip yükseltmeyi iptal etmek yerine çalışan uygulamayı doğru biçimde kapatır. Paylaşım uzantısı yüklü olsa bile yeniden kurulum sırasında Windows Gezgini açık kalır."
-          ]
-        },
-        "uk": {
-          "changes": [
-            "Надсилайте через панель Android, Служби Finder і класичне меню Windows (Показати додаткові параметри у Windows 11). Меню Nautilus і Dolphin встановлюються в Налаштування > Надсилання файлів.",
-            "Перевірте файли, виберіть один спарений пристрій і підтвердьте. Черга зберігається після повторного відкриття, вкладення залишаються для призупинених передач.",
-            "Багатомовне надсилання: меню використовують мову системи, а екрани підтвердження — мову програми. Підтримуються всі 18 мов."
-          ],
-          "fixes": [
-            "Швидке вставлення на Mac: зареєстрований, але не запущений помічник більше не вважається готовим. Очікування сеансу, обмежені повтори й ручне відновлення з відомостями про помилку.",
-            "Інсталятор Windows належно завершує запущену програму, а не приховує її вікно та скасовує оновлення. Повторне встановлення також не закриває Провідник Windows, якщо в ньому завантажено розширення надсилання файлів."
-          ]
-        },
-        "vi": {
-          "changes": [
-            "Gửi từ bảng chia sẻ Android, Dịch vụ Finder và menu cổ điển Windows (Hiển thị thêm tùy chọn trên Windows 11). Cài menu Nautilus và Dolphin trong Cài đặt > Gửi tệp.",
-            "Kiểm tra tệp, chọn một thiết bị đã ghép đôi rồi xác nhận. Các lô đang chờ vẫn còn khi mở lại ứng dụng; tệp đính kèm được giữ cho việc truyền đang tạm dừng.",
-            "Chia sẻ đa ngôn ngữ: menu theo ngôn ngữ hệ thống, màn hình xác nhận theo ngôn ngữ ứng dụng, hỗ trợ đủ 18 ngôn ngữ."
-          ],
-          "fixes": [
-            "Dán nhanh trên Mac: trình trợ giúp đã đăng ký nhưng không khởi động không còn được coi là sẵn sàng. Chờ phiên kết nối, giới hạn thử lại và cung cấp sửa thủ công cùng chi tiết lỗi.",
-            "Trình cài đặt Windows nay đóng đúng ứng dụng đang chạy, thay vì ẩn cửa sổ và hủy nâng cấp. Cài đặt lại vẫn giữ Windows Explorer hoạt động ngay cả khi đã tải tiện ích chia sẻ."
           ]
         }
       }
