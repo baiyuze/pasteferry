@@ -169,6 +169,7 @@ Mac、Windows、Linux 和安卓 App 可跨网络直连。安卓在底部「服�
 - **任何手机、平板，不用装 App**：在电脑上打开 **设备 → 手机网页传输**，用手机扫屏幕上的码。手机浏览器里的网页能看到电脑上的复制记录，把文字复制到手机，也能把文字、照片和文件发回电脑。需要在同一网络里，内容加密传输。
 - **iPhone 与 iPad**：还没有 App，因为分发需要 Apple 开发者证书。请用上面的网页，在 Safari 里功能一样。
 - **Linux**（X11，或带 XWayland 的 Wayland 桌面）：Ubuntu、Debian 用 `.deb`（[x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.deb)、[ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.deb)），其他发行版用 `tar.gz`（[x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.tar.gz)、[ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.tar.gz)），解压后运行 `./PasteFerry/install.sh` 加进应用菜单。
+- **Linux 无桌面（纯 CLI 客户端）**：适用于云主机、NAS、SSH 服务器等无 GUI 环境（[x64](https://github.com/baiyuze/pasteferry/releases/latest/download/pasteferry-cli-linux-amd64.tar.gz)、[ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/pasteferry-cli-linux-arm64.tar.gz)），不依赖 GTK 或 X11；解压后运行 `./install.sh` 注册常驻服务，通过 `pasteferry-cli` 配对设备、收发文件与在线升级（`pasteferry-cli --help` 查看全部命令）。
 
 Mac 版还没有经过 Apple 公证，Windows 版还没有代码签名：Mac 上第一次打开时到 **系统设置 → 隐私与安全性** 点 **仍要打开**；Windows 上点 **更多信息 → 仍要运行**。然后点 **启用后台同步**。Windows 防火墙询问、macOS 询问能否查找本地网络上的设备时，都选择允许。想让快捷粘贴直接粘贴，Mac 上按 <kbd>⌥V</kbd> 后点底栏的 **去授权**，在「辅助功能」里打开隔空贴。
 
@@ -189,7 +190,7 @@ Mac 版还没有经过 Apple 公证，Windows 版还没有代码签名：Mac 上
 |---|---|
 | **Mac 客户端** | macOS 13 Ventura 及以上；Apple 芯片与 Intel 芯片 |
 | **Windows 客户端** | Windows 10 与 11，x64 |
-| **Linux 客户端** | x64 或 ARM64；X11 桌面，或带 XWayland 的 Wayland 桌面（GNOME、KDE 默认都带）；GTK 3 |
+| **Linux 客户端** | 桌面版：x64 或 ARM64，X11 或带 XWayland 的 Wayland 桌面，GTK 3；无桌面 CLI 版：任意 Linux x64 或 ARM64（纯静态二进制，仅收发文件与网页传输） |
 | **服务器** | 可选：Linux（x86_64、ARM64；systemd 或 Docker）、macOS，或 Windows 10/11 x64 |
 | **安卓 App** | 9 及以上，arm64；安装时安卓会先询问 |
 | **手机网页** | 同一网络里的任何手机或平板，不用安装 |

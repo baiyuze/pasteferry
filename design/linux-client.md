@@ -103,7 +103,8 @@ KeePassXC 等密码管理器复制密码时带着 KDE 约定的 `x-kde-passwordM
 `scripts/package-linux.sh` 在 Linux 上构建后台服务、命令行与界面，产出：
 
 - `PasteFerry-linux-<arch>.deb`：装在 `/opt/PasteFerry`，应用菜单项与图标装进系统目录，`/usr/bin` 下有 `pasteferry`、`pasteferry-cli`。依赖只写 `libgtk-3-0`（Ubuntu 24.04 起改名为 libgtk-3-0t64，新包也提供旧名字，两边都能装），推荐 `fonts-noto-cjk`。卸载时结束正在运行的后台服务。
-- `PasteFerry-linux-<arch>.tar.gz`：解压即用，`install.sh` 把应用菜单项和图标装进用户目录（不需要 root），`uninstall.sh` 撤销并停用后台服务。
+- `PasteFerry-linux-<arch>.tar.gz`：解压即用，`install.sh` 把应用菜单项和图标装进用户目录（不需要 root），`uninstall.sh` 撤销并停用后台服务；在无图形环境或传入 `--cli` 时退回命令行模式安装。
+- `pasteferry-cli-linux-<arch>.tar.gz`：无桌面（Headless）Linux 客户端包，只含静态链接的 `pasteferryd`、`pasteferry-cli` 与 `install.sh`，不依赖 GTK 或 X11。
 
 Flutter 不能交叉编译 Linux 桌面程序，CI 在 GitHub 的 x64 与 ARM64 两种 Ubuntu 22.04 机器上各跑一次：先在 Xvfb 里跑后台服务的全部测试（含 X11 剪贴板），再跑界面测试，最后打包上传。在 22.04 上构建，产物依赖的 glibc 与 GTK 版本较老，新的发行版也能运行。
 
@@ -127,3 +128,17 @@ Flutter 不能交叉编译 Linux 桌面程序，CI 在 GitHub 的 x64 与 ARM64 
 - 需要 XWayland。GNOME 46 起 XWayland 按需启动，后台服务连上 DISPLAY 时它就会启动，不需要额外设置。
 - 后台服务写进剪贴板的内容由它自己持有，这与 X11 下所有程序的行为一致。后台服务退出后，GNOME 会接管剪贴板，但只保留文字或图片中的一种；文件只剩路径文字，文件管理器粘贴不出来。
 - 没有托盘图标，也没有代码签名。
+
+## 八、无桌面（CLI）客户端
+
+在云主机、NAS、开发机 SSH 或容器等无 GUI 的 Linux 环境下，系统本身没有图形剪贴板与快捷粘贴窗口，客户端以纯命令行方式安装，专注于**设备配对、跨网直连与隔空传送收发文件**（同时保留局域网网页传输 `pasteferry-cli web`）：
+
+- **后台无头模式（`pasteferryd -headless`）**：不初始化 X11 剪贴板连接与轮询、不连接桌面 D-Bus 通知、不拉起 `--picker` 快捷窗口；首次创建默认配置时自动关闭剪贴板实时同步与自动写入（`realtime_sync_disabled: true`、`auto_apply_to_clipboard: false`）。
+- **安装与常驻服务（`install.sh` + `pasteferry-cli service`）**：
+  - `root` / `sudo` 运行时将二进制装入 `/usr/local/bin` 并注册 `/etc/systemd/system/pasteferryd.service`（经 `sudo` 调用时默认按发起用户身份运行，数据仍在 `~/.local/share/pasteferry`，日常执行 `pasteferry-cli` 无需加 `sudo`）；
+  - 普通用户运行时装入 `~/.local/bin` 并注册 `~/.config/systemd/user/pasteferryd.service`（提示或启用 `loginctl enable-linger`）；
+  - 容器等无 `systemd` 环境自动退回 `pasteferryd -supervise -headless` 后台守护进程。
+- **全命令行配置与在线升级**：
+  - `pasteferry-cli config set <name|service|receive-dir|receive|receive-from|lan|only-own-stun|update-check> <值>` 直接通过本地 gRPC 热更新配置；
+  - `pasteferry-cli update [-check] [-y]` 复用内置 Ed25519 公钥验签更新清单并校验 SHA-256，下载 `pasteferry-cli-linux-<arch>.tar.gz` 原子替换二进制后自动重启常驻服务；
+  - `pasteferry-cli -h` / `--help`（及 `<子命令> --help`、`help <子命令>`）提供完整命令行帮助。

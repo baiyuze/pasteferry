@@ -172,6 +172,7 @@ Yeni misiniz? **[Hızlı başlangıç](https://pasteferry.cc/en/start/)** ekran 
 - **Kurulum gerektirmeyen herhangi bir telefon veya tablet**: bilgisayarda **Devices → Phone web transfer** seçeneğini açın ve orada gösterilen kodu tarayın. Telefonun tarayıcısındaki sayfa bilgisayardaki kayıtları listeler, bir metni telefona kopyalar ve metin, fotoğraf ve dosyaları geri gönderir. Aynı yerel ağda çalışır ve içerikler şifrelenir.
 - **iPhone ve iPad**: henüz bir uygulama yok çünkü dağıtmak için Apple geliştirici sertifikası gerekiyor. Bunun yerine yukarıdaki web sayfasını kullanın; Safari'de aynı işleri yapar.
 - **Linux** (X11 veya XWayland ile Wayland): Ubuntu ve Debian için `.deb` ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.deb), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.deb)) veya diğer dağıtımlar için `tar.gz` ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.tar.gz), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.tar.gz)) — çıkartın ve uygulama menüsüne eklemek için `./PasteFerry/install.sh` komutunu çalıştırın.
+- **Linux masaüstüsüz (CLI istemcisi)**: GUI olmayan sunucu, NAS ve SSH makineleri için ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/pasteferry-cli-linux-amd64.tar.gz), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/pasteferry-cli-linux-arm64.tar.gz)), GTK veya X11 bağımlılığı olmadan — çıkartıp `./install.sh` çalıştırarak arka plan servisini kurun, ardından `pasteferry-cli` ile eşleştirin, dosya gönderip alın ve güncelleyin (`pasteferry-cli --help`).
 
 Mac uygulaması Apple tarafından noter onaylı değildir ve Windows uygulaması henüz kod imzalı değildir: Mac'te **Sistem Ayarları → Gizlilik ve Güvenlik → Yine de Aç** altından bir kez izin verin; Windows'ta **Ek bilgi → Yine de çalıştır**'a tıklayın. Ardından **Turn on background sync** seçeneğine tıklayın ve Windows Güvenlik Duvarı sorduğunda ya da macOS yerel ağınızdaki cihazları bulmak için izin istediğinde PasteFerry'ye izin verin. Mac'te hızlı yapıştırmanın sizin yerinize yapıştırabilmesi için <kbd>⌥V</kbd> tuşlarına basın, **Allow…** düğmesine tıklayın ve Erişilebilirlik altında PasteFerry'yi açın.
 
@@ -192,7 +193,7 @@ Kendi sunucunuzda barındırma tek bir kurulum komutu alır; bkz. [sunucu dağı
 |---|---|
 | **Mac uygulaması** | macOS 13 Ventura veya üzeri; Apple silicon ve Intel |
 | **Windows uygulaması** | Windows 10 ve 11, x64 |
-| **Linux uygulaması** | x64 veya ARM64; bir X11 masaüstü veya XWayland ile Wayland (GNOME ve KDE'de varsayılan olarak vardır); GTK 3 |
+| **Linux uygulaması** | Masaüstü: x64 veya ARM64, X11 veya XWayland ile Wayland, GTK 3; Masaüstüsüz CLI: herhangi bir Linux x64 veya ARM64 (dosya ve web aktarımı için statik ikililer) |
 | **Sunucu** | İsteğe bağlı: Linux (x86_64, ARM64; systemd veya Docker), macOS veya Windows 10/11 x64 |
 | **Android uygulaması** | 9 veya üzeri, arm64; Android kurmadan önce sorar |
 | **Telefon web sayfası** | Aynı ağdaki herhangi bir telefon veya tablet; kurulum gerekmez |

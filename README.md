@@ -172,6 +172,7 @@ New here? The **[quick start](https://pasteferry.cc/en/start/)** walks through i
 - **Any phone or tablet, nothing to install**: turn on **Devices → Phone web transfer** on the computer and scan the code shown there. The page in the phone's browser lists the records from the computer, copies a text to the phone, and sends text, photos and files back. It works on the same local network and the contents are encrypted.
 - **iPhone and iPad**: there is no app yet, because distributing one needs an Apple developer certificate. Use the web page above instead; it does the same things in Safari.
 - **Linux** (X11, or Wayland with XWayland): `.deb` for Ubuntu and Debian ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.deb), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.deb)), or `tar.gz` for other distributions ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-amd64.tar.gz), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-linux-arm64.tar.gz)) — extract it and run `./PasteFerry/install.sh` to add it to the app menu.
+- **Linux headless (CLI client)**: for servers, NAS and SSH hosts without a GUI ([x64](https://github.com/baiyuze/pasteferry/releases/latest/download/pasteferry-cli-linux-amd64.tar.gz), [ARM64](https://github.com/baiyuze/pasteferry/releases/latest/download/pasteferry-cli-linux-arm64.tar.gz)), with no GTK or X11 dependencies — extract and run `./install.sh` to register the background service, then pair, send/receive files and update via `pasteferry-cli` (run `pasteferry-cli --help` for full usage).
 
 The Mac app isn't notarized by Apple and the Windows app isn't code-signed yet: on Mac, allow it once under **System Settings → Privacy & Security → Open Anyway**; on Windows, click **More info → Run anyway**. Then click **Turn on background sync**, and allow PasteFerry when Windows Firewall asks, or when macOS asks to find devices on your local network. To let quick paste paste for you on a Mac, press <kbd>⌥V</kbd>, click **Allow…** and turn PasteFerry on under Accessibility.
 
@@ -192,7 +193,7 @@ Self-hosting takes one install command; see the [server deployment guide](server
 |---|---|
 | **Mac app** | macOS 13 Ventura or later; Apple silicon and Intel |
 | **Windows app** | Windows 10 and 11, x64 |
-| **Linux app** | x64 or ARM64; an X11 desktop, or Wayland with XWayland (GNOME and KDE have it by default); GTK 3 |
+| **Linux app** | Desktop: x64 or ARM64, X11 or Wayland with XWayland, GTK 3; Headless CLI: any Linux x64 or ARM64 (static binaries for file transfer and web transfer) |
 | **Server** | Optional: Linux (x86_64, ARM64; systemd or Docker), macOS, or Windows 10/11 x64 |
 | **Android app** | 9 or later, arm64; Android asks before installing it |
 | **Phone web page** | Any phone or tablet on the same network; nothing to install |
