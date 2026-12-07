@@ -14,6 +14,7 @@ const (
 	KindWindowsPortable Kind = "windows-portable" // 便携版文件夹，解压新的 zip 替换
 	KindLinuxDeb        Kind = "linux-deb"        // /opt/PasteFerry，用 pkexec 安装新的 .deb
 	KindLinuxTar        Kind = "linux-tar"        // 解压出来的文件夹，解压新的 tar.gz 替换
+	KindLinuxCLI        Kind = "linux-cli"        // Linux 无桌面命令行版，替换 pasteferryd 与 pasteferry-cli
 )
 
 // 不能自动安装的原因，界面按它给出说明，并改为打开下载页。

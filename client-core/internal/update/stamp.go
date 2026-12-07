@@ -163,6 +163,8 @@ func packageKind(t Target) string {
 		return "deb"
 	case KindLinuxTar:
 		return "tar"
+	case KindLinuxCLI:
+		return "cli"
 	}
 	return "other"
 }

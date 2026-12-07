@@ -58,6 +58,48 @@ func unzip(zipPath, root string) error {
 	return nil
 }
 
+// Untar 把 tar.gz 解压到 root，保留可执行权限与包里的相对符号链接。
+func Untar(tgzPath, root string) error {
+	return untar(tgzPath, root)
+}
+
+// ReplaceExecutable 在目标目录内创建临时文件并原子改名覆盖 dst，
+// 避免在 Linux 上直接改写正在运行的可执行文件触发 ETXTBSY。
+func ReplaceExecutable(src, dst string) error {
+	dir := filepath.Dir(dst)
+	tmp, err := os.CreateTemp(dir, "."+filepath.Base(dst)+".new-*")
+	if err != nil {
+		return err
+	}
+	tmpPath := tmp.Name()
+	in, err := os.Open(src)
+	if err != nil {
+		tmp.Close()
+		os.Remove(tmpPath)
+		return err
+	}
+	_, copyErr := io.Copy(tmp, in)
+	in.Close()
+	closeErr := tmp.Close()
+	if copyErr != nil {
+		os.Remove(tmpPath)
+		return copyErr
+	}
+	if closeErr != nil {
+		os.Remove(tmpPath)
+		return closeErr
+	}
+	if err := os.Chmod(tmpPath, 0o755); err != nil {
+		os.Remove(tmpPath)
+		return err
+	}
+	if err := os.Rename(tmpPath, dst); err != nil {
+		os.Remove(tmpPath)
+		return err
+	}
+	return nil
+}
+
 // untar 把 tar.gz 解压到 root，保留可执行权限与包里的相对符号链接。
 func untar(tgzPath, root string) error {
 	f, err := os.Open(tgzPath)

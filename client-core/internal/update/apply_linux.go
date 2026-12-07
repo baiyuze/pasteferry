@@ -7,12 +7,28 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
 func prepare(p *Plan, work string) error {
-	if p.Kind == KindLinuxTar {
+	switch p.Kind {
+	case KindLinuxTar:
 		return stageFolder(p, untar, "pasteferry", "pasteferryd")
+	case KindLinuxCLI:
+		sub := "pasteferry-cli-linux-" + runtime.GOARCH
+		root := filepath.Join(work, "extracted")
+		_ = os.RemoveAll(root)
+		if err := untar(p.Package, root); err != nil {
+			return fmt.Errorf("解压新版本: %w", err)
+		}
+		staged := filepath.Join(root, sub)
+		for _, name := range []string{"pasteferryd", "pasteferry-cli"} {
+			if st, err := os.Stat(filepath.Join(staged, name)); err != nil || st.IsDir() {
+				return fmt.Errorf("新版本里缺少 %s", name)
+			}
+		}
+		p.Staged = staged
 	}
 	return nil
 }
@@ -40,12 +56,31 @@ func apply(p *Plan, log *slog.Logger) error {
 	case KindLinuxTar:
 		stopDaemons(p, log)
 		return swapDir(p.App, p.Staged, oldFolder(p))
+	case KindLinuxCLI:
+		for _, name := range []string{"pasteferryd", "pasteferry-cli"} {
+			if err := ReplaceExecutable(filepath.Join(p.Staged, name), filepath.Join(p.App, name)); err != nil {
+				return fmt.Errorf("更新 %s: %w", name, err)
+			}
+		}
+		stopDaemons(p, log)
+		return nil
 	}
 	return fmt.Errorf("不支持的安装方式 %s", p.Kind)
 }
 
 // relaunch 按开机自启的方式重新拉起后台服务（原先在运行、现在没在运行时），再打开界面。
 func relaunch(p *Plan, log *slog.Logger) error {
+	if p.Kind == KindLinuxCLI {
+		if p.Staged != "" {
+			defer os.RemoveAll(filepath.Dir(p.Staged))
+		}
+		if len(p.Daemons) > 0 && !anyAlive(p.Daemons) {
+			if err := startDetached(filepath.Join(p.App, "pasteferryd"), "-supervise", "-headless"); err != nil {
+				log.Warn("启动后台服务失败", "err", err)
+			}
+		}
+		return nil
+	}
 	if len(p.Daemons) > 0 && !anyAlive(p.Daemons) {
 		if err := startDetached(filepath.Join(p.App, "pasteferryd"), "-supervise"); err != nil {
 			log.Warn("启动后台服务失败", "err", err)

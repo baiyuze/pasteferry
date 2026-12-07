@@ -25,12 +25,26 @@ func detectTarget(exe string) Target {
 		return t
 	}
 	t := Target{Kind: KindLinuxTar, Asset: "linux-" + runtime.GOARCH + "-tar", App: dir}
-	if _, err := os.Stat(filepath.Join(dir, "pasteferry")); err != nil {
-		t.Blocker = BlockerDev
-	} else if !writable(dir) || !writable(filepath.Dir(dir)) {
-		t.Blocker = BlockerReadOnly
+	if hasRegularFile(filepath.Join(dir, "pasteferry")) {
+		if !writable(dir) || !writable(filepath.Dir(dir)) {
+			t.Blocker = BlockerReadOnly
+		}
+		return t
 	}
+	if hasRegularFile(filepath.Join(dir, "pasteferryd")) && hasRegularFile(filepath.Join(dir, "pasteferry-cli")) {
+		cli := Target{Kind: KindLinuxCLI, Asset: "linux-" + runtime.GOARCH + "-cli", App: dir}
+		if !writable(dir) {
+			cli.Blocker = BlockerReadOnly
+		}
+		return cli
+	}
+	t.Blocker = BlockerDev
 	return t
+}
+
+func hasRegularFile(path string) bool {
+	st, err := os.Stat(path)
+	return err == nil && !st.IsDir()
 }
 
 func debInstalled() bool {

@@ -231,6 +231,19 @@ func (l *MainLoop) Run(ctx context.Context) {
 	}
 }
 
+// RunIdle 在无桌面（-headless）模式下处理投递进来的主线程任务，直到 ctx 取消。
+// 不驱动平台 GUI 事件循环，空闲时零唤醒开销。
+func (l *MainLoop) RunIdle(ctx context.Context) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case fn := <-l.tasks:
+			fn()
+		}
+	}
+}
+
 // CallResult 是 Call 的泛型版本，用于需要返回值的场景。
 func CallResult[T any](ctx context.Context, l *MainLoop, fn func() (T, error)) (T, error) {
 	var (

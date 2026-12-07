@@ -10,6 +10,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -57,8 +58,11 @@ func main() {
 	// 跑 MainLoop，业务逻辑一律在其他 goroutine 里，通过 Post/Call 投递。
 	runtime.LockOSThread()
 
+	flag.CommandLine = flag.NewFlagSet("pasteferryd", flag.ContinueOnError)
 	var (
-		notificationAction = flag.String("notification-action", "", "Handle a desktop notification action and exit")
+		showVersion        = flag.Bool("version", false, "打印版本号并退出")
+		headless           = flag.Bool("headless", false, "无桌面模式：关闭剪贴板监听、快捷粘贴窗口与桌面通知")
+		notificationAction = flag.String("notification-action", "", "处理桌面通知动作并退出")
 		dataDir            = flag.String("data-dir", "", "数据目录（默认为系统标准位置）")
 		verbose            = flag.Bool("v", false, "输出调试日志")
 		probe              = flag.Bool("probe-clipboard", false,
@@ -68,7 +72,30 @@ func main() {
 		applyUpdate    = flag.String("apply-update", "", "更新助手：按这个安装计划安装新版本（由后台服务调用）")
 		applyUpdateRun = flag.String("apply-update-run", "", "更新助手脱离进程树之后的第二级，不要直接调用")
 	)
-	flag.Parse()
+	flag.CommandLine.Usage = func() {
+		fmt.Fprintln(os.Stdout, `用法: pasteferryd [选项]
+
+PasteFerry 常驻后台服务，负责设备配对、P2P 直连/中转与文件收发。
+
+选项:
+  -headless           无桌面模式：关闭剪贴板读写、快捷粘贴与桌面通知（Linux 纯 CLI 用）
+  -supervise          守护模式：拉起后台服务并在异常退出后自动重启
+  -data-dir DIR       指定数据目录（默认使用系统标准位置）
+  -v                  输出调试级别日志
+  -probe-clipboard    诊断用：读取一次当前剪贴板并退出
+  -version            打印版本号并退出
+  -h, --help          显示此帮助信息`)
+	}
+	if err := flag.CommandLine.Parse(os.Args[1:]); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			os.Exit(0)
+		}
+		os.Exit(2)
+	}
+	if *showVersion {
+		fmt.Println(version)
+		return
+	}
 	if *applyUpdate != "" || *applyUpdateRun != "" {
 		if *applyUpdate != "" {
 			os.Exit(update.RunHelper(*applyUpdate, true))
@@ -94,7 +121,7 @@ func main() {
 	}
 
 	if *supervise {
-		os.Exit(runSupervisor(*dataDir))
+		os.Exit(runSupervisor(*dataDir, *headless))
 	}
 
 	if *verbose {
@@ -103,6 +130,9 @@ func main() {
 	logOut := logOutput(*dataDir)
 	if *probe {
 		logOut = os.Stderr
+	} else if *headless && (os.Getenv("INVOCATION_ID") != "" || os.Getenv("JOURNAL_STREAM") != "") {
+		// systemd 拉起时同时输出到 stderr，方便 journalctl -u pasteferryd 直接看到日志
+		logOut = io.MultiWriter(logOut, os.Stderr)
 	}
 	slog.SetDefault(slog.New(slog.NewTextHandler(logOut, &slog.HandlerOptions{Level: &logLevel})))
 
@@ -111,7 +141,7 @@ func main() {
 		return
 	}
 
-	if err := run(*dataDir); err != nil {
+	if err := run(*dataDir, *headless); err != nil {
 		if errors.Is(err, errAlreadyRunning) {
 			slog.Info("已有后台服务在运行，本进程退出")
 			os.Exit(exitAlreadyRunning)
@@ -155,7 +185,7 @@ func probeClipboard() {
 	}
 }
 
-func run(dataDir string) error {
+func run(dataDir string, headless bool) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	// 注销、关机时调用（Windows 由剪贴板窗口收到系统通知，Linux 是与 X11 显示的连接断了），见下方 SetSystemHooks
@@ -174,6 +204,11 @@ func run(dataDir string) error {
 	defer release()
 	if err := paths.EnsureDirs(); err != nil {
 		return err
+	}
+	if headless {
+		if err := ensureHeadlessDefaults(paths); err != nil {
+			return err
+		}
 	}
 	cfg, err := config.Load(paths)
 	if err != nil {
@@ -240,11 +275,17 @@ func run(dataDir string) error {
 
 	hub := rpc.NewHub()
 
-	// ── 剪贴板（必须在主线程使用）──
-	clipboard.InitPlatform()
+	// ── 剪贴板（必须在主线程使用；无桌面模式下使用空实现）──
+	var cb clipboard.Clipboard
+	if headless {
+		cb = headlessClipboard{}
+	} else {
+		clipboard.InitPlatform()
+		cb = newClipboard()
+	}
 	loop := clipboard.NewMainLoop()
 	watcher := clipboard.NewWatcher(clipboard.WatcherOptions{
-		Clipboard: newClipboard(),
+		Clipboard: cb,
 		MainLoop:  loop,
 		OnPermission: func(p clipboard.Permission) {
 			hub.Publish(rpc.EventPermissionChanged(permissionToProto(p)))
@@ -255,7 +296,7 @@ func run(dataDir string) error {
 	var engine *syncengine.Engine
 	var sender *send.Engine
 	notifier := notifications.New(ctx, notifications.Options{
-		Enabled: dataDir == "", Loop: loop, Language: func() string { return loadCfg().Language },
+		Enabled: dataDir == "" && !headless, Loop: loop, Language: func() string { return loadCfg().Language },
 		Fetch: func(ctx context.Context, id string) error { return engine.Fetch(ctx, id) },
 		Apply: func(ctx context.Context, id string) error { return engine.ApplyToClipboard(ctx, id) },
 		Record: func(id string) (*pb.ClipRecord, error) {
@@ -506,7 +547,9 @@ func run(dataDir string) error {
 
 	go peerMgr.Run(ctx)
 	sender.Start()
-	go watcher.Run(ctx)
+	if !headless {
+		go watcher.Run(ctx)
+	}
 	web.SetEnabled(cfg.WebShareEnabled)
 
 	// ── 过期回收 ──
@@ -525,7 +568,7 @@ func run(dataDir string) error {
 	go collector.Run(ctx)
 
 	// 快捷粘贴窗口（Windows、Linux 上由这里拉起，Mac 上由 LaunchAgent），见 quickpaste.go
-	quickPaste := newQuickPasteRunner(ctx, dataDir == "", !cfg.QuickPasteDisabled)
+	quickPaste := newQuickPasteRunner(ctx, dataDir == "" && !headless, !cfg.QuickPasteDisabled)
 
 	// 改了服务器地址要立即重连，否则用户得重启 daemon 才生效
 	saveCfgAndApply := func(c config.Config) error {
@@ -740,24 +783,30 @@ func run(dataDir string) error {
 	trayLanguage = func() string { return loadCfg().Language }
 	trayWebShare = func() bool { return web.Status().GetListening() }
 	trayNavigate = hub.Navigate
-	stopTray := startTray(ctx, cancel, dataDir == "")
+	stopTray := startTray(ctx, cancel, dataDir == "" && !headless)
 	defer stopTray()
 
 	// 系统事件（Windows 上报注销关机与唤醒，Linux 上报注销）：注销关机时正常退出，唤醒后立即重新探测网络
-	clipboard.SetSystemHooks(
-		func() {
-			slog.Info("系统正在注销或关机，退出")
-			cancel()
-		},
-		func() {
-			slog.Info("从睡眠中唤醒，重新探测网络出口")
-			peerMgr.P2P().Reprobe()
-		},
-	)
+	if !headless {
+		clipboard.SetSystemHooks(
+			func() {
+				slog.Info("系统正在注销或关机，退出")
+				cancel()
+			},
+			func() {
+				slog.Info("从睡眠中唤醒，重新探测网络出口")
+				peerMgr.P2P().Reprobe()
+			},
+		)
+	}
 
 	// ── 主线程交给 MainLoop ──
 	// 剪贴板相关的一切都在这条线程上执行，同时驱动平台的事件循环（macOS 的 run loop、Windows 的消息泵）。
-	loop.Run(ctx)
+	if headless {
+		loop.RunIdle(ctx)
+	} else {
+		loop.Run(ctx)
+	}
 
 	slog.Info("正在退出")
 	exitWatchdog(shutdownTimeout, os.Exit)

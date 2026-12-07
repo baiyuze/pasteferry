@@ -9,7 +9,11 @@ import (
 )
 
 // 界面程序与后台服务在同一个目录（.deb 装在 /opt/PasteFerry）。
+// 没有图形会话（DISPLAY 与 WAYLAND_DISPLAY 均为空，例如 SSH 或无桌面服务器）时不拉起快捷窗口。
 func pickerExecutable() string {
+	if os.Getenv("DISPLAY") == "" && os.Getenv("WAYLAND_DISPLAY") == "" {
+		return ""
+	}
 	exe, err := os.Executable()
 	if err != nil {
 		return ""

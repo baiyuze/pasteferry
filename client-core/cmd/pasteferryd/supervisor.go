@@ -58,7 +58,7 @@ func logFiles(dataDir string) (logs []string, crash string) {
 //
 // 子进程正常退出（退出码 0：用户注销、或界面要求停止）或发现已有实例在运行时，
 // 守护进程也随之退出。界面要重启服务时，把两者一起结束再重新启动守护进程。
-func runSupervisor(dataDir string) int {
+func runSupervisor(dataDir string, headless bool) int {
 	paths, err := resolvePaths(dataDir)
 	if err != nil {
 		return 1
@@ -84,6 +84,9 @@ func runSupervisor(dataDir string) int {
 	var args []string
 	if dataDir != "" {
 		args = append(args, "-data-dir", dataDir)
+	}
+	if headless {
+		args = append(args, "-headless")
 	}
 
 	for {

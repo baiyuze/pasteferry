@@ -405,3 +405,32 @@ func TestPublicKeyIsValid(t *testing.T) {
 		t.Fatal("no valid public key compiled in")
 	}
 }
+
+func TestReplaceExecutableAndCLIPackageKind(t *testing.T) {
+	if got := packageKind(Target{Kind: KindLinuxCLI}); got != "cli" {
+		t.Fatalf("packageKind(KindLinuxCLI) = %q, want cli", got)
+	}
+	dir := t.TempDir()
+	src := filepath.Join(dir, "src-bin")
+	dst := filepath.Join(dir, "dst-bin")
+	if err := os.WriteFile(src, []byte("new-binary"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dst, []byte("old-binary"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := ReplaceExecutable(src, dst); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(dst)
+	if err != nil || string(got) != "new-binary" {
+		t.Fatalf("dst = %q, err = %v", got, err)
+	}
+	st, err := os.Stat(dst)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if runtime.GOOS != "windows" && st.Mode().Perm()&0o111 == 0 {
+		t.Fatalf("executable bit missing: %v", st.Mode())
+	}
+}
