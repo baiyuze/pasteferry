@@ -1,5 +1,21 @@
 # 更新记录 / Changelog
 
+## 2.16.2 — 2026-12-08
+
+Fixes the copy confirmation message on computers and stops files dropped outside a send dialog from triggering the background screen.
+
+### Fixes
+
+- Clicking Copy in the desktop preview pane showed the phone clipboard confirmation message. On Mac, Windows and Linux it now shows the regular clipboard confirmation.
+- Dropping a file outside the drop box while a send dialog was open triggered the Send Files screen behind the dialog. Background drop targets are now disabled whenever a dialog is open.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Update to get the desktop copy toast fix and send dialog drag-and-drop fix. Updating keeps your pairings, history and settings.
+- **Android**: Optional.
+- **Server**: No update needed.
+- The device-to-device protocol is unchanged.
+
 ## 2.16.1 — 2026-12-08
 
 Fixes copied formatted text being mislabeled as HTML and Quick Paste previews turning blank on Mac.

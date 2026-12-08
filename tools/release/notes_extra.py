@@ -8,6 +8,99 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.16.2": {
+        "ar": {
+            "changes": [],
+            "fixes": [
+                "عند النقر على «نسخ» في لوحة المعاينة على الكمبيوتر كانت تظهر رسالة النسخ إلى حافظة الهاتف؛ الآن تظهر رسالة الحافظة العادية.",
+                "عند إفلات ملف خارج مربع الإفلات أثناء فتح نافذة إرسال الملفات لم يعد الحدث يتسرّب إلى شاشة إرسال الملفات في الخلفية.",
+            ],
+        },
+        "de": {
+            "changes": [],
+            "fixes": [
+                "Beim Klick auf Kopieren in der Desktop-Vorschau wurde fälschlich die Smartphone-Zwischenablage gemeldet. Auf Mac, Windows und Linux erscheint nun wieder die reguläre Meldung.",
+                "Wenn bei geöffnetem Sendedialog eine Datei außerhalb des Drop-Felds abgelegt wurde, reagierte der Hintergrundbildschirm. Hintergrund-Ablageziele sind bei geöffneten Dialogen nun deaktiviert.",
+            ],
+        },
+        "es": {
+            "changes": [],
+            "fixes": [
+                "Al pulsar Copiar en la vista previa de escritorio se mostraba por error el aviso del portapapeles del teléfono. Ahora muestra el aviso normal en Mac, Windows y Linux.",
+                "Soltar un archivo fuera del recuadro con el diálogo de envío abierto activaba la pantalla de fondo. Ahora los destinos de arrastre en segundo plano se desactivan mientras haya un diálogo abierto.",
+            ],
+        },
+        "fr": {
+            "changes": [],
+            "fixes": [
+                "Cliquer sur Copier dans l’aperçu sur ordinateur affichait par erreur le message du presse-papiers mobile. Mac, Windows et Linux affichent désormais le message habituel.",
+                "Déposer un fichier en dehors du cadre alors qu’une fenêtre d’envoi est ouverte ne déclenche plus l’écran d’envoi en arrière-plan.",
+            ],
+        },
+        "id": {
+            "changes": [],
+            "fixes": [
+                "Mengklik Salin di panel pratinjau komputer sebelumnya menampilkan pesan papan klip ponsel. Di Mac, Windows, dan Linux kini menampilkan pesan papan klip biasa.",
+                "Menjatuhkan file di luar kotak saat dialog kirim terbuka tidak lagi menembus dan memicu layar Kirim File di belakangnya.",
+            ],
+        },
+        "it": {
+            "changes": [],
+            "fixes": [
+                "Facendo clic su Copia nell’anteprima su computer compariva per errore il messaggio degli appunti del telefono. Ora su Mac, Windows e Linux appare il messaggio normale.",
+                "Rilasciare un file fuori dal riquadro con una finestra di invio aperta non attiva più la schermata di invio sottostante.",
+            ],
+        },
+        "ko": {
+            "changes": [],
+            "fixes": [
+                "데스크톱 미리보기에서 복사를 누를 때 휴대폰 클립보드 안내가 잘못 표시되던 문제를 수정해 일반 클립보드 안내를 표시합니다.",
+                "파일 전송 대화상자가 열린 상태에서 점선 영역 밖에 파일을 놓으면 뒤쪽 전송 화면이 반응하던 문제를 수정했습니다.",
+            ],
+        },
+        "pl": {
+            "changes": [],
+            "fixes": [
+                "Kliknięcie Kopiuj w podglądzie na komputerze wyświetlało błędny komunikat o schowku telefonu. Na Macu, Windows i Linuksie pojawia się teraz zwykłe potwierdzenie.",
+                "Upuszczenie pliku poza ramką przy otwartym oknie wysyłania nie uruchamia już ekranu wysyłania w tle.",
+            ],
+        },
+        "pt-BR": {
+            "changes": [],
+            "fixes": [
+                "Clicar em Copiar na pré-visualização no computador exibia por engano a mensagem da área de transferência do celular. Agora exibe a confirmação normal no Mac, Windows e Linux.",
+                "Soltar um arquivo fora da área tracejada com o diálogo de envio aberto não aciona mais a tela de envio ao fundo.",
+            ],
+        },
+        "ru": {
+            "changes": [],
+            "fixes": [
+                "При нажатии «Копировать» в предпросмотре на компьютере ошибочно показывалось сообщение о буфере обмена телефона. Теперь отображается обычное подтверждение.",
+                "Перетаскивание файла мимо рамки при открытом окне отправки больше не срабатывает на экране отправки на заднем плане.",
+            ],
+        },
+        "tr": {
+            "changes": [],
+            "fixes": [
+                "Bilgisayar önizleme panelinde Kopyala’ya tıklandığında yanlışlıkla telefon panosu bildirimi görünüyordu. Artık Mac, Windows ve Linux’ta normal pano bildirimi gösteriliyor.",
+                "Gönderme penceresi açıkken dosya bırakma kutusunun dışına bırakıldığında arka plandaki Dosya Gönder ekranının tetiklenmesi sorunu giderildi.",
+            ],
+        },
+        "uk": {
+            "changes": [],
+            "fixes": [
+                "Під час натискання «Копіювати» у перегляді на комп’ютері помилково показувалося повідомлення про буфер обміну телефона. Тепер показується звичайне підтвердження.",
+                "Перетягування файлу повз рамку за відкритого вікна надсилання більше не спрацьовує на екрані надсилання на тлі.",
+            ],
+        },
+        "vi": {
+            "changes": [],
+            "fixes": [
+                "Nhấn Sao chép trong khung xem trước trên máy tính trước đây hiển thị nhầm thông báo bảng nhớ tạm điện thoại. Nay hiển thị lại thông báo bảng nhớ tạm bình thường trên Mac, Windows và Linux.",
+                "Thả tệp ra ngoài khung khi hộp thoại gửi đang mở sẽ không còn xuyên xuống màn hình Gửi tệp phía sau.",
+            ],
+        },
+    },
     "2.16.1": {
         "ar": {
             "changes": [],

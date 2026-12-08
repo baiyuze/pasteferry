@@ -14,6 +14,19 @@
 MAX_RELEASES = 10
 
 RELEASES = [
+{'version': '2.16.2',
+ 'date': '2026-12-08',
+ 'changes': [],
+ 'fixes': [('Clicking Copy in the desktop preview pane showed the phone clipboard confirmation message. On Mac, Windows and Linux it now shows the regular clipboard confirmation.',
+            '修复电脑版在预览区点击「复制」时误提示「已复制到手机剪贴板」的问题，现已恢复显示「已放入剪贴板」。',
+            'パソコン版のプレビュー画面で「コピー」を押した際に「スマホのクリップボードにコピーしました」と誤表示される問題を修正しました。',
+            '修復電腦版在預覽區點擊「複製」時誤提示「已複製到手機剪貼簿」的問題，現已恢復顯示「已放入剪貼簿」。',
+            '修復電腦版喺預覽區點擊「複製」時誤提示「已複製到手機剪貼簿」嘅問題，現已恢復顯示「已放入剪貼簿」。'),
+           ('Dropping a file outside the drop box while a send dialog was open triggered the Send Files screen behind the dialog. Background drop targets are now disabled whenever a dialog is open.',
+            '修复在发送文件弹窗打开时，将文件拖到虚线框外会穿透触发底层隔空传送页面（提示「拖到一台设备上发送」）的问题。',
+            'ファイル送信ダイアログを開いているときに枠外へファイルをドロップすると、背面の送信画面が反応してしまう問題を修正しました。',
+            '修復在傳送檔案視窗開啟時，將檔案拖到虛線框外會穿透觸發底層隔空傳送頁面（提示「拖到一台裝置上傳送」）的問題。',
+            '修復喺傳送檔案視窗開啟時，將檔案拖到虛線框外會穿透觸發底層隔空傳送頁面（提示「拖到一部裝置上傳送」）嘅問題。')]},
 {'version': '2.16.1',
  'date': '2026-12-08',
  'changes': [],
