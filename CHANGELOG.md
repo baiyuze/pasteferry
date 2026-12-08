@@ -1,5 +1,25 @@
 # 更新记录 / Changelog
 
+## 2.16.1 — 2026-12-08
+
+Fixes copied formatted text being mislabeled as HTML and Quick Paste previews turning blank on Mac, and refreshes the GitHub Star prompt across the app and Quick Paste.
+
+### Changes
+
+- **GitHub Star prompt**: Replaced the top-of-list banner with a milestone dialog after you have used PasteFerry for a few days, plus a subtle sidebar link, an update dialog hint, and a non-intrusive bottom bar in Quick Paste. Dismissing or starring on any window hides it everywhere.
+
+### Fixes
+
+- Copied text and formatted XML were sometimes labeled HTML and opened in a web preview. Only actual `.html` and `.htm` files use HTML preview now; copied content always previews as text or code.
+- Selecting an item in the Quick Paste preview pane on Mac could flash content and then turn blank. Quick Paste now renders previews reliably without turning blank.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Update to get the HTML preview fix, the Mac Quick Paste preview fix and the updated Star prompt. Updating keeps your pairings, history and settings.
+- **Android**: Update to get the HTML preview fix and the updated Star prompt.
+- **Server**: No update needed.
+- The device-to-device protocol is unchanged.
+
 ## 2.16.0 — 2026-12-07
 
 Preview documents, code, media and folders directly inside PasteFerry, browse History grouped by day, and run a standalone CLI client on headless Linux servers.

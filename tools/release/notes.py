@@ -14,6 +14,23 @@
 MAX_RELEASES = 10
 
 RELEASES = [
+{'version': '2.16.1',
+ 'date': '2026-12-08',
+ 'changes': [('GitHub Star prompt: Replaced the top-of-list banner with a milestone dialog after you have used PasteFerry for a few days, plus a subtle sidebar link, an update dialog hint, and a non-intrusive bottom bar in Quick Paste. Dismissing or starring on any window hides it everywhere.',
+              'GitHub Star 引导优化：改为在持续使用一段时间后弹出里程碑提示窗，并在侧边栏底部、检查更新弹窗及快捷粘贴窗口底栏提供不打扰的轻量入口；任一处点击或关闭后各窗口同步不再提示。',
+              'GitHub スター案内の改善：しばらくお使いいただいた後にマイルストーン案内を表示する形に改め、サイドバー下部・更新確認ダイアログ・クイック貼り付け下部に控えめな導線を追加しました。いずれかでクリックまたは閉じると、すべての画面で非表示になります。',
+              'GitHub Star 引導最佳化：改為持續使用一段時間後彈出里程碑提示視窗，並在側邊欄底部、檢查更新視窗與快速貼上視窗底欄提供不打擾的輕量入口；任一處點擊或關閉後各視窗同步不再提示。',
+              'GitHub Star 引導優化：改為持續使用一段時間後彈出里程碑提示視窗，並喺側邊欄底部、檢查更新視窗同快速貼上視窗底欄提供唔打擾嘅輕量入口；喺任何一處點擊或關閉後各視窗同步唔再提示。')],
+ 'fixes': [('Copied text and formatted XML were sometimes labeled HTML and opened in a web preview. Only actual .html and .htm files use HTML preview now; copied content always previews as text or code.',
+            '复制带格式文本或 XML 时，不再被误判为 HTML 网页预览；现在只有 .html 和 .htm 文件才按 HTML 预览，复制的文字内容稳定按文本或代码展示。',
+            '書式付きテキストや XML をコピーした際に HTML と誤判定されてウェブプレビューになる問題を修正しました。HTML プレビューは実際の .html・.htm ファイルのみに適用され、コピーした文字列は常にテキストまたはコードとして表示されます。',
+            '複製帶格式文字或 XML 時，不再被誤判為 HTML 網頁預覽；現在只有 .html 與 .htm 檔案才使用 HTML 預覽，複製的文字內容穩定以文字或程式碼顯示。',
+            '複製帶格式文字或 XML 時，唔再被誤判為 HTML 網頁預覽；而家只有 .html 同 .htm 檔案先用 HTML 預覽，複製嘅文字內容穩定以文字或程式碼顯示。'),
+           ('Selecting an item in the Quick Paste preview pane on Mac could flash content and then turn blank. Quick Paste now renders previews reliably without turning blank.',
+            '修复 Mac 快捷粘贴窗口选中记录时，预览区域闪一下后立刻变空白的问题，现在各类内容均可稳定预览。',
+            'Mac のクイック貼り付けで項目を選んだ際、プレビューが一瞬表示されてすぐ真っ白になる問題を修正しました。',
+            '修復 Mac 快速貼上視窗選取記錄時，預覽區域閃一下後立刻變空白的問題，現在各類內容均可穩定預覽。',
+            '修復 Mac 快速貼上視窗揀選記錄時，預覽區域閃一下後即刻變空白嘅問題，而家各類內容都可以穩定預覽。')]},
 {'version': '2.16.0',
  'date': '2026-12-07',
  'changes': [('Inline content preview: Click any item in History, Favorites, Send Files, Quick Paste or the phone web page to preview text, code, Markdown, HTML, images, PDFs, Office documents, videos, audio and folder trees directly inside PasteFerry. On images, you can inspect resolution, size, format and file path, switch the background grid, or save a copy.',
