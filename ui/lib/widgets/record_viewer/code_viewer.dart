@@ -527,7 +527,7 @@ class _CodeEditorPreviewState extends State<CodeEditorPreview> {
               label: l.mCopy,
               onTap: () {
                 Clipboard.setData(ClipboardData(text: widget.code));
-                showToast(context, l.mCopied);
+                showToast(context, copiedToastText(l));
               },
             ),
             ...widget.extraTrailingToolbar,

@@ -261,4 +261,34 @@ void main() {
 
     expect(find.byType(HtmlDualPreview), findsOneWidget);
   });
+
+  testWidgets('Desktop preview copy button shows desktop clipboard toast instead of mobile phone toast', (tester) async {
+    final now = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
+    final rec = ClipRecord(
+      id: 'txt-copy',
+      kind: ClipKind.CLIP_KIND_TEXT,
+      status: ClipStatus.CLIP_STATUS_READY,
+      outgoing: true,
+      textPreview: 'Hello desktop clipboard',
+      createdAtUnix: now,
+    );
+    final state = _PreviewTestState([rec])
+      ..details['txt-copy'] = ClipDetail(text: 'Hello desktop clipboard', textLength: 23, lineCount: 1);
+
+    tester.view.physicalSize = const Size(1200, 760);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(PasteFerryApp(state: state));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('复制').first);
+    await tester.pump();
+
+    expect(find.text('已放入剪贴板'), findsOneWidget);
+    expect(find.text('已复制到手机剪贴板'), findsNothing);
+    // Let the toast auto-dismiss timer settle cleanly.
+    await tester.pump(const Duration(seconds: 4));
+  });
 }

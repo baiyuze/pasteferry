@@ -233,8 +233,9 @@ class _DropToFriendState extends State<_DropToFriend> {
     final p = context.palette;
     final f = widget.friend;
     final can = friendCanSend(f);
+    final routeActive = ModalRoute.of(context)?.isCurrent ?? true;
     return DropTarget(
-      enable: can,
+      enable: can && routeActive,
       onDragEntered: (_) => setState(() => _dropping = true),
       onDragExited: (_) => setState(() => _dropping = false),
       onDragDone: (details) {

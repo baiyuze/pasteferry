@@ -155,7 +155,9 @@ class _SelfAvatarButtonState extends State<SelfAvatarButton> {
       hash: profile?.avatarHash ?? const [],
       size: widget.size,
     );
+    final routeActive = ModalRoute.of(context)?.isCurrent ?? true;
     return DropTarget(
+      enable: routeActive,
       onDragEntered: (_) => setState(() => _dragging = true),
       onDragExited: (_) => setState(() => _dragging = false),
       onDragDone: (d) {

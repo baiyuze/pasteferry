@@ -342,8 +342,9 @@ class _SendPageState extends State<SendPage> with SingleTickerProviderStateMixin
     final innerRx = outerRx * _innerScale;
     final innerRy = innerRx;
 
+    final routeActive = ModalRoute.of(context)?.isCurrent ?? true;
     final radar = DropTarget(
-      enable: !_dialogOpen,
+      enable: routeActive && !_dialogOpen,
       onDragEntered: (e) => setState(() {
         _dragging = true;
         _dropTarget = _deviceAt(e.localPosition);
@@ -1351,12 +1352,13 @@ class _PersonNodeState extends State<_PersonNode> {
     final canSend = f != null ? friendCanSend(f) : (st?.receivesFiles ?? false);
     final sending = state.sendingTo(widget.person.id);
     final status = f != null ? friendStatus(l, state, f) : l.strangerNearby;
+    final routeActive = ModalRoute.of(context)?.isCurrent ?? true;
     final highlight = canSend && (_hover || _dropping);
     return Tooltip(
       message: f != null ? (reachabilityText(l, f) ?? friendTitle(f)) : widget.person.name,
       waitDuration: const Duration(milliseconds: 400),
       child: DropTarget(
-        enable: canSend,
+        enable: canSend && routeActive,
         onDragEntered: (_) => setState(() => _dropping = true),
         onDragExited: (_) => setState(() => _dropping = false),
         onDragDone: (details) {

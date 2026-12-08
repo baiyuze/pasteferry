@@ -299,6 +299,7 @@ class _SendDialogState extends State<SendDialog> {
                     ],
                     const SizedBox(height: Insets.lg),
                     DropTarget(
+                      enable: ModalRoute.of(context)?.isCurrent ?? true,
                       onDragEntered: (_) => setState(() => _dragging = true),
                       onDragExited: (_) => setState(() => _dragging = false),
                       onDragDone: (details) {

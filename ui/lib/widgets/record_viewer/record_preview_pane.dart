@@ -1216,7 +1216,7 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
                 label: l.mCopy,
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: display));
-                  showToast(context, l.mCopied);
+                  showToast(context, copiedToastText(l));
                 },
               ),
             ],
@@ -1287,7 +1287,7 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
                 tooltip: l.mCopy,
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: val));
-                  showToast(context, l.mCopied);
+                  showToast(context, copiedToastText(l));
                 },
               ),
           ],
@@ -1617,7 +1617,7 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
                     highlightColor: p.accent.withValues(alpha: 0.10),
                     onTap: () {
                       Clipboard.setData(ClipboardData(text: sourcePath));
-                      showToast(context, l.mCopied);
+                      showToast(context, copiedToastText(l));
                     },
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -1907,7 +1907,7 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
         icon: AppIcons.copy,
         onTap: () {
           Clipboard.setData(ClipboardData(text: formattedJson));
-          showToast(context, l.mCopied);
+          showToast(context, copiedToastText(l));
         },
       ));
     }

@@ -1,3 +1,4 @@
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,7 +7,9 @@ import 'package:pasteferry_ui/app_state.dart';
 import 'package:pasteferry_ui/gen/pasteferry/v1/daemon.pb.dart';
 import 'package:pasteferry_ui/i18n.dart';
 import 'package:pasteferry_ui/main.dart';
+import 'package:pasteferry_ui/pages/send_page.dart';
 import 'package:pasteferry_ui/platform.dart';
+import 'package:pasteferry_ui/widgets/friend_send_dialog.dart';
 import 'package:pasteferry_ui/widgets/send_dialog.dart';
 
 const _in = TransferDirection.TRANSFER_DIRECTION_INCOMING;
@@ -246,5 +249,66 @@ void main() {
     expect(etaLabel(l, 3900), '1 小时 5 分');
     final t = Transfer(totalBytes: Int64(2 << 30), doneBytes: Int64(1 << 30), bytesPerSecond: 40 * 1024 * 1024);
     expect(progressLabel(l, t), '50% · 1.0 GB / 2.0 GB · 40.0 MB/s · 还剩 26 秒');
+  });
+
+  testWidgets('打开好友发送弹窗时，底层隔空传送页的所有 DropTarget 均被禁用，避免拖拽穿透', (tester) async {
+    tester.view.physicalSize = const Size(1180, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final friend = Friend(
+      id: 'friend-1',
+      displayName: 'Lenovo',
+      deviceName: 'DESKTOP-GUIJTO2',
+      online: true,
+      receivesFiles: true,
+      featuresKnown: true,
+      connection: ConnectionKind.CONNECTION_KIND_DIRECT,
+    );
+    final state = AppState()
+      ..debugSeed(
+        status: Status(version: '2.16.2'),
+        config: Config(language: 'zh-Hans', deviceName: 'MacBook Pro'),
+        self: Device(id: 'self', name: 'MacBook Pro', platform: 'darwin'),
+        peers: [
+          Device(
+            id: 'air',
+            name: 'MacBook Air',
+            platform: 'darwin',
+            online: true,
+            lanReachable: true,
+            connection: ConnectionKind.CONNECTION_KIND_DIRECT,
+            receivesFiles: true,
+          ),
+        ],
+        friends: [friend],
+      );
+
+    await tester.pumpWidget(PasteFerryApp(state: state));
+    await tester.pump();
+    await tester.tap(find.text('隔空传送').first);
+    await tester.pump(const Duration(milliseconds: 250));
+
+    // 弹窗打开前，背景雷达和好友头像上的 DropTarget 是启用的
+    final pageDropTargets = find.descendant(of: find.byType(SendPage), matching: find.byType(DropTarget));
+    expect(tester.widgetList<DropTarget>(pageDropTargets).any((d) => d.enable), isTrue);
+
+    // 点击好友打开 FriendSendDialog
+    await tester.tap(find.text('Lenovo').first);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.byType(FriendSendDialog), findsOneWidget);
+
+    // 弹窗打开后，SendPage 下所有 DropTarget 全部禁用；只有弹窗里的 DropTarget 启用
+    for (final dt in tester.widgetList<DropTarget>(pageDropTargets)) {
+      expect(dt.enable, isFalse, reason: '底层页面的 DropTarget 在弹窗打开时必须禁用');
+    }
+    final dialogDropTargets = find.descendant(of: find.byType(FriendSendDialog), matching: find.byType(DropTarget));
+    expect(tester.widgetList<DropTarget>(dialogDropTargets).single.enable, isTrue);
+
+    // 关闭弹窗后恢复启用
+    await tester.tap(find.byTooltip('关闭'));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.byType(FriendSendDialog), findsNothing);
+    expect(tester.widgetList<DropTarget>(pageDropTargets).any((d) => d.enable), isTrue);
   });
 }

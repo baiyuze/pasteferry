@@ -214,6 +214,7 @@ class _FriendSendDialogState extends State<FriendSendDialog> {
                           const SizedBox(height: Insets.sm),
                         ],
                         DropTarget(
+                          enable: ModalRoute.of(context)?.isCurrent ?? true,
                           onDragEntered: (_) => setState(() => _dragging = true),
                           onDragExited: (_) => setState(() => _dragging = false),
                           onDragDone: (details) {

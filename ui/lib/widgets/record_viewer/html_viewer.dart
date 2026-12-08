@@ -113,7 +113,7 @@ class _HtmlDualPreviewState extends State<HtmlDualPreview> {
                   label: l.mCopy,
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: widget.plainText!));
-                    showToast(context, l.mCopied);
+                    showToast(context, copiedToastText(l));
                   },
                 ),
               ],
@@ -280,7 +280,7 @@ class _HtmlDualPreviewState extends State<HtmlDualPreview> {
               label: l.mCopy,
               onTap: () {
                 Clipboard.setData(ClipboardData(text: widget.html));
-                showToast(context, l.mCopied);
+                showToast(context, copiedToastText(l));
               },
             ),
           ],

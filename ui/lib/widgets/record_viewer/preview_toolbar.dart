@@ -1,9 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../../i18n.dart';
 import '../../platform.dart';
 import '../../theme.dart';
+
+/// 预览区复制成功提示：Android 显示手机文案，桌面端显示通用剪贴板文案。
+String copiedToastText(AppLocalizations l) =>
+    Platform.isAndroid ? l.mCopied : l.putOnClipboardDone;
 
 /// 全局预览重资源生命周期协调器：
 /// 1. `releaseRevision` 递增时，所有活跃视频播放器、内嵌 WebView / QLPreviewView 立即暂停并销毁释放内存；

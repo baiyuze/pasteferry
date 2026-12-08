@@ -176,7 +176,7 @@ class _MarkdownDualPreviewState extends State<MarkdownDualPreview> {
               label: l.mCopy,
               onTap: () {
                 Clipboard.setData(ClipboardData(text: widget.content));
-                showToast(context, l.mCopied);
+                showToast(context, copiedToastText(l));
               },
             ),
           ],
@@ -252,7 +252,7 @@ class _MarkdownCodeBlockBuilder extends MarkdownElementBuilder {
                 InkWell(
                   onTap: () {
                     Clipboard.setData(ClipboardData(text: codeText));
-                    showToast(context, context.l10n.mCopied);
+                    showToast(context, copiedToastText(context.l10n));
                   },
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
