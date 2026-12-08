@@ -10,117 +10,91 @@ EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "t
 EXTRA_NOTES = {
     "2.16.1": {
         "ar": {
-            "changes": [
-                "دعوة نجمة GitHub: استبدلنا الشريط أعلى القائمة بنافذة إنجاز تظهر بعد عدة أيام من الاستخدام، مع رابط هادئ في الشريط الجانبي وتلميح في نافذة التحديث وشريط سفلي غير مزعج في اللصق السريع. إغلاقها أو منح النجمة في أي نافذة يخفيها في كل مكان.",
-            ],
+            "changes": [],
             "fixes": [
                 "لم يعد النص المنسوخ وملفات XML المنسقة تُصنَّف بالخطأ على أنها HTML؛ أصبحت معاينة HTML مقتصرة على ملفات .html و.htm فقط، بينما يُعرض النص المنسوخ دائمًا كنص أو كود.",
                 "أصلحنا مشكلة وميض معاينة اللصق السريع على Mac ثم تحولها إلى مساحة فارغة؛ أصبحت المعاينات تظهر بثبات.",
             ],
         },
         "de": {
-            "changes": [
-                "GitHub-Stern-Hinweis: Das Banner über der Liste wurde durch einen Meilenstein-Dialog nach einigen Tagen Nutzung ersetzt, ergänzt um einen dezenten Seitenleisten-Link, einen Hinweis im Update-Dialog und eine unauffällige Leiste im Schnelleinfügen. Ausblenden oder Stern geben gilt für alle Fenster.",
-            ],
+            "changes": [],
             "fixes": [
                 "Kopierter formatierter Text und XML wurden mitunter fälschlich als HTML erkannt. Die HTML-Vorschau wird jetzt nur noch für echte .html- und .htm-Dateien verwendet; kopierte Inhalte erscheinen stets als Text oder Code.",
                 "Im Schnelleinfügen auf dem Mac konnte die Vorschau kurz aufblitzen und dann leer bleiben. Vorschauen werden dort nun zuverlässig angezeigt.",
             ],
         },
         "es": {
-            "changes": [
-                "Aviso de estrella en GitHub: Sustituimos el banner superior por un diálogo de hito tras varios días de uso, junto con un enlace discreto en la barra lateral, un aviso en la ventana de actualización y una barra inferior sutil en Pegado rápido. Ocultarlo o dar estrella en cualquier ventana lo desactiva en todas.",
-            ],
+            "changes": [],
             "fixes": [
                 "El texto con formato y el XML copiados a veces se mostraban por error como HTML. Ahora solo los archivos .html y .htm usan la vista previa HTML; el texto copiado se previsualiza siempre como texto o código.",
                 "Al seleccionar un elemento en Pegado rápido en Mac, la vista previa podía parpadear y quedar en blanco. Ahora se muestra de forma estable.",
             ],
         },
         "fr": {
-            "changes": [
-                "Invitation à mettre une étoile sur GitHub : La bannière en haut de liste est remplacée par une boîte de dialogue après quelques jours d’utilisation, complétée par un lien discret dans la barre latérale, une note dans la fenêtre de mise à jour et un bandeau léger dans Collage rapide. L’ignorer ou mettre une étoile dans une fenêtre la masque partout.",
-            ],
+            "changes": [],
             "fixes": [
                 "Du texte mis en forme ou du XML copié pouvait être identifié à tort comme du HTML. L’aperçu HTML est désormais réservé aux fichiers .html et .htm ; le contenu copié s’affiche toujours en texte ou en code.",
                 "Sur Mac, l’aperçu dans Collage rapide pouvait clignoter puis devenir vide à la sélection. Les aperçus s’affichent désormais de façon fiable.",
             ],
         },
         "id": {
-            "changes": [
-                "Ajakan Bintang GitHub: Banner di atas daftar diganti dengan dialog pencapaian setelah beberapa hari pemakaian, ditambah tautan halus di bilah samping, catatan di dialog pembaruan, dan bilah bawah ringan di Tempel Cepat. Menutup atau memberi bintang di satu jendela akan menyembunyikannya di semua jendela.",
-            ],
+            "changes": [],
             "fixes": [
                 "Teks berformat dan XML yang disalin terkadang salah dikenali sebagai HTML. Kini pratinjau HTML hanya digunakan untuk file .html dan .htm; konten salinan selalu tampil sebagai teks atau kode.",
                 "Memperbaiki pratinjau Tempel Cepat di Mac yang sempat berkedip lalu langsung kosong saat memilih item. Pratinjau kini tampil stabil.",
             ],
         },
         "it": {
-            "changes": [
-                "Invito alla stella su GitHub: Il banner in cima all’elenco è stato sostituito da una finestra di traguardo dopo alcuni giorni d’uso, con un collegamento discreto nella barra laterale, un promemoria nella finestra di aggiornamento e una barra sottile in Incolla rapido. Chiuderlo o dare una stella in una finestra lo nasconde ovunque.",
-            ],
+            "changes": [],
             "fixes": [
                 "Il testo formattato e l’XML copiati venivano talvolta etichettati per errore come HTML. Ora l’anteprima HTML è usata solo per i file .html e .htm; il contenuto copiato viene sempre mostrato come testo o codice.",
                 "Risolto il problema su Mac in cui l’anteprima di Incolla rapido lampeggiava per un attimo e diventava subito vuota.",
             ],
         },
         "ko": {
-            "changes": [
-                "GitHub 스타 안내 개선: 목록 상단 배너 대신 일정 기간 사용 후 표시되는 마일스톤 대화상자로 바꾸고, 사이드바 하단·업데이트 창·빠른 붙여넣기 하단에 부담 없는 진입점을 추가했습니다. 한 곳에서 클릭하거나 닫으면 모든 창에서 함께 숨겨집니다.",
-            ],
+            "changes": [],
             "fixes": [
                 "서식이 있는 텍스트나 XML을 복사했을 때 HTML로 잘못 인식되던 문제를 수정했습니다. 이제 실제 .html 및 .htm 파일만 HTML 미리보기를 사용하며 복사한 텍스트는 항상 텍스트나 코드로 표시됩니다.",
                 "Mac 빠른 붙여넣기에서 항목을 선택할 때 미리보기가 잠깐 깜빡인 뒤 빈 화면이 되던 문제를 수정했습니다.",
             ],
         },
         "pl": {
-            "changes": [
-                "Zachęta do gwiazdki na GitHubie: Baner nad listą zastąpiono oknem podsumowania po kilku dniach używania oraz dyskretnym linkiem w pasku bocznym, wskazówką w oknie aktualizacji i cienkim paskiem w Szybkim wklejaniu. Zamknięcie lub kliknięcie w jednym oknie ukrywa zachętę wszędzie.",
-            ],
+            "changes": [],
             "fixes": [
                 "Skopiowany sformatowany tekst i XML bywały błędnie oznaczane jako HTML. Podgląd HTML działa teraz wyłącznie dla plików .html i .htm; skopiowana treść zawsze wyświetla się jako tekst lub kod.",
                 "Naprawiono błąd na Macu, przez który podgląd w Szybkim wklejaniu mignął i natychmiast stawał się pusty.",
             ],
         },
         "pt-BR": {
-            "changes": [
-                "Convite de estrela no GitHub: O banner no topo da lista foi substituído por um diálogo de marco após alguns dias de uso, além de um atalho discreto na barra lateral, um aviso na janela de atualização e uma barra inferior leve na Colagem rápida. Dispensar ou dar estrela em qualquer janela oculta o aviso em todas.",
-            ],
+            "changes": [],
             "fixes": [
                 "Textos formatados e XML copiados às vezes eram rotulados por engano como HTML. Agora apenas arquivos .html e .htm usam pré-visualização HTML; conteúdo copiado sempre aparece como texto ou código.",
                 "Corrigido o problema no Mac em que a pré-visualização da Colagem rápida piscava e ficava em branco ao selecionar um item.",
             ],
         },
         "ru": {
-            "changes": [
-                "Предложение поставить звезду на GitHub: Вместо баннера над списком теперь после нескольких дней использования появляется компактное окно, а также добавлены ненавязчивая ссылка в боковой панели, подсказка в окне обновления и тонкая строка в Быстрой вставке. Закрытие или переход в любом окне скрывает напоминание везде.",
-            ],
+            "changes": [],
             "fixes": [
                 "Скопированный форматированный текст и XML иногда ошибочно определялись как HTML. Теперь HTML-просмотр используется только для файлов .html и .htm, а скопированный текст всегда отображается как текст или код.",
                 "Исправлена ошибка на Mac, из-за которой предпросмотр в Быстрой вставке на мгновение появлялся и сразу становился пустым.",
             ],
         },
         "tr": {
-            "changes": [
-                "GitHub yıldız daveti: Liste üstündeki şerit yerine birkaç günlük kullanımın ardından açılan bir kilometre taşı penceresi, yan çubukta sade bir bağlantı, güncelleme penceresinde küçük bir not ve Hızlı Yapıştır altında rahatsız etmeyen bir çubuk eklendi. Bir pencerede kapatmak veya yıldız vermek hepsinde gizler.",
-            ],
+            "changes": [],
             "fixes": [
                 "Kopyalanan biçimli metin ve XML içerikleri bazen yanlışlıkla HTML olarak algılanıyordu. Artık HTML önizlemesi yalnızca gerçek .html ve .htm dosyalarında kullanılır; kopyalanan içerik her zaman metin veya kod olarak gösterilir.",
                 "Mac’te Hızlı Yapıştır önizleme alanında bir öğe seçildiğinde içeriğin anlık görünüp hemen boşalması sorunu giderildi.",
             ],
         },
         "uk": {
-            "changes": [
-                "Пропозиція поставити зірочку на GitHub: Замість банера над списком після кількох днів користування з’являється компактне вікно, а також додано стримане посилання на бічній панелі, підказку у вікні оновлення та тонку смужку в Швидкому вставленні. Закриття або перехід у будь-якому вікні приховує підказку всюди.",
-            ],
+            "changes": [],
             "fixes": [
                 "Скопійований форматований текст і XML іноді помилково визначалися як HTML. Тепер HTML-перегляд працює лише для файлів .html і .htm, а скопійований вміст завжди показується як текст або код.",
                 "Виправлено помилку на Mac, через яку попередній перегляд у Швидкому вставленні на мить з’являвся й одразу ставав порожнім.",
             ],
         },
         "vi": {
-            "changes": [
-                "Gợi ý gắn sao GitHub: Thay biểu ngữ đầu danh sách bằng hộp thoại cột mốc sau vài ngày sử dụng, kèm lối tắt nhẹ ở thanh bên, gợi ý trong cửa sổ cập nhật và thanh dưới không làm gián đoạn trong Dán nhanh. Đóng hoặc bấm ở bất kỳ cửa sổ nào sẽ ẩn đồng bộ ở mọi nơi.",
-            ],
+            "changes": [],
             "fixes": [
                 "Văn bản có định dạng và XML khi sao chép đôi khi bị nhận nhầm thành HTML. Nay chỉ tệp .html và .htm mới dùng xem trước HTML; nội dung sao chép luôn hiển thị dạng văn bản hoặc mã nguồn.",
                 "Khắc phục lỗi trên Mac khiến khung xem trước trong Dán nhanh nháy lên rồi trắng xóa khi chọn mục.",
