@@ -304,6 +304,10 @@ class _PickerViewState extends State<PickerView> {
                               ),
                       ),
                       Divider(height: 1, color: p.separator),
+                      if (s.starPrompt.visible) ...[
+                        _starStrip(context),
+                        Divider(height: 1, color: p.separator),
+                      ],
                       _footer(context),
                     ],
                   );
@@ -448,6 +452,77 @@ class _PickerViewState extends State<PickerView> {
           child: Text(text, style: context.text.bodyMedium?.copyWith(color: context.palette.textDim), textAlign: TextAlign.center),
         ),
       );
+
+  /// 满门槛后出现在底栏上方的超薄 Star 提示条（不抢键盘焦点，不影响回车粘贴）。
+  Widget _starStrip(BuildContext context) {
+    final p = context.palette;
+    final l = context.l10n;
+    final title = s.starPrompt.syncs > 0
+        ? l.starMilestoneTitle(s.starPrompt.syncs)
+        : l.starTitle;
+    return Focus(
+      canRequestFocus: false,
+      descendantsAreFocusable: false,
+      child: Container(
+        height: 30,
+        color: p.accent.withValues(alpha: 0.08),
+        padding: const EdgeInsetsDirectional.fromSTEB(Insets.md, 0, Insets.xs, 0),
+        child: Row(
+          children: [
+            Icon(AppIcons.starFill, size: 13, color: p.accent),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                title,
+                style: context.text.bodySmall?.copyWith(color: p.text, fontWeight: FontWeight.w500),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: Insets.sm),
+            FilledButton(
+              onPressed: s.openStarPage,
+              style: FilledButton.styleFrom(
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                minimumSize: const Size(0, 22),
+                textStyle: context.text.labelSmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
+              child: Text(l.starAction),
+            ),
+            const SizedBox(width: 2),
+            TextButton(
+              onPressed: () {
+                s.starPrompt.later();
+                _focus.requestFocus();
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: p.textDim,
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                minimumSize: const Size(0, 22),
+                textStyle: context.text.labelSmall,
+              ),
+              child: Text(l.starLater),
+            ),
+            IconButton(
+              tooltip: l.starDismiss,
+              onPressed: () {
+                s.starPrompt.dismiss();
+                _focus.requestFocus();
+              },
+              visualDensity: VisualDensity.compact,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+              iconSize: 13,
+              color: p.textFaint,
+              icon: Icon(AppIcons.xmark),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _footer(BuildContext context) {
     final l = context.l10n;

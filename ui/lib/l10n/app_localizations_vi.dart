@@ -2813,6 +2813,22 @@ class AppLocalizationsVi extends AppLocalizations {
   String get starDismiss => 'Không hiện lại';
 
   @override
+  String starMilestoneTitle(int count) {
+    return 'PasteFerry đã đồng bộ $count lần cho bạn';
+  }
+
+  @override
+  String get starDialogBody =>
+      'PasteFerry hoàn toàn miễn phí, mã nguồn mở và không quảng cáo. Nếu ứng dụng giúp bạn tiết kiệm thời gian, một ngôi sao trên GitHub là nguồn động lực lớn nhất.';
+
+  @override
+  String get starUpdateHint =>
+      'Thích bản cập nhật này? Gắn sao trên GitHub để ủng hộ phát triển';
+
+  @override
+  String get starSidebar => 'Gắn sao GitHub';
+
+  @override
   String get quickPasteRepair => 'Sửa dán nhanh';
 
   @override

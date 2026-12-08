@@ -2993,6 +2993,22 @@ class AppLocalizationsUk extends AppLocalizations {
   String get starDismiss => 'Більше не показувати';
 
   @override
+  String starMilestoneTitle(int count) {
+    return 'PasteFerry виконав для вас $count синхронізацій';
+  }
+
+  @override
+  String get starDialogBody =>
+      'PasteFerry безкоштовний, з відкритим кодом і без реклами. Якщо він економить ваш час, зірочка на GitHub — найкраща підтримка для розвитку.';
+
+  @override
+  String get starUpdateHint =>
+      'Подобаються оновлення? Підтримайте розробку зірочкою на GitHub';
+
+  @override
+  String get starSidebar => 'Зірочка на GitHub';
+
+  @override
   String get quickPasteRepair => 'Відновити швидке вставлення';
 
   @override

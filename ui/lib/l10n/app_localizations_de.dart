@@ -2967,6 +2967,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get starDismiss => 'Nicht mehr anzeigen';
 
   @override
+  String starMilestoneTitle(int count) {
+    return 'PasteFerry hat $count Mal für Sie synchronisiert';
+  }
+
+  @override
+  String get starDialogBody =>
+      'PasteFerry ist kostenlos, Open Source und werbefrei. Wenn es Ihnen Zeit spart, ist ein Stern auf GitHub die größte Motivation für die Weiterentwicklung.';
+
+  @override
+  String get starUpdateHint =>
+      'Gefallen Ihnen die Updates? Mit einem GitHub-Stern unterstützen';
+
+  @override
+  String get starSidebar => 'Stern auf GitHub';
+
+  @override
   String get quickPasteRepair => 'Schnelleinfügen reparieren';
 
   @override

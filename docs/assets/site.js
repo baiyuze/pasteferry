@@ -365,6 +365,23 @@
     }
   }
 
+  // 下载页：点击任意安装包链接后，在下方浮现一次轻量 GitHub Star 提示（等待下载的黄金空档）
+  var dlStar = document.querySelector("[data-dl-star]");
+  if (dlStar) {
+    document.querySelectorAll('#get a[href*="/releases/download/"], #get a[href*="/releases/latest/download/"]').forEach(function (a) {
+      a.addEventListener("click", function () {
+        dlStar.hidden = false;
+        dlStar.classList.add("in");
+      });
+    });
+    var dlStarClose = dlStar.querySelector("[data-dl-star-close]");
+    if (dlStarClose) {
+      dlStarClose.addEventListener("click", function () {
+        dlStar.hidden = true;
+      });
+    }
+  }
+
   // 选过语言，以后打开首页就直接是这种语言，不再按浏览器语言跳转
   document.querySelectorAll("a[data-lang]").forEach(function (link) {
     link.addEventListener("click", function () {

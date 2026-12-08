@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:pasteferry_ui/main.dart';
 import 'package:pasteferry_ui/mobile/mobile_app.dart';
 import 'package:pasteferry_ui/star_prompt.dart';
-import 'package:pasteferry_ui/widgets/star_banner.dart';
+import 'package:pasteferry_ui/widgets/star_dialog.dart';
 
 void main() {
   var now = DateTime(2026, 11, 1, 9);
@@ -61,10 +61,24 @@ void main() {
         now = now.add(const Duration(days: 3));
         act(p);
         expect(p.visible, isFalse);
+        expect(p.showSidebarHint, isFalse);
         now = now.add(const Duration(days: 365));
         expect(p.visible, isFalse);
         now = DateTime(2026, 11, 1, 9);
       }
+    });
+
+    test('后台历史记录数可以兜底补齐同步计数', () async {
+      final p = StarPrompt.memory(now: clock);
+      await p.load();
+      now = now.add(const Duration(days: 3));
+      expect(p.visible, isFalse);
+      p.syncFromHistory(42);
+      expect(p.syncs, 42);
+      expect(p.visible, isTrue);
+      // 不会把计数往下覆盖
+      p.syncFromHistory(10);
+      expect(p.syncs, 42);
     });
   });
 
@@ -88,6 +102,14 @@ void main() {
     expect(b.visible, isFalse);
     now = now.add(const Duration(days: 7));
     expect(b.visible, isTrue);
+
+    // 另一进程点过 Star 写盘后，当前进程 reload 立刻同步隐藏
+    a.starred();
+    await a.flushed();
+    await b.reload();
+    expect(b.done, isTrue);
+    expect(b.visible, isFalse);
+    expect(b.showSidebarHint, isFalse);
   });
 
   group('同步计数', () {
@@ -129,9 +151,18 @@ void main() {
       online.debugEvent(Event(clipAdded: clip('mine', outgoing: true)));
       expect(online.starPrompt.syncs, 1);
     });
+
+    test('完成文件隔空传送也计入同步次数且按 id 去重', () async {
+      final s = await seeded();
+      s.debugEvent(Event(transferChanged: Transfer(id: 't1', status: 'running')));
+      expect(s.starPrompt.syncs, 0);
+      s.debugEvent(Event(transferChanged: Transfer(id: 't1', status: 'done')));
+      s.debugEvent(Event(transferChanged: Transfer(id: 't1', status: 'done')));
+      expect(s.starPrompt.syncs, 1);
+    });
   });
 
-  testWidgets('复制记录页显示横幅，「以后再说」后收起', (tester) async {
+  testWidgets('桌面端满门槛弹出里程碑弹窗，「以后再说」后关闭且保留侧边栏入口，「不再提示」后收起', (tester) async {
     final prompt = StarPrompt.memory(now: clock);
     await prompt.load();
     for (var i = 0; i < StarPrompt.minSyncs; i++) {
@@ -143,23 +174,32 @@ void main() {
     await tester.pumpWidget(PasteFerryApp(state: state));
     await tester.pumpAndSettle();
 
-    expect(find.text('觉得隔空贴好用吗？'), findsOneWidget);
+    expect(find.byType(StarDialog), findsOneWidget);
+    expect(find.text('隔空贴已为你同步 20 次'), findsOneWidget);
     await tester.tap(find.text('以后再说'));
     await tester.pumpAndSettle();
-    expect(find.text('觉得隔空贴好用吗？'), findsNothing);
+    expect(find.byType(StarDialog), findsNothing);
+    // 侧边栏左下角轻量常驻入口依然保留
+    expect(find.text('GitHub 点 Star'), findsOneWidget);
+
+    // 明确关闭后侧边栏入口一并隐藏
+    prompt.dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('GitHub 点 Star'), findsNothing);
   });
 
-  testWidgets('没到门槛不显示横幅', (tester) async {
+  testWidgets('没到门槛不弹出里程碑弹窗，但侧边栏显示轻量入口', (tester) async {
     final prompt = StarPrompt.memory(now: clock);
     await prompt.load();
     final state = AppState(starPrompt: prompt)
       ..debugSeed(status: Status(), config: Config(), self: Device(id: 'self'));
     await tester.pumpWidget(PasteFerryApp(state: state));
     await tester.pumpAndSettle();
-    expect(find.text('觉得隔空贴好用吗？'), findsNothing);
+    expect(find.byType(StarDialog), findsNothing);
+    expect(find.text('GitHub 点 Star'), findsOneWidget);
   });
 
-  // 英文、日文的文案比中文长：最小窗口与手机上都不能溢出
+  // 英文、日文的文案比中文长：最小窗口与手机上弹窗都不能溢出
   for (final language in ['en', 'ja', 'zh-Hans', 'zh-Hant-TW', 'zh-Hant-HK']) {
     Future<AppState> visibleState() async {
       final prompt = StarPrompt.memory(now: clock);
@@ -169,28 +209,27 @@ void main() {
       }
       now = now.add(const Duration(days: 3));
       return AppState(starPrompt: prompt)..debugSeed(
-        status: Status(version: '2.11.0'),
+        status: Status(version: '2.16.0'),
         config: Config(language: language),
         self: Device(id: 'self'),
         peers: [Device(id: 'peer', name: 'Pixel', online: true)],
       );
     }
 
-    testWidgets('$language：最小窗口放得下横幅', (tester) async {
+    testWidgets('$language：最小窗口放得下里程碑弹窗', (tester) async {
       tester.view.physicalSize = const Size(760, 520);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(PasteFerryApp(state: await visibleState()));
       await tester.pumpAndSettle();
-      expect(find.byType(StarBanner), findsOneWidget);
+      expect(find.byType(StarDialog), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('$language：手机上放得下横幅', (tester) async {
+    testWidgets('$language：手机上放得下里程碑弹窗', (tester) async {
       tester.view.physicalSize = const Size(412 * 3, 915 * 3);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      // 只看横幅自己有没有溢出：英文的底部标签栏在这个尺寸下本来就差 2 像素（mobile/ui.dart）
       final errors = <String>[];
       final previous = FlutterError.onError;
       FlutterError.onError = (d) => errors.add(d.toString());
@@ -198,8 +237,8 @@ void main() {
       await tester.pumpWidget(MobileApp(state: await visibleState()));
       await tester.pumpAndSettle();
       FlutterError.onError = previous;
-      expect(find.byType(StarBanner), findsOneWidget);
-      expect(errors.where((e) => e.contains('star_banner.dart')), isEmpty);
+      expect(find.byType(StarDialog), findsOneWidget);
+      expect(errors.where((e) => e.contains('star_dialog.dart')), isEmpty);
     });
   }
 }

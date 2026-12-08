@@ -2741,6 +2741,21 @@ class AppLocalizationsKo extends AppLocalizations {
   String get starDismiss => '다시 표시하지 않음';
 
   @override
+  String starMilestoneTitle(int count) {
+    return 'PasteFerry가 $count회 동기화했습니다';
+  }
+
+  @override
+  String get starDialogBody =>
+      'PasteFerry는 완전 무료 오픈소스이며 광고가 없습니다. 시간을 아끼는 데 도움이 되었다면 GitHub 스타가 개발에 큰 힘이 됩니다.';
+
+  @override
+  String get starUpdateHint => '업데이트가 마음에 드시나요? GitHub에서 스타로 응원해 주세요';
+
+  @override
+  String get starSidebar => 'GitHub 스타';
+
+  @override
   String get quickPasteRepair => '빠른 붙여넣기 복구';
 
   @override

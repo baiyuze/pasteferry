@@ -20,7 +20,7 @@ import {
 } from './api'
 import { ConnContext, type Conn } from './context'
 import { S, t } from './i18n'
-import { Dismiss, Edit, History, HistoryFilled, Laptop, MoreHorizontal, PhoneAdd, Send, SendFilled, ShieldLock } from './icons'
+import { Dismiss, Edit, History, HistoryFilled, Laptop, MoreHorizontal, PhoneAdd, Send, SendFilled, ShieldLock, Star } from './icons'
 import { RecordsView, type Filter } from './records'
 import { SendView } from './send'
 import { TransfersView } from './transfers'
@@ -194,10 +194,23 @@ function WelcomeScreen({ onClaim }: { onClaim: (name: string) => Promise<void> }
           {t('start')}
         </Button>
       </div>
-      <p className="flex items-start gap-2 pb-[calc(24px+env(safe-area-inset-bottom))] text-left text-[12px] leading-normal text-dim">
-        <ShieldLock size={16} className="mt-px shrink-0" />
-        {t('securityShort')}
-      </p>
+      <div className="space-y-3 pb-[calc(24px+env(safe-area-inset-bottom))]">
+        <p className="flex items-start gap-2 text-left text-[12px] leading-normal text-dim">
+          <ShieldLock size={16} className="mt-px shrink-0" />
+          {t('securityShort')}
+        </p>
+        <div className="text-center">
+          <a
+            href="https://github.com/baiyuze/pasteferry"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-[12px] text-dim active:opacity-70"
+          >
+            <Star size={14} className="text-accent" />
+            <span>{t('appName')} · {t('openSourceFooter')}</span>
+          </a>
+        </div>
+      </div>
     </div>
   )
 }
@@ -476,6 +489,16 @@ function Main({ session, hello: initial, onRemoved }: { session: Session; hello:
                 {label}
               </button>
             ))}
+            <a
+              href="https://github.com/baiyuze/pasteferry"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-full items-center gap-3 border-t border-border px-4 py-3.5 text-left text-[16px] active:bg-border"
+              onClick={() => setMenu(false)}
+            >
+              <Star size={22} className="text-accent" />
+              {t('menuStar')}
+            </a>
           </div>
           <Button kind="secondary" className="mt-3 h-12 w-full text-[16px]" onClick={() => setMenu(false)}>
             {t('cancel')}

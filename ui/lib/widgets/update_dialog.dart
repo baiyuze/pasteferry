@@ -6,8 +6,10 @@ import 'package:grpc/grpc.dart' show GrpcError, StatusCode;
 
 import '../gen/pasteferry/v1/daemon.pb.dart';
 import '../i18n.dart';
+import '../icons.dart';
 import '../main.dart';
 import '../platform.dart';
+import '../star_prompt.dart';
 import '../theme.dart';
 import '../pixel_theme.dart';
 import 'common.dart';
@@ -170,7 +172,14 @@ class _UpdateDialogState extends State<UpdateDialog> {
       case _Phase.failed:
         return Text(_error ?? '', style: context.text.bodyMedium?.copyWith(color: p.danger));
       case _Phase.upToDate:
-        return Text(l.updateUpToDate(info!.currentVersion), style: context.text.bodyMedium);
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l.updateUpToDate(info!.currentVersion), style: context.text.bodyMedium),
+            _starFooter(context),
+          ],
+        );
       case _Phase.downloading:
         final fraction = _total > 0 ? (_done / _total).clamp(0.0, 1.0) : null;
         return Column(
@@ -262,6 +271,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
                   if (r.changes.isNotEmpty) list(l.updateNew, r.changes),
                   if (r.fixes.isNotEmpty) list(l.updateFixed, r.fixes),
                 ],
+                _starFooter(context),
               ],
             ),
           ),
@@ -271,6 +281,44 @@ class _UpdateDialogState extends State<UpdateDialog> {
           Text(blocker, style: context.text.bodySmall?.copyWith(color: p.warning)),
         ],
       ],
+    );
+  }
+
+  /// 更新窗口底部的顺手 Star 提示：尚未点过 Star 或关闭时展示，点完立即收起。
+  Widget _starFooter(BuildContext context) {
+    final state = AppScope.of(context);
+    if (state.starPrompt.done) return const SizedBox.shrink();
+    final l = context.l10n;
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.only(top: Insets.md),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(context.shape.sm),
+        onTap: () {
+          state.starPrompt.starred();
+          openUrl(StarPrompt.url);
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+          decoration: BoxDecoration(
+            color: p.fill,
+            borderRadius: BorderRadius.circular(context.shape.sm),
+            border: Border.all(color: p.border),
+          ),
+          child: Row(
+            children: [
+              Icon(AppIcons.star, size: 15, color: p.accent),
+              const SizedBox(width: Insets.sm),
+              Expanded(
+                child: Text(
+                  l.starUpdateHint,
+                  style: context.text.bodySmall?.copyWith(color: p.textDim),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 

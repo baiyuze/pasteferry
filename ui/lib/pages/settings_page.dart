@@ -545,7 +545,10 @@ class _SettingsPageState extends State<SettingsPage> {
                 title: l.starTitle,
                 description: l.starBody,
                 child: TextButton(
-                  onPressed: () => _openUrl(StarPrompt.url),
+                  onPressed: () {
+                    state.starPrompt.starred();
+                    _openUrl(StarPrompt.url);
+                  },
                   child: Text(l.starAction),
                 ),
               ),

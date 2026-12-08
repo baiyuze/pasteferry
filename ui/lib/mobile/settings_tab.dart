@@ -271,7 +271,10 @@ class _MobileSettingsPageState extends State<MobileSettingsPage> with WidgetsBin
               const SizedBox(height: Insets.md),
               _UpdateTile(current: state.status?.version ?? ''),
               TextButton.icon(
-                onPressed: () => Host.openUrl(StarPrompt.url),
+                onPressed: () {
+                  state.starPrompt.starred();
+                  Host.openUrl(StarPrompt.url);
+                },
                 icon: Icon(AppIcons.star, size: 18),
                 label: Text(l.starAction),
               ),

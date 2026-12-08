@@ -5,12 +5,13 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'daemon_client.dart';
 
-/// 请用户去 GitHub 点 Star 的小横幅该不该出现。
+/// 请用户去 GitHub 点 Star 的引导状态机。
 ///
-/// 规则（尽量不打扰）：
-/// - 装好满 [minDays] 天，并且同步过 [minSyncs] 条以上才出现，用户已经觉得好用再提；
-/// - 「去点 Star」或「×」之后永不再提；
-/// - 「以后再说」隔 [snoozeDays] 天再出现一次，第二次再点就永不再提。
+/// 规则（尽量不打扰，同时避免遗漏后台静默同步的重度用户）：
+/// - 装好满 [minDays] 天，并且累计同步/传送满 [minSyncs] 次才弹出里程碑弹窗；
+/// - 「去点 Star」或「不再提示」之后永久关闭（弹窗、侧边栏入口、更新提示一并收起）；
+/// - 「以后再说」隔 [snoozeDays] 天再弹一次，第二次再点就永久不再弹；
+/// - 尚未点过 Star 也未关闭前，侧边栏底部可展示低打扰常驻入口（[showSidebarHint]）。
 ///
 /// 状态只存在本机数据目录的 `star-prompt.json` 里，不上报。App 无从知道用户到底点没点，
 /// 点了「去点 Star」就当点过了。
@@ -52,6 +53,9 @@ class StarPrompt {
     return now - _firstUseUnix >= minDays * 86400 && now >= _snoozeUntilUnix;
   }
 
+  /// 桌面端侧边栏底部的轻量常驻入口：只要未点过 Star 且未明确关闭即可显示。
+  bool get showSidebarHint => _loaded && !_done;
+
   File? get _file {
     final path = this.path ?? '${DaemonEndpoint.defaultDataDir()}${Platform.pathSeparator}star-prompt.json';
     return path.isEmpty ? null : File(path);
@@ -60,19 +64,7 @@ class StarPrompt {
   /// 读出上次的状态。第一次运行时记下首次使用时间。读写失败都不影响使用。
   Future<void> load() async {
     if (_loaded) return;
-    final file = _file;
-    try {
-      if (file != null && await file.exists()) {
-        final m = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
-        _firstUseUnix = (m['first_use_unix'] as num?)?.toInt() ?? 0;
-        _syncs = (m['syncs'] as num?)?.toInt() ?? 0;
-        _snoozes = (m['snoozes'] as num?)?.toInt() ?? 0;
-        _snoozeUntilUnix = (m['snooze_until_unix'] as num?)?.toInt() ?? 0;
-        _done = m['done'] as bool? ?? false;
-      }
-    } catch (_) {
-      // 文件坏了就当第一次用
-    }
+    await _readFromDisk();
     _loaded = true;
     if (_firstUseUnix <= 0) {
       _firstUseUnix = _nowUnix;
@@ -81,13 +73,61 @@ class StarPrompt {
     onChanged?.call();
   }
 
-  /// 成功同步了一条（收到别的设备的，或本机复制后发了出去）
-  void recordSync() {
-    if (!_loaded || _done) return;
+  /// 从磁盘重新同步状态：主窗口与快捷粘贴窗口是两个独立进程，共用同一份 `star-prompt.json`，
+  /// 任一侧点过 Star 或关闭后，另一侧通过 [reload] 立刻同步，避免重复提示。
+  Future<void> reload() async {
+    if (_file == null) return;
+    await _saving;
+    final prevVisible = visible;
+    final prevSidebar = showSidebarHint;
+    final prevSyncs = _syncs;
+    final prevDone = _done;
+    await _readFromDisk();
+    _loaded = true;
+    if (_firstUseUnix <= 0) {
+      _firstUseUnix = _nowUnix;
+      await _save();
+    }
+    if (visible != prevVisible ||
+        showSidebarHint != prevSidebar ||
+        _syncs != prevSyncs ||
+        _done != prevDone) {
+      onChanged?.call();
+    }
+  }
+
+  Future<void> _readFromDisk() async {
+    final file = _file;
+    try {
+      if (file != null && await file.exists()) {
+        final m = jsonDecode(await file.readAsString()) as Map<String, dynamic>;
+        _firstUseUnix = (m['first_use_unix'] as num?)?.toInt() ?? _firstUseUnix;
+        _syncs = (m['syncs'] as num?)?.toInt() ?? _syncs;
+        _snoozes = (m['snoozes'] as num?)?.toInt() ?? _snoozes;
+        _snoozeUntilUnix = (m['snooze_until_unix'] as num?)?.toInt() ?? _snoozeUntilUnix;
+        _done = m['done'] as bool? ?? _done;
+      }
+    } catch (_) {
+      // 文件坏了就保留当前状态或当第一次用
+    }
+  }
+
+  /// 成功同步了一条（收到别的设备的、本机复制后发了出去，或完成一次文件传送）
+  void recordSync({int count = 1}) {
+    if (!_loaded || _done || count <= 0) return;
     final wasVisible = visible;
-    _syncs++;
-    // 门槛以下每条都写一次；到了门槛以后横幅出现与否已经定了，不必每条都写盘
-    if (_syncs <= minSyncs) _save();
+    _syncs += count;
+    // 门槛以下每次都写盘；过门槛后每 5 次写一次，让里程碑弹窗展示更准确的真实次数
+    if (_syncs <= minSyncs || _syncs % 5 == 0) _save();
+    if (visible != wasVisible) onChanged?.call();
+  }
+
+  /// 用后台已存在的历史记录与已完成传送数兜底补齐计数，避免常驻后台、少开主窗口的重度用户一直达不到门槛。
+  void syncFromHistory(int observedSyncs) {
+    if (!_loaded || _done || observedSyncs <= _syncs) return;
+    final wasVisible = visible;
+    _syncs = observedSyncs;
+    _save();
     if (visible != wasVisible) onChanged?.call();
   }
 

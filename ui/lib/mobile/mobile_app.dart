@@ -16,6 +16,7 @@ import '../widgets/backdrop.dart';
 import '../widgets/common.dart';
 import '../widgets/incoming_dialog.dart';
 import '../widgets/pairing_dialog.dart';
+import '../widgets/star_dialog.dart';
 import 'devices_tab.dart';
 import 'host.dart';
 import 'records_tab.dart';
@@ -333,6 +334,8 @@ class _MobileShellState extends State<MobileShell> {
   int _seenNotice = 0;
   bool _pairingDialogOpen = false;
   bool _incomingDialogOpen = false;
+  bool _starDialogOpen = false;
+  bool _starPromptHandledThisSession = false;
 
   void select(MobileTab t) => setState(() => _tab = t);
 
@@ -376,6 +379,32 @@ class _MobileShellState extends State<MobileShell> {
         await showIncomingDialog(context, asking);
         state.dismissAsk(asking.id);
         if (mounted) setState(() => _incomingDialogOpen = false);
+      });
+    }
+
+    // 满足使用门槛后，在主界面空闲时弹出一次里程碑 Star 引导
+    if (widget.startError == null &&
+        state.isOnline &&
+        state.starPrompt.visible &&
+        pending == null &&
+        asking == null &&
+        !_pairingDialogOpen &&
+        !_incomingDialogOpen &&
+        !_starDialogOpen &&
+        !_starPromptHandledThisSession) {
+      _starDialogOpen = true;
+      _starPromptHandledThisSession = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        if (!state.isOnline || !state.starPrompt.visible) {
+          setState(() => _starDialogOpen = false);
+          return;
+        }
+        await showStarDialog(context, openUrl: Host.openUrl);
+        if (!state.starPrompt.done && state.starPrompt.visible) {
+          state.starPrompt.later();
+        }
+        if (mounted) setState(() => _starDialogOpen = false);
       });
     }
 

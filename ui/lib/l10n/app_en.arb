@@ -1885,6 +1885,17 @@
   "starAction": "Star on GitHub",
   "starLater": "Later",
   "starDismiss": "Don't show again",
+  "starMilestoneTitle": "PasteFerry has synced {count} times for you",
+  "@starMilestoneTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "starDialogBody": "PasteFerry is free, open-source, and ad-free. If it saves you time, a star on GitHub is the biggest encouragement for ongoing development.",
+  "starUpdateHint": "Enjoying these updates? Star on GitHub to support development",
+  "starSidebar": "Star on GitHub",
   "quickPasteRepair": "Repair quick paste",
   "quickPasteStarting": "Starting…",
   "quickPasteStartupFailed": "The quick paste window could not start. Automatic retries have stopped.",

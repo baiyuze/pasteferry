@@ -11,6 +11,9 @@ import 'package:pasteferry_ui/i18n.dart' show ltr;
 import 'package:pasteferry_ui/picker/picker_host.dart';
 import 'package:pasteferry_ui/picker/picker_state.dart';
 import 'package:pasteferry_ui/picker/picker_view.dart';
+import 'package:pasteferry_ui/platform.dart' as platform;
+import 'package:pasteferry_ui/star_prompt.dart';
+import 'package:pasteferry_ui/widgets/record_viewer/html_viewer.dart';
 
 const _channel = MethodChannel('pasteferry/picker');
 
@@ -30,12 +33,14 @@ Future<void> _pressIndex(WidgetTester tester, LogicalKeyboardKey digit,
 
 /// 不连后台服务：放进剪贴板、下载、收藏都记下来。
 class _TestPicker extends PickerState {
-  _TestPicker() : super(host: PickerHost(_channel));
+  _TestPicker({super.starPrompt, super.openUrl}) : super(host: PickerHost(_channel));
 
   final applied = <(String, bool)>[];
   final fetched = <String>[];
   final favorited = <(String, bool)>[];
   final searches = <(String, PickerTab)>[];
+  final detailsById = <String, ClipDetail>{};
+  final filePreviewsByPath = <String, PreviewFileResponse>{};
 
   /// 后台服务对这些搜索词给出的结果（比如按拼音找到的）；不在这里的当作不支持搜索的旧版后台服务
   final answers = <String, List<ClipRecord>>{};
@@ -57,7 +62,24 @@ class _TestPicker extends PickerState {
   }
 
   @override
-  Future<ClipDetail> clipDetail(String clipId) async => ClipDetail(text: 'detail', textLength: 6);
+  Future<ClipDetail> clipDetail(String clipId) async =>
+      detailsById[clipId] ?? ClipDetail(text: 'detail', textLength: 6);
+
+  @override
+  Future<ClipDetail> clipDetailPage(
+    String clipId, {
+    int textOffset = 0,
+    int textLimit = 65536,
+    bool includeHtml = false,
+  }) async => detailsById[clipId] ?? ClipDetail(text: 'detail', textLength: 6);
+
+  @override
+  Future<PreviewFileResponse> previewClipFile(
+    String clipId, {
+    String relativePath = '',
+    int offset = 0,
+    int limit = 65536,
+  }) async => filePreviewsByPath[relativePath] ?? PreviewFileResponse(name: relativePath);
 
   @override
   Future<GetImagePreviewResponse> imagePreview(String clipId, {int index = 0}) async => GetImagePreviewResponse();
@@ -423,5 +445,106 @@ void main() {
     s.debugEvent(Event(configChanged: Config(language: 'zh-Hans', uiScalePercent: 125)));
     await tester.pump();
     expect(calls.where((c) => c.method == 'setScale'), hasLength(1));
+  });
+
+  testWidgets('快捷窗口预览在 isPickerProcess=true 时不拉起未注册 AppKitView，HTML 文件与富文本均正常渲染不白屏', (tester) async {
+    final prevPicker = platform.isPickerProcess;
+    platform.isPickerProcess = true;
+    addTearDown(() => platform.isPickerProcess = prevPicker);
+
+    tester.view.physicalSize = const Size(920, 460);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final rich = ClipRecord(
+      id: 'rich-1',
+      kind: ClipKind.CLIP_KIND_HTML,
+      status: ClipStatus.CLIP_STATUS_READY,
+      outgoing: true,
+      textPreview: 'Bug #3: 退轨未放砖',
+      createdAtUnix: _now,
+    );
+    final htmlFile = ClipRecord(
+      id: 'html-file',
+      kind: ClipKind.CLIP_KIND_FILE,
+      status: ClipStatus.CLIP_STATUS_READY,
+      outgoing: true,
+      items: [ClipItem(name: 'report.html')],
+      createdAtUnix: _now - 10,
+    );
+    final s = _TestPicker()
+      ..detailsById['rich-1'] = ClipDetail(
+        text: 'Bug #3: 退轨未放砖（完整正文）',
+        html: '<style>b{color:red}</style><h1>Bug #3</h1>',
+        textLength: 18,
+        lineCount: 1,
+      )
+      ..detailsById['html-file'] = ClipDetail(
+        files: [
+          LocalFileEntry(
+            name: 'report.html',
+            relativePath: 'report.html',
+            previewKind: FilePreviewKind.FILE_PREVIEW_KIND_TEXT,
+          ),
+        ],
+      )
+      ..filePreviewsByPath['report.html'] = PreviewFileResponse(
+        name: 'report.html',
+        text: TextPreview(content: '<h1>Quarterly Report</h1><p>All green</p>'),
+      );
+    s.debugSeed(records: [rich, htmlFile], config: Config(language: 'zh-Hans'));
+    await s.setPreviewExpanded(true);
+
+    await tester.pumpWidget(PickerApp(state: s));
+    await tester.pumpAndSettle();
+
+    // 富文本剪贴板按普通正文渲染，不出现 HTML 标签与 AppKitView
+    expect(find.text('Bug #3: 退轨未放砖（完整正文）'), findsOneWidget);
+    expect(find.byType(HtmlDualPreview), findsNothing);
+    expect(find.byType(AppKitView), findsNothing);
+
+    // 切换到真正的 .html 文件：走纯 Dart 降级渲染，不创建 AppKitView，内容可见不白屏
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(find.byType(HtmlDualPreview), findsOneWidget);
+    expect(find.byType(AppKitView), findsNothing);
+    expect(find.textContaining('Quarterly Report'), findsOneWidget);
+  });
+
+  testWidgets('快捷窗口满门槛显示底栏 Star 提示条，不抢键盘焦点，点去点 Star 收起并跳外链', (tester) async {
+    var clockNow = DateTime(2026, 11, 1, 9);
+    final prompt = StarPrompt.memory(now: () => clockNow);
+    await prompt.load();
+    for (var i = 0; i < StarPrompt.minSyncs; i++) {
+      prompt.recordSync();
+    }
+    clockNow = clockNow.add(const Duration(days: 3));
+    final opened = <String>[];
+
+    tester.view.physicalSize = PickerView.windowSize;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final s = _TestPicker(starPrompt: prompt, openUrl: opened.add)
+      ..debugSeed(records: _records, config: Config(language: 'zh-Hans'));
+
+    await tester.pumpWidget(PickerApp(state: s));
+    await tester.pumpAndSettle();
+
+    expect(find.text('隔空贴已为你同步 20 次'), findsOneWidget);
+    expect(find.text('去点 Star'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // 键盘焦点仍在搜索框上，不影响回车直接粘贴
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(s.applied.single.$1, 'a');
+
+    // 点击去点 Star：关闭提示、收起窗口、打开 GitHub
+    await tester.tap(find.text('去点 Star'));
+    await tester.pumpAndSettle();
+    expect(prompt.done, isTrue);
+    expect(opened, [StarPrompt.url]);
+    expect(find.text('隔空贴已为你同步 20 次'), findsNothing);
   });
 }

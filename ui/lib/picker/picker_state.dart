@@ -11,7 +11,9 @@ import '../daemon_client.dart';
 import '../gen/pasteferry/v1/daemon.pb.dart';
 import '../gen/pasteferry/v1/daemon.pbgrpc.dart' show DaemonServiceClient;
 import '../hotkey.dart';
+import '../platform.dart' as platform;
 import '../records.dart';
+import '../star_prompt.dart';
 import '../theme_controller.dart';
 import '../widgets/record_hover.dart';
 import 'picker_host.dart';
@@ -33,9 +35,25 @@ extension PickerTabX on PickerTab {
 /// 快捷粘贴窗口的状态：连着后台服务，保留最近的复制记录与全部收藏，呼出时不用临时查询。
 /// 见 design/quick-paste-and-favorites.md 第 2、6 节。
 class PickerState extends ChangeNotifier implements RecordDetails {
-  PickerState({PickerHost? host}) : host = host ?? PickerHost();
+  PickerState({
+    PickerHost? host,
+    StarPrompt? starPrompt,
+    void Function(String url)? openUrl,
+  }) : host = host ?? PickerHost(),
+       _openUrl = openUrl ?? platform.openUrl,
+       starPrompt =
+           (starPrompt ??
+               (Platform.environment.containsKey('FLUTTER_TEST')
+                   ? StarPrompt.memory()
+                   : StarPrompt())) {
+    this.starPrompt.onChanged = notifyListeners;
+  }
 
   final PickerHost host;
+  final void Function(String url) _openUrl;
+
+  /// 与主窗口共用同一份 `star-prompt.json`，任一侧点过 Star 或关闭后两边同步不再提示
+  final StarPrompt starPrompt;
 
   DaemonConnection? _conn;
   StreamSubscription<Event>? _events;
@@ -158,6 +176,7 @@ class PickerState extends ChangeNotifier implements RecordDetails {
         ..addAll((results[1] as ListHistoryResponse).records.where((r) => r.favorite));
       _config = results[2] as Config;
       language.value = _config!.language;
+      unawaited(_syncStarPromptFromHistory());
       await theme.attach(conn.client, _config!);
       _events = conn.client.subscribe(SubscribeRequest()).listen(
             _onEvent,
@@ -335,6 +354,7 @@ class PickerState extends ChangeNotifier implements RecordDetails {
   void _onShow() {
     _reset();
     shown.value++;
+    unawaited(starPrompt.reload());
     // 辅助功能权限可能刚在系统设置里打开
     host.pasteStatus().then((p) {
       _paste = p;
@@ -367,6 +387,19 @@ class PickerState extends ChangeNotifier implements RecordDetails {
     _reset();
     notifyListeners();
     await host.hide();
+  }
+
+  /// 点快捷窗口底栏的「去点 Star」：记下状态、收起快捷窗口再拉起浏览器。
+  Future<void> openStarPage() async {
+    starPrompt.starred();
+    await close();
+    _openUrl(StarPrompt.url);
+  }
+
+  Future<void> _syncStarPromptFromHistory() async {
+    await starPrompt.load();
+    final observed = _records.where((r) => !r.favorite && r.status != ClipStatus.CLIP_STATUS_FAILED).length;
+    if (observed > 0) starPrompt.syncFromHistory(observed);
   }
 
   // ─────────────────────────── 列表与搜索 ───────────────────────────

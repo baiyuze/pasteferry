@@ -19,6 +19,8 @@ import 'pages/settings_page.dart';
 import 'pages/official_service_page.dart';
 import 'mobile/mobile_app.dart';
 import 'picker/picker_main.dart';
+import 'platform.dart';
+import 'star_prompt.dart';
 import 'theme.dart';
 import 'theme_controller.dart' show ZoomShortcuts;
 import 'widgets/common.dart';
@@ -26,6 +28,7 @@ import 'widgets/pairing_dialog.dart';
 import 'widgets/friends_dialog.dart';
 import 'widgets/incoming_dialog.dart';
 import 'widgets/backdrop.dart';
+import 'widgets/star_dialog.dart';
 import 'widgets/update_dialog.dart';
 import 'icons.dart';
 import 'notices.dart';
@@ -207,6 +210,8 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   // 加好友的确认框、别人发来文件等接受的弹窗（2.6.0）
   bool _friendDialogOpen = false;
   bool _incomingDialogOpen = false;
+  bool _starDialogOpen = false;
+  bool _starPromptHandledThisSession = false;
   int _seenOfficialNavigation = 0;
   int _seenPageRequest = 0;
   int _seenNotice = 0;
@@ -400,6 +405,40 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       }
     }
 
+    // 满足使用门槛后，在主窗口空闲时弹出一次里程碑 Star 引导（绝不与其他弹窗撞车）
+    if (state.isOnline &&
+        state.starPrompt.visible &&
+        pending == null &&
+        friendRequest == null &&
+        asking == null &&
+        notice == null &&
+        !_pairingDialogOpen &&
+        !_friendDialogOpen &&
+        !_incomingDialogOpen &&
+        !_officialDialogOpen &&
+        !_starDialogOpen &&
+        !_starPromptHandledThisSession &&
+        _lifecycle == AppLifecycleState.resumed) {
+      _starDialogOpen = true;
+      _starPromptHandledThisSession = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!mounted) return;
+        await state.starPrompt.reload();
+        if (!context.mounted) return;
+        if (!state.isOnline ||
+            !state.starPrompt.visible ||
+            _lifecycle != AppLifecycleState.resumed) {
+          setState(() => _starDialogOpen = false);
+          return;
+        }
+        await showStarDialog(context, openUrl: openUrl);
+        if (!state.starPrompt.done && state.starPrompt.visible) {
+          state.starPrompt.later();
+        }
+        if (mounted) setState(() => _starDialogOpen = false);
+      });
+    }
+
     // 后台服务没装或没在跑时，其他页面都无从谈起，先引导把它启用
     final service = state.serviceState;
     final needsService =
@@ -544,6 +583,7 @@ class _Sidebar extends StatelessWidget {
             onTap: () => onSelect(Section.settings),
           ),
           const Spacer(),
+          const _StarHint(),
           const _UpdateHint(),
           // 像素主题：底下一小块营地（深色是帐篷与篝火，浅色是小房子与花）
           if (context.showScenery) SceneSidebar(controller: state.theme),
@@ -683,6 +723,39 @@ class _SendBadge extends StatelessWidget {
       child: SizedBox.square(
         dimension: 12,
         child: ThemedSpinner(strokeWidth: 1.6, value: state.transferProgress),
+      ),
+    );
+  }
+}
+
+/// 侧边栏底部的轻量常驻 GitHub Star 入口：点完或明确关闭后自动收起。
+class _StarHint extends StatelessWidget {
+  const _StarHint();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    if (!state.isOnline || !state.starPrompt.showSidebarHint) {
+      return const SizedBox.shrink();
+    }
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Insets.sm, 0, Insets.sm, Insets.xs),
+      child: TextButton.icon(
+        style: TextButton.styleFrom(
+          alignment: AlignmentDirectional.centerStart,
+          foregroundColor: p.textDim,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+        ),
+        onPressed: () {
+          state.starPrompt.starred();
+          openUrl(StarPrompt.url);
+        },
+        icon: Icon(AppIcons.star, size: 15, color: p.accent),
+        label: Text(
+          context.l10n.starSidebar,
+          overflow: TextOverflow.ellipsis,
+        ),
       ),
     );
   }

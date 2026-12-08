@@ -2268,10 +2268,25 @@ def lan_page(code: str) -> str:
 # ─────────────────────────── 下载 ───────────────────────────
 
 
+DL_STAR_COPY = {
+    "zh": ("下载已开始", "隔空贴完全免费、开源且无广告。等待下载的同时，欢迎顺手去 GitHub 点颗 Star 支持开发。", "关闭"),
+    "zh-tw": ("下載已開始", "隔空貼完全免費、開源且無廣告。等待下載的同時，歡迎順手到 GitHub 點顆 Star 支持開發。", "關閉"),
+    "zh-hk": ("下載已開始", "隔空貼完全免費、開源且無廣告。等待下載的同時，歡迎順手到 GitHub 點顆 Star 支持開發。", "關閉"),
+    "en": ("Download started", "PasteFerry is free, open-source, and ad-free. While it downloads, a star on GitHub helps more people discover it.", "Close"),
+    "ja": ("ダウンロードを開始しました", "PasteFerry は完全無料・オープンソースです。ダウンロードの合間に GitHub でスターを付けて応援していただけると励みになります。", "閉じる"),
+    "ko": ("다운로드가 시작되었습니다", "PasteFerry는 완전 무료 오픈소스입니다. 다운로드되는 동안 GitHub에서 스타를 눌러 응원해 주세요.", "닫기"),
+    "de": ("Download gestartet", "PasteFerry ist kostenlos und Open Source. Während der Download läuft, hilft ein Stern auf GitHub enorm weiter.", "Schließen"),
+    "fr": ("Téléchargement lancé", "PasteFerry est gratuit et open source. Pendant le téléchargement, une étoile sur GitHub nous aide beaucoup.", "Fermer"),
+    "es": ("Descarga iniciada", "PasteFerry es gratuito y de código abierto. Mientras se descarga, una estrella en GitHub nos ayuda muchísimo.", "Cerrar"),
+}
+
+
 def download_page(code: str) -> str:
     """下载页：按系统分页签（打开时选中访客自己的系统，见 site.js），Mac 再分芯片。"""
     c = load(code)
+    f = features_copy(code)
     d = c["download"]
+    dl_star_title, dl_star_body, dl_star_close = DL_STAR_COPY.get(code, DL_STAR_COPY["en"])
     path = LANGS[code][0]
     up = "../" * (path + DOWNLOAD).count("/")
     home_href = up + (path or "./")
@@ -2400,6 +2415,16 @@ def download_page(code: str) -> str:
             </div>
           </section>
 
+        </div>
+        <div class="dl-star" data-dl-star role="status" aria-live="polite" hidden>
+          <div class="dl-star-copy">
+            <strong>{esc(dl_star_title)}</strong>
+            <p>{esc(dl_star_body)}</p>
+          </div>
+          <div class="dl-star-actions">
+            {star_button(f, "gh big", f["star_button"])}
+            <button type="button" class="dl-star-close" data-dl-star-close aria-label="{esc(dl_star_close)}">×</button>
+          </div>
         </div>
       </div>
     </section>

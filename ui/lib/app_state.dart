@@ -479,6 +479,7 @@ class AppState extends ChangeNotifier implements RecordDetails {
 
       _serviceState = null;
       _setLink(LinkState.online, null);
+      _syncStarPromptFromHistory();
       _maintenance = _ensureServiceCurrent();
       unawaited(_syncQuickPaste());
       _historySearch.schedule(Duration.zero);
@@ -826,6 +827,7 @@ class AppState extends ChangeNotifier implements RecordDetails {
 
       case Event_Payload.transferChanged:
         _upsertTransfer(ev.transferChanged);
+        _countTransfer(ev.transferChanged);
 
       case Event_Payload.transferRemoved:
         _transfers.removeWhere((t) => t.id == ev.transferRemoved);
@@ -883,6 +885,29 @@ class AppState extends ChangeNotifier implements RecordDetails {
     if (r.outgoing && onlinePeerCount == 0) return;
     if (!_countedSyncs.add(r.id)) return;
     starPrompt.recordSync();
+  }
+
+  /// 完成一次文件隔空传送也算一次有效同步体验。
+  void _countTransfer(Transfer t) {
+    if (t.status != 'done' || t.id.isEmpty) return;
+    if (!_countedSyncs.add('xfer:${t.id}')) return;
+    starPrompt.recordSync();
+  }
+
+  /// 主窗口连上后台后，用已有的跨设备历史记录与已完成传送数兜底补齐 Star 引导计数。
+  void _syncStarPromptFromHistory() {
+    final hasPeers = _peers.isNotEmpty;
+    var observed = 0;
+    for (final r in _records) {
+      if (r.favorite || r.status == ClipStatus.CLIP_STATUS_FAILED) continue;
+      if (!r.outgoing || hasPeers) observed++;
+    }
+    for (final t in _transfers) {
+      if (t.status == 'done') observed++;
+    }
+    if (observed > 0) {
+      unawaited(starPrompt.load().then((_) => starPrompt.syncFromHistory(observed)));
+    }
   }
 
   final _countedSyncs = <String>{};

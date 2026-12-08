@@ -2691,6 +2691,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get starDismiss => '不再提示';
 
   @override
+  String starMilestoneTitle(int count) {
+    return '隔空贴已为你同步 $count 次';
+  }
+
+  @override
+  String get starDialogBody =>
+      '隔空贴完全免费、开源且无广告。如果它帮你省下了不少时间，去 GitHub 点颗 Star 就是对开发最大的鼓励。';
+
+  @override
+  String get starUpdateHint => '喜欢这些更新？去 GitHub 点颗 Star 支持开发';
+
+  @override
+  String get starSidebar => 'GitHub 点 Star';
+
+  @override
   String get quickPasteRepair => '修复快捷窗口';
 
   @override
@@ -5556,6 +5571,21 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
   String get starDismiss => '不再提示';
 
   @override
+  String starMilestoneTitle(int count) {
+    return '隔空貼已為你同步 $count 次';
+  }
+
+  @override
+  String get starDialogBody =>
+      '隔空貼完全免費、開源且無廣告。如果它幫你省下了不少時間，到 GitHub 點顆 Star 就是對開發最大的鼓勵。';
+
+  @override
+  String get starUpdateHint => '喜歡這些更新？到 GitHub 點顆 Star 支持開發';
+
+  @override
+  String get starSidebar => 'GitHub 點 Star';
+
+  @override
   String get quickPasteRepair => '修復快捷視窗';
 
   @override
@@ -8419,6 +8449,21 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get starDismiss => '不再提示';
+
+  @override
+  String starMilestoneTitle(int count) {
+    return '隔空貼已為你同步 $count 次';
+  }
+
+  @override
+  String get starDialogBody =>
+      '隔空貼完全免費、開源且無廣告。如果它幫你省下了不少時間，到 GitHub 點顆 Star 就是對開發最大的鼓勵。';
+
+  @override
+  String get starUpdateHint => '喜歡這些更新？到 GitHub 點顆 Star 支持開發';
+
+  @override
+  String get starSidebar => 'GitHub 點 Star';
 
   @override
   String get quickPasteRepair => '修復快捷視窗';

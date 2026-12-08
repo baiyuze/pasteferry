@@ -4834,6 +4834,30 @@ abstract class AppLocalizations {
   /// **'Don\'t show again'**
   String get starDismiss;
 
+  /// No description provided for @starMilestoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'PasteFerry has synced {count} times for you'**
+  String starMilestoneTitle(int count);
+
+  /// No description provided for @starDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'PasteFerry is free, open-source, and ad-free. If it saves you time, a star on GitHub is the biggest encouragement for ongoing development.'**
+  String get starDialogBody;
+
+  /// No description provided for @starUpdateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoying these updates? Star on GitHub to support development'**
+  String get starUpdateHint;
+
+  /// No description provided for @starSidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Star on GitHub'**
+  String get starSidebar;
+
   /// No description provided for @quickPasteRepair.
   ///
   /// In en, this message translates to:

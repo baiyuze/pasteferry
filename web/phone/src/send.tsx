@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { ApiError, rpc, sendChunk, type WebRecord } from './api'
 import { useConn } from './context'
 import { t } from './i18n'
-import { Attach, Checkmark, Document, SendFilled } from './icons'
+import { Attach, Checkmark, Document, SendFilled, Star } from './icons'
 import { Button, Group, Separator, cx, useToast } from './ui'
 import { errorText, humanSize } from './util'
 
@@ -176,6 +176,18 @@ export function SendView({ onSent }: { onSent: (r: WebRecord) => void }) {
           </Group>
         </>
       )}
+
+      <div className="mt-8 text-center">
+        <a
+          href="https://github.com/baiyuze/pasteferry"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 text-[12px] text-dim active:opacity-70"
+        >
+          <Star size={14} className="text-accent" />
+          <span>{t('appName')} · {t('openSourceFooter')}</span>
+        </a>
+      </div>
     </div>
   )
 }

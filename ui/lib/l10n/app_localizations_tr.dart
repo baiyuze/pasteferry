@@ -2912,6 +2912,22 @@ class AppLocalizationsTr extends AppLocalizations {
   String get starDismiss => 'Bir daha gösterme';
 
   @override
+  String starMilestoneTitle(int count) {
+    return 'PasteFerry sizin için $count kez eşitledi';
+  }
+
+  @override
+  String get starDialogBody =>
+      'PasteFerry ücretsiz, açık kaynaklı ve reklamsızdır. Size zaman kazandırıyorsa GitHub\'da bir yıldız vermek geliştirme için en büyük destektir.';
+
+  @override
+  String get starUpdateHint =>
+      'Güncellemeleri beğendiniz mi? GitHub\'da yıldız vererek destek olun';
+
+  @override
+  String get starSidebar => 'GitHub\'da yıldız ver';
+
+  @override
   String get quickPasteRepair => 'Hızlı yapıştırmayı onar';
 
   @override
