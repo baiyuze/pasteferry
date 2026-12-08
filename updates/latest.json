@@ -1,75 +1,243 @@
 {
   "schema": 1,
-  "latest": "2.16.0",
-  "date": "2026-12-07",
+  "latest": "2.16.1",
+  "date": "2026-12-08",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.0/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.1/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.0/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.1/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 30979194,
-      "sha256": "874766a7b986108552b0c09e867845324e655b759c3552346b6e2f14a4680fef"
+      "size": 31001506,
+      "sha256": "daf2a4b0959920dd6eb3c2cb433421efd44d33a46ba3ecba23bcff948685d2d8"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 33263424,
-      "sha256": "c19fb3a6d7c0d473f3071ed32c7589eef663ca6222062e7915577cab201b9306"
+      "size": 33275785,
+      "sha256": "8d5ba9198761425a50c6f33d5d0214a76390baf322ee9d6c2ec28fe99afe5606"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 61027476,
-      "sha256": "6c492814ffe6f3e1532062384a918ec07c9a41952b70d8398352007e128b02ba"
+      "size": 61067430,
+      "sha256": "56090883c688ba0e92d8bbeb731416c48015b9d4f00e43f3a6f20c604b08a148"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 28563851,
-      "sha256": "d9f7ddffd6812f1654a0ba3a52cc84922398495cd6fa071bb106ffe034d91447"
+      "size": 28571122,
+      "sha256": "0127657b8b4991cbd952bd0fe4a28600b83f10aab8c70217d232dab910399ee3"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 37091155,
-      "sha256": "832670184c0c1321a216aa3eb8a126d2acf1e9edcc23c98fd28801c45cc6f9ec"
+      "size": 37104974,
+      "sha256": "3ff3056eca32eb70b781fafd57d4e6b9a3f28de8ee7a17c1d38dfa96c1821136"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 28223402,
-      "sha256": "8835bd5177a9694926e96e7db9872d7d0c5e95d3518b0d564d4c2fee09de2777"
+      "size": 28238250,
+      "sha256": "4703d042a70a04d300efb6d9a17f004fbafaa08416c9ae2cebb9b9b05f3690d6"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 26464218,
-      "sha256": "f1c60574450edb27f0b2fda30498aa3570a54980150fe6b37306f8c9737c5f55"
+      "size": 26470988,
+      "sha256": "ad5bbb8ee04db429640d10a8f535a915379d51792eb857dd02c29dc91155a75d"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 34625817,
-      "sha256": "072cf2677e3ea75a85006d7ef9b1b8471c169e7a3437fe047a56e2c6e11ef752"
+      "size": 34639742,
+      "sha256": "edd96836f05f51c00b45f9b9d8a87b8837649be12d7285ed180e9c98534c702c"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 32701524,
-      "sha256": "4818d5023eadc7e88b17ef46506b516a76f254c1b10fa757bca21810eca9b60f"
+      "size": 32713376,
+      "sha256": "0f74f001d26a4707564f51d5509834b20deacb2f412615c7f970f687f81dacb1"
     },
     "linux-amd64-cli": {
       "name": "pasteferry-cli-linux-amd64.tar.gz",
-      "size": 18395846,
-      "sha256": "b5262424b452d7f1d3c30130614b55b8cb946f81a44519b7e2622d74bbe63666"
+      "size": 18395407,
+      "sha256": "8f48112c56ae843dbabaf5b511ffc55c1b7afc938134cad43612afaca9c3e824"
     },
     "linux-arm64-cli": {
       "name": "pasteferry-cli-linux-arm64.tar.gz",
-      "size": 16916873,
-      "sha256": "b451341e910a25711ca427a40fc9fa877d5f1d51c581f2f0dc437fd04ee9e53f"
+      "size": 16917491,
+      "sha256": "f18a7fc0076e211847d2713cd3aacd12cdc896f036488d95fe2e1b6478f516e0"
     }
   },
   "releases": [
+    {
+      "version": "2.16.1",
+      "date": "2026-12-08",
+      "notes": {
+        "en": {
+          "changes": [
+            "GitHub Star prompt: Replaced the top-of-list banner with a milestone dialog after you have used PasteFerry for a few days, plus a subtle sidebar link, an update dialog hint, and a non-intrusive bottom bar in Quick Paste. Dismissing or starring on any window hides it everywhere."
+          ],
+          "fixes": [
+            "Copied text and formatted XML were sometimes labeled HTML and opened in a web preview. Only actual .html and .htm files use HTML preview now; copied content always previews as text or code.",
+            "Selecting an item in the Quick Paste preview pane on Mac could flash content and then turn blank. Quick Paste now renders previews reliably without turning blank."
+          ]
+        },
+        "zh-Hans": {
+          "changes": [
+            "GitHub Star 引导优化：改为在持续使用一段时间后弹出里程碑提示窗，并在侧边栏底部、检查更新弹窗及快捷粘贴窗口底栏提供不打扰的轻量入口；任一处点击或关闭后各窗口同步不再提示。"
+          ],
+          "fixes": [
+            "复制带格式文本或 XML 时，不再被误判为 HTML 网页预览；现在只有 .html 和 .htm 文件才按 HTML 预览，复制的文字内容稳定按文本或代码展示。",
+            "修复 Mac 快捷粘贴窗口选中记录时，预览区域闪一下后立刻变空白的问题，现在各类内容均可稳定预览。"
+          ]
+        },
+        "ja": {
+          "changes": [
+            "GitHub スター案内の改善：しばらくお使いいただいた後にマイルストーン案内を表示する形に改め、サイドバー下部・更新確認ダイアログ・クイック貼り付け下部に控えめな導線を追加しました。いずれかでクリックまたは閉じると、すべての画面で非表示になります。"
+          ],
+          "fixes": [
+            "書式付きテキストや XML をコピーした際に HTML と誤判定されてウェブプレビューになる問題を修正しました。HTML プレビューは実際の .html・.htm ファイルのみに適用され、コピーした文字列は常にテキストまたはコードとして表示されます。",
+            "Mac のクイック貼り付けで項目を選んだ際、プレビューが一瞬表示されてすぐ真っ白になる問題を修正しました。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "changes": [
+            "GitHub Star 引導最佳化：改為持續使用一段時間後彈出里程碑提示視窗，並在側邊欄底部、檢查更新視窗與快速貼上視窗底欄提供不打擾的輕量入口；任一處點擊或關閉後各視窗同步不再提示。"
+          ],
+          "fixes": [
+            "複製帶格式文字或 XML 時，不再被誤判為 HTML 網頁預覽；現在只有 .html 與 .htm 檔案才使用 HTML 預覽，複製的文字內容穩定以文字或程式碼顯示。",
+            "修復 Mac 快速貼上視窗選取記錄時，預覽區域閃一下後立刻變空白的問題，現在各類內容均可穩定預覽。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "changes": [
+            "GitHub Star 引導優化：改為持續使用一段時間後彈出里程碑提示視窗，並喺側邊欄底部、檢查更新視窗同快速貼上視窗底欄提供唔打擾嘅輕量入口；喺任何一處點擊或關閉後各視窗同步唔再提示。"
+          ],
+          "fixes": [
+            "複製帶格式文字或 XML 時，唔再被誤判為 HTML 網頁預覽；而家只有 .html 同 .htm 檔案先用 HTML 預覽，複製嘅文字內容穩定以文字或程式碼顯示。",
+            "修復 Mac 快速貼上視窗揀選記錄時，預覽區域閃一下後即刻變空白嘅問題，而家各類內容都可以穩定預覽。"
+          ]
+        },
+        "ar": {
+          "changes": [
+            "دعوة نجمة GitHub: استبدلنا الشريط أعلى القائمة بنافذة إنجاز تظهر بعد عدة أيام من الاستخدام، مع رابط هادئ في الشريط الجانبي وتلميح في نافذة التحديث وشريط سفلي غير مزعج في اللصق السريع. إغلاقها أو منح النجمة في أي نافذة يخفيها في كل مكان."
+          ],
+          "fixes": [
+            "لم يعد النص المنسوخ وملفات XML المنسقة تُصنَّف بالخطأ على أنها HTML؛ أصبحت معاينة HTML مقتصرة على ملفات .html و.htm فقط، بينما يُعرض النص المنسوخ دائمًا كنص أو كود.",
+            "أصلحنا مشكلة وميض معاينة اللصق السريع على Mac ثم تحولها إلى مساحة فارغة؛ أصبحت المعاينات تظهر بثبات."
+          ]
+        },
+        "de": {
+          "changes": [
+            "GitHub-Stern-Hinweis: Das Banner über der Liste wurde durch einen Meilenstein-Dialog nach einigen Tagen Nutzung ersetzt, ergänzt um einen dezenten Seitenleisten-Link, einen Hinweis im Update-Dialog und eine unauffällige Leiste im Schnelleinfügen. Ausblenden oder Stern geben gilt für alle Fenster."
+          ],
+          "fixes": [
+            "Kopierter formatierter Text und XML wurden mitunter fälschlich als HTML erkannt. Die HTML-Vorschau wird jetzt nur noch für echte .html- und .htm-Dateien verwendet; kopierte Inhalte erscheinen stets als Text oder Code.",
+            "Im Schnelleinfügen auf dem Mac konnte die Vorschau kurz aufblitzen und dann leer bleiben. Vorschauen werden dort nun zuverlässig angezeigt."
+          ]
+        },
+        "es": {
+          "changes": [
+            "Aviso de estrella en GitHub: Sustituimos el banner superior por un diálogo de hito tras varios días de uso, junto con un enlace discreto en la barra lateral, un aviso en la ventana de actualización y una barra inferior sutil en Pegado rápido. Ocultarlo o dar estrella en cualquier ventana lo desactiva en todas."
+          ],
+          "fixes": [
+            "El texto con formato y el XML copiados a veces se mostraban por error como HTML. Ahora solo los archivos .html y .htm usan la vista previa HTML; el texto copiado se previsualiza siempre como texto o código.",
+            "Al seleccionar un elemento en Pegado rápido en Mac, la vista previa podía parpadear y quedar en blanco. Ahora se muestra de forma estable."
+          ]
+        },
+        "fr": {
+          "changes": [
+            "Invitation à mettre une étoile sur GitHub : La bannière en haut de liste est remplacée par une boîte de dialogue après quelques jours d’utilisation, complétée par un lien discret dans la barre latérale, une note dans la fenêtre de mise à jour et un bandeau léger dans Collage rapide. L’ignorer ou mettre une étoile dans une fenêtre la masque partout."
+          ],
+          "fixes": [
+            "Du texte mis en forme ou du XML copié pouvait être identifié à tort comme du HTML. L’aperçu HTML est désormais réservé aux fichiers .html et .htm ; le contenu copié s’affiche toujours en texte ou en code.",
+            "Sur Mac, l’aperçu dans Collage rapide pouvait clignoter puis devenir vide à la sélection. Les aperçus s’affichent désormais de façon fiable."
+          ]
+        },
+        "id": {
+          "changes": [
+            "Ajakan Bintang GitHub: Banner di atas daftar diganti dengan dialog pencapaian setelah beberapa hari pemakaian, ditambah tautan halus di bilah samping, catatan di dialog pembaruan, dan bilah bawah ringan di Tempel Cepat. Menutup atau memberi bintang di satu jendela akan menyembunyikannya di semua jendela."
+          ],
+          "fixes": [
+            "Teks berformat dan XML yang disalin terkadang salah dikenali sebagai HTML. Kini pratinjau HTML hanya digunakan untuk file .html dan .htm; konten salinan selalu tampil sebagai teks atau kode.",
+            "Memperbaiki pratinjau Tempel Cepat di Mac yang sempat berkedip lalu langsung kosong saat memilih item. Pratinjau kini tampil stabil."
+          ]
+        },
+        "it": {
+          "changes": [
+            "Invito alla stella su GitHub: Il banner in cima all’elenco è stato sostituito da una finestra di traguardo dopo alcuni giorni d’uso, con un collegamento discreto nella barra laterale, un promemoria nella finestra di aggiornamento e una barra sottile in Incolla rapido. Chiuderlo o dare una stella in una finestra lo nasconde ovunque."
+          ],
+          "fixes": [
+            "Il testo formattato e l’XML copiati venivano talvolta etichettati per errore come HTML. Ora l’anteprima HTML è usata solo per i file .html e .htm; il contenuto copiato viene sempre mostrato come testo o codice.",
+            "Risolto il problema su Mac in cui l’anteprima di Incolla rapido lampeggiava per un attimo e diventava subito vuota."
+          ]
+        },
+        "ko": {
+          "changes": [
+            "GitHub 스타 안내 개선: 목록 상단 배너 대신 일정 기간 사용 후 표시되는 마일스톤 대화상자로 바꾸고, 사이드바 하단·업데이트 창·빠른 붙여넣기 하단에 부담 없는 진입점을 추가했습니다. 한 곳에서 클릭하거나 닫으면 모든 창에서 함께 숨겨집니다."
+          ],
+          "fixes": [
+            "서식이 있는 텍스트나 XML을 복사했을 때 HTML로 잘못 인식되던 문제를 수정했습니다. 이제 실제 .html 및 .htm 파일만 HTML 미리보기를 사용하며 복사한 텍스트는 항상 텍스트나 코드로 표시됩니다.",
+            "Mac 빠른 붙여넣기에서 항목을 선택할 때 미리보기가 잠깐 깜빡인 뒤 빈 화면이 되던 문제를 수정했습니다."
+          ]
+        },
+        "pl": {
+          "changes": [
+            "Zachęta do gwiazdki na GitHubie: Baner nad listą zastąpiono oknem podsumowania po kilku dniach używania oraz dyskretnym linkiem w pasku bocznym, wskazówką w oknie aktualizacji i cienkim paskiem w Szybkim wklejaniu. Zamknięcie lub kliknięcie w jednym oknie ukrywa zachętę wszędzie."
+          ],
+          "fixes": [
+            "Skopiowany sformatowany tekst i XML bywały błędnie oznaczane jako HTML. Podgląd HTML działa teraz wyłącznie dla plików .html i .htm; skopiowana treść zawsze wyświetla się jako tekst lub kod.",
+            "Naprawiono błąd na Macu, przez który podgląd w Szybkim wklejaniu mignął i natychmiast stawał się pusty."
+          ]
+        },
+        "pt-BR": {
+          "changes": [
+            "Convite de estrela no GitHub: O banner no topo da lista foi substituído por um diálogo de marco após alguns dias de uso, além de um atalho discreto na barra lateral, um aviso na janela de atualização e uma barra inferior leve na Colagem rápida. Dispensar ou dar estrela em qualquer janela oculta o aviso em todas."
+          ],
+          "fixes": [
+            "Textos formatados e XML copiados às vezes eram rotulados por engano como HTML. Agora apenas arquivos .html e .htm usam pré-visualização HTML; conteúdo copiado sempre aparece como texto ou código.",
+            "Corrigido o problema no Mac em que a pré-visualização da Colagem rápida piscava e ficava em branco ao selecionar um item."
+          ]
+        },
+        "ru": {
+          "changes": [
+            "Предложение поставить звезду на GitHub: Вместо баннера над списком теперь после нескольких дней использования появляется компактное окно, а также добавлены ненавязчивая ссылка в боковой панели, подсказка в окне обновления и тонкая строка в Быстрой вставке. Закрытие или переход в любом окне скрывает напоминание везде."
+          ],
+          "fixes": [
+            "Скопированный форматированный текст и XML иногда ошибочно определялись как HTML. Теперь HTML-просмотр используется только для файлов .html и .htm, а скопированный текст всегда отображается как текст или код.",
+            "Исправлена ошибка на Mac, из-за которой предпросмотр в Быстрой вставке на мгновение появлялся и сразу становился пустым."
+          ]
+        },
+        "tr": {
+          "changes": [
+            "GitHub yıldız daveti: Liste üstündeki şerit yerine birkaç günlük kullanımın ardından açılan bir kilometre taşı penceresi, yan çubukta sade bir bağlantı, güncelleme penceresinde küçük bir not ve Hızlı Yapıştır altında rahatsız etmeyen bir çubuk eklendi. Bir pencerede kapatmak veya yıldız vermek hepsinde gizler."
+          ],
+          "fixes": [
+            "Kopyalanan biçimli metin ve XML içerikleri bazen yanlışlıkla HTML olarak algılanıyordu. Artık HTML önizlemesi yalnızca gerçek .html ve .htm dosyalarında kullanılır; kopyalanan içerik her zaman metin veya kod olarak gösterilir.",
+            "Mac’te Hızlı Yapıştır önizleme alanında bir öğe seçildiğinde içeriğin anlık görünüp hemen boşalması sorunu giderildi."
+          ]
+        },
+        "uk": {
+          "changes": [
+            "Пропозиція поставити зірочку на GitHub: Замість банера над списком після кількох днів користування з’являється компактне вікно, а також додано стримане посилання на бічній панелі, підказку у вікні оновлення та тонку смужку в Швидкому вставленні. Закриття або перехід у будь-якому вікні приховує підказку всюди."
+          ],
+          "fixes": [
+            "Скопійований форматований текст і XML іноді помилково визначалися як HTML. Тепер HTML-перегляд працює лише для файлів .html і .htm, а скопійований вміст завжди показується як текст або код.",
+            "Виправлено помилку на Mac, через яку попередній перегляд у Швидкому вставленні на мить з’являвся й одразу ставав порожнім."
+          ]
+        },
+        "vi": {
+          "changes": [
+            "Gợi ý gắn sao GitHub: Thay biểu ngữ đầu danh sách bằng hộp thoại cột mốc sau vài ngày sử dụng, kèm lối tắt nhẹ ở thanh bên, gợi ý trong cửa sổ cập nhật và thanh dưới không làm gián đoạn trong Dán nhanh. Đóng hoặc bấm ở bất kỳ cửa sổ nào sẽ ẩn đồng bộ ở mọi nơi."
+          ],
+          "fixes": [
+            "Văn bản có định dạng và XML khi sao chép đôi khi bị nhận nhầm thành HTML. Nay chỉ tệp .html và .htm mới dùng xem trước HTML; nội dung sao chép luôn hiển thị dạng văn bản hoặc mã nguồn.",
+            "Khắc phục lỗi trên Mac khiến khung xem trước trong Dán nhanh nháy lên rồi trắng xóa khi chọn mục."
+          ]
+        }
+      }
+    },
     {
       "version": "2.16.0",
       "date": "2026-12-07",
@@ -1128,174 +1296,6 @@
         "vi": {
           "changes": [
             "Cỡ giao diện: Phóng to hoặc thu nhỏ cùng lúc chữ, biểu tượng và khoảng cách, từ 90% đến 150%, trong Cài đặt > Giao diện hoặc bằng Ctrl (⌘ trên Mac) và =, - hoặc 0. Cửa sổ chính và cửa sổ dán nhanh thay đổi cùng nhau."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.13.0",
-      "date": "2026-11-20",
-      "notes": {
-        "en": {
-          "changes": [
-            "Direct connections on mobile networks: Devices behind carrier networks that assign ports in sequence, common with portable Wi-Fi and mobile data, can now connect directly instead of only through the relay. Only the device on that network needs this update.",
-            "IPv6 direct connections: When both devices have public IPv6 addresses, they connect directly over IPv6 without crossing any NAT."
-          ],
-          "fixes": [
-            "Relayed connections no longer drop after a few seconds of network congestion, which on portable Wi-Fi left devices stuck at Connecting and stopped file transfers. A stalled relay now has up to 35 seconds to recover, and diagnostics record why a relay ended."
-          ]
-        },
-        "zh-Hans": {
-          "changes": [
-            "手机网络也能直连：随身 WiFi、手机流量这类按顺序分配端口的运营商网络，现在可以直接连接，不再只能经中转。只需升级处在这类网络里的那台设备。",
-            "IPv6 直连：两台设备都有公网 IPv6 地址时，直接经 IPv6 连接，无需穿越 NAT。"
-          ],
-          "fixes": [
-            "网络短暂拥堵几秒，中转连接不再随之断开。以前在随身 WiFi 上会一直显示「正在连接」、文件发不出去。现在中转卡顿后最多等 35 秒恢复，诊断报告也会记录中转断开的原因。"
-          ]
-        },
-        "ja": {
-          "changes": [
-            "モバイル回線でも直接接続：ポケット Wi-Fi やモバイルデータ通信など、ポートを順番に割り当てるキャリアのネットワークでも、中継だけに頼らず直接接続できるようになりました。更新が必要なのは、そのネットワークにあるデバイスだけです。",
-            "IPv6 で直接接続：両方のデバイスにグローバル IPv6 アドレスがある場合、NAT を越えずに IPv6 で直接接続します。"
-          ],
-          "fixes": [
-            "数秒の通信の詰まりで中継接続が切れなくなりました。これまではポケット Wi-Fi で「接続中」のまま止まり、ファイルを送れないことがありました。中継が滞っても最大 35 秒は復旧を待ち、中継が切れた理由を診断レポートに記録します。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "changes": [
-            "行動網路也能直連：隨身 Wi-Fi、行動數據這類依序分配連接埠的電信網路，現在可以直接連線，不再只能經中繼。只需更新位於這類網路中的那台裝置。",
-            "IPv6 直連：兩台裝置都有公用 IPv6 位址時，直接經 IPv6 連線，無需穿越 NAT。"
-          ],
-          "fixes": [
-            "網路短暫壅塞幾秒，中繼連線不再隨之中斷。以往在隨身 Wi-Fi 上會一直顯示「正在連線」，檔案傳不出去。現在中繼停頓後最多等 35 秒恢復，診斷報告也會記錄中繼中斷的原因。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "changes": [
-            "流動網絡也能直連：隨身 Wi-Fi、流動數據這類按次序分配連接埠的電訊網絡，現在可以直接連線，不再只能經中轉。只需更新位於這類網絡中的那部裝置。",
-            "IPv6 直連：兩部裝置都有公用 IPv6 位址時，直接經 IPv6 連線，無需穿越 NAT。"
-          ],
-          "fixes": [
-            "網絡短暫擠塞幾秒，中轉連線不再隨之中斷。以往在隨身 Wi-Fi 上會一直顯示「正在連線」，檔案傳不出去。現在中轉停頓後最多等 35 秒恢復，診斷報告亦會記錄中轉中斷的原因。"
-          ]
-        },
-        "ar": {
-          "changes": [
-            "اتصال مباشر عبر شبكات الجوال: يمكن الآن للأجهزة خلف شبكات المشغّلين التي توزّع المنافذ بالتسلسل، كما في أجهزة Wi-Fi المحمولة وبيانات الجوال، أن تتصل مباشرة بدل الاعتماد على الترحيل وحده. يكفي تحديث الجهاز الموجود على تلك الشبكة.",
-            "اتصال مباشر عبر IPv6: عندما يملك الجهازان عناوين IPv6 عامة، يتصلان مباشرة عبر IPv6 دون عبور أي NAT."
-          ],
-          "fixes": [
-            "لم تعد اتصالات الترحيل تنقطع بعد ثوانٍ من ازدحام الشبكة، وهو ما كان يُبقي الأجهزة على Wi-Fi المحمول عالقة عند «جارٍ الاتصال…» ويوقف نقل الملفات. يُمنح الترحيل المتعطل الآن حتى 35 ثانية ليتعافى، ويسجّل التشخيص سبب انتهاء الترحيل."
-          ]
-        },
-        "de": {
-          "changes": [
-            "Direkte Verbindungen in Mobilfunknetzen: Geräte hinter Providernetzen, die Ports der Reihe nach vergeben – typisch für mobile WLAN-Router und mobile Daten –, verbinden sich jetzt direkt statt nur über das Relay. Aktualisiert werden muss nur das Gerät in diesem Netz.",
-            "Direkte Verbindungen über IPv6: Haben beide Geräte öffentliche IPv6-Adressen, verbinden sie sich direkt über IPv6, ohne NAT zu durchqueren."
-          ],
-          "fixes": [
-            "Relay-Verbindungen brechen bei kurz überlastetem Netz nicht mehr nach wenigen Sekunden ab; über mobile WLAN-Router blieben Geräte bisher bei „Verbinden…“ hängen und Dateiübertragungen stoppten. Ein stockendes Relay hat jetzt bis zu 35 Sekunden Zeit, sich zu erholen, und die Diagnose hält fest, warum ein Relay endete."
-          ]
-        },
-        "es": {
-          "changes": [
-            "Conexión directa en redes móviles: los dispositivos detrás de redes de operador que asignan puertos de forma secuencial, habituales en el Wi-Fi portátil y los datos móviles, ahora pueden conectarse directamente en lugar de depender solo de la retransmisión. Solo hay que actualizar el dispositivo que está en esa red.",
-            "Conexión directa por IPv6: cuando ambos dispositivos tienen direcciones IPv6 públicas, se conectan directamente por IPv6 sin atravesar ningún NAT."
-          ],
-          "fixes": [
-            "Las conexiones por retransmisión ya no se cortan tras unos segundos de congestión de la red; con Wi-Fi portátil, los dispositivos se quedaban en «Conectando…» y las transferencias de archivos se detenían. Una retransmisión atascada ahora dispone de hasta 35 segundos para recuperarse, y el diagnóstico registra por qué terminó."
-          ]
-        },
-        "fr": {
-          "changes": [
-            "Connexion directe sur les réseaux mobiles : les appareils derrière des réseaux d'opérateur qui attribuent les ports dans l'ordre, courants avec le Wi-Fi de poche et les données mobiles, se connectent désormais directement au lieu de passer uniquement par le relais. Seul l'appareil sur ce réseau doit être mis à jour.",
-            "Connexion directe en IPv6 : lorsque les deux appareils ont une adresse IPv6 publique, ils se connectent directement en IPv6, sans traverser de NAT."
-          ],
-          "fixes": [
-            "Les connexions par relais ne tombent plus après quelques secondes de congestion du réseau ; avec un Wi-Fi de poche, les appareils restaient bloqués sur « Connexion… » et les transferts de fichiers s'arrêtaient. Un relais bloqué dispose désormais de 35 secondes pour se rétablir, et le diagnostic indique pourquoi un relais s'est terminé."
-          ]
-        },
-        "id": {
-          "changes": [
-            "Koneksi langsung di jaringan seluler: Perangkat di balik jaringan operator yang membagikan port secara berurutan, umum pada Wi-Fi portabel dan data seluler, kini dapat terhubung langsung, tidak hanya lewat relai. Hanya perangkat di jaringan tersebut yang perlu diperbarui.",
-            "Koneksi langsung lewat IPv6: Jika kedua perangkat memiliki alamat IPv6 publik, keduanya terhubung langsung lewat IPv6 tanpa melewati NAT."
-          ],
-          "fixes": [
-            "Koneksi lewat relai tidak lagi terputus setelah jaringan padat selama beberapa detik; pada Wi-Fi portabel, perangkat sebelumnya tertahan di \"Menghubungkan…\" dan transfer file terhenti. Relai yang tersendat kini diberi waktu hingga 35 detik untuk pulih, dan diagnostik mencatat alasan relai berakhir."
-          ]
-        },
-        "it": {
-          "changes": [
-            "Connessione diretta sulle reti mobili: i dispositivi dietro reti di operatore che assegnano le porte in sequenza, comuni con il Wi-Fi portatile e i dati mobili, ora possono connettersi direttamente invece di passare solo per l'inoltro. Basta aggiornare il dispositivo che si trova su quella rete.",
-            "Connessione diretta via IPv6: se entrambi i dispositivi hanno un indirizzo IPv6 pubblico, si connettono direttamente via IPv6 senza attraversare alcun NAT."
-          ],
-          "fixes": [
-            "Le connessioni tramite inoltro non cadono più dopo pochi secondi di congestione della rete; con il Wi-Fi portatile i dispositivi restavano fermi su «Connessione…» e i trasferimenti di file si interrompevano. Un inoltro bloccato ha ora fino a 35 secondi per riprendersi e la diagnostica registra il motivo per cui è terminato."
-          ]
-        },
-        "ko": {
-          "changes": [
-            "모바일 네트워크에서도 직접 연결: 포켓 와이파이나 모바일 데이터처럼 포트를 순서대로 할당하는 통신사 네트워크에 있는 기기도 이제 중계에만 의존하지 않고 직접 연결할 수 있습니다. 해당 네트워크에 있는 기기만 업데이트하면 됩니다.",
-            "IPv6 직접 연결: 두 기기 모두 공인 IPv6 주소가 있으면 NAT를 거치지 않고 IPv6로 직접 연결합니다."
-          ],
-          "fixes": [
-            "네트워크가 몇 초 동안 혼잡해져도 중계 연결이 더 이상 끊기지 않습니다. 이전에는 포켓 와이파이에서 '연결 중…'에 머물며 파일 전송이 멈추곤 했습니다. 이제 중계가 멈추면 최대 35초까지 복구를 기다리며, 중계가 끝난 이유를 진단에 기록합니다."
-          ]
-        },
-        "pl": {
-          "changes": [
-            "Bezpośrednie połączenia w sieciach komórkowych: urządzenia w sieciach operatorów, które przydzielają porty po kolei – typowe dla mobilnych routerów Wi-Fi i danych komórkowych – mogą teraz łączyć się bezpośrednio, a nie tylko przez przekaźnik. Wystarczy zaktualizować urządzenie w tej sieci.",
-            "Bezpośrednie połączenia przez IPv6: gdy oba urządzenia mają publiczne adresy IPv6, łączą się bezpośrednio przez IPv6, bez przechodzenia przez NAT."
-          ],
-          "fixes": [
-            "Połączenia przez przekaźnik nie zrywają się już po kilku sekundach przeciążenia sieci; przy mobilnym routerze Wi-Fi urządzenia zatrzymywały się na „Łączenie…”, a przesyłanie plików stawało. Zablokowany przekaźnik ma teraz do 35 sekund na powrót, a diagnostyka zapisuje, dlaczego się zakończył."
-          ]
-        },
-        "pt-BR": {
-          "changes": [
-            "Conexão direta em redes móveis: dispositivos atrás de redes de operadora que atribuem portas em sequência, comuns em Wi-Fi portátil e dados móveis, agora podem se conectar diretamente, em vez de depender só da retransmissão. Basta atualizar o dispositivo que está nessa rede.",
-            "Conexão direta por IPv6: quando os dois dispositivos têm endereços IPv6 públicos, eles se conectam diretamente por IPv6, sem atravessar NAT."
-          ],
-          "fixes": [
-            "Conexões por retransmissão não caem mais após alguns segundos de congestionamento da rede; no Wi-Fi portátil, os dispositivos ficavam parados em \"Conectando…\" e as transferências de arquivos paravam. Uma retransmissão travada agora tem até 35 segundos para se recuperar, e o diagnóstico registra por que ela terminou."
-          ]
-        },
-        "ru": {
-          "changes": [
-            "Прямое подключение в мобильных сетях: устройства в сетях операторов, которые выдают порты по порядку (это типично для карманных роутеров Wi-Fi и мобильного интернета), теперь подключаются напрямую, а не только через ретрансляцию. Обновить нужно только устройство в такой сети.",
-            "Прямое подключение по IPv6: если у обоих устройств есть публичные адреса IPv6, они подключаются напрямую по IPv6, не проходя через NAT."
-          ],
-          "fixes": [
-            "Подключения через ретрансляцию больше не обрываются после нескольких секунд перегрузки сети; с карманным роутером Wi-Fi устройства раньше зависали на «Подключение…», а передача файлов останавливалась. Теперь у зависшей ретрансляции есть до 35 секунд на восстановление, а диагностика записывает, почему она завершилась."
-          ]
-        },
-        "tr": {
-          "changes": [
-            "Mobil ağlarda doğrudan bağlantı: Taşınabilir Wi-Fi ve mobil veride sık görülen, portları sırayla atayan operatör ağlarının arkasındaki cihazlar artık yalnızca aktarmaya bağlı kalmadan doğrudan bağlanabiliyor. Yalnızca o ağdaki cihazın güncellenmesi yeterli.",
-            "IPv6 ile doğrudan bağlantı: İki cihazın da genel IPv6 adresi varsa hiçbir NAT'tan geçmeden IPv6 üzerinden doğrudan bağlanır."
-          ],
-          "fixes": [
-            "Aktarma bağlantıları, ağ birkaç saniye yoğunlaştığında artık kopmuyor; taşınabilir Wi-Fi'de cihazlar \"Bağlanıyor…\" durumunda kalıyor ve dosya aktarımları duruyordu. Takılan bir aktarma artık toparlanmak için 35 saniyeye kadar bekliyor ve tanılama, aktarmanın neden sona erdiğini kaydediyor."
-          ]
-        },
-        "uk": {
-          "changes": [
-            "Пряме підключення в мобільних мережах: пристрої в мережах операторів, які видають порти по черзі (це типово для кишенькових роутерів Wi-Fi і мобільного інтернету), тепер підключаються напряму, а не лише через ретрансляцію. Оновити потрібно лише пристрій у такій мережі.",
-            "Пряме підключення через IPv6: якщо обидва пристрої мають публічні адреси IPv6, вони підключаються напряму через IPv6, не проходячи через NAT."
-          ],
-          "fixes": [
-            "Підключення через ретрансляцію більше не обриваються після кількох секунд перевантаження мережі; з кишеньковим роутером Wi-Fi пристрої раніше зависали на «Підключення…», а передавання файлів зупинялося. Тепер ретрансляція, що зависла, має до 35 секунд на відновлення, а діагностика записує, чому вона завершилася."
-          ]
-        },
-        "vi": {
-          "changes": [
-            "Kết nối trực tiếp trên mạng di động: Các thiết bị sau mạng nhà mạng cấp cổng theo thứ tự, thường gặp với Wi-Fi bỏ túi và dữ liệu di động, nay có thể kết nối trực tiếp thay vì chỉ qua chuyển tiếp. Chỉ cần cập nhật thiết bị ở trong mạng đó.",
-            "Kết nối trực tiếp qua IPv6: Khi cả hai thiết bị đều có địa chỉ IPv6 công cộng, chúng kết nối trực tiếp qua IPv6 mà không phải đi qua NAT."
-          ],
-          "fixes": [
-            "Kết nối chuyển tiếp không còn bị ngắt sau vài giây mạng nghẽn; trước đây, trên Wi-Fi bỏ túi, thiết bị bị kẹt ở \"Đang kết nối…\" và việc truyền tệp bị dừng. Nay chuyển tiếp bị nghẽn có tối đa 35 giây để phục hồi, và phần chẩn đoán ghi lại lý do chuyển tiếp kết thúc."
           ]
         }
       }
