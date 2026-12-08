@@ -1,75 +1,189 @@
 {
   "schema": 1,
-  "latest": "2.16.1",
+  "latest": "2.16.2",
   "date": "2026-12-08",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.1/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.2/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.1/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.2/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 31001506,
-      "sha256": "daf2a4b0959920dd6eb3c2cb433421efd44d33a46ba3ecba23bcff948685d2d8"
+      "size": 30999075,
+      "sha256": "04f6c9a3b16649848bde6bfbb051cf40752211d6304405cb0b49d2b59d7c90bf"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 33275785,
-      "sha256": "8d5ba9198761425a50c6f33d5d0214a76390baf322ee9d6c2ec28fe99afe5606"
+      "size": 33276872,
+      "sha256": "b4a202185745a0bbafd66a5fd9279795cc0296843e47488a32f26679e55963e4"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 61067430,
-      "sha256": "56090883c688ba0e92d8bbeb731416c48015b9d4f00e43f3a6f20c604b08a148"
+      "size": 61061353,
+      "sha256": "9a0585ca71324d733c5df04adfb40a235c86d150fe53cd8a6dda246a7b4a6107"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 28571122,
-      "sha256": "0127657b8b4991cbd952bd0fe4a28600b83f10aab8c70217d232dab910399ee3"
+      "size": 28570753,
+      "sha256": "07d79867eff0e89d5c4399874852b65fa1123a263ff4a73d38eb8f0553438734"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 37104974,
-      "sha256": "3ff3056eca32eb70b781fafd57d4e6b9a3f28de8ee7a17c1d38dfa96c1821136"
+      "size": 37103854,
+      "sha256": "f7e577856f53d5efea966a7e1d8afd8be8da093f53d2068009f684dabeef3c54"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 28238250,
-      "sha256": "4703d042a70a04d300efb6d9a17f004fbafaa08416c9ae2cebb9b9b05f3690d6"
+      "size": 28234804,
+      "sha256": "71e544831217666cc58decb11ccb63dc7f70cfae914f7b63e7f91b269785c853"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 26470988,
-      "sha256": "ad5bbb8ee04db429640d10a8f535a915379d51792eb857dd02c29dc91155a75d"
+      "size": 26470500,
+      "sha256": "813274ab98b29a5189b9cce2bc20b184cfe676cc0df142a7d54d2f1fc5db3e94"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 34639742,
-      "sha256": "edd96836f05f51c00b45f9b9d8a87b8837649be12d7285ed180e9c98534c702c"
+      "size": 34639753,
+      "sha256": "5559c3c2694aece52fadc101ef1c6358512b5b6003f43ba5db8b16b32fa53bc4"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 32713376,
-      "sha256": "0f74f001d26a4707564f51d5509834b20deacb2f412615c7f970f687f81dacb1"
+      "size": 32713675,
+      "sha256": "2f3d768658346d139e02ad0e250185175bf41c67841707bade1cc335079027fe"
     },
     "linux-amd64-cli": {
       "name": "pasteferry-cli-linux-amd64.tar.gz",
-      "size": 18395407,
-      "sha256": "8f48112c56ae843dbabaf5b511ffc55c1b7afc938134cad43612afaca9c3e824"
+      "size": 18395442,
+      "sha256": "decdbb6b5b34b1b7e7a3cbb92cf6e8fa0ee3021888cd98349b041a999e4144c2"
     },
     "linux-arm64-cli": {
       "name": "pasteferry-cli-linux-arm64.tar.gz",
-      "size": 16917491,
-      "sha256": "f18a7fc0076e211847d2713cd3aacd12cdc896f036488d95fe2e1b6478f516e0"
+      "size": 16917495,
+      "sha256": "91cf2d92e9ebdedaef6af08720ad05ca4e52f64676103d00226aa325da303da6"
     }
   },
   "releases": [
+    {
+      "version": "2.16.2",
+      "date": "2026-12-08",
+      "notes": {
+        "en": {
+          "fixes": [
+            "Clicking Copy in the desktop preview pane showed the phone clipboard confirmation message. On Mac, Windows and Linux it now shows the regular clipboard confirmation.",
+            "Dropping a file outside the drop box while a send dialog was open triggered the Send Files screen behind the dialog. Background drop targets are now disabled whenever a dialog is open."
+          ]
+        },
+        "zh-Hans": {
+          "fixes": [
+            "修复电脑版在预览区点击「复制」时误提示「已复制到手机剪贴板」的问题，现已恢复显示「已放入剪贴板」。",
+            "修复在发送文件弹窗打开时，将文件拖到虚线框外会穿透触发底层隔空传送页面（提示「拖到一台设备上发送」）的问题。"
+          ]
+        },
+        "ja": {
+          "fixes": [
+            "パソコン版のプレビュー画面で「コピー」を押した際に「スマホのクリップボードにコピーしました」と誤表示される問題を修正しました。",
+            "ファイル送信ダイアログを開いているときに枠外へファイルをドロップすると、背面の送信画面が反応してしまう問題を修正しました。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "fixes": [
+            "修復電腦版在預覽區點擊「複製」時誤提示「已複製到手機剪貼簿」的問題，現已恢復顯示「已放入剪貼簿」。",
+            "修復在傳送檔案視窗開啟時，將檔案拖到虛線框外會穿透觸發底層隔空傳送頁面（提示「拖到一台裝置上傳送」）的問題。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "fixes": [
+            "修復電腦版喺預覽區點擊「複製」時誤提示「已複製到手機剪貼簿」嘅問題，現已恢復顯示「已放入剪貼簿」。",
+            "修復喺傳送檔案視窗開啟時，將檔案拖到虛線框外會穿透觸發底層隔空傳送頁面（提示「拖到一部裝置上傳送」）嘅問題。"
+          ]
+        },
+        "ar": {
+          "fixes": [
+            "عند النقر على «نسخ» في لوحة المعاينة على الكمبيوتر كانت تظهر رسالة النسخ إلى حافظة الهاتف؛ الآن تظهر رسالة الحافظة العادية.",
+            "عند إفلات ملف خارج مربع الإفلات أثناء فتح نافذة إرسال الملفات لم يعد الحدث يتسرّب إلى شاشة إرسال الملفات في الخلفية."
+          ]
+        },
+        "de": {
+          "fixes": [
+            "Beim Klick auf Kopieren in der Desktop-Vorschau wurde fälschlich die Smartphone-Zwischenablage gemeldet. Auf Mac, Windows und Linux erscheint nun wieder die reguläre Meldung.",
+            "Wenn bei geöffnetem Sendedialog eine Datei außerhalb des Drop-Felds abgelegt wurde, reagierte der Hintergrundbildschirm. Hintergrund-Ablageziele sind bei geöffneten Dialogen nun deaktiviert."
+          ]
+        },
+        "es": {
+          "fixes": [
+            "Al pulsar Copiar en la vista previa de escritorio se mostraba por error el aviso del portapapeles del teléfono. Ahora muestra el aviso normal en Mac, Windows y Linux.",
+            "Soltar un archivo fuera del recuadro con el diálogo de envío abierto activaba la pantalla de fondo. Ahora los destinos de arrastre en segundo plano se desactivan mientras haya un diálogo abierto."
+          ]
+        },
+        "fr": {
+          "fixes": [
+            "Cliquer sur Copier dans l’aperçu sur ordinateur affichait par erreur le message du presse-papiers mobile. Mac, Windows et Linux affichent désormais le message habituel.",
+            "Déposer un fichier en dehors du cadre alors qu’une fenêtre d’envoi est ouverte ne déclenche plus l’écran d’envoi en arrière-plan."
+          ]
+        },
+        "id": {
+          "fixes": [
+            "Mengklik Salin di panel pratinjau komputer sebelumnya menampilkan pesan papan klip ponsel. Di Mac, Windows, dan Linux kini menampilkan pesan papan klip biasa.",
+            "Menjatuhkan file di luar kotak saat dialog kirim terbuka tidak lagi menembus dan memicu layar Kirim File di belakangnya."
+          ]
+        },
+        "it": {
+          "fixes": [
+            "Facendo clic su Copia nell’anteprima su computer compariva per errore il messaggio degli appunti del telefono. Ora su Mac, Windows e Linux appare il messaggio normale.",
+            "Rilasciare un file fuori dal riquadro con una finestra di invio aperta non attiva più la schermata di invio sottostante."
+          ]
+        },
+        "ko": {
+          "fixes": [
+            "데스크톱 미리보기에서 복사를 누를 때 휴대폰 클립보드 안내가 잘못 표시되던 문제를 수정해 일반 클립보드 안내를 표시합니다.",
+            "파일 전송 대화상자가 열린 상태에서 점선 영역 밖에 파일을 놓으면 뒤쪽 전송 화면이 반응하던 문제를 수정했습니다."
+          ]
+        },
+        "pl": {
+          "fixes": [
+            "Kliknięcie Kopiuj w podglądzie na komputerze wyświetlało błędny komunikat o schowku telefonu. Na Macu, Windows i Linuksie pojawia się teraz zwykłe potwierdzenie.",
+            "Upuszczenie pliku poza ramką przy otwartym oknie wysyłania nie uruchamia już ekranu wysyłania w tle."
+          ]
+        },
+        "pt-BR": {
+          "fixes": [
+            "Clicar em Copiar na pré-visualização no computador exibia por engano a mensagem da área de transferência do celular. Agora exibe a confirmação normal no Mac, Windows e Linux.",
+            "Soltar um arquivo fora da área tracejada com o diálogo de envio aberto não aciona mais a tela de envio ao fundo."
+          ]
+        },
+        "ru": {
+          "fixes": [
+            "При нажатии «Копировать» в предпросмотре на компьютере ошибочно показывалось сообщение о буфере обмена телефона. Теперь отображается обычное подтверждение.",
+            "Перетаскивание файла мимо рамки при открытом окне отправки больше не срабатывает на экране отправки на заднем плане."
+          ]
+        },
+        "tr": {
+          "fixes": [
+            "Bilgisayar önizleme panelinde Kopyala’ya tıklandığında yanlışlıkla telefon panosu bildirimi görünüyordu. Artık Mac, Windows ve Linux’ta normal pano bildirimi gösteriliyor.",
+            "Gönderme penceresi açıkken dosya bırakma kutusunun dışına bırakıldığında arka plandaki Dosya Gönder ekranının tetiklenmesi sorunu giderildi."
+          ]
+        },
+        "uk": {
+          "fixes": [
+            "Під час натискання «Копіювати» у перегляді на комп’ютері помилково показувалося повідомлення про буфер обміну телефона. Тепер показується звичайне підтвердження.",
+            "Перетягування файлу повз рамку за відкритого вікна надсилання більше не спрацьовує на екрані надсилання на тлі."
+          ]
+        },
+        "vi": {
+          "fixes": [
+            "Nhấn Sao chép trong khung xem trước trên máy tính trước đây hiển thị nhầm thông báo bảng nhớ tạm điện thoại. Nay hiển thị lại thông báo bảng nhớ tạm bình thường trên Mac, Windows và Linux.",
+            "Thả tệp ra ngoài khung khi hộp thoại gửi đang mở sẽ không còn xuyên xuống màn hình Gửi tệp phía sau."
+          ]
+        }
+      }
+    },
     {
       "version": "2.16.1",
       "date": "2026-12-08",
@@ -1146,102 +1260,6 @@
         "vi": {
           "fixes": [
             "Khi mở lại ứng dụng sau khi thoát từ khay hệ thống, dịch vụ nền tự khởi động, không còn tải lặp lại cho đến khi nhấn Khởi động lại."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.13.1",
-      "date": "2026-11-20",
-      "notes": {
-        "en": {
-          "changes": [
-            "Interface scale: Make text, icons and spacing larger or smaller together, from 90% to 150%, in Settings > Appearance or with Ctrl (⌘ on Mac) and =, - or 0. The main window and the quick paste window change together."
-          ]
-        },
-        "zh-Hans": {
-          "changes": [
-            "界面缩放：在「设置 → 外观」里把文字、图标和间距一起放大或缩小，从 90% 到 150%；也可以按 Ctrl（Mac 上是 ⌘）加 =、- 或 0。主窗口和快捷粘贴窗口一起变。"
-          ]
-        },
-        "ja": {
-          "changes": [
-            "表示サイズ：「設定 → 外観」で文字・アイコン・余白をまとめて 90% から 150% まで拡大・縮小できます。Ctrl（Mac では ⌘）と =、-、0 でも変えられます。メインウインドウとクイックペーストウィンドウに一緒に適用されます。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "changes": [
-            "介面縮放：在「設定 → 外觀」裡把文字、圖示和間距一起放大或縮小，從 90% 到 150%；也可以按 Ctrl（Mac 上是 ⌘）加 =、- 或 0。主視窗和快速貼上視窗會一起變。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "changes": [
-            "介面縮放：在「設定 → 外觀」裏把文字、圖示和間距一起放大或縮小，由 90% 到 150%；亦可以按 Ctrl（Mac 上是 ⌘）加 =、- 或 0。主視窗和快速貼上視窗會一起變。"
-          ]
-        },
-        "ar": {
-          "changes": [
-            "حجم الواجهة: كبّر النصوص والأيقونات والمسافات أو صغّرها معًا من 90% إلى 150% من الإعدادات > المظهر، أو باستخدام Ctrl (⌘ على Mac) مع = أو - أو 0. تتغير النافذة الرئيسية ونافذة اللصق السريع معًا."
-          ]
-        },
-        "de": {
-          "changes": [
-            "Oberflächengröße: Text, Symbole und Abstände gemeinsam von 90 % bis 150 % vergrößern oder verkleinern – unter Einstellungen > Erscheinungsbild oder mit Strg (⌘ auf dem Mac) und =, - oder 0. Hauptfenster und Schnelleinfügen-Fenster ändern sich gemeinsam."
-          ]
-        },
-        "es": {
-          "changes": [
-            "Tamaño de la interfaz: amplía o reduce a la vez el texto, los iconos y los espacios, del 90 % al 150 %, en Configuración > Apariencia o con Ctrl (⌘ en Mac) y =, - o 0. La ventana principal y la de pegado rápido cambian juntas."
-          ]
-        },
-        "fr": {
-          "changes": [
-            "Taille de l’interface : agrandissez ou réduisez ensemble le texte, les icônes et les espacements, de 90 % à 150 %, dans Réglages > Apparence ou avec Ctrl (⌘ sur Mac) et =, - ou 0. La fenêtre principale et celle du collage rapide changent ensemble."
-          ]
-        },
-        "id": {
-          "changes": [
-            "Ukuran antarmuka: Perbesar atau perkecil teks, ikon, dan jarak sekaligus, dari 90% hingga 150%, di Pengaturan > Tampilan atau dengan Ctrl (⌘ di Mac) dan =, - atau 0. Jendela utama dan jendela tempel cepat berubah bersama."
-          ]
-        },
-        "it": {
-          "changes": [
-            "Dimensione interfaccia: ingrandisci o riduci insieme testo, icone e spaziature, dal 90% al 150%, in Impostazioni > Aspetto o con Ctrl (⌘ su Mac) e =, - o 0. La finestra principale e quella di Incolla rapido cambiano insieme."
-          ]
-        },
-        "ko": {
-          "changes": [
-            "화면 크기: 설정 > 모양에서 글자, 아이콘, 여백을 90%부터 150%까지 함께 확대하거나 축소할 수 있습니다. Ctrl(Mac에서는 ⌘)과 =, -, 0으로도 바꿀 수 있습니다. 기본 창과 빠른 붙여넣기 창이 함께 바뀝니다."
-          ]
-        },
-        "pl": {
-          "changes": [
-            "Rozmiar interfejsu: powiększaj lub pomniejszaj razem tekst, ikony i odstępy, od 90% do 150%, w Ustawienia > Wygląd albo skrótem Ctrl (⌘ na Macu) z =, - lub 0. Okno główne i okno szybkiego wklejania zmieniają się razem."
-          ]
-        },
-        "pt-BR": {
-          "changes": [
-            "Tamanho da interface: aumente ou diminua juntos o texto, os ícones e os espaçamentos, de 90% a 150%, em Configurações > Aparência ou com Ctrl (⌘ no Mac) e =, - ou 0. A janela principal e a de colagem rápida mudam juntas."
-          ]
-        },
-        "ru": {
-          "changes": [
-            "Масштаб интерфейса: увеличивайте или уменьшайте текст, значки и отступы вместе — от 90% до 150% — в «Настройки > Оформление» или сочетаниями Ctrl (⌘ на Mac) с =, - или 0. Главное окно и окно быстрой вставки меняются вместе."
-          ]
-        },
-        "tr": {
-          "changes": [
-            "Arayüz boyutu: Metni, simgeleri ve boşlukları birlikte %90 ile %150 arasında büyütün veya küçültün; Ayarlar > Görünüm’den ya da Ctrl (Mac’te ⌘) ile =, - veya 0 tuşlarıyla. Ana pencere ve hızlı yapıştır penceresi birlikte değişir."
-          ]
-        },
-        "uk": {
-          "changes": [
-            "Масштаб інтерфейсу: збільшуйте або зменшуйте текст, значки й відступи разом — від 90% до 150% — у «Налаштування > Оформлення» або сполученнями Ctrl (⌘ на Mac) з =, - чи 0. Головне вікно й вікно швидкої вставки змінюються разом."
-          ]
-        },
-        "vi": {
-          "changes": [
-            "Cỡ giao diện: Phóng to hoặc thu nhỏ cùng lúc chữ, biểu tượng và khoảng cách, từ 90% đến 150%, trong Cài đặt > Giao diện hoặc bằng Ctrl (⌘ trên Mac) và =, - hoặc 0. Cửa sổ chính và cửa sổ dán nhanh thay đổi cùng nhau."
           ]
         }
       }
