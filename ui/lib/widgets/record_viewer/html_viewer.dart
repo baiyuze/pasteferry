@@ -77,7 +77,7 @@ class _HtmlDualPreviewState extends State<HtmlDualPreview> {
       return CodeEditorPreview(
         code: widget.html,
         fileName: widget.fileName ?? (widget.isSvg ? 'vector.svg' : 'index.html'),
-        language: 'xml',
+        language: widget.isSvg ? 'svg' : 'html',
         maxHeight: widget.maxHeight,
         expand: widget.expand,
         leadingToolbar: [modeSwitch],
@@ -192,60 +192,72 @@ class _HtmlDualPreviewState extends State<HtmlDualPreview> {
         },
       );
     } else {
-      // Windows / Linux 零重型依赖降级：结构化 Markdown 渲染 + 若含交互脚本提示浏览器打开
+      // Windows / Linux / 快捷窗口零重型依赖降级：结构化 Markdown 渲染；若无可读正文（如纯 SVG/Canvas）退回语法高亮源码，绝不白屏
       final mdText = _htmlToReadableMarkdown(widget.html);
+      final readable = mdText.isNotEmpty ? mdText : (widget.plainText?.trim() ?? '');
       final looksInteractive = widget.isSvg || RegExp(r'<(script|canvas|svg)\b', caseSensitive: false).hasMatch(widget.html);
-      previewStage = Container(
-        constraints: widget.expand ? null : BoxConstraints(minHeight: 120, maxHeight: stageHeight),
-        decoration: BoxDecoration(
-          color: p.surface,
-          borderRadius: BorderRadius.circular(context.shape.md),
-          border: Border.all(color: p.border),
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Insets.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (looksInteractive && widget.filePath != null && widget.filePath!.isNotEmpty) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
-                  margin: const EdgeInsets.only(bottom: Insets.md),
-                  decoration: BoxDecoration(
-                    color: p.fill,
-                    borderRadius: BorderRadius.circular(context.shape.sm),
-                    border: Border.all(color: p.border),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(AppIcons.globe, size: 15, color: p.accent),
-                      const SizedBox(width: Insets.sm),
-                      Expanded(
-                        child: Text(
-                          widget.fileName ?? 'HTML',
-                          style: context.text.bodySmall?.copyWith(color: p.textDim),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+      if (readable.isEmpty) {
+        previewStage = CodeEditorPreview(
+          code: widget.html,
+          fileName: widget.fileName ?? (widget.isSvg ? 'vector.svg' : 'index.html'),
+          language: widget.isSvg ? 'svg' : 'html',
+          showToolbar: false,
+          maxHeight: stageHeight,
+          expand: widget.expand,
+        );
+      } else {
+        previewStage = Container(
+          constraints: widget.expand ? null : BoxConstraints(minHeight: 120, maxHeight: stageHeight),
+          decoration: BoxDecoration(
+            color: p.surface,
+            borderRadius: BorderRadius.circular(context.shape.md),
+            border: Border.all(color: p.border),
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(Insets.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (looksInteractive && widget.filePath != null && widget.filePath!.isNotEmpty) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+                    margin: const EdgeInsets.only(bottom: Insets.md),
+                    decoration: BoxDecoration(
+                      color: p.fill,
+                      borderRadius: BorderRadius.circular(context.shape.sm),
+                      border: Border.all(color: p.border),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(AppIcons.globe, size: 15, color: p.accent),
+                        const SizedBox(width: Insets.sm),
+                        Expanded(
+                          child: Text(
+                            widget.fileName ?? 'HTML',
+                            style: context.text.bodySmall?.copyWith(color: p.textDim),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                      PreviewActionPill(
-                        icon: AppIcons.openExternal,
-                        label: l.previewOpenInBrowser,
-                        onTap: () => openFile(widget.filePath!),
-                      ),
-                    ],
+                        PreviewActionPill(
+                          icon: AppIcons.openExternal,
+                          label: l.previewOpenInBrowser,
+                          onTap: () => openFile(widget.filePath!),
+                        ),
+                      ],
+                    ),
                   ),
+                ],
+                MarkdownBody(
+                  data: readable,
+                  selectable: true,
+                  extensionSet: md.ExtensionSet.gitHubFlavored,
                 ),
               ],
-              MarkdownBody(
-                data: mdText.isNotEmpty ? mdText : (widget.plainText ?? ''),
-                selectable: true,
-                extensionSet: md.ExtensionSet.gitHubFlavored,
-              ),
-            ],
+            ),
           ),
-        ),
-      );
+        );
+      }
     }
 
     if (widget.compact) return previewStage;

@@ -92,7 +92,6 @@ List<MetaEntry> buildRecordMetaEntries(
     _ when r.isLink => l.filterLink,
     ClipKind.CLIP_KIND_IMAGE => l.filterImage,
     ClipKind.CLIP_KIND_FILE => l.filterFile,
-    ClipKind.CLIP_KIND_HTML => l.previewHtmlSource,
     _ => extraSubtype ?? l.filterText,
   };
   entries.add(MetaEntry(l.previewMetaType, typeLabel));

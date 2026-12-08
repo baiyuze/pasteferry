@@ -172,10 +172,10 @@ const Map<String, (String id, String label)> _extLanguages = {
   }
   if (tryFormatJson(head) != null) return ('json', 'JSON');
   final lowerHead = head.substring(0, math.min(head.length, 200)).toLowerCase();
-  if (lowerHead.startsWith('<!doctype html') || lowerHead.startsWith('<html')) {
-    return ('xml', 'HTML');
-  }
-  if (lowerHead.startsWith('<?xml') || lowerHead.startsWith('<svg')) {
+  if (lowerHead.startsWith('<?xml') ||
+      lowerHead.startsWith('<svg') ||
+      lowerHead.startsWith('<!doctype html') ||
+      lowerHead.startsWith('<html')) {
     return ('xml', 'XML');
   }
   if (RegExp(r'^(SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|WITH)\s+', caseSensitive: false).hasMatch(head)) {
@@ -202,28 +202,13 @@ bool isMarkdownFileName(String? name) {
 
 bool isHtmlFileName(String? name) {
   if (name == null || name.isEmpty) return false;
-  final lower = name.toLowerCase();
+  final lower = name.trim().toLowerCase();
   return lower.endsWith('.html') || lower.endsWith('.htm');
 }
 
 bool isSvgFileName(String? name) {
   if (name == null || name.isEmpty) return false;
-  return name.toLowerCase().endsWith('.svg');
-}
-
-/// 判断剪贴板里的 `CLIP_KIND_HTML` 是否真的带有富文本/网页排版结构（表格、图片、标题、列表、链接、SVG/Canvas 等）。
-/// 终端/编辑器/聊天软件复制普通文字或命令时常附带仅含 `<span>`/`<div>`/`<pre>` 的 HTML 外壳，这类应按普通文本/代码展示而非拉起 WebView。
-bool isRichHtmlSnippet(String html) {
-  final s = html.trim();
-  if (s.isEmpty) return false;
-  if (RegExp(r'<(table|tr|td|th|img|svg|canvas|iframe|video|audio|h[1-4]|ul|ol|li|blockquote|hr|style|script)\b', caseSensitive: false)
-      .hasMatch(s)) {
-    return true;
-  }
-  if (RegExp(r'<a\s+[^>]*href\s*=', caseSensitive: false).hasMatch(s)) {
-    return true;
-  }
-  return false;
+  return name.trim().toLowerCase().endsWith('.svg');
 }
 
 /// 启发式识别剪贴板纯文本是否为 Markdown 文档（需命中多项结构特征，避免误判普通短句）。

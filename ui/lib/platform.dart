@@ -159,6 +159,11 @@ final Map<String, int> _linuxPdfPageCountCache = {};
 /// - Android：原生 PdfRenderer
 /// - Linux：系统预装 pdftoppm / pdfinfo
 /// - Windows：若装有 pdftoppm 支持多页，否则走系统 Shell 高清首页渲染
+/// 是否运行在快捷粘贴窗口进程（`--picker` / `PasteFerryPicker.app`）。
+/// 快捷窗口是不抢焦点的轻量辅助进程，不注册主窗口的原生内联视图（WKWebView / QLPreviewView / 媒体纹理通道），
+/// 预览组件据此自动走纯 Flutter 降级渲染，避免出现未注册 AppKitView 导致的空白框。
+bool isPickerProcess = false;
+
 Future<PdfPageRenderResult?> renderPdfPage(
   String path, {
   required int page,
@@ -178,6 +183,13 @@ Future<PdfPageRenderResult?> renderPdfPage(
         height: (m?['height'] as num?)?.toInt() ?? 0,
       );
     } on MissingPluginException {
+      // 快捷窗口（PasteFerryPicker.app）未注册主窗口通道，退回系统缩略图保证 PDF 首页可预览
+      if (page == 0) {
+        final thumb = await desktopFileThumbnail(path, maxSize: maxSize);
+        if (thumb != null) {
+          return PdfPageRenderResult(path: thumb, pageCount: 1, page: 0);
+        }
+      }
       return null;
     } on PlatformException {
       return null;
@@ -200,6 +212,13 @@ Future<PdfPageRenderResult?> renderPdfPage(
         height: (m?['height'] as num?)?.toInt() ?? 0,
       );
     } on MissingPluginException {
+      // 快捷窗口（PasteFerryPicker.app）未注册主窗口通道，退回系统缩略图保证 PDF 首页可预览
+      if (page == 0) {
+        final thumb = await desktopFileThumbnail(path, maxSize: maxSize);
+        if (thumb != null) {
+          return PdfPageRenderResult(path: thumb, pageCount: 1, page: 0);
+        }
+      }
       return null;
     } on PlatformException {
       return null;
@@ -309,11 +328,11 @@ class NativeMediaStatus {
   final bool completed;
 }
 
-bool get supportsNativeInlineMedia => Platform.isMacOS || Platform.isAndroid;
+bool get supportsNativeInlineMedia => !isPickerProcess && (Platform.isMacOS || Platform.isAndroid);
 
-bool get supportsNativeInlineWebView => Platform.isMacOS || Platform.isAndroid;
+bool get supportsNativeInlineWebView => !isPickerProcess && (Platform.isMacOS || Platform.isAndroid);
 
-bool get supportsNativeInlineQuickLook => Platform.isMacOS;
+bool get supportsNativeInlineQuickLook => !isPickerProcess && Platform.isMacOS;
 
 Future<NativeMediaInfo?> nativeMediaOpen(String path) async {
   if (!supportsNativeInlineMedia || path.isEmpty) return null;

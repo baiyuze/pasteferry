@@ -7,6 +7,8 @@ import 'package:pasteferry_ui/gen/pasteferry/v1/daemon.pb.dart';
 import 'package:pasteferry_ui/main.dart';
 import 'package:pasteferry_ui/mobile/mobile_app.dart';
 import 'package:pasteferry_ui/mobile/record_detail_page.dart';
+import 'package:pasteferry_ui/widgets/record_viewer/code_viewer.dart';
+import 'package:pasteferry_ui/widgets/record_viewer/html_viewer.dart';
 import 'package:pasteferry_ui/widgets/record_viewer/record_preview_pane.dart';
 import 'package:pasteferry_ui/widgets/record_viewer/smart_text.dart';
 
@@ -127,5 +129,136 @@ void main() {
 
     expect(find.byType(RecordDetailPage), findsOneWidget);
     expect(find.text('github.com'), findsOneWidget);
+  });
+
+  test('HTML detection requires a .html or .htm filename', () {
+    expect(isHtmlFileName('index.html'), isTrue);
+    expect(isHtmlFileName('PAGE.HTM'), isTrue);
+    expect(isHtmlFileName('pom.xml'), isFalse);
+    expect(isHtmlFileName('notes.txt'), isFalse);
+    expect(isHtmlFileName(null), isFalse);
+
+    // Copied text without a .html/.htm filename is never labeled HTML.
+    expect(
+      detectCodeLanguage(content: '<?xml version="1.0"?><root><item>1</item></root>'),
+      ('xml', 'XML'),
+    );
+    expect(
+      detectCodeLanguage(content: '<!doctype html><html><body>hi</body></html>'),
+      ('xml', 'XML'),
+    );
+
+    // Files ending with .html/.htm are labeled HTML; .xml files are labeled XML.
+    expect(
+      detectCodeLanguage(fileName: 'report.html', content: '<html></html>'),
+      ('xml', 'HTML'),
+    );
+    expect(
+      detectCodeLanguage(fileName: 'report.htm', content: '<html></html>'),
+      ('xml', 'HTML'),
+    );
+    expect(
+      detectCodeLanguage(fileName: 'config.xml', content: '<config/>'),
+      ('xml', 'XML'),
+    );
+  });
+
+  testWidgets('Copied CLIP_KIND_HTML formatted XML is not treated as HTML preview', (tester) async {
+    final now = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
+    const xmlText = '<?xml version="1.0"?>\n<project>\n  <name>PasteFerry</name>\n</project>';
+    final rec = ClipRecord(
+      id: 'xml-1',
+      kind: ClipKind.CLIP_KIND_HTML,
+      status: ClipStatus.CLIP_STATUS_READY,
+      outgoing: true,
+      textPreview: xmlText,
+      createdAtUnix: now,
+    );
+    final state = _PreviewTestState([rec])
+      ..details['xml-1'] = ClipDetail(
+        text: xmlText,
+        html: '<style>pre{color:red}</style><pre>&lt;?xml version="1.0"?&gt;&lt;project/&gt;</pre>',
+        textLength: xmlText.length,
+        lineCount: 4,
+      );
+
+    tester.view.physicalSize = const Size(1200, 760);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(PasteFerryApp(state: state));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordPreviewPane), findsOneWidget);
+    expect(find.byType(HtmlDualPreview), findsNothing);
+    expect(find.text('HTML'), findsNothing);
+  });
+
+  testWidgets('File preview uses HtmlDualPreview only for .html/.htm files and CodeEditorPreview for .xml files',
+      (tester) async {
+    final now = Int64(DateTime.now().millisecondsSinceEpoch ~/ 1000);
+    final xmlRec = ClipRecord(
+      id: 'file-xml',
+      kind: ClipKind.CLIP_KIND_FILE,
+      status: ClipStatus.CLIP_STATUS_READY,
+      outgoing: true,
+      items: [ClipItem(name: 'pom.xml')],
+      createdAtUnix: now,
+    );
+    final htmlRec = ClipRecord(
+      id: 'file-html',
+      kind: ClipKind.CLIP_KIND_FILE,
+      status: ClipStatus.CLIP_STATUS_READY,
+      outgoing: true,
+      items: [ClipItem(name: 'index.htm')],
+      createdAtUnix: now - 10,
+    );
+    final state = _PreviewTestState([xmlRec, htmlRec])
+      ..details['file-xml'] = ClipDetail(
+        files: [
+          LocalFileEntry(
+            name: 'pom.xml',
+            relativePath: 'pom.xml',
+            previewKind: FilePreviewKind.FILE_PREVIEW_KIND_TEXT,
+          ),
+        ],
+      )
+      ..details['file-html'] = ClipDetail(
+        files: [
+          LocalFileEntry(
+            name: 'index.htm',
+            relativePath: 'index.htm',
+            previewKind: FilePreviewKind.FILE_PREVIEW_KIND_TEXT,
+          ),
+        ],
+      )
+      ..filePreviews['pom.xml'] = PreviewFileResponse(
+        name: 'pom.xml',
+        text: TextPreview(content: '<?xml version="1.0"?>\n<project/>'),
+      )
+      ..filePreviews['index.htm'] = PreviewFileResponse(
+        name: 'index.htm',
+        text: TextPreview(content: '<!doctype html><html><body>Hello</body></html>'),
+      );
+
+    tester.view.physicalSize = const Size(1200, 760);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(PasteFerryApp(state: state));
+    await tester.pumpAndSettle();
+
+    // First record selected by default is pom.xml -> CodeEditorPreview, NOT HtmlDualPreview.
+    expect(find.byType(CodeEditorPreview), findsOneWidget);
+    expect(find.byType(HtmlDualPreview), findsNothing);
+    expect(find.text('XML · 2'), findsOneWidget);
+
+    // Selecting index.htm -> HtmlDualPreview.
+    await tester.tap(find.text('index.htm').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(HtmlDualPreview), findsOneWidget);
   });
 }

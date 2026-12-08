@@ -332,7 +332,6 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
         r.id,
         textOffset: 0,
         textLimit: _pageLimit,
-        includeHtml: r.kind == ClipKind.CLIP_KIND_HTML,
       );
       if (!mounted || seq != _gen) return;
       final txt = d.text.isNotEmpty ? d.text : r.textPreview;
@@ -550,14 +549,11 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
   Widget build(BuildContext context) {
     final r = widget.record;
     final p = context.palette;
-    final isRichHtml = r.kind == ClipKind.CLIP_KIND_HTML &&
-        (_detail?.html.isNotEmpty ?? false) &&
-        isRichHtmlSnippet(_detail!.html);
-    final treatAsPlainText = r.kind == ClipKind.CLIP_KIND_TEXT || (r.kind == ClipKind.CLIP_KIND_HTML && !isRichHtml);
-    final formattedJson = (treatAsPlainText && !r.isLink) ? tryFormatJson(_fullText) : null;
-    final parsedColor = (treatAsPlainText && !r.isLink) ? ParsedColor.tryParse(_fullText) : null;
+    final isTextRecord = r.kind == ClipKind.CLIP_KIND_TEXT || r.kind == ClipKind.CLIP_KIND_HTML;
+    final formattedJson = (isTextRecord && !r.isLink) ? tryFormatJson(_fullText) : null;
+    final parsedColor = (isTextRecord && !r.isLink) ? ParsedColor.tryParse(_fullText) : null;
     final parsedUrl = r.isLink ? ParsedUrl.tryParse(_fullText) : null;
-    final isMarkdownText = treatAsPlainText &&
+    final isMarkdownText = isTextRecord &&
         !r.isLink &&
         parsedColor == null &&
         formattedJson == null &&
@@ -588,7 +584,6 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
             formattedJson: formattedJson,
             parsedUrl: parsedUrl,
             isMarkdownText: isMarkdownText,
-            isRichHtml: isRichHtml,
             expand: false,
           ),
           const SizedBox(height: Insets.lg),
@@ -607,7 +602,7 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _header(context, r, subtype: subtype, isRichHtml: isRichHtml),
+        _header(context, r, subtype: subtype),
         Divider(height: 1, color: p.border),
         Expanded(
           child: Padding(
@@ -619,7 +614,6 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
               formattedJson: formattedJson,
               parsedUrl: parsedUrl,
               isMarkdownText: isMarkdownText,
-              isRichHtml: isRichHtml,
               expand: true,
               metaEntries: metaEntries,
             ),
@@ -732,14 +726,13 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
     );
   }
 
-  Widget _header(BuildContext context, ClipRecord r, {String? subtype, required bool isRichHtml}) {
+  Widget _header(BuildContext context, ClipRecord r, {String? subtype}) {
     final p = context.palette;
     final l = context.l10n;
     final typeText = switch (r.kind) {
       _ when r.isLink => l.filterLink,
       ClipKind.CLIP_KIND_IMAGE => l.filterImage,
       ClipKind.CLIP_KIND_FILE => l.filterFile,
-      ClipKind.CLIP_KIND_HTML when isRichHtml => 'HTML',
       _ => subtype ?? l.filterText,
     };
     return Padding(
@@ -810,7 +803,6 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
     required String? formattedJson,
     required ParsedUrl? parsedUrl,
     required bool isMarkdownText,
-    required bool isRichHtml,
     required bool expand,
     List<MetaEntry> metaEntries = const [],
   }) {
@@ -864,7 +856,7 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
       return expand ? SingleChildScrollView(child: body) : body;
     }
 
-    // ── 文字 / 链接 / HTML / Markdown / 代码 ──
+    // ── 文字 / 链接 / Markdown / 代码（富文本剪贴板不按 HTML 网页渲染，仅 .html/.htm 文件走 HTML 预览）──
     if (r.kind == ClipKind.CLIP_KIND_TEXT || r.kind == ClipKind.CLIP_KIND_HTML) {
       return _textStage(
         context,
@@ -873,7 +865,6 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
         formattedJson: formattedJson,
         parsedUrl: parsedUrl,
         isMarkdownText: isMarkdownText,
-        isRichHtml: isRichHtml,
         expand: expand,
       );
     }
@@ -1087,26 +1078,13 @@ class _RecordPreviewPaneState extends State<RecordPreviewPane> {
     required String? formattedJson,
     required ParsedUrl? parsedUrl,
     required bool isMarkdownText,
-    required bool isRichHtml,
     required bool expand,
   }) {
     final p = context.palette;
     final l = context.l10n;
     final maxH = widget.compact ? 220.0 : (widget.mobile ? 460.0 : 430.0);
 
-    // 1. 真正的富文本/网页 HTML：默认渲染预览，支持 [预览 | 纯文本 | 代码]；
-    //    仅含 <span>/<pre> 外壳的普通文字或命令行直接走下方纯文本/代码视图，不拉起 WebView
-    if (isRichHtml) {
-      return HtmlDualPreview(
-        html: _detail!.html,
-        plainText: _fullText,
-        compact: widget.compact,
-        expand: expand,
-        maxHeight: maxH,
-      );
-    }
-
-    // 2. 剪贴板 Markdown 文本：默认渲染预览，支持 [预览 | 代码]
+    // 1. 剪贴板 Markdown 文本：默认渲染预览，支持 [预览 | 代码]
     if (isMarkdownText && (widget.highlight == null || widget.highlight!.isEmpty)) {
       final mdView = MarkdownDualPreview(
         content: _fullText,
