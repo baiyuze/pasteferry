@@ -3,6 +3,7 @@ package sharedspace
 
 import (
 	"errors"
+	"os"
 	"path"
 	"path/filepath"
 	"runtime"
@@ -148,6 +149,55 @@ func SafeJoin(root, rel string) (string, error) {
 		return "", ErrForbiddenPath
 	}
 	return joined, nil
+}
+
+// ResolveDiskPath 将 NFC 规范化相对路径解析为本地磁盘实际存在的绝对路径。
+// 先走零开销 SafeJoin + os.Lstat 快路径；在 Linux ext4 等不自动归一化 NFD/NFC 的文件系统上，
+// 若 NFC 路径不存在且该路径含可分解组合字符，回退按 NFC 等价逐段匹配磁盘真实文件名。
+func ResolveDiskPath(root, rel string) (string, os.FileInfo, error) {
+	abs, err := SafeJoin(root, rel)
+	if err != nil {
+		return "", nil, err
+	}
+	fi, statErr := os.Lstat(abs)
+	if statErr == nil || !os.IsNotExist(statErr) {
+		return abs, fi, statErr
+	}
+	nfd := norm.NFD.String(rel)
+	if nfd == rel {
+		return abs, nil, statErr
+	}
+	// 先尝试整体 NFD 路径
+	if nfdAbs := filepath.Join(filepath.Clean(root), filepath.FromSlash(nfd)); strings.HasPrefix(nfdAbs, filepath.Clean(root)+string(filepath.Separator)) {
+		if fi2, err2 := os.Lstat(nfdAbs); err2 == nil {
+			return nfdAbs, fi2, nil
+		}
+	}
+	// 回退逐段按 NFC 等价匹配目录项（处理混合 NFC/NFD 嵌套目录）
+	cur := filepath.Clean(root)
+	segs := strings.Split(rel, "/")
+	for _, seg := range segs {
+		entries, rErr := os.ReadDir(cur)
+		if rErr != nil {
+			return abs, nil, statErr
+		}
+		matched := ""
+		for _, de := range entries {
+			if norm.NFC.String(de.Name()) == seg {
+				matched = de.Name()
+				break
+			}
+		}
+		if matched == "" {
+			return abs, nil, statErr
+		}
+		cur = filepath.Join(cur, matched)
+	}
+	fi3, err3 := os.Lstat(cur)
+	if err3 != nil {
+		return abs, nil, statErr
+	}
+	return cur, fi3, nil
 }
 
 // SafeJoinWindows 使用 Windows 反斜杠语义拼接并校验防穿越（用于在任意 OS 上模拟测试 Windows 路径落盘）。

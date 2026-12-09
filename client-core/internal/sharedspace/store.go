@@ -345,6 +345,14 @@ func (s *Store) UpdateLocalStatusOnly(relPath, status, detail string) error {
 	return err
 }
 
+// DeleteLocal 移除单条本机索引记录（用于取消批量删除熔断后让对端完好版本重新拉回本地）。
+func (s *Store) DeleteLocal(relPath string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	_, err := s.db.Exec(`DELETE FROM local_entries WHERE rel_path=?`, relPath)
+	return err
+}
+
 func scanLocalRow(scan func(dest ...any) error) (*LocalEntry, error) {
 	var e LocalEntry
 	var execInt, delInt int

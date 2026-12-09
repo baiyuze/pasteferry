@@ -1021,6 +1021,14 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                         child: const Text('检查文件夹'),
                       ),
                       const SizedBox(width: Insets.sm),
+                      OutlinedButton(
+                        onPressed: () async {
+                          await state.confirmSharedSpaceCircuitBreaker(false);
+                          if (mounted) await _loadEntries();
+                        },
+                        child: const Text('取消并恢复'),
+                      ),
+                      const SizedBox(width: Insets.sm),
                       FilledButton(
                         onPressed: () async {
                           await state.confirmSharedSpaceCircuitBreaker(true);

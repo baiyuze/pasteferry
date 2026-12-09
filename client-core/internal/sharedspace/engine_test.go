@@ -307,14 +307,19 @@ func TestConcurrentConflictPreservesBoth(t *testing.T) {
 	engB.reconcileAllPeers(false)
 
 	waitUntil(t, 5*time.Second, "conflict copy created preserving both contents", func() bool {
-		entries, _ := os.ReadDir(dirA)
-		hasConflict := false
-		for _, e := range entries {
-			if strings.Contains(e.Name(), ".conflict-") {
-				hasConflict = true
+		hasBoth := func(dir string) bool {
+			entries, _ := os.ReadDir(dir)
+			vals := map[string]bool{}
+			for _, e := range entries {
+				if strings.HasPrefix(e.Name(), "doc") && !e.IsDir() {
+					if raw, err := os.ReadFile(filepath.Join(dir, e.Name())); err == nil {
+						vals[string(raw)] = true
+					}
+				}
 			}
+			return vals["edit by A"] && vals["edit by B"]
 		}
-		return hasConflict && engA.Status().GetConflictCount() > 0
+		return hasBoth(dirA) && hasBoth(dirB) && (engA.Status().GetConflictCount() > 0 || engB.Status().GetConflictCount() > 0)
 	})
 }
 

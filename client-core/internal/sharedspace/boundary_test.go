@@ -236,7 +236,8 @@ func TestBatch320FilesMultiPageManifestAndDirRenameZeroByteReuse(t *testing.T) {
 	engA.scanAndBroadcast(false)
 
 	waitUntil(t, 12*time.Second, "batch 40 edits + 20 deletes converged on B", func() bool {
-		if engB.Status().GetTotalFiles() != 300 {
+		stB := engB.Status()
+		if stB.GetTotalFiles() != 300 || stB.GetActiveTransfers() != 0 || stB.GetPendingRemoteCount() != 0 {
 			return false
 		}
 		b, err := os.ReadFile(filepath.Join(dirB, "batch/g1/f-39.txt"))

@@ -2,6 +2,7 @@ package sharedspace
 
 import (
 	"os"
+	"strings"
 	"sync"
 	"time"
 )
@@ -132,6 +133,25 @@ func (d *debouncer) ClearAVGuard(relPath string) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	delete(d.avLanded, relPath)
+	delete(d.echo, relPath)
+}
+
+// ClearEchoPrefix 在删除或还原目录时清除该路径及其所有子路径的回环抑制指纹，
+// 防止 10 秒内删除并还原的目录/文件被误当成回环事件而跳过同步。
+func (d *debouncer) ClearEchoPrefix(relPath string) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	prefix := relPath + "/"
+	for k := range d.echo {
+		if k == relPath || strings.HasPrefix(k, prefix) {
+			delete(d.echo, k)
+		}
+	}
+	for k := range d.avLanded {
+		if k == relPath || strings.HasPrefix(k, prefix) {
+			delete(d.avLanded, k)
+		}
+	}
 }
 
 // Prune 清理已过期的回环抑制表与杀软保护期条目，防止长期运行内存累积。

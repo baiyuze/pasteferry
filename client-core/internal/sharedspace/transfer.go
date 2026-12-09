@@ -144,9 +144,8 @@ func (e *Engine) handlePullRequest(peerID string, req *pb.SharedSpacePullRequest
 		replyReject("not_found")
 		return
 	}
-	// 查找源文件：若原路径在并发冲突中刚被改名成冲突副本或移入回收站，只要请求带了 ExpectedSha256，可按不可变内容哈希兜底找回提供下载
-	serveAbs := abs
-	serveInfo, err := os.Lstat(abs)
+	// 查找源文件：兼容 Linux ext4 上的 NFD 磁盘路径，并在并发冲突重命名期间按不可变 SHA-256 兜底找回
+	serveAbs, serveInfo, err := ResolveDiskPath(root, rel)
 	var serveSHA []byte
 	found := false
 	if err == nil && !serveInfo.IsDir() && serveInfo.Mode()&os.ModeSymlink == 0 {
@@ -158,7 +157,7 @@ func (e *Engine) handlePullRequest(peerID string, req *pb.SharedSpacePullRequest
 					serveSHA = localEntry.SHA256
 					found = true
 				}
-			} else if actualSum, hErr := hashFile(abs); hErr == nil {
+			} else if actualSum, hErr := hashFile(serveAbs); hErr == nil {
 				// mtime 变化或并发落盘竞态窗口内：直接校验真实内容哈希，绝不把新文件内容配旧哈希发给对端
 				if len(req.GetExpectedSha256()) == 0 || bytes.Equal(actualSum, req.GetExpectedSha256()) {
 					serveSHA = actualSum
@@ -227,14 +226,12 @@ func (e *Engine) findContentBySHA256(root string, sum []byte) (string, os.FileIn
 			if it.Deleted || it.Kind != "file" || !bytes.Equal(it.SHA256, sum) {
 				continue
 			}
-			if abs, aErr := SafeJoin(root, it.RelPath); aErr == nil {
-				if fi, sErr := os.Lstat(abs); sErr == nil && !fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 && fi.Size() == it.Size {
-					if it.LocalMTimeNS > 0 && fi.ModTime().UnixNano() == it.LocalMTimeNS {
-						return abs, fi, true
-					}
-					if actualSum, hErr := hashFile(abs); hErr == nil && bytes.Equal(actualSum, sum) {
-						return abs, fi, true
-					}
+			if abs, fi, sErr := ResolveDiskPath(root, it.RelPath); sErr == nil && !fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 && fi.Size() == it.Size {
+				if it.LocalMTimeNS > 0 && fi.ModTime().UnixNano() == it.LocalMTimeNS {
+					return abs, fi, true
+				}
+				if actualSum, hErr := hashFile(abs); hErr == nil && bytes.Equal(actualSum, sum) {
+					return abs, fi, true
 				}
 			}
 		}
@@ -519,17 +516,41 @@ func (e *Engine) runPullTask(task pullTask) {
 		return
 	}
 
-	// 4. 构造 Pull 请求（检查能否走尾部追加增量）
+	// 4. 构造 Pull 请求（优先支持大文件断网/重启后的真断点续传，其次支持已落盘文件的尾部追加增量）
 	pullID := newRandomID()
 	var attempt uint32 = 1
 	var reqOffset int64
 	var baseSHA []byte
 	var basePath string
 
-	if curLocal, err := e.store.GetLocal(rel); err == nil && !curLocal.Deleted && curLocal.Kind == "file" &&
-		curLocal.Size > 0 && curLocal.Size < task.entry.Size && len(curLocal.SHA256) > 0 {
-		if abs, aErr := SafeJoin(root, rel); aErr == nil {
-			if fi, sErr := os.Lstat(abs); sErr == nil && fi.Size() == curLocal.Size {
+	stagingDir := filepath.Join(e.opts.DataDir, "shared-staging")
+	_ = os.MkdirAll(stagingDir, 0o700)
+	var stagingPath string
+	deterministicPart := len(task.entry.SHA256) > 0 && task.entry.Size > 0
+	if deterministicPart {
+		keySum := sha256.Sum256([]byte(fmt.Sprintf("%s:%x", rel, task.entry.SHA256)))
+		stagingPath = filepath.Join(stagingDir, fmt.Sprintf("%x.pasteferry-part", keySum[:12]))
+	} else {
+		stagingPath = filepath.Join(stagingDir, pullID+".pasteferry-part")
+	}
+
+	// 若存在同一版本未下完的 .pasteferry-part，直接从已落盘字节处断点续传
+	resumingPart := false
+	if deterministicPart {
+		if fi, sErr := os.Stat(stagingPath); sErr == nil && !fi.IsDir() && fi.Size() > 0 && fi.Size() < task.entry.Size {
+			if pSum, hErr := hashFile(stagingPath); hErr == nil {
+				reqOffset = fi.Size()
+				baseSHA = pSum
+				basePath = stagingPath
+				resumingPart = true
+			}
+		}
+	}
+	// 无断点暂存时，检查已落盘本地文件能否走尾部追加增量
+	if reqOffset == 0 {
+		if curLocal, err := e.store.GetLocal(rel); err == nil && !curLocal.Deleted && curLocal.Kind == "file" &&
+			curLocal.Size > 0 && curLocal.Size < task.entry.Size && len(curLocal.SHA256) > 0 {
+			if abs, fi, sErr := ResolveDiskPath(root, rel); sErr == nil && fi.Size() == curLocal.Size {
 				reqOffset = curLocal.Size
 				baseSHA = curLocal.SHA256
 				basePath = abs
@@ -537,10 +558,12 @@ func (e *Engine) runPullTask(task pullTask) {
 		}
 	}
 
-	stagingDir := filepath.Join(e.opts.DataDir, "shared-staging")
-	_ = os.MkdirAll(stagingDir, 0o700)
-	stagingPath := filepath.Join(stagingDir, pullID+".pasteferry-part")
-	defer os.Remove(stagingPath)
+	removeStaging := !resumingPart
+	defer func() {
+		if removeStaging {
+			_ = os.Remove(stagingPath)
+		}
+	}()
 
 	ctx, cancel := context.WithCancel(e.ctx)
 	defer cancel()
@@ -640,11 +663,21 @@ func (e *Engine) runPullTask(task pullTask) {
 
 	if err := e.receivePullStream(ctx, ap, ans.GetFromOffset(), rc); err != nil {
 		e.log.Warn("共享空间接收文件流失败", "rel", rel, "err", err)
+		errMsg := err.Error()
+		if deterministicPart && errMsg != "sha256_mismatch" && errMsg != "expected_sha256_mismatch" {
+			// 中途断网/取消时保留已落盘的 .pasteferry-part 供下次真断点续传
+			if fi, sErr := os.Stat(stagingPath); sErr == nil && fi.Size() > 0 && fi.Size() < task.entry.Size {
+				removeStaging = false
+			}
+		} else {
+			removeStaging = true
+		}
 		if e.ctx.Err() == nil {
 			e.enqueueLockedRetry(rel, peerID)
 		}
 		return
 	}
+	removeStaging = true
 
 	// 原子落盘到共享根目录（含占用写锁检测、防回环抑制与 30s 防杀软误删）
 	// 冲突副本（sourceRelPath != ""）是对端尚没有的新文件名，广播时不能排除源对端！
@@ -681,25 +714,45 @@ func (e *Engine) receivePullStream(ctx context.Context, ap *activePull, fromOffs
 		return errors.New("expected file frame")
 	}
 
-	out, err := os.OpenFile(ap.staging, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
-	if err != nil {
-		return err
-	}
-	defer out.Close()
-
 	h := sha256.New()
-	// 尾部追加增量：先把本地基准文件前 fromOffset 字节拷入暂存文件并计入哈希
-	if fromOffset > 0 && ap.basePath != "" {
-		bf, err := os.Open(ap.basePath)
+	var out *os.File
+	if fromOffset > 0 && ap.basePath != "" && ap.basePath == ap.staging {
+		// 原地断点续传：保留暂存文件前 fromOffset 字节并计入哈希，从断点处继续追加写入
+		out, err = os.OpenFile(ap.staging, os.O_RDWR, 0o600)
 		if err != nil {
 			return err
 		}
-		n, copyErr := io.CopyN(io.MultiWriter(out, h), bf, fromOffset)
-		_ = bf.Close()
+		defer out.Close()
+		n, copyErr := io.CopyN(h, out, fromOffset)
 		if copyErr != nil || n != fromOffset {
-			return fmt.Errorf("copy base prefix failed: %w", copyErr)
+			return fmt.Errorf("hash resume prefix failed: %w", copyErr)
+		}
+		if err := out.Truncate(fromOffset); err != nil {
+			return err
+		}
+		if _, err := out.Seek(fromOffset, io.SeekStart); err != nil {
+			return err
 		}
 		ap.doneBytes = fromOffset
+	} else {
+		out, err = os.OpenFile(ap.staging, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+		if err != nil {
+			return err
+		}
+		defer out.Close()
+		// 尾部追加增量：先把本地基准文件前 fromOffset 字节拷入暂存文件并计入哈希
+		if fromOffset > 0 && ap.basePath != "" {
+			bf, err := os.Open(ap.basePath)
+			if err != nil {
+				return err
+			}
+			n, copyErr := io.CopyN(io.MultiWriter(out, h), bf, fromOffset)
+			_ = bf.Close()
+			if copyErr != nil || n != fromOffset {
+				return fmt.Errorf("copy base prefix failed: %w", copyErr)
+			}
+			ap.doneBytes = fromOffset
+		}
 	}
 
 	remain := fs.GetSize() - fs.GetOffset()
@@ -760,16 +813,14 @@ func (e *Engine) tryReuseLocalContent(root string, rem *RemoteEntry, peerID stri
 	}
 	// 先查本机现存文件
 	if existing, err := e.store.FindLocalBySHA256(rem.SHA256, rem.Size); err == nil && existing.RelPath != rem.RelPath {
-		if srcAbs, sErr := SafeJoin(root, existing.RelPath); sErr == nil {
-			if fi, statErr := os.Lstat(srcAbs); statErr == nil && !fi.IsDir() && fi.Size() == rem.Size {
-				staging := filepath.Join(e.opts.DataDir, "shared-staging", newRandomID()+".pasteferry-part")
-				_ = os.MkdirAll(filepath.Dir(staging), 0o700)
-				if copyFileAtomic(srcAbs, staging, 0o600) == nil {
-					defer os.Remove(staging)
-					e.landPulledFile(root, peerID, rem, staging)
-					e.store.AppendEvent("sync_in", rem.RelPath, e.peerDisplayName(peerID), "命中本地同内容，已零流量复用")
-					return true
-				}
+		if srcAbs, fi, statErr := ResolveDiskPath(root, existing.RelPath); statErr == nil && !fi.IsDir() && fi.Size() == rem.Size {
+			staging := filepath.Join(e.opts.DataDir, "shared-staging", newRandomID()+".pasteferry-part")
+			_ = os.MkdirAll(filepath.Dir(staging), 0o700)
+			if copyFileAtomic(srcAbs, staging, 0o600) == nil {
+				defer os.Remove(staging)
+				e.landPulledFile(root, peerID, rem, staging)
+				e.store.AppendEvent("sync_in", rem.RelPath, e.peerDisplayName(peerID), "命中本地同内容，已零流量复用")
+				return true
 			}
 		}
 	}

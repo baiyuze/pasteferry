@@ -207,6 +207,7 @@ func (e *Engine) Start() {
 	e.wg.Add(1)
 	go e.housekeepingLoop()
 	e.ApplyConfig()
+	go e.cleanupOrphanTempFiles()
 }
 
 func (e *Engine) Close() {
@@ -278,6 +279,7 @@ func (e *Engine) housekeepingLoop() {
 			e.deb.Prune()
 			e.trash.GC(time.Now().Unix(), cfg.EffectiveSharedSpaceTrashMaxBytes())
 			_, _ = e.store.GCTombstones(time.Now().Unix() - tombstoneRetentionSec)
+			e.cleanupOrphanTempFiles()
 		}
 	}
 }
@@ -329,7 +331,11 @@ func (e *Engine) checkRootAndRetries() {
 		}
 		e.store.AppendEvent("system", "", "", "共享文件夹已恢复可访问，继续同步")
 		e.notifyStatusChanged()
-		go e.scanAndBroadcast(false)
+		go func() {
+			e.scanAndBroadcast(false)
+			e.reconcileAllPeers(false)
+			e.greetAllPeers()
+		}()
 		return
 	}
 	if ok && dueLocked {
@@ -602,11 +608,7 @@ func (e *Engine) handleDebouncedPath(rel string, fromHotSnapshot bool) {
 	if cfg.EffectiveSharedSpaceSyncMode() != config.SharedSpaceModeRealtime {
 		return
 	}
-	abs, err := SafeJoin(root, rel)
-	if err != nil {
-		return
-	}
-	info, statErr := os.Lstat(abs)
+	abs, info, statErr := ResolveDiskPath(root, rel)
 	if os.IsNotExist(statErr) {
 		// 检查是否为子目录被删或单文件被删
 		e.handleLocalDeletion(rel)
@@ -1531,14 +1533,18 @@ func (e *Engine) reconcilePeerOnce(peerID string, allowRelay bool) {
 	inUnionMerge := localInit || peerInit
 
 	cfg := e.opts.LoadConfig()
+	remoteMap := make(map[string]*RemoteEntry, len(remotes))
+	for _, rem := range remotes {
+		remoteMap[rem.RelPath] = rem
+	}
 	// 四阶段对账：
 	// 1) 先创建所有非删除目录并登记防回环，确保子目录先于文件就绪且不被 watcher 误打本地版本；
 	// 2) 对所有非删除文件优先同步执行本地同哈希秒传（此时旧路径/旧目录仍在磁盘，整目录重命名可 100% 零流量复用）；
-	// 3) 同步执行所有删除（移入回收站并落库）；
+	// 3) 同步执行所有删除（移入回收站并落库；若被删目录内存在并发新增/修改的存活子项，自动复活目录不误删子项）；
 	// 4) 对剩余未命中本地复用的非删除文件异步调度网络拉取。
 	for _, rem := range remotes {
 		if !rem.Deleted && rem.Kind == "dir" {
-			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg, false)
+			e.reconcileEntry(root, peerID, rem, remoteMap, cursor.ClockOffset, inUnionMerge, allowRelay, cfg)
 		}
 	}
 	reused := make(map[string]bool)
@@ -1551,12 +1557,12 @@ func (e *Engine) reconcilePeerOnce(peerID string, allowRelay bool) {
 	}
 	for _, rem := range remotes {
 		if rem.Deleted {
-			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg, false)
+			e.reconcileEntry(root, peerID, rem, remoteMap, cursor.ClockOffset, inUnionMerge, allowRelay, cfg)
 		}
 	}
 	for _, rem := range remotes {
 		if !rem.Deleted && rem.Kind != "dir" && !reused[rem.RelPath] {
-			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg, false)
+			e.reconcileEntry(root, peerID, rem, remoteMap, cursor.ClockOffset, inUnionMerge, allowRelay, cfg)
 		}
 	}
 	if localInit || peerInit {
@@ -1610,7 +1616,7 @@ func (e *Engine) tryReconcileReuseOnly(root, peerID string, rem *RemoteEntry, un
 	return false
 }
 
-func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffset int64, unionMerge, allowRelay bool, cfg config.Config, _ bool) {
+func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, remoteMap map[string]*RemoteEntry, clockOffset int64, unionMerge, allowRelay bool, cfg config.Config) {
 	osName := e.effectiveOS()
 	// Windows 非法文件名单条跳过，不阻塞其余同步，并去重事件与标注 UI 状态
 	if osName == "windows" {
@@ -1714,7 +1720,7 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffs
 				e.broadcastLocalDelta([]*LocalEntry{local}, "")
 				return
 			}
-			e.applyRemoteDelete(root, peerID, local, rem, cfg)
+			e.applyRemoteDelete(root, peerID, local, rem, remoteMap, cfg)
 			return
 		}
 		// 首次合并 / 切换非空目录期间，若本地已有同名但内容不同的文件，绝不静默覆盖，按并发冲突两份全保留
@@ -1761,7 +1767,33 @@ func (e *Engine) applyRemoteDir(root string, rem *RemoteEntry) {
 	})
 }
 
-func (e *Engine) applyRemoteDelete(root, peerID string, local *LocalEntry, rem *RemoteEntry, cfg config.Config) {
+func (e *Engine) applyRemoteDelete(root, peerID string, local *LocalEntry, rem *RemoteEntry, remoteMap map[string]*RemoteEntry, cfg config.Config) {
+	// 并发「删目录 vs 目录内新建/修改子文件」保护：
+	// 若准备删除一个目录，先检查其下是否存在不被本次远端删除覆盖的存活子项；
+	// 只要存在任意存活子项，绝不把目录整棵移入回收站，而是复活该目录并广播给对端！
+	var dominatedChildren []*LocalEntry
+	if !local.Deleted && local.Kind == "dir" {
+		if allLocal, err := e.store.ListAllLocal(); err == nil {
+			prefix := local.RelPath + "/"
+			for _, child := range allLocal {
+				if child.Deleted || !strings.HasPrefix(child.RelPath, prefix) {
+					continue
+				}
+				remChild, hasRem := remoteMap[child.RelPath]
+				if !hasRem || !remChild.Deleted || CompareVersions(child.Version, remChild.Version) != VersionLess {
+					// 存在存活子项（如离线期间在被删目录内新建的文件）：复活目录本身
+					local.Version = MergeVersions(local.Version, rem.Version).Bump(e.opts.DeviceID)
+					local.LastDeviceID = e.opts.DeviceID
+					local.LastModUnix = time.Now().Unix()
+					_ = e.store.UpsertLocal(local)
+					e.broadcastLocalDelta([]*LocalEntry{local}, "")
+					return
+				}
+				dominatedChildren = append(dominatedChildren, child)
+			}
+		}
+	}
+
 	if !local.Deleted {
 		if abs, err := SafeJoin(root, rem.RelPath); err == nil {
 			if _, statErr := os.Lstat(abs); statErr == nil {
@@ -1775,6 +1807,7 @@ func (e *Engine) applyRemoteDelete(root, peerID string, local *LocalEntry, rem *
 					e.log.Warn("移入回收站失败", "rel", rem.RelPath, "err", mErr)
 					return
 				}
+				e.deb.ClearEchoPrefix(rem.RelPath)
 				e.store.AppendEvent("delete_in", rem.RelPath, peerName, fmt.Sprintf("%s 删除了此项，已移入回收站", peerName))
 			}
 		}
@@ -1787,7 +1820,24 @@ func (e *Engine) applyRemoteDelete(root, peerID string, local *LocalEntry, rem *
 	local.LastModUnix = rem.LastModUnix
 	local.LocalStatus = StatusNormal
 	_ = e.store.UpsertLocal(local)
-	e.broadcastLocalDelta([]*LocalEntry{local}, peerID)
+
+	// 整目录移入回收站时，一并把被覆盖的子条目本地墓碑落库，防止紧随其后的 RestoreTrash 与子条目对账竞态
+	broadcasted := []*LocalEntry{local}
+	for _, ch := range dominatedChildren {
+		if remCh, ok := remoteMap[ch.RelPath]; ok && remCh.Deleted {
+			ch.Deleted = true
+			ch.DeletedAt = remCh.DeletedAt
+			ch.DeletedBy = remCh.DeletedBy
+			ch.Version = remCh.Version.Clone()
+			ch.LastDeviceID = remCh.LastDeviceID
+			ch.LastModUnix = remCh.LastModUnix
+			ch.LocalStatus = StatusNormal
+			if e.store.UpsertLocal(ch) == nil {
+				broadcasted = append(broadcasted, ch)
+			}
+		}
+	}
+	e.broadcastLocalDelta(broadcasted, peerID)
 }
 
 func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *RemoteEntry, clockOffset int64, allowRelay bool) {
@@ -1815,24 +1865,38 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 		return
 	}
 
-	// 2. 文件 vs 目录：目录保留原名，文件另存冲突副本
+	// 2. 文件 vs 目录：目录保留原名，文件另存冲突副本，同时合并目录版本向量避免重复触发冲突
 	if local.Kind != rem.Kind {
 		if local.Kind == "file" {
 			if !e.renameLocalToConflict(root, local, peerID, "file_dir") {
 				e.enqueueLockedRetry(local.RelPath, peerID)
 				return
 			}
-			e.applyRemoteDir(root, rem)
+			remDir := *rem
+			remDir.Version = MergeVersions(local.Version, rem.Version)
+			e.applyRemoteDir(root, &remDir)
 		} else {
-			// 对端是文件、本地是目录：目录留原名，把对端文件拉成冲突副本
-			confRel := ConflictRelPath(rem.RelPath, e.peerDisplayName(peerID), time.Now())
+			// 对端是文件、本地是目录：目录留原名，先拉取对端文件成冲突副本，落盘后抬升目录合并版本
+			confRel := ConflictRelPath(rem.RelPath, e.peerDisplayName(peerID), time.Unix(rem.LastModUnix, 0))
+			promote := *local
+			promote.Version = MergeVersions(local.Version, rem.Version).Bump(e.opts.DeviceID)
+			promote.LastDeviceID = e.opts.DeviceID
+			promote.LastModUnix = time.Now().Unix()
+
 			remCopy := *rem
 			remCopy.RelPath = confRel
 			remCopy.ParentDir = ParentDir(confRel)
-			remCopy.Version = VersionVector{e.opts.DeviceID: 1}
+			// 与败方 renameLocalToConflict 使用同一基础版本 {peerID: 1}，防止任一方立刻删除冲突副本时版本并发导致复活
+			remCopy.Version = VersionVector{peerID: 1}
 			remCopy.LastDeviceID = e.opts.DeviceID
 			e.recordConflict(local.RelPath, confRel, "file_dir", peerID)
-			e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, sourceRelPath: rem.RelPath, allowRelay: allowRelay})
+			e.enqueuePull(pullTask{
+				peerID:           peerID,
+				entry:            &remCopy,
+				sourceRelPath:    rem.RelPath,
+				promoteAfterLand: &promote,
+				allowRelay:       allowRelay,
+			})
 		}
 		return
 	}
@@ -1872,7 +1936,8 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 		remCopy := *rem
 		remCopy.RelPath = confRel
 		remCopy.ParentDir = ParentDir(confRel)
-		remCopy.Version = VersionVector{e.opts.DeviceID: 1}
+		// 与败方 renameLocalToConflict 使用同一基础版本 {peerID: 1}，防止任一方立刻处置删除冲突副本时版本并发复活
+		remCopy.Version = VersionVector{peerID: 1}
 		remCopy.LastDeviceID = e.opts.DeviceID
 		e.recordConflict(local.RelPath, confRel, "edit_edit", peerID)
 		e.enqueuePull(pullTask{
@@ -2262,7 +2327,19 @@ func (e *Engine) RestoreTrash(id string) error {
 	if err != nil {
 		return err
 	}
+	e.deb.ClearEchoPrefix(rel)
 	e.store.AppendEvent("restore", rel, "", "已从回收站还原并同步")
+	// 同步立刻入库并广播还原出来的条目（含整目录子树），避免与异步对账竞态
+	if abs, info, sErr := ResolveDiskPath(root, rel); sErr == nil {
+		cfg := e.opts.LoadConfig()
+		changed := e.indexSingleEntry(root, rel, abs, info, cfg)
+		if info.IsDir() {
+			changed = append(changed, e.indexNewDirSubtree(root, abs, cfg)...)
+		}
+		if len(changed) > 0 {
+			e.broadcastLocalDelta(changed, "")
+		}
+	}
 	go e.scanAndBroadcast(false)
 	e.notifyStatusChanged()
 	return nil
@@ -2315,12 +2392,45 @@ func (e *Engine) ResolveConflict(id, action string) error {
 			origAbs, err1 := SafeJoin(root, c.RelPath)
 			confAbs, err2 := SafeJoin(root, c.ConflictPath)
 			if err1 == nil && err2 == nil {
-				if _, sErr := os.Lstat(confAbs); sErr == nil {
+				if confInfo, sErr := os.Lstat(confAbs); sErr == nil && !confInfo.IsDir() {
+					// 先把冲突副本安全拷贝到暂存文件，确保后续替换失败时可无损回滚原文件
+					stage := filepath.Join(e.opts.DataDir, "shared-staging", newRandomID()+".pasteferry-part")
+					_ = os.MkdirAll(filepath.Dir(stage), 0o700)
+					if err := copyFileAtomic(confAbs, stage, confInfo.Mode().Perm()); err != nil {
+						return err
+					}
+					defer os.Remove(stage)
+
 					cfg := e.opts.LoadConfig()
-					_, _ = e.trash.MoveToTrash(origAbs, c.RelPath, nil, e.opts.DeviceID, cfg.DeviceName,
-						cfg.EffectiveSharedSpaceTrashRetentionDays(), cfg.EffectiveSharedSpaceTrashMaxBytes())
-					_ = movePath(confAbs, origAbs)
-					go e.scanAndBroadcast(false)
+					var trashedID string
+					if _, oErr := os.Lstat(origAbs); oErr == nil {
+						var origSHA []byte
+						if le, lErr := e.store.GetLocal(c.RelPath); lErr == nil {
+							origSHA = le.SHA256
+						}
+						if tr, mErr := e.trash.MoveToTrash(origAbs, c.RelPath, origSHA, e.opts.DeviceID, cfg.DeviceName,
+							cfg.EffectiveSharedSpaceTrashRetentionDays(), cfg.EffectiveSharedSpaceTrashMaxBytes()); mErr == nil {
+							trashedID = tr.ID
+						} else {
+							return mErr
+						}
+					}
+					if err := movePath(stage, origAbs); err != nil {
+						// 替换失败（如原路径被锁）时自动从回收站回滚，绝不丢原文件且保留冲突横幅
+						if trashedID != "" {
+							_, _, _ = e.trash.Restore(trashedID, root)
+						}
+						return err
+					}
+					_ = os.Remove(confAbs)
+					e.deb.ClearAVGuard(c.ConflictPath)
+					e.handleLocalDeletion(c.ConflictPath)
+					if fi, fErr := os.Lstat(origAbs); fErr == nil {
+						// 绕过 scanAndBroadcast 的 mtime/size 快跳过，直接按内容哈希入库并广播覆盖后的原件
+						if changed := e.indexSingleEntry(root, c.RelPath, origAbs, fi, cfg); len(changed) > 0 {
+							e.broadcastLocalDelta(changed, "")
+						}
+					}
 				}
 			}
 		}
@@ -2340,7 +2450,39 @@ func (e *Engine) ConfirmCircuitBreaker(confirmDelete bool) *pb.SharedSpaceStatus
 		return e.Status()
 	}
 	if !confirmDelete {
+		// 用户选择「取消并恢复」：解除熔断；对仍缺失于磁盘的条目清除陈旧本地索引，使对端完好文件立即重新拉回本地
+		paths := slices.Clone(cb.PendingPaths)
+		root := e.rootDir
+		e.circuitBreaker = circuitBreakerState{}
 		e.mu.Unlock()
+
+		var cleared int
+		for _, rel := range paths {
+			if root != "" {
+				if abs, err := SafeJoin(root, rel); err == nil {
+					if _, sErr := os.Lstat(abs); sErr == nil {
+						continue // 文件已回到磁盘，保留原索引
+					}
+				}
+			}
+			if e.store.DeleteLocal(rel) == nil {
+				cleared++
+			}
+		}
+		e.store.AppendEvent("system", "", "", fmt.Sprintf("已取消批量删除保护（待恢复 %d 项），正在从其他设备核对并恢复同步", cleared))
+		e.notifyStatusChanged()
+		go func() {
+			e.scanAndBroadcast(false)
+			e.reconcileAllPeers(false)
+			// 必须携带 RequestFullResync=true，让对端把原本由本机创建（LastDeviceID==本机）的文件也一并推回恢复！
+			if e.opts.PairedPeers != nil {
+				for _, p := range e.opts.PairedPeers() {
+					if p.Connected && p.Enabled && !e.isPeerExcluded(p.ID) {
+						e.sendHello(p.ID, true)
+					}
+				}
+			}
+		}()
 		return e.Status()
 	}
 	paths := slices.Clone(cb.PendingPaths)
@@ -2716,6 +2858,48 @@ func (e *Engine) DiagSnapshot() string {
 		b.WriteByte('}')
 	}
 	return b.String()
+}
+
+func (e *Engine) cleanupOrphanTempFiles() {
+	now := time.Now()
+	// 1. 清理 24 小时前遗留的断点续传暂存文件（保留活跃中及 24h 内可供断点续传的 .pasteferry-part）
+	stagingDir := filepath.Join(e.opts.DataDir, "shared-staging")
+	if entries, err := os.ReadDir(stagingDir); err == nil {
+		e.mu.Lock()
+		activeStagings := make(map[string]bool, len(e.activePulls))
+		for _, ap := range e.activePulls {
+			activeStagings[ap.staging] = true
+		}
+		e.mu.Unlock()
+		for _, de := range entries {
+			if de.IsDir() || !strings.HasSuffix(de.Name(), ".pasteferry-part") {
+				continue
+			}
+			full := filepath.Join(stagingDir, de.Name())
+			if activeStagings[full] {
+				continue
+			}
+			if fi, err := de.Info(); err == nil && now.Sub(fi.ModTime()) > 24*time.Hour {
+				_ = os.Remove(full)
+			}
+		}
+	}
+	// 2. 清理共享目录内超过 1 小时的原子替换临时残片（.pasteferry-tmp-*）
+	root := e.activeRoot()
+	if root == "" {
+		return
+	}
+	_ = filepath.WalkDir(root, func(cur string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil || cur == root || d.IsDir() {
+			return nil
+		}
+		if strings.HasPrefix(strings.ToLower(d.Name()), TempFilePrefix) {
+			if fi, err := d.Info(); err == nil && now.Sub(fi.ModTime()) > time.Hour {
+				_ = os.Remove(cur)
+			}
+		}
+		return nil
+	})
 }
 
 func (e *Engine) isPeerExcluded(peerID string) bool {
