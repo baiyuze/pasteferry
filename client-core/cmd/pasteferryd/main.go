@@ -34,6 +34,7 @@ import (
 	"github.com/baiyuze/pasteferry/client-core/internal/rpc"
 	"github.com/baiyuze/pasteferry/client-core/internal/send"
 	"github.com/baiyuze/pasteferry/client-core/internal/sendpeer"
+	"github.com/baiyuze/pasteferry/client-core/internal/sharedspace"
 	"github.com/baiyuze/pasteferry/client-core/internal/store"
 	syncengine "github.com/baiyuze/pasteferry/client-core/internal/sync"
 	"github.com/baiyuze/pasteferry/client-core/internal/theme"
@@ -295,6 +296,7 @@ func run(dataDir string, headless bool) error {
 	// ── 设备配对与信令（引擎稍后注入）──
 	var engine *syncengine.Engine
 	var sender *send.Engine
+	var sharedSpace *sharedspace.Engine
 	notifier := notifications.New(ctx, notifications.Options{
 		Enabled: dataDir == "" && !headless, Loop: loop, Language: func() string { return loadCfg().Language },
 		Fetch: func(ctx context.Context, id string) error { return engine.Fetch(ctx, id) },
@@ -354,6 +356,12 @@ func run(dataDir string, headless bool) error {
 		PortMapping: true,
 		AppVersion:  version,
 		SendFiles:   true,
+		SharedSpace: true,
+		OnPeerFeaturesChanged: func(deviceID string) {
+			if sharedSpace != nil {
+				sharedSpace.PeerFeaturesChanged(deviceID)
+			}
+		},
 		OnDeviceChanged: func(d *pb.Device) {
 			hub.Publish(rpc.EventDeviceChanged(d))
 		},
@@ -375,9 +383,11 @@ func run(dataDir string, headless bool) error {
 				go sender.PeerReady(deviceID)
 			}
 		},
-		ShareableStream: send.IsStream,
+		ShareableStream: func(label string) bool {
+			return send.IsStream(label) || sharedspace.IsStream(label)
+		},
 		InUse: func(deviceID string) bool {
-			return sender != nil && sender.Busy(deviceID)
+			return (sender != nil && sender.Busy(deviceID)) || (sharedSpace != nil && sharedSpace.Busy(deviceID))
 		},
 		OnStatusChanged: func() {
 			select {
@@ -387,6 +397,9 @@ func run(dataDir string, headless bool) error {
 		},
 		OnPeerMessage: func(deviceID string, msg *pb.PeerMessage) {
 			if sender != nil && sender.HandleMessage(deviceID, msg) {
+				return
+			}
+			if sharedSpace != nil && sharedSpace.HandleMessage(deviceID, msg) {
 				return
 			}
 			if engine != nil {
@@ -402,6 +415,14 @@ func run(dataDir string, headless bool) error {
 				}
 				return
 			}
+			if sharedspace.IsStream(label) {
+				if sharedSpace != nil {
+					sharedSpace.HandleStream(deviceID, label, stream)
+				} else {
+					stream.Close()
+				}
+				return
+			}
 			if engine != nil {
 				engine.HandlePeerStream(deviceID, label, stream)
 			}
@@ -412,6 +433,9 @@ func run(dataDir string, headless bool) error {
 			}
 			if sender != nil {
 				go sender.PeerReady(deviceID)
+			}
+			if sharedSpace != nil {
+				go sharedSpace.PeerReady(deviceID)
 			}
 		},
 	})
@@ -526,6 +550,67 @@ func run(dataDir string, headless bool) error {
 	})
 	defer sender.Close()
 
+	// ── 共享空间（仅桌面已配对设备）──
+	peerInfoForShared := func(d *pb.Device) sharedspace.PeerInfo {
+		cfgNow := loadCfg()
+		return sharedspace.PeerInfo{
+			ID:            d.GetId(),
+			Name:          d.GetName(),
+			Platform:      d.GetPlatform(),
+			Online:        d.GetOnline(),
+			Connected:     d.GetOnline() && d.GetConnection() != pb.ConnectionKind_CONNECTION_KIND_OFFLINE,
+			Relayed:       d.GetConnection() == pb.ConnectionKind_CONNECTION_KIND_RELAY,
+			OfficialRelay: cfgNow.Official() && d.GetConnection() == pb.ConnectionKind_CONNECTION_KIND_RELAY,
+			Connection:    d.GetConnection(),
+			Supported:     d.GetSharedSpaceSupported(),
+			Enabled:       d.GetSharedSpaceEnabled(),
+			AppVersion:    d.GetAppVersion(),
+		}
+	}
+	sharedSpace, err = sharedspace.New(sharedspace.Options{
+		DeviceID:   id.DeviceID,
+		DataDir:    paths.Root,
+		LoadConfig: loadCfg,
+		SaveConfig: saveCfg,
+		Send:       peerMgr.P2P().Send,
+		OpenStream: peerMgr.P2P().OpenStream,
+		ListenLAN:  listenLAN,
+		DialLAN:    dialLAN,
+		Peer: func(deviceID string) sharedspace.PeerInfo {
+			_, list := peerMgr.Devices()
+			for _, d := range list {
+				if d.GetId() == deviceID {
+					return peerInfoForShared(d)
+				}
+			}
+			return sharedspace.PeerInfo{ID: deviceID}
+		},
+		PairedPeers: func() []sharedspace.PeerInfo {
+			_, list := peerMgr.Devices()
+			out := make([]sharedspace.PeerInfo, 0, len(list))
+			for _, d := range list {
+				out = append(out, peerInfoForShared(d))
+			}
+			return out
+		},
+		BroadcastFeatures: peerMgr.BroadcastFeatures,
+		RelayRemainingBytes: func() (int64, bool) {
+			u := peerMgr.OfficialUsage()
+			if u == nil || !u.GetAvailable() {
+				return 0, false
+			}
+			return u.GetRemainingBytes(), true
+		},
+		Inhibit: func() func() { return power.Inhibit("PasteFerry is syncing shared space") },
+		OnStatusChanged: func(st *pb.SharedSpaceStatus) {
+			hub.Publish(rpc.EventSharedSpaceChanged(st))
+		},
+	})
+	if err != nil {
+		return err
+	}
+	defer sharedSpace.Close()
+
 	// ── 手机网页传输 ──
 	web := webshare.New(webshare.Options{
 		Store:      db,
@@ -547,6 +632,7 @@ func run(dataDir string, headless bool) error {
 
 	go peerMgr.Run(ctx)
 	sender.Start()
+	sharedSpace.Start()
 	if !headless {
 		go watcher.Run(ctx)
 	}
@@ -595,6 +681,13 @@ func run(dataDir string, headless bool) error {
 		}
 		if c.ReceiveDisabled != prev.ReceiveDisabled || c.ReceiveFrom != prev.ReceiveFrom || c.EveryoneUntil != prev.EveryoneUntil {
 			peerMgr.BroadcastFeatures()
+		}
+		if c.SharedSpaceEnabled != prev.SharedSpaceEnabled ||
+			c.SharedSpaceDir != prev.SharedSpaceDir ||
+			c.SharedSpaceSyncMode != prev.SharedSpaceSyncMode ||
+			c.SharedSpaceSyncIntervalMinutes != prev.SharedSpaceSyncIntervalMinutes ||
+			!slices.Equal(c.SharedSpaceExcludedPeers, prev.SharedSpaceExcludedPeers) {
+			sharedSpace.ApplyConfig()
 		}
 		// 好友看到的名片变了
 		if c.DisplayName != prev.DisplayName || c.DeviceName != prev.DeviceName ||
@@ -718,6 +811,7 @@ func run(dataDir string, headless bool) error {
 		RequestNotifications: notifier.Request,
 		ActivateNotification: notifier.Activate,
 		Transfers:            transfersAPI{Engine: sender, peers: peerMgr},
+		SharedSpace:          sharedSpace,
 		WebShare:             web,
 		Friends: &friendsAPI{peers: peerMgr, profile: prof, db: db, deviceID: id.DeviceID, changed: func() {
 			peerMgr.BroadcastCard()

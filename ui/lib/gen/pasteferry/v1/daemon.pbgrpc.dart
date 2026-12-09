@@ -623,6 +623,132 @@ class DaemonServiceClient extends $grpc.Client {
     return $createUnaryCall(_$analyzeBackground, request, options: options);
   }
 
+  /// ── 共享空间（design/shared-space.md）──
+  $grpc.ResponseFuture<$0.SharedSpaceStatus> getSharedSpaceStatus(
+    $0.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$getSharedSpaceStatus, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.ValidateSharedSpaceDirResponse>
+      validateSharedSpaceDir(
+    $0.ValidateSharedSpaceDirRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$validateSharedSpaceDir, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.SharedSpaceStatus> updateSharedSpaceConfig(
+    $0.UpdateSharedSpaceConfigRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$updateSharedSpaceConfig, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.ListSharedSpaceEntriesResponse>
+      listSharedSpaceEntries(
+    $0.ListSharedSpaceEntriesRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$listSharedSpaceEntries, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.ImportToSharedSpaceResponse> importToSharedSpace(
+    $0.ImportToSharedSpaceRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$importToSharedSpace, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.Empty> createSharedSpaceFolder(
+    $0.CreateSharedSpaceFolderRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$createSharedSpaceFolder, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.Empty> deleteSharedSpaceEntry(
+    $0.DeleteSharedSpaceEntryRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$deleteSharedSpaceEntry, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.SharedSpaceStatus> triggerSharedSpaceSync(
+    $0.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$triggerSharedSpaceSync, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.Empty> forceDownloadSharedSpaceEntry(
+    $0.ForceDownloadSharedSpaceEntryRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$forceDownloadSharedSpaceEntry, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.ListSharedSpaceTrashResponse> listSharedSpaceTrash(
+    $0.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$listSharedSpaceTrash, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.Empty> restoreSharedSpaceTrash(
+    $0.SharedSpaceTrashRef request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$restoreSharedSpaceTrash, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.Empty> deleteSharedSpaceTrash(
+    $0.SharedSpaceTrashRef request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$deleteSharedSpaceTrash, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.Empty> emptySharedSpaceTrash(
+    $0.Empty request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$emptySharedSpaceTrash, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.ListSharedSpaceEventsResponse> listSharedSpaceEvents(
+    $0.ListSharedSpaceEventsRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$listSharedSpaceEvents, request, options: options);
+  }
+
+  $grpc.ResponseFuture<$0.Empty> resolveSharedSpaceConflict(
+    $0.ResolveSharedSpaceConflictRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$resolveSharedSpaceConflict, request,
+        options: options);
+  }
+
+  $grpc.ResponseFuture<$0.SharedSpaceStatus> confirmSharedSpaceCircuitBreaker(
+    $0.ConfirmSharedSpaceCircuitBreakerRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$confirmSharedSpaceCircuitBreaker, request,
+        options: options);
+  }
+
   // method descriptors
 
   static final _$subscribe = $grpc.ClientMethod<$0.SubscribeRequest, $0.Event>(
@@ -971,6 +1097,87 @@ class DaemonServiceClient extends $grpc.Client {
           '/pasteferry.v1.DaemonService/AnalyzeBackground',
           ($0.BackgroundRef value) => value.writeToBuffer(),
           $0.BackgroundInfo.fromBuffer);
+  static final _$getSharedSpaceStatus =
+      $grpc.ClientMethod<$0.Empty, $0.SharedSpaceStatus>(
+          '/pasteferry.v1.DaemonService/GetSharedSpaceStatus',
+          ($0.Empty value) => value.writeToBuffer(),
+          $0.SharedSpaceStatus.fromBuffer);
+  static final _$validateSharedSpaceDir = $grpc.ClientMethod<
+          $0.ValidateSharedSpaceDirRequest, $0.ValidateSharedSpaceDirResponse>(
+      '/pasteferry.v1.DaemonService/ValidateSharedSpaceDir',
+      ($0.ValidateSharedSpaceDirRequest value) => value.writeToBuffer(),
+      $0.ValidateSharedSpaceDirResponse.fromBuffer);
+  static final _$updateSharedSpaceConfig = $grpc.ClientMethod<
+          $0.UpdateSharedSpaceConfigRequest, $0.SharedSpaceStatus>(
+      '/pasteferry.v1.DaemonService/UpdateSharedSpaceConfig',
+      ($0.UpdateSharedSpaceConfigRequest value) => value.writeToBuffer(),
+      $0.SharedSpaceStatus.fromBuffer);
+  static final _$listSharedSpaceEntries = $grpc.ClientMethod<
+          $0.ListSharedSpaceEntriesRequest, $0.ListSharedSpaceEntriesResponse>(
+      '/pasteferry.v1.DaemonService/ListSharedSpaceEntries',
+      ($0.ListSharedSpaceEntriesRequest value) => value.writeToBuffer(),
+      $0.ListSharedSpaceEntriesResponse.fromBuffer);
+  static final _$importToSharedSpace = $grpc.ClientMethod<
+          $0.ImportToSharedSpaceRequest, $0.ImportToSharedSpaceResponse>(
+      '/pasteferry.v1.DaemonService/ImportToSharedSpace',
+      ($0.ImportToSharedSpaceRequest value) => value.writeToBuffer(),
+      $0.ImportToSharedSpaceResponse.fromBuffer);
+  static final _$createSharedSpaceFolder =
+      $grpc.ClientMethod<$0.CreateSharedSpaceFolderRequest, $0.Empty>(
+          '/pasteferry.v1.DaemonService/CreateSharedSpaceFolder',
+          ($0.CreateSharedSpaceFolderRequest value) => value.writeToBuffer(),
+          $0.Empty.fromBuffer);
+  static final _$deleteSharedSpaceEntry =
+      $grpc.ClientMethod<$0.DeleteSharedSpaceEntryRequest, $0.Empty>(
+          '/pasteferry.v1.DaemonService/DeleteSharedSpaceEntry',
+          ($0.DeleteSharedSpaceEntryRequest value) => value.writeToBuffer(),
+          $0.Empty.fromBuffer);
+  static final _$triggerSharedSpaceSync =
+      $grpc.ClientMethod<$0.Empty, $0.SharedSpaceStatus>(
+          '/pasteferry.v1.DaemonService/TriggerSharedSpaceSync',
+          ($0.Empty value) => value.writeToBuffer(),
+          $0.SharedSpaceStatus.fromBuffer);
+  static final _$forceDownloadSharedSpaceEntry =
+      $grpc.ClientMethod<$0.ForceDownloadSharedSpaceEntryRequest, $0.Empty>(
+          '/pasteferry.v1.DaemonService/ForceDownloadSharedSpaceEntry',
+          ($0.ForceDownloadSharedSpaceEntryRequest value) =>
+              value.writeToBuffer(),
+          $0.Empty.fromBuffer);
+  static final _$listSharedSpaceTrash =
+      $grpc.ClientMethod<$0.Empty, $0.ListSharedSpaceTrashResponse>(
+          '/pasteferry.v1.DaemonService/ListSharedSpaceTrash',
+          ($0.Empty value) => value.writeToBuffer(),
+          $0.ListSharedSpaceTrashResponse.fromBuffer);
+  static final _$restoreSharedSpaceTrash =
+      $grpc.ClientMethod<$0.SharedSpaceTrashRef, $0.Empty>(
+          '/pasteferry.v1.DaemonService/RestoreSharedSpaceTrash',
+          ($0.SharedSpaceTrashRef value) => value.writeToBuffer(),
+          $0.Empty.fromBuffer);
+  static final _$deleteSharedSpaceTrash =
+      $grpc.ClientMethod<$0.SharedSpaceTrashRef, $0.Empty>(
+          '/pasteferry.v1.DaemonService/DeleteSharedSpaceTrash',
+          ($0.SharedSpaceTrashRef value) => value.writeToBuffer(),
+          $0.Empty.fromBuffer);
+  static final _$emptySharedSpaceTrash = $grpc.ClientMethod<$0.Empty, $0.Empty>(
+      '/pasteferry.v1.DaemonService/EmptySharedSpaceTrash',
+      ($0.Empty value) => value.writeToBuffer(),
+      $0.Empty.fromBuffer);
+  static final _$listSharedSpaceEvents = $grpc.ClientMethod<
+          $0.ListSharedSpaceEventsRequest, $0.ListSharedSpaceEventsResponse>(
+      '/pasteferry.v1.DaemonService/ListSharedSpaceEvents',
+      ($0.ListSharedSpaceEventsRequest value) => value.writeToBuffer(),
+      $0.ListSharedSpaceEventsResponse.fromBuffer);
+  static final _$resolveSharedSpaceConflict =
+      $grpc.ClientMethod<$0.ResolveSharedSpaceConflictRequest, $0.Empty>(
+          '/pasteferry.v1.DaemonService/ResolveSharedSpaceConflict',
+          ($0.ResolveSharedSpaceConflictRequest value) => value.writeToBuffer(),
+          $0.Empty.fromBuffer);
+  static final _$confirmSharedSpaceCircuitBreaker = $grpc.ClientMethod<
+          $0.ConfirmSharedSpaceCircuitBreakerRequest, $0.SharedSpaceStatus>(
+      '/pasteferry.v1.DaemonService/ConfirmSharedSpaceCircuitBreaker',
+      ($0.ConfirmSharedSpaceCircuitBreakerRequest value) =>
+          value.writeToBuffer(),
+      $0.SharedSpaceStatus.fromBuffer);
 }
 
 @$pb.GrpcServiceName('pasteferry.v1.DaemonService')
@@ -1529,6 +1736,138 @@ abstract class DaemonServiceBase extends $grpc.Service {
         false,
         ($core.List<$core.int> value) => $0.BackgroundRef.fromBuffer(value),
         ($0.BackgroundInfo value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.Empty, $0.SharedSpaceStatus>(
+        'GetSharedSpaceStatus',
+        getSharedSpaceStatus_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.Empty.fromBuffer(value),
+        ($0.SharedSpaceStatus value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ValidateSharedSpaceDirRequest,
+            $0.ValidateSharedSpaceDirResponse>(
+        'ValidateSharedSpaceDir',
+        validateSharedSpaceDir_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.ValidateSharedSpaceDirRequest.fromBuffer(value),
+        ($0.ValidateSharedSpaceDirResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.UpdateSharedSpaceConfigRequest,
+            $0.SharedSpaceStatus>(
+        'UpdateSharedSpaceConfig',
+        updateSharedSpaceConfig_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.UpdateSharedSpaceConfigRequest.fromBuffer(value),
+        ($0.SharedSpaceStatus value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ListSharedSpaceEntriesRequest,
+            $0.ListSharedSpaceEntriesResponse>(
+        'ListSharedSpaceEntries',
+        listSharedSpaceEntries_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.ListSharedSpaceEntriesRequest.fromBuffer(value),
+        ($0.ListSharedSpaceEntriesResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ImportToSharedSpaceRequest,
+            $0.ImportToSharedSpaceResponse>(
+        'ImportToSharedSpace',
+        importToSharedSpace_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.ImportToSharedSpaceRequest.fromBuffer(value),
+        ($0.ImportToSharedSpaceResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.CreateSharedSpaceFolderRequest, $0.Empty>(
+        'CreateSharedSpaceFolder',
+        createSharedSpaceFolder_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.CreateSharedSpaceFolderRequest.fromBuffer(value),
+        ($0.Empty value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.DeleteSharedSpaceEntryRequest, $0.Empty>(
+        'DeleteSharedSpaceEntry',
+        deleteSharedSpaceEntry_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.DeleteSharedSpaceEntryRequest.fromBuffer(value),
+        ($0.Empty value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.Empty, $0.SharedSpaceStatus>(
+        'TriggerSharedSpaceSync',
+        triggerSharedSpaceSync_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.Empty.fromBuffer(value),
+        ($0.SharedSpaceStatus value) => value.writeToBuffer()));
+    $addMethod(
+        $grpc.ServiceMethod<$0.ForceDownloadSharedSpaceEntryRequest, $0.Empty>(
+            'ForceDownloadSharedSpaceEntry',
+            forceDownloadSharedSpaceEntry_Pre,
+            false,
+            false,
+            ($core.List<$core.int> value) =>
+                $0.ForceDownloadSharedSpaceEntryRequest.fromBuffer(value),
+            ($0.Empty value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.Empty, $0.ListSharedSpaceTrashResponse>(
+        'ListSharedSpaceTrash',
+        listSharedSpaceTrash_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.Empty.fromBuffer(value),
+        ($0.ListSharedSpaceTrashResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.SharedSpaceTrashRef, $0.Empty>(
+        'RestoreSharedSpaceTrash',
+        restoreSharedSpaceTrash_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.SharedSpaceTrashRef.fromBuffer(value),
+        ($0.Empty value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.SharedSpaceTrashRef, $0.Empty>(
+        'DeleteSharedSpaceTrash',
+        deleteSharedSpaceTrash_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.SharedSpaceTrashRef.fromBuffer(value),
+        ($0.Empty value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.Empty, $0.Empty>(
+        'EmptySharedSpaceTrash',
+        emptySharedSpaceTrash_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.Empty.fromBuffer(value),
+        ($0.Empty value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ListSharedSpaceEventsRequest,
+            $0.ListSharedSpaceEventsResponse>(
+        'ListSharedSpaceEvents',
+        listSharedSpaceEvents_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.ListSharedSpaceEventsRequest.fromBuffer(value),
+        ($0.ListSharedSpaceEventsResponse value) => value.writeToBuffer()));
+    $addMethod(
+        $grpc.ServiceMethod<$0.ResolveSharedSpaceConflictRequest, $0.Empty>(
+            'ResolveSharedSpaceConflict',
+            resolveSharedSpaceConflict_Pre,
+            false,
+            false,
+            ($core.List<$core.int> value) =>
+                $0.ResolveSharedSpaceConflictRequest.fromBuffer(value),
+            ($0.Empty value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.ConfirmSharedSpaceCircuitBreakerRequest,
+            $0.SharedSpaceStatus>(
+        'ConfirmSharedSpaceCircuitBreaker',
+        confirmSharedSpaceCircuitBreaker_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) =>
+            $0.ConfirmSharedSpaceCircuitBreakerRequest.fromBuffer(value),
+        ($0.SharedSpaceStatus value) => value.writeToBuffer()));
   }
 
   $async.Stream<$0.Event> subscribe_Pre($grpc.ServiceCall $call,
@@ -2113,4 +2452,142 @@ abstract class DaemonServiceBase extends $grpc.Service {
 
   $async.Future<$0.BackgroundInfo> analyzeBackground(
       $grpc.ServiceCall call, $0.BackgroundRef request);
+
+  $async.Future<$0.SharedSpaceStatus> getSharedSpaceStatus_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.Empty> $request) async {
+    return getSharedSpaceStatus($call, await $request);
+  }
+
+  $async.Future<$0.SharedSpaceStatus> getSharedSpaceStatus(
+      $grpc.ServiceCall call, $0.Empty request);
+
+  $async.Future<$0.ValidateSharedSpaceDirResponse> validateSharedSpaceDir_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.ValidateSharedSpaceDirRequest> $request) async {
+    return validateSharedSpaceDir($call, await $request);
+  }
+
+  $async.Future<$0.ValidateSharedSpaceDirResponse> validateSharedSpaceDir(
+      $grpc.ServiceCall call, $0.ValidateSharedSpaceDirRequest request);
+
+  $async.Future<$0.SharedSpaceStatus> updateSharedSpaceConfig_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.UpdateSharedSpaceConfigRequest> $request) async {
+    return updateSharedSpaceConfig($call, await $request);
+  }
+
+  $async.Future<$0.SharedSpaceStatus> updateSharedSpaceConfig(
+      $grpc.ServiceCall call, $0.UpdateSharedSpaceConfigRequest request);
+
+  $async.Future<$0.ListSharedSpaceEntriesResponse> listSharedSpaceEntries_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.ListSharedSpaceEntriesRequest> $request) async {
+    return listSharedSpaceEntries($call, await $request);
+  }
+
+  $async.Future<$0.ListSharedSpaceEntriesResponse> listSharedSpaceEntries(
+      $grpc.ServiceCall call, $0.ListSharedSpaceEntriesRequest request);
+
+  $async.Future<$0.ImportToSharedSpaceResponse> importToSharedSpace_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.ImportToSharedSpaceRequest> $request) async {
+    return importToSharedSpace($call, await $request);
+  }
+
+  $async.Future<$0.ImportToSharedSpaceResponse> importToSharedSpace(
+      $grpc.ServiceCall call, $0.ImportToSharedSpaceRequest request);
+
+  $async.Future<$0.Empty> createSharedSpaceFolder_Pre($grpc.ServiceCall $call,
+      $async.Future<$0.CreateSharedSpaceFolderRequest> $request) async {
+    return createSharedSpaceFolder($call, await $request);
+  }
+
+  $async.Future<$0.Empty> createSharedSpaceFolder(
+      $grpc.ServiceCall call, $0.CreateSharedSpaceFolderRequest request);
+
+  $async.Future<$0.Empty> deleteSharedSpaceEntry_Pre($grpc.ServiceCall $call,
+      $async.Future<$0.DeleteSharedSpaceEntryRequest> $request) async {
+    return deleteSharedSpaceEntry($call, await $request);
+  }
+
+  $async.Future<$0.Empty> deleteSharedSpaceEntry(
+      $grpc.ServiceCall call, $0.DeleteSharedSpaceEntryRequest request);
+
+  $async.Future<$0.SharedSpaceStatus> triggerSharedSpaceSync_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.Empty> $request) async {
+    return triggerSharedSpaceSync($call, await $request);
+  }
+
+  $async.Future<$0.SharedSpaceStatus> triggerSharedSpaceSync(
+      $grpc.ServiceCall call, $0.Empty request);
+
+  $async.Future<$0.Empty> forceDownloadSharedSpaceEntry_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.ForceDownloadSharedSpaceEntryRequest> $request) async {
+    return forceDownloadSharedSpaceEntry($call, await $request);
+  }
+
+  $async.Future<$0.Empty> forceDownloadSharedSpaceEntry(
+      $grpc.ServiceCall call, $0.ForceDownloadSharedSpaceEntryRequest request);
+
+  $async.Future<$0.ListSharedSpaceTrashResponse> listSharedSpaceTrash_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.Empty> $request) async {
+    return listSharedSpaceTrash($call, await $request);
+  }
+
+  $async.Future<$0.ListSharedSpaceTrashResponse> listSharedSpaceTrash(
+      $grpc.ServiceCall call, $0.Empty request);
+
+  $async.Future<$0.Empty> restoreSharedSpaceTrash_Pre($grpc.ServiceCall $call,
+      $async.Future<$0.SharedSpaceTrashRef> $request) async {
+    return restoreSharedSpaceTrash($call, await $request);
+  }
+
+  $async.Future<$0.Empty> restoreSharedSpaceTrash(
+      $grpc.ServiceCall call, $0.SharedSpaceTrashRef request);
+
+  $async.Future<$0.Empty> deleteSharedSpaceTrash_Pre($grpc.ServiceCall $call,
+      $async.Future<$0.SharedSpaceTrashRef> $request) async {
+    return deleteSharedSpaceTrash($call, await $request);
+  }
+
+  $async.Future<$0.Empty> deleteSharedSpaceTrash(
+      $grpc.ServiceCall call, $0.SharedSpaceTrashRef request);
+
+  $async.Future<$0.Empty> emptySharedSpaceTrash_Pre(
+      $grpc.ServiceCall $call, $async.Future<$0.Empty> $request) async {
+    return emptySharedSpaceTrash($call, await $request);
+  }
+
+  $async.Future<$0.Empty> emptySharedSpaceTrash(
+      $grpc.ServiceCall call, $0.Empty request);
+
+  $async.Future<$0.ListSharedSpaceEventsResponse> listSharedSpaceEvents_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.ListSharedSpaceEventsRequest> $request) async {
+    return listSharedSpaceEvents($call, await $request);
+  }
+
+  $async.Future<$0.ListSharedSpaceEventsResponse> listSharedSpaceEvents(
+      $grpc.ServiceCall call, $0.ListSharedSpaceEventsRequest request);
+
+  $async.Future<$0.Empty> resolveSharedSpaceConflict_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.ResolveSharedSpaceConflictRequest> $request) async {
+    return resolveSharedSpaceConflict($call, await $request);
+  }
+
+  $async.Future<$0.Empty> resolveSharedSpaceConflict(
+      $grpc.ServiceCall call, $0.ResolveSharedSpaceConflictRequest request);
+
+  $async.Future<$0.SharedSpaceStatus> confirmSharedSpaceCircuitBreaker_Pre(
+      $grpc.ServiceCall $call,
+      $async.Future<$0.ConfirmSharedSpaceCircuitBreakerRequest>
+          $request) async {
+    return confirmSharedSpaceCircuitBreaker($call, await $request);
+  }
+
+  $async.Future<$0.SharedSpaceStatus> confirmSharedSpaceCircuitBreaker(
+      $grpc.ServiceCall call,
+      $0.ConfirmSharedSpaceCircuitBreakerRequest request);
 }

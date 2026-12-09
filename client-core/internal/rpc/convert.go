@@ -103,8 +103,17 @@ func configToProto(c config.Config) *pb.Config {
 		DisplayName:             c.DisplayName,
 		ThemeId:                 c.ThemeID,
 		ThemeMode:               themeModeToProto(c.ThemeMode),
-		ThemeScanlines:          c.ThemeScanlines,
-		UiScalePercent:          int32(uiScaleOrDefault(c.UIScalePercent)),
+		ThemeScanlines:                 c.ThemeScanlines,
+		UiScalePercent:                 int32(uiScaleOrDefault(c.UIScalePercent)),
+		SharedSpaceEnabled:             proto.Bool(c.SharedSpaceEnabled),
+		SharedSpaceDir:                 c.SharedSpaceDir,
+		SharedSpaceSyncMode:            c.EffectiveSharedSpaceSyncMode(),
+		SharedSpaceSyncIntervalMinutes: int32(c.EffectiveSharedSpaceIntervalMinutes()),
+		SharedSpaceExcludedPeers:       append([]string(nil), c.SharedSpaceExcludedPeers...),
+		SharedSpaceTrashRetentionDays:  int32(c.EffectiveSharedSpaceTrashRetentionDays()),
+		SharedSpaceTrashMaxBytes:       c.EffectiveSharedSpaceTrashMaxBytes(),
+		SharedSpaceMaxFileBytes:        c.EffectiveSharedSpaceMaxFileBytes(),
+		SharedSpaceMaxFiles:            int32(c.EffectiveSharedSpaceMaxFiles()),
 	}
 }
 
@@ -244,6 +253,30 @@ func configFromProto(in *pb.Config, base config.Config) config.Config {
 		case !wasEveryone:
 			c.EveryoneUntil = time.Now().Add(config.EveryoneWindow).Unix()
 		}
+	}
+	if in.SharedSpaceEnabled != nil {
+		c.SharedSpaceEnabled = in.GetSharedSpaceEnabled()
+	}
+	if in.GetSharedSpaceDir() != "" {
+		c.SharedSpaceDir = in.GetSharedSpaceDir()
+	}
+	if in.GetSharedSpaceSyncMode() != "" {
+		c.SharedSpaceSyncMode = in.GetSharedSpaceSyncMode()
+	}
+	if in.GetSharedSpaceSyncIntervalMinutes() > 0 {
+		c.SharedSpaceSyncIntervalMinutes = int(in.GetSharedSpaceSyncIntervalMinutes())
+	}
+	if in.GetSharedSpaceTrashRetentionDays() > 0 {
+		c.SharedSpaceTrashRetentionDays = int(in.GetSharedSpaceTrashRetentionDays())
+	}
+	if in.GetSharedSpaceTrashMaxBytes() > 0 {
+		c.SharedSpaceTrashMaxBytes = in.GetSharedSpaceTrashMaxBytes()
+	}
+	if in.GetSharedSpaceMaxFileBytes() > 0 {
+		c.SharedSpaceMaxFileBytes = in.GetSharedSpaceMaxFileBytes()
+	}
+	if in.GetSharedSpaceMaxFiles() > 0 {
+		c.SharedSpaceMaxFiles = int(in.GetSharedSpaceMaxFiles())
 	}
 	return c
 }

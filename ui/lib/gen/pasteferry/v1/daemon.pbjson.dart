@@ -341,6 +341,20 @@ const Device$json = {
     {'1': 'lan_reachable', '3': 11, '4': 1, '5': 8, '10': 'lanReachable'},
     {'1': 'features_known', '3': 12, '4': 1, '5': 8, '10': 'featuresKnown'},
     {'1': 'app_version', '3': 13, '4': 1, '5': 9, '10': 'appVersion'},
+    {
+      '1': 'shared_space_enabled',
+      '3': 14,
+      '4': 1,
+      '5': 8,
+      '10': 'sharedSpaceEnabled'
+    },
+    {
+      '1': 'shared_space_supported',
+      '3': 15,
+      '4': 1,
+      '5': 8,
+      '10': 'sharedSpaceSupported'
+    },
   ],
 };
 
@@ -354,7 +368,9 @@ final $typed_data.Uint8List deviceDescriptor = $convert.base64Decode(
     '5wYWlyaW5nU2Vzc2lvbhIlCg5yZWNlaXZlc19maWxlcxgJIAEoCFINcmVjZWl2ZXNGaWxlcxIp'
     'ChByZWNlaXZlX2Rpc2FibGVkGAogASgIUg9yZWNlaXZlRGlzYWJsZWQSIwoNbGFuX3JlYWNoYW'
     'JsZRgLIAEoCFIMbGFuUmVhY2hhYmxlEiUKDmZlYXR1cmVzX2tub3duGAwgASgIUg1mZWF0dXJl'
-    'c0tub3duEh8KC2FwcF92ZXJzaW9uGA0gASgJUgphcHBWZXJzaW9u');
+    'c0tub3duEh8KC2FwcF92ZXJzaW9uGA0gASgJUgphcHBWZXJzaW9uEjAKFHNoYXJlZF9zcGFjZV'
+    '9lbmFibGVkGA4gASgIUhJzaGFyZWRTcGFjZUVuYWJsZWQSNAoWc2hhcmVkX3NwYWNlX3N1cHBv'
+    'cnRlZBgPIAEoCFIUc2hhcmVkU3BhY2VTdXBwb3J0ZWQ=');
 
 @$core.Deprecated('Use eventDescriptor instead')
 const Event$json = {
@@ -522,6 +538,15 @@ const Event$json = {
       '9': 0,
       '10': 'themesChanged'
     },
+    {
+      '1': 'shared_space_changed',
+      '3': 21,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.SharedSpaceStatus',
+      '9': 0,
+      '10': 'sharedSpaceChanged'
+    },
   ],
   '8': [
     {'1': 'payload'},
@@ -552,7 +577,9 @@ final $typed_data.Uint8List eventDescriptor = $convert.base64Decode(
     'xlQ2hhbmdlZBJLChF3ZWJfc2hhcmVfY2hhbmdlZBgSIAEoCzIdLnBhc3RlZmVycnkudjEuV2Vi'
     'U2hhcmVTdGF0dXNIAFIPd2ViU2hhcmVDaGFuZ2VkEjIKBm5vdGljZRgTIAEoCzIYLnBhc3RlZm'
     'VycnkudjEuQXBwTm90aWNlSABSBm5vdGljZRJFCg50aGVtZXNfY2hhbmdlZBgUIAEoCzIcLnBh'
-    'c3RlZmVycnkudjEuVGhlbWVzQ2hhbmdlZEgAUg10aGVtZXNDaGFuZ2VkQgkKB3BheWxvYWQ=');
+    'c3RlZmVycnkudjEuVGhlbWVzQ2hhbmdlZEgAUg10aGVtZXNDaGFuZ2VkElQKFHNoYXJlZF9zcG'
+    'FjZV9jaGFuZ2VkGBUgASgLMiAucGFzdGVmZXJyeS52MS5TaGFyZWRTcGFjZVN0YXR1c0gAUhJz'
+    'aGFyZWRTcGFjZUNoYW5nZWRCCQoHcGF5bG9hZA==');
 
 @$core.Deprecated('Use appNoticeDescriptor instead')
 const AppNotice$json = {
@@ -1107,6 +1134,7 @@ const PreviewFileRequest$json = {
   '2': [
     {'1': 'clip_id', '3': 1, '4': 1, '5': 9, '9': 0, '10': 'clipId'},
     {'1': 'transfer_id', '3': 2, '4': 1, '5': 9, '9': 0, '10': 'transferId'},
+    {'1': 'shared_space', '3': 6, '4': 1, '5': 8, '9': 0, '10': 'sharedSpace'},
     {'1': 'relative_path', '3': 3, '4': 1, '5': 9, '10': 'relativePath'},
     {'1': 'offset', '3': 4, '4': 1, '5': 3, '10': 'offset'},
     {'1': 'limit', '3': 5, '4': 1, '5': 5, '10': 'limit'},
@@ -1119,9 +1147,9 @@ const PreviewFileRequest$json = {
 /// Descriptor for `PreviewFileRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List previewFileRequestDescriptor = $convert.base64Decode(
     'ChJQcmV2aWV3RmlsZVJlcXVlc3QSGQoHY2xpcF9pZBgBIAEoCUgAUgZjbGlwSWQSIQoLdHJhbn'
-    'NmZXJfaWQYAiABKAlIAFIKdHJhbnNmZXJJZBIjCg1yZWxhdGl2ZV9wYXRoGAMgASgJUgxyZWxh'
-    'dGl2ZVBhdGgSFgoGb2Zmc2V0GAQgASgDUgZvZmZzZXQSFAoFbGltaXQYBSABKAVSBWxpbWl0Qg'
-    'cKBW93bmVy');
+    'NmZXJfaWQYAiABKAlIAFIKdHJhbnNmZXJJZBIjCgxzaGFyZWRfc3BhY2UYBiABKAhIAFILc2hh'
+    'cmVkU3BhY2USIwoNcmVsYXRpdmVfcGF0aBgDIAEoCVIMcmVsYXRpdmVQYXRoEhYKBm9mZnNldB'
+    'gEIAEoA1IGb2Zmc2V0EhQKBWxpbWl0GAUgASgFUgVsaW1pdEIHCgVvd25lcg==');
 
 @$core.Deprecated('Use textPreviewDescriptor instead')
 const TextPreview$json = {
@@ -1766,9 +1794,69 @@ const Config$json = {
       '10': 'keepHistoryForever',
       '17': true
     },
+    {
+      '1': 'shared_space_enabled',
+      '3': 40,
+      '4': 1,
+      '5': 8,
+      '9': 1,
+      '10': 'sharedSpaceEnabled',
+      '17': true
+    },
+    {'1': 'shared_space_dir', '3': 41, '4': 1, '5': 9, '10': 'sharedSpaceDir'},
+    {
+      '1': 'shared_space_sync_mode',
+      '3': 42,
+      '4': 1,
+      '5': 9,
+      '10': 'sharedSpaceSyncMode'
+    },
+    {
+      '1': 'shared_space_sync_interval_minutes',
+      '3': 43,
+      '4': 1,
+      '5': 5,
+      '10': 'sharedSpaceSyncIntervalMinutes'
+    },
+    {
+      '1': 'shared_space_excluded_peers',
+      '3': 44,
+      '4': 3,
+      '5': 9,
+      '10': 'sharedSpaceExcludedPeers'
+    },
+    {
+      '1': 'shared_space_trash_retention_days',
+      '3': 45,
+      '4': 1,
+      '5': 5,
+      '10': 'sharedSpaceTrashRetentionDays'
+    },
+    {
+      '1': 'shared_space_trash_max_bytes',
+      '3': 46,
+      '4': 1,
+      '5': 3,
+      '10': 'sharedSpaceTrashMaxBytes'
+    },
+    {
+      '1': 'shared_space_max_file_bytes',
+      '3': 47,
+      '4': 1,
+      '5': 3,
+      '10': 'sharedSpaceMaxFileBytes'
+    },
+    {
+      '1': 'shared_space_max_files',
+      '3': 48,
+      '4': 1,
+      '5': 5,
+      '10': 'sharedSpaceMaxFiles'
+    },
   ],
   '8': [
     {'1': '_keep_history_forever'},
+    {'1': '_shared_space_enabled'},
   ],
 };
 
@@ -1804,8 +1892,18 @@ final $typed_data.Uint8List configDescriptor = $convert.base64Decode(
     'hlbWVfaWQYIyABKAlSB3RoZW1lSWQSNwoKdGhlbWVfbW9kZRgkIAEoDjIYLnBhc3RlZmVycnku'
     'djEuVGhlbWVNb2RlUgl0aGVtZU1vZGUSJwoPdGhlbWVfc2NhbmxpbmVzGCUgASgIUg50aGVtZV'
     'NjYW5saW5lcxIoChB1aV9zY2FsZV9wZXJjZW50GCYgASgFUg51aVNjYWxlUGVyY2VudBI1ChRr'
-    'ZWVwX2hpc3RvcnlfZm9yZXZlchgnIAEoCEgAUhJrZWVwSGlzdG9yeUZvcmV2ZXKIAQFCFwoVX2'
-    'tlZXBfaGlzdG9yeV9mb3JldmVy');
+    'ZWVwX2hpc3RvcnlfZm9yZXZlchgnIAEoCEgAUhJrZWVwSGlzdG9yeUZvcmV2ZXKIAQESNQoUc2'
+    'hhcmVkX3NwYWNlX2VuYWJsZWQYKCABKAhIAVISc2hhcmVkU3BhY2VFbmFibGVkiAEBEigKEHNo'
+    'YXJlZF9zcGFjZV9kaXIYKSABKAlSDnNoYXJlZFNwYWNlRGlyEjMKFnNoYXJlZF9zcGFjZV9zeW'
+    '5jX21vZGUYKiABKAlSE3NoYXJlZFNwYWNlU3luY01vZGUSSgoic2hhcmVkX3NwYWNlX3N5bmNf'
+    'aW50ZXJ2YWxfbWludXRlcxgrIAEoBVIec2hhcmVkU3BhY2VTeW5jSW50ZXJ2YWxNaW51dGVzEj'
+    '0KG3NoYXJlZF9zcGFjZV9leGNsdWRlZF9wZWVycxgsIAMoCVIYc2hhcmVkU3BhY2VFeGNsdWRl'
+    'ZFBlZXJzEkgKIXNoYXJlZF9zcGFjZV90cmFzaF9yZXRlbnRpb25fZGF5cxgtIAEoBVIdc2hhcm'
+    'VkU3BhY2VUcmFzaFJldGVudGlvbkRheXMSPgocc2hhcmVkX3NwYWNlX3RyYXNoX21heF9ieXRl'
+    'cxguIAEoA1IYc2hhcmVkU3BhY2VUcmFzaE1heEJ5dGVzEjwKG3NoYXJlZF9zcGFjZV9tYXhfZm'
+    'lsZV9ieXRlcxgvIAEoA1IXc2hhcmVkU3BhY2VNYXhGaWxlQnl0ZXMSMwoWc2hhcmVkX3NwYWNl'
+    'X21heF9maWxlcxgwIAEoBVITc2hhcmVkU3BhY2VNYXhGaWxlc0IXChVfa2VlcF9oaXN0b3J5X2'
+    'ZvcmV2ZXJCFwoVX3NoYXJlZF9zcGFjZV9lbmFibGVk');
 
 @$core.Deprecated('Use officialUsageDescriptor instead')
 const OfficialUsage$json = {
@@ -2782,3 +2880,664 @@ const ThemesChanged$json = {
 /// Descriptor for `ThemesChanged`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List themesChangedDescriptor =
     $convert.base64Decode('Cg1UaGVtZXNDaGFuZ2VkEhAKA2lkcxgBIAMoCVIDaWRz');
+
+@$core.Deprecated('Use sharedSpacePeerStateDescriptor instead')
+const SharedSpacePeerState$json = {
+  '1': 'SharedSpacePeerState',
+  '2': [
+    {'1': 'device_id', '3': 1, '4': 1, '5': 9, '10': 'deviceId'},
+    {'1': 'device_name', '3': 2, '4': 1, '5': 9, '10': 'deviceName'},
+    {'1': 'platform', '3': 3, '4': 1, '5': 9, '10': 'platform'},
+    {'1': 'online', '3': 4, '4': 1, '5': 8, '10': 'online'},
+    {
+      '1': 'connection',
+      '3': 5,
+      '4': 1,
+      '5': 14,
+      '6': '.pasteferry.v1.ConnectionKind',
+      '10': 'connection'
+    },
+    {'1': 'supported', '3': 6, '4': 1, '5': 8, '10': 'supported'},
+    {'1': 'peer_enabled', '3': 7, '4': 1, '5': 8, '10': 'peerEnabled'},
+    {'1': 'excluded', '3': 8, '4': 1, '5': 8, '10': 'excluded'},
+    {'1': 'active', '3': 9, '4': 1, '5': 8, '10': 'active'},
+    {'1': 'pending_count', '3': 10, '4': 1, '5': 5, '10': 'pendingCount'},
+    {'1': 'app_version', '3': 11, '4': 1, '5': 9, '10': 'appVersion'},
+  ],
+};
+
+/// Descriptor for `SharedSpacePeerState`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sharedSpacePeerStateDescriptor = $convert.base64Decode(
+    'ChRTaGFyZWRTcGFjZVBlZXJTdGF0ZRIbCglkZXZpY2VfaWQYASABKAlSCGRldmljZUlkEh8KC2'
+    'RldmljZV9uYW1lGAIgASgJUgpkZXZpY2VOYW1lEhoKCHBsYXRmb3JtGAMgASgJUghwbGF0Zm9y'
+    'bRIWCgZvbmxpbmUYBCABKAhSBm9ubGluZRI9Cgpjb25uZWN0aW9uGAUgASgOMh0ucGFzdGVmZX'
+    'JyeS52MS5Db25uZWN0aW9uS2luZFIKY29ubmVjdGlvbhIcCglzdXBwb3J0ZWQYBiABKAhSCXN1'
+    'cHBvcnRlZBIhCgxwZWVyX2VuYWJsZWQYByABKAhSC3BlZXJFbmFibGVkEhoKCGV4Y2x1ZGVkGA'
+    'ggASgIUghleGNsdWRlZBIWCgZhY3RpdmUYCSABKAhSBmFjdGl2ZRIjCg1wZW5kaW5nX2NvdW50'
+    'GAogASgFUgxwZW5kaW5nQ291bnQSHwoLYXBwX3ZlcnNpb24YCyABKAlSCmFwcFZlcnNpb24=');
+
+@$core.Deprecated('Use sharedSpaceConflictDescriptor instead')
+const SharedSpaceConflict$json = {
+  '1': 'SharedSpaceConflict',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'rel_path', '3': 2, '4': 1, '5': 9, '10': 'relPath'},
+    {'1': 'conflict_path', '3': 3, '4': 1, '5': 9, '10': 'conflictPath'},
+    {'1': 'kind', '3': 4, '4': 1, '5': 9, '10': 'kind'},
+    {'1': 'peer_device_id', '3': 5, '4': 1, '5': 9, '10': 'peerDeviceId'},
+    {'1': 'peer_device_name', '3': 6, '4': 1, '5': 9, '10': 'peerDeviceName'},
+    {'1': 'created_at_unix', '3': 7, '4': 1, '5': 3, '10': 'createdAtUnix'},
+  ],
+};
+
+/// Descriptor for `SharedSpaceConflict`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sharedSpaceConflictDescriptor = $convert.base64Decode(
+    'ChNTaGFyZWRTcGFjZUNvbmZsaWN0Eg4KAmlkGAEgASgJUgJpZBIZCghyZWxfcGF0aBgCIAEoCV'
+    'IHcmVsUGF0aBIjCg1jb25mbGljdF9wYXRoGAMgASgJUgxjb25mbGljdFBhdGgSEgoEa2luZBgE'
+    'IAEoCVIEa2luZBIkCg5wZWVyX2RldmljZV9pZBgFIAEoCVIMcGVlckRldmljZUlkEigKEHBlZX'
+    'JfZGV2aWNlX25hbWUYBiABKAlSDnBlZXJEZXZpY2VOYW1lEiYKD2NyZWF0ZWRfYXRfdW5peBgH'
+    'IAEoA1INY3JlYXRlZEF0VW5peA==');
+
+@$core.Deprecated('Use sharedSpaceCircuitBreakerDescriptor instead')
+const SharedSpaceCircuitBreaker$json = {
+  '1': 'SharedSpaceCircuitBreaker',
+  '2': [
+    {'1': 'triggered', '3': 1, '4': 1, '5': 8, '10': 'triggered'},
+    {'1': 'reason', '3': 2, '4': 1, '5': 9, '10': 'reason'},
+    {'1': 'deleted_count', '3': 3, '4': 1, '5': 5, '10': 'deletedCount'},
+    {'1': 'deleted_bytes', '3': 4, '4': 1, '5': 3, '10': 'deletedBytes'},
+    {'1': 'total_before', '3': 5, '4': 1, '5': 5, '10': 'totalBefore'},
+  ],
+};
+
+/// Descriptor for `SharedSpaceCircuitBreaker`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sharedSpaceCircuitBreakerDescriptor = $convert.base64Decode(
+    'ChlTaGFyZWRTcGFjZUNpcmN1aXRCcmVha2VyEhwKCXRyaWdnZXJlZBgBIAEoCFIJdHJpZ2dlcm'
+    'VkEhYKBnJlYXNvbhgCIAEoCVIGcmVhc29uEiMKDWRlbGV0ZWRfY291bnQYAyABKAVSDGRlbGV0'
+    'ZWRDb3VudBIjCg1kZWxldGVkX2J5dGVzGAQgASgDUgxkZWxldGVkQnl0ZXMSIQoMdG90YWxfYm'
+    'Vmb3JlGAUgASgFUgt0b3RhbEJlZm9yZQ==');
+
+@$core.Deprecated('Use sharedSpaceStatusDescriptor instead')
+const SharedSpaceStatus$json = {
+  '1': 'SharedSpaceStatus',
+  '2': [
+    {'1': 'enabled', '3': 1, '4': 1, '5': 8, '10': 'enabled'},
+    {'1': 'dir', '3': 2, '4': 1, '5': 9, '10': 'dir'},
+    {'1': 'default_dir', '3': 3, '4': 1, '5': 9, '10': 'defaultDir'},
+    {'1': 'sync_mode', '3': 4, '4': 1, '5': 9, '10': 'syncMode'},
+    {
+      '1': 'sync_interval_minutes',
+      '3': 5,
+      '4': 1,
+      '5': 5,
+      '10': 'syncIntervalMinutes'
+    },
+    {'1': 'state', '3': 6, '4': 1, '5': 9, '10': 'state'},
+    {'1': 'error_code', '3': 7, '4': 1, '5': 9, '10': 'errorCode'},
+    {'1': 'error_detail', '3': 8, '4': 1, '5': 9, '10': 'errorDetail'},
+    {'1': 'total_files', '3': 9, '4': 1, '5': 5, '10': 'totalFiles'},
+    {'1': 'total_dirs', '3': 10, '4': 1, '5': 5, '10': 'totalDirs'},
+    {'1': 'total_bytes', '3': 11, '4': 1, '5': 3, '10': 'totalBytes'},
+    {'1': 'active_transfers', '3': 12, '4': 1, '5': 5, '10': 'activeTransfers'},
+    {
+      '1': 'transfer_progress',
+      '3': 13,
+      '4': 1,
+      '5': 1,
+      '10': 'transferProgress'
+    },
+    {'1': 'active_file', '3': 14, '4': 1, '5': 9, '10': 'activeFile'},
+    {
+      '1': 'pending_remote_count',
+      '3': 15,
+      '4': 1,
+      '5': 5,
+      '10': 'pendingRemoteCount'
+    },
+    {'1': 'trash_count', '3': 16, '4': 1, '5': 5, '10': 'trashCount'},
+    {'1': 'trash_bytes', '3': 17, '4': 1, '5': 3, '10': 'trashBytes'},
+    {'1': 'conflict_count', '3': 18, '4': 1, '5': 5, '10': 'conflictCount'},
+    {
+      '1': 'conflicts',
+      '3': 19,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.SharedSpaceConflict',
+      '10': 'conflicts'
+    },
+    {
+      '1': 'circuit_breaker',
+      '3': 20,
+      '4': 1,
+      '5': 11,
+      '6': '.pasteferry.v1.SharedSpaceCircuitBreaker',
+      '10': 'circuitBreaker'
+    },
+    {
+      '1': 'peers',
+      '3': 21,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.SharedSpacePeerState',
+      '10': 'peers'
+    },
+    {'1': 'last_sync_unix', '3': 22, '4': 1, '5': 3, '10': 'lastSyncUnix'},
+    {'1': 'next_sync_unix', '3': 23, '4': 1, '5': 3, '10': 'nextSyncUnix'},
+    {
+      '1': 'watcher_polling_fallback',
+      '3': 24,
+      '4': 1,
+      '5': 8,
+      '10': 'watcherPollingFallback'
+    },
+    {
+      '1': 'trash_retention_days',
+      '3': 25,
+      '4': 1,
+      '5': 5,
+      '10': 'trashRetentionDays'
+    },
+    {'1': 'trash_max_bytes', '3': 26, '4': 1, '5': 3, '10': 'trashMaxBytes'},
+    {'1': 'max_file_bytes', '3': 27, '4': 1, '5': 3, '10': 'maxFileBytes'},
+    {'1': 'max_files', '3': 28, '4': 1, '5': 5, '10': 'maxFiles'},
+    {'1': 'excluded_peers', '3': 29, '4': 3, '5': 9, '10': 'excludedPeers'},
+    {'1': 'revision', '3': 30, '4': 1, '5': 3, '10': 'revision'},
+  ],
+};
+
+/// Descriptor for `SharedSpaceStatus`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sharedSpaceStatusDescriptor = $convert.base64Decode(
+    'ChFTaGFyZWRTcGFjZVN0YXR1cxIYCgdlbmFibGVkGAEgASgIUgdlbmFibGVkEhAKA2RpchgCIA'
+    'EoCVIDZGlyEh8KC2RlZmF1bHRfZGlyGAMgASgJUgpkZWZhdWx0RGlyEhsKCXN5bmNfbW9kZRgE'
+    'IAEoCVIIc3luY01vZGUSMgoVc3luY19pbnRlcnZhbF9taW51dGVzGAUgASgFUhNzeW5jSW50ZX'
+    'J2YWxNaW51dGVzEhQKBXN0YXRlGAYgASgJUgVzdGF0ZRIdCgplcnJvcl9jb2RlGAcgASgJUgll'
+    'cnJvckNvZGUSIQoMZXJyb3JfZGV0YWlsGAggASgJUgtlcnJvckRldGFpbBIfCgt0b3RhbF9maW'
+    'xlcxgJIAEoBVIKdG90YWxGaWxlcxIdCgp0b3RhbF9kaXJzGAogASgFUgl0b3RhbERpcnMSHwoL'
+    'dG90YWxfYnl0ZXMYCyABKANSCnRvdGFsQnl0ZXMSKQoQYWN0aXZlX3RyYW5zZmVycxgMIAEoBV'
+    'IPYWN0aXZlVHJhbnNmZXJzEisKEXRyYW5zZmVyX3Byb2dyZXNzGA0gASgBUhB0cmFuc2ZlclBy'
+    'b2dyZXNzEh8KC2FjdGl2ZV9maWxlGA4gASgJUgphY3RpdmVGaWxlEjAKFHBlbmRpbmdfcmVtb3'
+    'RlX2NvdW50GA8gASgFUhJwZW5kaW5nUmVtb3RlQ291bnQSHwoLdHJhc2hfY291bnQYECABKAVS'
+    'CnRyYXNoQ291bnQSHwoLdHJhc2hfYnl0ZXMYESABKANSCnRyYXNoQnl0ZXMSJQoOY29uZmxpY3'
+    'RfY291bnQYEiABKAVSDWNvbmZsaWN0Q291bnQSQAoJY29uZmxpY3RzGBMgAygLMiIucGFzdGVm'
+    'ZXJyeS52MS5TaGFyZWRTcGFjZUNvbmZsaWN0Ugljb25mbGljdHMSUQoPY2lyY3VpdF9icmVha2'
+    'VyGBQgASgLMigucGFzdGVmZXJyeS52MS5TaGFyZWRTcGFjZUNpcmN1aXRCcmVha2VyUg5jaXJj'
+    'dWl0QnJlYWtlchI5CgVwZWVycxgVIAMoCzIjLnBhc3RlZmVycnkudjEuU2hhcmVkU3BhY2VQZW'
+    'VyU3RhdGVSBXBlZXJzEiQKDmxhc3Rfc3luY191bml4GBYgASgDUgxsYXN0U3luY1VuaXgSJAoO'
+    'bmV4dF9zeW5jX3VuaXgYFyABKANSDG5leHRTeW5jVW5peBI4Chh3YXRjaGVyX3BvbGxpbmdfZm'
+    'FsbGJhY2sYGCABKAhSFndhdGNoZXJQb2xsaW5nRmFsbGJhY2sSMAoUdHJhc2hfcmV0ZW50aW9u'
+    'X2RheXMYGSABKAVSEnRyYXNoUmV0ZW50aW9uRGF5cxImCg90cmFzaF9tYXhfYnl0ZXMYGiABKA'
+    'NSDXRyYXNoTWF4Qnl0ZXMSJAoObWF4X2ZpbGVfYnl0ZXMYGyABKANSDG1heEZpbGVCeXRlcxIb'
+    'CgltYXhfZmlsZXMYHCABKAVSCG1heEZpbGVzEiUKDmV4Y2x1ZGVkX3BlZXJzGB0gAygJUg1leG'
+    'NsdWRlZFBlZXJzEhoKCHJldmlzaW9uGB4gASgDUghyZXZpc2lvbg==');
+
+@$core.Deprecated('Use validateSharedSpaceDirRequestDescriptor instead')
+const ValidateSharedSpaceDirRequest$json = {
+  '1': 'ValidateSharedSpaceDirRequest',
+  '2': [
+    {'1': 'path', '3': 1, '4': 1, '5': 9, '10': 'path'},
+  ],
+};
+
+/// Descriptor for `ValidateSharedSpaceDirRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List validateSharedSpaceDirRequestDescriptor =
+    $convert.base64Decode(
+        'Ch1WYWxpZGF0ZVNoYXJlZFNwYWNlRGlyUmVxdWVzdBISCgRwYXRoGAEgASgJUgRwYXRo');
+
+@$core.Deprecated('Use validateSharedSpaceDirResponseDescriptor instead')
+const ValidateSharedSpaceDirResponse$json = {
+  '1': 'ValidateSharedSpaceDirResponse',
+  '2': [
+    {'1': 'ok', '3': 1, '4': 1, '5': 8, '10': 'ok'},
+    {'1': 'resolved_path', '3': 2, '4': 1, '5': 9, '10': 'resolvedPath'},
+    {'1': 'error_code', '3': 3, '4': 1, '5': 9, '10': 'errorCode'},
+    {'1': 'error_message', '3': 4, '4': 1, '5': 9, '10': 'errorMessage'},
+    {'1': 'exists', '3': 5, '4': 1, '5': 8, '10': 'exists'},
+    {'1': 'non_empty', '3': 6, '4': 1, '5': 8, '10': 'nonEmpty'},
+    {'1': 'existing_files', '3': 7, '4': 1, '5': 5, '10': 'existingFiles'},
+    {'1': 'existing_bytes', '3': 8, '4': 1, '5': 3, '10': 'existingBytes'},
+    {
+      '1': 'cloud_drive_warning',
+      '3': 9,
+      '4': 1,
+      '5': 8,
+      '10': 'cloudDriveWarning'
+    },
+    {'1': 'cloud_drive_name', '3': 10, '4': 1, '5': 9, '10': 'cloudDriveName'},
+    {
+      '1': 'removable_warning',
+      '3': 11,
+      '4': 1,
+      '5': 8,
+      '10': 'removableWarning'
+    },
+    {
+      '1': 'standard_folder_warning',
+      '3': 12,
+      '4': 1,
+      '5': 8,
+      '10': 'standardFolderWarning'
+    },
+    {'1': 'free_bytes', '3': 13, '4': 1, '5': 3, '10': 'freeBytes'},
+  ],
+};
+
+/// Descriptor for `ValidateSharedSpaceDirResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List validateSharedSpaceDirResponseDescriptor = $convert.base64Decode(
+    'Ch5WYWxpZGF0ZVNoYXJlZFNwYWNlRGlyUmVzcG9uc2USDgoCb2sYASABKAhSAm9rEiMKDXJlc2'
+    '9sdmVkX3BhdGgYAiABKAlSDHJlc29sdmVkUGF0aBIdCgplcnJvcl9jb2RlGAMgASgJUgllcnJv'
+    'ckNvZGUSIwoNZXJyb3JfbWVzc2FnZRgEIAEoCVIMZXJyb3JNZXNzYWdlEhYKBmV4aXN0cxgFIA'
+    'EoCFIGZXhpc3RzEhsKCW5vbl9lbXB0eRgGIAEoCFIIbm9uRW1wdHkSJQoOZXhpc3RpbmdfZmls'
+    'ZXMYByABKAVSDWV4aXN0aW5nRmlsZXMSJQoOZXhpc3RpbmdfYnl0ZXMYCCABKANSDWV4aXN0aW'
+    '5nQnl0ZXMSLgoTY2xvdWRfZHJpdmVfd2FybmluZxgJIAEoCFIRY2xvdWREcml2ZVdhcm5pbmcS'
+    'KAoQY2xvdWRfZHJpdmVfbmFtZRgKIAEoCVIOY2xvdWREcml2ZU5hbWUSKwoRcmVtb3ZhYmxlX3'
+    'dhcm5pbmcYCyABKAhSEHJlbW92YWJsZVdhcm5pbmcSNgoXc3RhbmRhcmRfZm9sZGVyX3dhcm5p'
+    'bmcYDCABKAhSFXN0YW5kYXJkRm9sZGVyV2FybmluZxIdCgpmcmVlX2J5dGVzGA0gASgDUglmcm'
+    'VlQnl0ZXM=');
+
+@$core.Deprecated('Use updateSharedSpaceConfigRequestDescriptor instead')
+const UpdateSharedSpaceConfigRequest$json = {
+  '1': 'UpdateSharedSpaceConfigRequest',
+  '2': [
+    {
+      '1': 'enabled',
+      '3': 1,
+      '4': 1,
+      '5': 8,
+      '9': 0,
+      '10': 'enabled',
+      '17': true
+    },
+    {'1': 'dir', '3': 2, '4': 1, '5': 9, '9': 1, '10': 'dir', '17': true},
+    {
+      '1': 'sync_mode',
+      '3': 3,
+      '4': 1,
+      '5': 9,
+      '9': 2,
+      '10': 'syncMode',
+      '17': true
+    },
+    {
+      '1': 'sync_interval_minutes',
+      '3': 4,
+      '4': 1,
+      '5': 5,
+      '9': 3,
+      '10': 'syncIntervalMinutes',
+      '17': true
+    },
+    {
+      '1': 'set_excluded_peers',
+      '3': 5,
+      '4': 1,
+      '5': 8,
+      '10': 'setExcludedPeers'
+    },
+    {'1': 'excluded_peers', '3': 6, '4': 3, '5': 9, '10': 'excludedPeers'},
+    {
+      '1': 'trash_retention_days',
+      '3': 7,
+      '4': 1,
+      '5': 5,
+      '9': 4,
+      '10': 'trashRetentionDays',
+      '17': true
+    },
+    {
+      '1': 'trash_max_bytes',
+      '3': 8,
+      '4': 1,
+      '5': 3,
+      '9': 5,
+      '10': 'trashMaxBytes',
+      '17': true
+    },
+    {
+      '1': 'max_file_bytes',
+      '3': 9,
+      '4': 1,
+      '5': 3,
+      '9': 6,
+      '10': 'maxFileBytes',
+      '17': true
+    },
+    {
+      '1': 'max_files',
+      '3': 10,
+      '4': 1,
+      '5': 5,
+      '9': 7,
+      '10': 'maxFiles',
+      '17': true
+    },
+  ],
+  '8': [
+    {'1': '_enabled'},
+    {'1': '_dir'},
+    {'1': '_sync_mode'},
+    {'1': '_sync_interval_minutes'},
+    {'1': '_trash_retention_days'},
+    {'1': '_trash_max_bytes'},
+    {'1': '_max_file_bytes'},
+    {'1': '_max_files'},
+  ],
+};
+
+/// Descriptor for `UpdateSharedSpaceConfigRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List updateSharedSpaceConfigRequestDescriptor = $convert.base64Decode(
+    'Ch5VcGRhdGVTaGFyZWRTcGFjZUNvbmZpZ1JlcXVlc3QSHQoHZW5hYmxlZBgBIAEoCEgAUgdlbm'
+    'FibGVkiAEBEhUKA2RpchgCIAEoCUgBUgNkaXKIAQESIAoJc3luY19tb2RlGAMgASgJSAJSCHN5'
+    'bmNNb2RliAEBEjcKFXN5bmNfaW50ZXJ2YWxfbWludXRlcxgEIAEoBUgDUhNzeW5jSW50ZXJ2YW'
+    'xNaW51dGVziAEBEiwKEnNldF9leGNsdWRlZF9wZWVycxgFIAEoCFIQc2V0RXhjbHVkZWRQZWVy'
+    'cxIlCg5leGNsdWRlZF9wZWVycxgGIAMoCVINZXhjbHVkZWRQZWVycxI1ChR0cmFzaF9yZXRlbn'
+    'Rpb25fZGF5cxgHIAEoBUgEUhJ0cmFzaFJldGVudGlvbkRheXOIAQESKwoPdHJhc2hfbWF4X2J5'
+    'dGVzGAggASgDSAVSDXRyYXNoTWF4Qnl0ZXOIAQESKQoObWF4X2ZpbGVfYnl0ZXMYCSABKANIBl'
+    'IMbWF4RmlsZUJ5dGVziAEBEiAKCW1heF9maWxlcxgKIAEoBUgHUghtYXhGaWxlc4gBAUIKCghf'
+    'ZW5hYmxlZEIGCgRfZGlyQgwKCl9zeW5jX21vZGVCGAoWX3N5bmNfaW50ZXJ2YWxfbWludXRlc0'
+    'IXChVfdHJhc2hfcmV0ZW50aW9uX2RheXNCEgoQX3RyYXNoX21heF9ieXRlc0IRCg9fbWF4X2Zp'
+    'bGVfYnl0ZXNCDAoKX21heF9maWxlcw==');
+
+@$core.Deprecated('Use sharedSpaceEntryItemDescriptor instead')
+const SharedSpaceEntryItem$json = {
+  '1': 'SharedSpaceEntryItem',
+  '2': [
+    {'1': 'rel_path', '3': 1, '4': 1, '5': 9, '10': 'relPath'},
+    {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'parent_dir', '3': 3, '4': 1, '5': 9, '10': 'parentDir'},
+    {'1': 'local_path', '3': 4, '4': 1, '5': 9, '10': 'localPath'},
+    {'1': 'is_dir', '3': 5, '4': 1, '5': 8, '10': 'isDir'},
+    {'1': 'size', '3': 6, '4': 1, '5': 3, '10': 'size'},
+    {'1': 'mtime_unix', '3': 7, '4': 1, '5': 3, '10': 'mtimeUnix'},
+    {'1': 'child_count', '3': 8, '4': 1, '5': 5, '10': 'childCount'},
+    {'1': 'sync_status', '3': 9, '4': 1, '5': 9, '10': 'syncStatus'},
+    {'1': 'progress', '3': 10, '4': 1, '5': 1, '10': 'progress'},
+    {'1': 'status_detail', '3': 11, '4': 1, '5': 9, '10': 'statusDetail'},
+    {'1': 'last_device_id', '3': 12, '4': 1, '5': 9, '10': 'lastDeviceId'},
+    {'1': 'last_device_name', '3': 13, '4': 1, '5': 9, '10': 'lastDeviceName'},
+    {
+      '1': 'preview_kind',
+      '3': 14,
+      '4': 1,
+      '5': 14,
+      '6': '.pasteferry.v1.FilePreviewKind',
+      '10': 'previewKind'
+    },
+    {'1': 'mime_type', '3': 15, '4': 1, '5': 9, '10': 'mimeType'},
+    {'1': 'has_conflict', '3': 16, '4': 1, '5': 8, '10': 'hasConflict'},
+    {'1': 'local_exists', '3': 17, '4': 1, '5': 8, '10': 'localExists'},
+  ],
+};
+
+/// Descriptor for `SharedSpaceEntryItem`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sharedSpaceEntryItemDescriptor = $convert.base64Decode(
+    'ChRTaGFyZWRTcGFjZUVudHJ5SXRlbRIZCghyZWxfcGF0aBgBIAEoCVIHcmVsUGF0aBISCgRuYW'
+    '1lGAIgASgJUgRuYW1lEh0KCnBhcmVudF9kaXIYAyABKAlSCXBhcmVudERpchIdCgpsb2NhbF9w'
+    'YXRoGAQgASgJUglsb2NhbFBhdGgSFQoGaXNfZGlyGAUgASgIUgVpc0RpchISCgRzaXplGAYgAS'
+    'gDUgRzaXplEh0KCm10aW1lX3VuaXgYByABKANSCW10aW1lVW5peBIfCgtjaGlsZF9jb3VudBgI'
+    'IAEoBVIKY2hpbGRDb3VudBIfCgtzeW5jX3N0YXR1cxgJIAEoCVIKc3luY1N0YXR1cxIaCghwcm'
+    '9ncmVzcxgKIAEoAVIIcHJvZ3Jlc3MSIwoNc3RhdHVzX2RldGFpbBgLIAEoCVIMc3RhdHVzRGV0'
+    'YWlsEiQKDmxhc3RfZGV2aWNlX2lkGAwgASgJUgxsYXN0RGV2aWNlSWQSKAoQbGFzdF9kZXZpY2'
+    'VfbmFtZRgNIAEoCVIObGFzdERldmljZU5hbWUSQQoMcHJldmlld19raW5kGA4gASgOMh4ucGFz'
+    'dGVmZXJyeS52MS5GaWxlUHJldmlld0tpbmRSC3ByZXZpZXdLaW5kEhsKCW1pbWVfdHlwZRgPIA'
+    'EoCVIIbWltZVR5cGUSIQoMaGFzX2NvbmZsaWN0GBAgASgIUgtoYXNDb25mbGljdBIhCgxsb2Nh'
+    'bF9leGlzdHMYESABKAhSC2xvY2FsRXhpc3Rz');
+
+@$core.Deprecated('Use listSharedSpaceEntriesRequestDescriptor instead')
+const ListSharedSpaceEntriesRequest$json = {
+  '1': 'ListSharedSpaceEntriesRequest',
+  '2': [
+    {'1': 'parent_dir', '3': 1, '4': 1, '5': 9, '10': 'parentDir'},
+    {'1': 'query', '3': 2, '4': 1, '5': 9, '10': 'query'},
+  ],
+};
+
+/// Descriptor for `ListSharedSpaceEntriesRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listSharedSpaceEntriesRequestDescriptor =
+    $convert.base64Decode(
+        'Ch1MaXN0U2hhcmVkU3BhY2VFbnRyaWVzUmVxdWVzdBIdCgpwYXJlbnRfZGlyGAEgASgJUglwYX'
+        'JlbnREaXISFAoFcXVlcnkYAiABKAlSBXF1ZXJ5');
+
+@$core.Deprecated('Use listSharedSpaceEntriesResponseDescriptor instead')
+const ListSharedSpaceEntriesResponse$json = {
+  '1': 'ListSharedSpaceEntriesResponse',
+  '2': [
+    {'1': 'parent_dir', '3': 1, '4': 1, '5': 9, '10': 'parentDir'},
+    {
+      '1': 'entries',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.SharedSpaceEntryItem',
+      '10': 'entries'
+    },
+  ],
+};
+
+/// Descriptor for `ListSharedSpaceEntriesResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listSharedSpaceEntriesResponseDescriptor =
+    $convert.base64Decode(
+        'Ch5MaXN0U2hhcmVkU3BhY2VFbnRyaWVzUmVzcG9uc2USHQoKcGFyZW50X2RpchgBIAEoCVIJcG'
+        'FyZW50RGlyEj0KB2VudHJpZXMYAiADKAsyIy5wYXN0ZWZlcnJ5LnYxLlNoYXJlZFNwYWNlRW50'
+        'cnlJdGVtUgdlbnRyaWVz');
+
+@$core.Deprecated('Use importToSharedSpaceRequestDescriptor instead')
+const ImportToSharedSpaceRequest$json = {
+  '1': 'ImportToSharedSpaceRequest',
+  '2': [
+    {'1': 'source_paths', '3': 1, '4': 3, '5': 9, '10': 'sourcePaths'},
+    {'1': 'target_dir', '3': 2, '4': 1, '5': 9, '10': 'targetDir'},
+    {'1': 'conflict_policy', '3': 3, '4': 1, '5': 9, '10': 'conflictPolicy'},
+  ],
+};
+
+/// Descriptor for `ImportToSharedSpaceRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List importToSharedSpaceRequestDescriptor =
+    $convert.base64Decode(
+        'ChpJbXBvcnRUb1NoYXJlZFNwYWNlUmVxdWVzdBIhCgxzb3VyY2VfcGF0aHMYASADKAlSC3NvdX'
+        'JjZVBhdGhzEh0KCnRhcmdldF9kaXIYAiABKAlSCXRhcmdldERpchInCg9jb25mbGljdF9wb2xp'
+        'Y3kYAyABKAlSDmNvbmZsaWN0UG9saWN5');
+
+@$core.Deprecated('Use importToSharedSpaceResponseDescriptor instead')
+const ImportToSharedSpaceResponse$json = {
+  '1': 'ImportToSharedSpaceResponse',
+  '2': [
+    {'1': 'imported_count', '3': 1, '4': 1, '5': 5, '10': 'importedCount'},
+    {'1': 'conflict_names', '3': 2, '4': 3, '5': 9, '10': 'conflictNames'},
+    {'1': 'skipped_names', '3': 3, '4': 3, '5': 9, '10': 'skippedNames'},
+  ],
+};
+
+/// Descriptor for `ImportToSharedSpaceResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List importToSharedSpaceResponseDescriptor =
+    $convert.base64Decode(
+        'ChtJbXBvcnRUb1NoYXJlZFNwYWNlUmVzcG9uc2USJQoOaW1wb3J0ZWRfY291bnQYASABKAVSDW'
+        'ltcG9ydGVkQ291bnQSJQoOY29uZmxpY3RfbmFtZXMYAiADKAlSDWNvbmZsaWN0TmFtZXMSIwoN'
+        'c2tpcHBlZF9uYW1lcxgDIAMoCVIMc2tpcHBlZE5hbWVz');
+
+@$core.Deprecated('Use createSharedSpaceFolderRequestDescriptor instead')
+const CreateSharedSpaceFolderRequest$json = {
+  '1': 'CreateSharedSpaceFolderRequest',
+  '2': [
+    {'1': 'parent_dir', '3': 1, '4': 1, '5': 9, '10': 'parentDir'},
+    {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
+  ],
+};
+
+/// Descriptor for `CreateSharedSpaceFolderRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List createSharedSpaceFolderRequestDescriptor =
+    $convert.base64Decode(
+        'Ch5DcmVhdGVTaGFyZWRTcGFjZUZvbGRlclJlcXVlc3QSHQoKcGFyZW50X2RpchgBIAEoCVIJcG'
+        'FyZW50RGlyEhIKBG5hbWUYAiABKAlSBG5hbWU=');
+
+@$core.Deprecated('Use deleteSharedSpaceEntryRequestDescriptor instead')
+const DeleteSharedSpaceEntryRequest$json = {
+  '1': 'DeleteSharedSpaceEntryRequest',
+  '2': [
+    {'1': 'rel_path', '3': 1, '4': 1, '5': 9, '10': 'relPath'},
+  ],
+};
+
+/// Descriptor for `DeleteSharedSpaceEntryRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List deleteSharedSpaceEntryRequestDescriptor =
+    $convert.base64Decode(
+        'Ch1EZWxldGVTaGFyZWRTcGFjZUVudHJ5UmVxdWVzdBIZCghyZWxfcGF0aBgBIAEoCVIHcmVsUG'
+        'F0aA==');
+
+@$core.Deprecated('Use forceDownloadSharedSpaceEntryRequestDescriptor instead')
+const ForceDownloadSharedSpaceEntryRequest$json = {
+  '1': 'ForceDownloadSharedSpaceEntryRequest',
+  '2': [
+    {'1': 'rel_path', '3': 1, '4': 1, '5': 9, '10': 'relPath'},
+    {'1': 'allow_relay', '3': 2, '4': 1, '5': 8, '10': 'allowRelay'},
+  ],
+};
+
+/// Descriptor for `ForceDownloadSharedSpaceEntryRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List forceDownloadSharedSpaceEntryRequestDescriptor =
+    $convert.base64Decode(
+        'CiRGb3JjZURvd25sb2FkU2hhcmVkU3BhY2VFbnRyeVJlcXVlc3QSGQoIcmVsX3BhdGgYASABKA'
+        'lSB3JlbFBhdGgSHwoLYWxsb3dfcmVsYXkYAiABKAhSCmFsbG93UmVsYXk=');
+
+@$core.Deprecated('Use sharedSpaceTrashItemDescriptor instead')
+const SharedSpaceTrashItem$json = {
+  '1': 'SharedSpaceTrashItem',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'rel_path', '3': 2, '4': 1, '5': 9, '10': 'relPath'},
+    {'1': 'name', '3': 3, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'is_dir', '3': 4, '4': 1, '5': 8, '10': 'isDir'},
+    {'1': 'size', '3': 5, '4': 1, '5': 3, '10': 'size'},
+    {'1': 'deleted_by_id', '3': 6, '4': 1, '5': 9, '10': 'deletedById'},
+    {'1': 'deleted_by_name', '3': 7, '4': 1, '5': 9, '10': 'deletedByName'},
+    {'1': 'deleted_at_unix', '3': 8, '4': 1, '5': 3, '10': 'deletedAtUnix'},
+    {'1': 'expires_at_unix', '3': 9, '4': 1, '5': 3, '10': 'expiresAtUnix'},
+    {'1': 'trash_path', '3': 10, '4': 1, '5': 9, '10': 'trashPath'},
+  ],
+};
+
+/// Descriptor for `SharedSpaceTrashItem`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sharedSpaceTrashItemDescriptor = $convert.base64Decode(
+    'ChRTaGFyZWRTcGFjZVRyYXNoSXRlbRIOCgJpZBgBIAEoCVICaWQSGQoIcmVsX3BhdGgYAiABKA'
+    'lSB3JlbFBhdGgSEgoEbmFtZRgDIAEoCVIEbmFtZRIVCgZpc19kaXIYBCABKAhSBWlzRGlyEhIK'
+    'BHNpemUYBSABKANSBHNpemUSIgoNZGVsZXRlZF9ieV9pZBgGIAEoCVILZGVsZXRlZEJ5SWQSJg'
+    'oPZGVsZXRlZF9ieV9uYW1lGAcgASgJUg1kZWxldGVkQnlOYW1lEiYKD2RlbGV0ZWRfYXRfdW5p'
+    'eBgIIAEoA1INZGVsZXRlZEF0VW5peBImCg9leHBpcmVzX2F0X3VuaXgYCSABKANSDWV4cGlyZX'
+    'NBdFVuaXgSHQoKdHJhc2hfcGF0aBgKIAEoCVIJdHJhc2hQYXRo');
+
+@$core.Deprecated('Use listSharedSpaceTrashResponseDescriptor instead')
+const ListSharedSpaceTrashResponse$json = {
+  '1': 'ListSharedSpaceTrashResponse',
+  '2': [
+    {
+      '1': 'items',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.SharedSpaceTrashItem',
+      '10': 'items'
+    },
+    {'1': 'total_bytes', '3': 2, '4': 1, '5': 3, '10': 'totalBytes'},
+  ],
+};
+
+/// Descriptor for `ListSharedSpaceTrashResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listSharedSpaceTrashResponseDescriptor =
+    $convert.base64Decode(
+        'ChxMaXN0U2hhcmVkU3BhY2VUcmFzaFJlc3BvbnNlEjkKBWl0ZW1zGAEgAygLMiMucGFzdGVmZX'
+        'JyeS52MS5TaGFyZWRTcGFjZVRyYXNoSXRlbVIFaXRlbXMSHwoLdG90YWxfYnl0ZXMYAiABKANS'
+        'CnRvdGFsQnl0ZXM=');
+
+@$core.Deprecated('Use sharedSpaceTrashRefDescriptor instead')
+const SharedSpaceTrashRef$json = {
+  '1': 'SharedSpaceTrashRef',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+  ],
+};
+
+/// Descriptor for `SharedSpaceTrashRef`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sharedSpaceTrashRefDescriptor = $convert
+    .base64Decode('ChNTaGFyZWRTcGFjZVRyYXNoUmVmEg4KAmlkGAEgASgJUgJpZA==');
+
+@$core.Deprecated('Use sharedSpaceEventItemDescriptor instead')
+const SharedSpaceEventItem$json = {
+  '1': 'SharedSpaceEventItem',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 3, '10': 'id'},
+    {'1': 'at_unix', '3': 2, '4': 1, '5': 3, '10': 'atUnix'},
+    {'1': 'kind', '3': 3, '4': 1, '5': 9, '10': 'kind'},
+    {'1': 'rel_path', '3': 4, '4': 1, '5': 9, '10': 'relPath'},
+    {'1': 'peer_name', '3': 5, '4': 1, '5': 9, '10': 'peerName'},
+    {'1': 'message', '3': 6, '4': 1, '5': 9, '10': 'message'},
+  ],
+};
+
+/// Descriptor for `SharedSpaceEventItem`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List sharedSpaceEventItemDescriptor = $convert.base64Decode(
+    'ChRTaGFyZWRTcGFjZUV2ZW50SXRlbRIOCgJpZBgBIAEoA1ICaWQSFwoHYXRfdW5peBgCIAEoA1'
+    'IGYXRVbml4EhIKBGtpbmQYAyABKAlSBGtpbmQSGQoIcmVsX3BhdGgYBCABKAlSB3JlbFBhdGgS'
+    'GwoJcGVlcl9uYW1lGAUgASgJUghwZWVyTmFtZRIYCgdtZXNzYWdlGAYgASgJUgdtZXNzYWdl');
+
+@$core.Deprecated('Use listSharedSpaceEventsRequestDescriptor instead')
+const ListSharedSpaceEventsRequest$json = {
+  '1': 'ListSharedSpaceEventsRequest',
+  '2': [
+    {'1': 'limit', '3': 1, '4': 1, '5': 5, '10': 'limit'},
+  ],
+};
+
+/// Descriptor for `ListSharedSpaceEventsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listSharedSpaceEventsRequestDescriptor =
+    $convert.base64Decode(
+        'ChxMaXN0U2hhcmVkU3BhY2VFdmVudHNSZXF1ZXN0EhQKBWxpbWl0GAEgASgFUgVsaW1pdA==');
+
+@$core.Deprecated('Use listSharedSpaceEventsResponseDescriptor instead')
+const ListSharedSpaceEventsResponse$json = {
+  '1': 'ListSharedSpaceEventsResponse',
+  '2': [
+    {
+      '1': 'events',
+      '3': 1,
+      '4': 3,
+      '5': 11,
+      '6': '.pasteferry.v1.SharedSpaceEventItem',
+      '10': 'events'
+    },
+  ],
+};
+
+/// Descriptor for `ListSharedSpaceEventsResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listSharedSpaceEventsResponseDescriptor =
+    $convert.base64Decode(
+        'Ch1MaXN0U2hhcmVkU3BhY2VFdmVudHNSZXNwb25zZRI7CgZldmVudHMYASADKAsyIy5wYXN0ZW'
+        'ZlcnJ5LnYxLlNoYXJlZFNwYWNlRXZlbnRJdGVtUgZldmVudHM=');
+
+@$core.Deprecated('Use resolveSharedSpaceConflictRequestDescriptor instead')
+const ResolveSharedSpaceConflictRequest$json = {
+  '1': 'ResolveSharedSpaceConflictRequest',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'action', '3': 2, '4': 1, '5': 9, '10': 'action'},
+  ],
+};
+
+/// Descriptor for `ResolveSharedSpaceConflictRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List resolveSharedSpaceConflictRequestDescriptor =
+    $convert.base64Decode(
+        'CiFSZXNvbHZlU2hhcmVkU3BhY2VDb25mbGljdFJlcXVlc3QSDgoCaWQYASABKAlSAmlkEhYKBm'
+        'FjdGlvbhgCIAEoCVIGYWN0aW9u');
+
+@$core
+    .Deprecated('Use confirmSharedSpaceCircuitBreakerRequestDescriptor instead')
+const ConfirmSharedSpaceCircuitBreakerRequest$json = {
+  '1': 'ConfirmSharedSpaceCircuitBreakerRequest',
+  '2': [
+    {'1': 'confirm_delete', '3': 1, '4': 1, '5': 8, '10': 'confirmDelete'},
+  ],
+};
+
+/// Descriptor for `ConfirmSharedSpaceCircuitBreakerRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List confirmSharedSpaceCircuitBreakerRequestDescriptor =
+    $convert.base64Decode(
+        'CidDb25maXJtU2hhcmVkU3BhY2VDaXJjdWl0QnJlYWtlclJlcXVlc3QSJQoOY29uZmlybV9kZW'
+        'xldGUYASABKAhSDWNvbmZpcm1EZWxldGU=');

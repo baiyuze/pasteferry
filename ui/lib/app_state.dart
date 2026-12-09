@@ -114,6 +114,10 @@ class AppState extends ChangeNotifier implements RecordDetails {
   /// 隔空传送的传输记录，收到的和发出的都在里面，按时间倒序。见 design/send-files.md
   final List<Transfer> _transfers = [];
 
+  /// 共享空间实时状态，由后台服务推送。见 design/shared-space.md
+  SharedSpaceStatus? _sharedSpace;
+  SharedSpaceStatus? get sharedSpace => _sharedSpace;
+
   /// 后台服务要界面切到的页面（点了隔空传送的通知），每次请求 serial 加一
   String _pageRequest = '';
   String _notice = '';
@@ -465,6 +469,7 @@ class AppState extends ChangeNotifier implements RecordDetails {
         _loadFriends(),
         _loadWebShare(),
         _loadTransfers(),
+        _loadSharedSpace(),
         refreshNotificationStatus(),
       ], eagerError: true);
 
@@ -871,6 +876,9 @@ class AppState extends ChangeNotifier implements RecordDetails {
         if (ev.webShareChanged.inviteUsed.isNotEmpty) {
           _webShareInviteUsed.add(ev.webShareChanged.inviteUsed);
         }
+
+      case Event_Payload.sharedSpaceChanged:
+        _sharedSpace = ev.sharedSpaceChanged;
 
       default:
         break;
@@ -1521,6 +1529,140 @@ class AppState extends ChangeNotifier implements RecordDetails {
       limit: limit,
     ),
   );
+
+  /// 安全预览共享空间里的某一个本地文件（复用同一套 PreviewFile 能力）。
+  Future<PreviewFileResponse> previewSharedSpaceFile({
+    required String relativePath,
+    int offset = 0,
+    int limit = 65536,
+  }) => requestPreviewFile(
+    PreviewFileRequest(
+      sharedSpace: true,
+      relativePath: relativePath,
+      offset: Int64(offset),
+      limit: limit,
+    ),
+  );
+
+  // ─────────────────────────── 共享空间 ───────────────────────────
+
+  Future<void> _loadSharedSpace() async {
+    final conn = _conn;
+    if (conn == null) return;
+    try {
+      _sharedSpace = await conn.client.getSharedSpaceStatus(Empty());
+    } on GrpcError catch (e) {
+      if (e.code != StatusCode.unimplemented) rethrow;
+      _sharedSpace = null;
+    }
+  }
+
+  Future<SharedSpaceStatus> refreshSharedSpaceStatus() async {
+    final st = await _client.getSharedSpaceStatus(Empty());
+    _sharedSpace = st;
+    notifyListeners();
+    return st;
+  }
+
+  Future<ValidateSharedSpaceDirResponse> validateSharedSpaceDir(String path) =>
+      _client.validateSharedSpaceDir(ValidateSharedSpaceDirRequest(path: path));
+
+  Future<SharedSpaceStatus> updateSharedSpaceConfig(
+    UpdateSharedSpaceConfigRequest req,
+  ) async {
+    final st = await _client.updateSharedSpaceConfig(req);
+    _sharedSpace = st;
+    notifyListeners();
+    return st;
+  }
+
+  Future<ListSharedSpaceEntriesResponse> listSharedSpaceEntries({
+    String parentDir = '',
+    String query = '',
+  }) => _client.listSharedSpaceEntries(
+    ListSharedSpaceEntriesRequest(parentDir: parentDir, query: query),
+  );
+
+  Future<ImportToSharedSpaceResponse> importToSharedSpace(
+    List<String> sourcePaths, {
+    String targetDir = '',
+    String conflictPolicy = 'ask',
+  }) => _client.importToSharedSpace(
+    ImportToSharedSpaceRequest(
+      sourcePaths: sourcePaths,
+      targetDir: targetDir,
+      conflictPolicy: conflictPolicy,
+    ),
+  );
+
+  Future<void> createSharedSpaceFolder(String parentDir, String name) async {
+    await _client.createSharedSpaceFolder(
+      CreateSharedSpaceFolderRequest(parentDir: parentDir, name: name),
+    );
+  }
+
+  Future<void> deleteSharedSpaceEntry(String relPath) async {
+    await _client.deleteSharedSpaceEntry(
+      DeleteSharedSpaceEntryRequest(relPath: relPath),
+    );
+  }
+
+  Future<SharedSpaceStatus> triggerSharedSpaceSync() async {
+    final st = await _client.triggerSharedSpaceSync(Empty());
+    _sharedSpace = st;
+    notifyListeners();
+    return st;
+  }
+
+  Future<void> forceDownloadSharedSpaceEntry(
+    String relPath, {
+    bool allowRelay = false,
+  }) async {
+    await _client.forceDownloadSharedSpaceEntry(
+      ForceDownloadSharedSpaceEntryRequest(
+        relPath: relPath,
+        allowRelay: allowRelay,
+      ),
+    );
+  }
+
+  Future<ListSharedSpaceTrashResponse> listSharedSpaceTrash() =>
+      _client.listSharedSpaceTrash(Empty());
+
+  Future<void> restoreSharedSpaceTrash(String id) async {
+    await _client.restoreSharedSpaceTrash(SharedSpaceTrashRef(id: id));
+  }
+
+  Future<void> deleteSharedSpaceTrash(String id) async {
+    await _client.deleteSharedSpaceTrash(SharedSpaceTrashRef(id: id));
+  }
+
+  Future<void> emptySharedSpaceTrash() async {
+    await _client.emptySharedSpaceTrash(Empty());
+  }
+
+  Future<ListSharedSpaceEventsResponse> listSharedSpaceEvents({
+    int limit = 100,
+  }) => _client.listSharedSpaceEvents(
+    ListSharedSpaceEventsRequest(limit: limit),
+  );
+
+  Future<void> resolveSharedSpaceConflict(String id, String action) async {
+    await _client.resolveSharedSpaceConflict(
+      ResolveSharedSpaceConflictRequest(id: id, action: action),
+    );
+  }
+
+  Future<SharedSpaceStatus> confirmSharedSpaceCircuitBreaker(
+    bool confirmDelete,
+  ) async {
+    final st = await _client.confirmSharedSpaceCircuitBreaker(
+      ConfirmSharedSpaceCircuitBreakerRequest(confirmDelete: confirmDelete),
+    );
+    _sharedSpace = st;
+    notifyListeners();
+    return st;
+  }
 
   @protected
   Future<PreviewFileResponse> requestPreviewFile(PreviewFileRequest req) =>

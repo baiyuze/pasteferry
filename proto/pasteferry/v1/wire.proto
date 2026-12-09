@@ -302,6 +302,13 @@ message PeerMessage {
     FriendCard friend_card = 13;
     AvatarRequest avatar_request = 14;
     AvatarData avatar_data = 15;
+    // 共享空间：已配对电脑之间的实时共享文件夹，见 design/shared-space.md
+    SharedSpaceHello shared_space_hello = 16;
+    SharedSpaceManifest shared_space_manifest = 17;
+    SharedSpacePullRequest shared_space_pull_request = 18;
+    SharedSpacePullAnswer shared_space_pull_answer = 19;
+    SharedSpacePullCancel shared_space_pull_cancel = 20;
+    SharedSpacePullResult shared_space_pull_result = 21;
   }
 }
 
@@ -496,3 +503,71 @@ message SendFileEnd {
 }
 
 message SendStreamEnd {}
+
+// ═══════════════════ 共享空间（DataChannel / LAN TCP 承载）═══════════════════
+
+message SharedSpaceHello {
+  string space_protocol = 1;       // "v1"
+  int64 total_entries = 2;
+  bytes root_hash = 3;             // 本地状态根摘要（SHA-256），一致且游标对齐则跳过对账
+  bool initial_merge = 4;          // 本端首次启用或刚换目录，提示对端不做墓碑误删
+  uint64 max_local_seq = 5;        // 本端当前最大 local_seq
+  uint64 ack_peer_seq = 6;         // 本端上次已完整接收对端的最大 seq
+  bool request_full_resync = 7;    // root_hash 失配时请求全量清单纠偏
+  int64 sent_at_unix = 8;          // 握手时刻本机 Unix 秒，用于纯局域网估算时钟偏移
+}
+
+message SharedSpaceManifest {
+  bool is_delta = 1;               // false=全量纠偏分片，true=按 seq 增量或实时 Delta
+  uint32 page_index = 2;
+  bool has_more = 3;
+  repeated SharedSpaceEntry entries = 4;
+  uint64 through_seq = 5;          // 本批覆盖到的最大 local_seq
+}
+
+message SharedSpaceEntry {
+  string rel_path = 1;
+  bool is_dir = 2;
+  int64 size = 3;
+  int64 mtime_unix = 4;
+  uint32 mode = 5;                 // 仅保留可执行位
+  bytes sha256 = 6;
+  map<string, uint64> version = 7; // 紧凑版本向量
+  string last_device_id = 8;
+  int64 last_mod_unix = 9;
+  bool deleted = 10;
+  int64 deleted_at_unix = 11;
+  string deleted_by = 12;
+  uint64 seq = 13;                 // 发送端该条目的 local_seq
+}
+
+message SharedSpacePullRequest {
+  string pull_id = 1;
+  uint32 attempt = 2;
+  string rel_path = 3;
+  bytes expected_sha256 = 4;
+  int64 offset = 5;                // 断点续传偏移；尾部追加增量时为旧版本大小
+  string lan_addr = 6;             // 局域网直连时接收方监听的临时加密 TCP 地址
+  bytes base_sha256 = 7;           // 非空时请求尾部追加增量：校验前 offset 字节哈希一致才从 offset 续发
+}
+
+message SharedSpacePullAnswer {
+  string pull_id = 1;
+  uint32 attempt = 2;
+  bool accepted = 3;
+  string reason = 4;               // disabled / not_found / hash_changed / busy / read_error
+  int64 size = 5;
+  int64 from_offset = 6;           // 发送方实际开始发送的偏移（尾部追加校验失败时退回 0）
+}
+
+message SharedSpacePullCancel {
+  string pull_id = 1;
+  string reason = 2;
+}
+
+message SharedSpacePullResult {
+  string pull_id = 1;
+  uint32 attempt = 2;
+  bool ok = 3;
+  string error = 4;
+}

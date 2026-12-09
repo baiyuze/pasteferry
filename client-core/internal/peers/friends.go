@@ -206,6 +206,14 @@ func (m *Manager) featuresFor(role string) *pb.PeerMessage {
 		}
 		f = append(f, FeatureSendFilesTCP, FeatureSendFilesRecv, FeatureSendAsk, FeatureSendParallel)
 	}
+	if m.sharedSpace && role == RoleSelf {
+		cfg := m.loadConfig()
+		if cfg.SharedSpaceEnabled {
+			f = append(f, FeatureSharedSpace)
+		} else {
+			f = append(f, FeatureSharedSpaceOff)
+		}
+	}
 	f = append(f, FeatureFriends)
 	return &pb.PeerMessage{Payload: &pb.PeerMessage_Features{Features: &pb.PeerFeatures{Features: f, AppVersion: m.appVersion}}}
 }

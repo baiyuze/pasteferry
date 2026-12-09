@@ -14,6 +14,7 @@ import 'pages/favorites_page.dart';
 import 'pages/history_page.dart';
 import 'pages/friends_page.dart';
 import 'pages/send_page.dart';
+import 'pages/shared_space_page.dart';
 import 'pages/service_page.dart';
 import 'pages/settings_page.dart';
 import 'pages/official_service_page.dart';
@@ -192,7 +193,16 @@ class AppScope extends InheritedNotifier<AppState> {
       context.getInheritedWidgetOfExactType<AppScope>()!.notifier!;
 }
 
-enum Section { history, favorites, send, friends, devices, official, settings }
+enum Section {
+  history,
+  favorites,
+  send,
+  sharedSpace,
+  friends,
+  devices,
+  official,
+  settings,
+}
 
 class Shell extends StatefulWidget {
   const Shell({super.key, this.initialSection = Section.history});
@@ -471,6 +481,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                           Section.history => const HistoryPage(),
                           Section.favorites => const FavoritesPage(),
                           Section.send => const SendPage(),
+                          Section.sharedSpace => const SharedSpacePage(),
                           Section.friends => const FriendsPage(),
                           Section.devices => const DevicesPage(),
                           Section.official => const OfficialServicePage(),
@@ -548,6 +559,13 @@ class _Sidebar extends StatelessWidget {
             // 有文件在收发时显示进度环，否则显示新收到、还没看过的批数
             trailingWidget: _SendBadge(state: state),
             onTap: () => onSelect(Section.send),
+          ),
+          _NavItem(
+            icon: AppIcons.folder,
+            label: '共享空间',
+            selected: current == Section.sharedSpace,
+            trailingWidget: _SharedSpaceBadge(state: state),
+            onTap: () => onSelect(Section.sharedSpace),
           ),
           _NavItem(
             icon: AppIcons.people,
@@ -725,6 +743,65 @@ class _SendBadge extends StatelessWidget {
         child: ThemedSpinner(strokeWidth: 1.6, value: state.transferProgress),
       ),
     );
+  }
+}
+
+/// 侧边栏「共享空间」右边的状态指示：同步中显示进度环，有冲突/熔断/异常显示告警点，
+/// 手动或周期模式下有远端待同步条目显示数量，静默已同步时不打扰。
+class _SharedSpaceBadge extends StatelessWidget {
+  const _SharedSpaceBadge({required this.state});
+
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final st = state.sharedSpace;
+    if (st == null || !st.enabled) return const SizedBox.shrink();
+    final p = context.palette;
+
+    if (st.circuitBreaker.triggered ||
+        st.state == 'paused_root' ||
+        st.state == 'paused_permission' ||
+        st.conflictCount > 0) {
+      final tip = st.circuitBreaker.triggered
+          ? '批量删除保护已触发，请确认'
+          : st.conflictCount > 0
+          ? '有 ${st.conflictCount} 个文件冲突待处理'
+          : (st.errorDetail.isNotEmpty ? st.errorDetail : '共享空间已暂停');
+      return Tooltip(
+        message: tip,
+        child: Icon(
+          AppIcons.exclamationmarkCircle,
+          size: 13,
+          color: st.circuitBreaker.triggered ? p.danger : p.warning,
+        ),
+      );
+    }
+
+    if (st.activeTransfers > 0 || st.state == 'scanning') {
+      final pct = (st.transferProgress * 100).round();
+      return Tooltip(
+        message: st.activeTransfers > 0
+            ? '正在同步 ${st.activeFile} · $pct%'
+            : '正在扫描共享空间…',
+        child: SizedBox.square(
+          dimension: 12,
+          child: ThemedSpinner(
+            strokeWidth: 1.6,
+            value: st.activeTransfers > 0 ? st.transferProgress : null,
+          ),
+        ),
+      );
+    }
+
+    if (st.pendingRemoteCount > 0) {
+      return Tooltip(
+        message: '有 ${st.pendingRemoteCount} 项远端更新待同步',
+        child: Text('${st.pendingRemoteCount}', style: context.text.labelSmall),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }
 

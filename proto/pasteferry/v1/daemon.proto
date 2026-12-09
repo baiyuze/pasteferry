@@ -169,6 +169,24 @@ service DaemonService {
   rpc DeleteBackground(BackgroundRef) returns (Empty);
   // 已导入的背景图的分析结果（亮度、主色、建议的遮罩浓度），与 ImportBackground 返回的相同
   rpc AnalyzeBackground(BackgroundRef) returns (BackgroundInfo);
+
+  // ── 共享空间（design/shared-space.md）──
+  rpc GetSharedSpaceStatus(Empty) returns (SharedSpaceStatus);
+  rpc ValidateSharedSpaceDir(ValidateSharedSpaceDirRequest) returns (ValidateSharedSpaceDirResponse);
+  rpc UpdateSharedSpaceConfig(UpdateSharedSpaceConfigRequest) returns (SharedSpaceStatus);
+  rpc ListSharedSpaceEntries(ListSharedSpaceEntriesRequest) returns (ListSharedSpaceEntriesResponse);
+  rpc ImportToSharedSpace(ImportToSharedSpaceRequest) returns (ImportToSharedSpaceResponse);
+  rpc CreateSharedSpaceFolder(CreateSharedSpaceFolderRequest) returns (Empty);
+  rpc DeleteSharedSpaceEntry(DeleteSharedSpaceEntryRequest) returns (Empty);
+  rpc TriggerSharedSpaceSync(Empty) returns (SharedSpaceStatus);
+  rpc ForceDownloadSharedSpaceEntry(ForceDownloadSharedSpaceEntryRequest) returns (Empty);
+  rpc ListSharedSpaceTrash(Empty) returns (ListSharedSpaceTrashResponse);
+  rpc RestoreSharedSpaceTrash(SharedSpaceTrashRef) returns (Empty);
+  rpc DeleteSharedSpaceTrash(SharedSpaceTrashRef) returns (Empty);
+  rpc EmptySharedSpaceTrash(Empty) returns (Empty);
+  rpc ListSharedSpaceEvents(ListSharedSpaceEventsRequest) returns (ListSharedSpaceEventsResponse);
+  rpc ResolveSharedSpaceConflict(ResolveSharedSpaceConflictRequest) returns (Empty);
+  rpc ConfirmSharedSpaceCircuitBreaker(ConfirmSharedSpaceCircuitBreakerRequest) returns (SharedSpaceStatus);
 }
 
 message Empty {}
@@ -279,6 +297,9 @@ message Device {
   bool features_known = 12;
   // 对方声明里带的版本号，旧版本为空
   string app_version = 13;
+  // 共享空间能力声明：supported 表示对方版本支持，enabled 表示对方已开启且未排除本机
+  bool shared_space_enabled = 14;
+  bool shared_space_supported = 15;
 }
 
 // macOS 剪贴板授权状态，对应 NSPasteboardAccessBehavior。
@@ -324,6 +345,8 @@ message Event {
     AppNotice notice = 19;
     // 自定义主题保存或删除了（正在用哪一套的变化走 config_changed）
     ThemesChanged themes_changed = 20;
+    // 共享空间状态、条目、进度、冲突或回收站发生变化
+    SharedSpaceStatus shared_space_changed = 21;
   }
 }
 
@@ -579,6 +602,7 @@ message PreviewFileRequest {
   oneof owner {
     string clip_id = 1;
     string transfer_id = 2;
+    bool shared_space = 6;
   }
   // 来自 LocalFileEntry.relative_path；传 "" 表示列出记录顶层条目
   string relative_path = 3;
@@ -831,6 +855,16 @@ message Config {
   int32 ui_scale_percent = 38;
   // 保留复制记录及其缓存。旧界面不带这一项时保留原设置。
   optional bool keep_history_forever = 39;
+  // 共享空间配置（design/shared-space.md）
+  optional bool shared_space_enabled = 40;
+  string shared_space_dir = 41;
+  string shared_space_sync_mode = 42;             // "realtime" / "interval" / "manual"
+  int32 shared_space_sync_interval_minutes = 43;  // 5 / 15 / 30 / 60
+  repeated string shared_space_excluded_peers = 44;
+  int32 shared_space_trash_retention_days = 45;
+  int64 shared_space_trash_max_bytes = 46;
+  int64 shared_space_max_file_bytes = 47;
+  int32 shared_space_max_files = 48;
 }
 
 // 浅色还是深色
@@ -1237,4 +1271,217 @@ message BackgroundRef {
 
 message ThemesChanged {
   repeated string ids = 1;          // 保存或删除了的主题
+}
+
+// ─────────────────────────── 共享空间 ───────────────────────────
+
+message SharedSpacePeerState {
+  string device_id = 1;
+  string device_name = 2;
+  string platform = 3;
+  bool online = 4;
+  ConnectionKind connection = 5;
+  bool supported = 6;
+  bool peer_enabled = 7;
+  bool excluded = 8;
+  bool active = 9;                  // 本端与对端均开启、未排除且已连上
+  int32 pending_count = 10;
+  string app_version = 11;
+}
+
+message SharedSpaceConflict {
+  string id = 1;
+  string rel_path = 2;              // 保留原名的路径
+  string conflict_path = 3;         // 冲突副本路径
+  string kind = 4;                  // "edit_edit" / "file_dir" / "case"
+  string peer_device_id = 5;
+  string peer_device_name = 6;
+  int64 created_at_unix = 7;
+}
+
+message SharedSpaceCircuitBreaker {
+  bool triggered = 1;
+  string reason = 2;                // "mass_delete" / "root_missing"
+  int32 deleted_count = 3;
+  int64 deleted_bytes = 4;
+  int32 total_before = 5;
+}
+
+message SharedSpaceStatus {
+  bool enabled = 1;
+  string dir = 2;
+  string default_dir = 3;
+  string sync_mode = 4;             // "realtime" / "interval" / "manual"
+  int32 sync_interval_minutes = 5;
+  // "off" / "idle" / "scanning" / "syncing" / "paused_root" / "paused_circuit_breaker" / "paused_permission" / "paused_relay"
+  string state = 6;
+  string error_code = 7;            // 固定错误码，界面按它展示人话引导
+  string error_detail = 8;
+  int32 total_files = 9;
+  int32 total_dirs = 10;
+  int64 total_bytes = 11;
+  int32 active_transfers = 12;
+  double transfer_progress = 13;    // 0.0 ~ 1.0
+  string active_file = 14;
+  int32 pending_remote_count = 15;  // 手动/周期模式或中转挂起时待拉取条目数
+  int32 trash_count = 16;
+  int64 trash_bytes = 17;
+  int32 conflict_count = 18;
+  repeated SharedSpaceConflict conflicts = 19;
+  SharedSpaceCircuitBreaker circuit_breaker = 20;
+  repeated SharedSpacePeerState peers = 21;
+  int64 last_sync_unix = 22;
+  int64 next_sync_unix = 23;        // 周期同步下次触发时间
+  bool watcher_polling_fallback = 24;
+  int32 trash_retention_days = 25;
+  int64 trash_max_bytes = 26;
+  int64 max_file_bytes = 27;
+  int32 max_files = 28;
+  repeated string excluded_peers = 29;
+  int64 revision = 30;              // 每次目录或状态更新递增，前端据此按需刷新列表
+}
+
+message ValidateSharedSpaceDirRequest {
+  string path = 1;
+}
+
+message ValidateSharedSpaceDirResponse {
+  bool ok = 1;
+  string resolved_path = 2;
+  // 不可用时的固定错误码：forbidden_path / permission_denied / not_a_dir / same_as_receive_dir / io_error
+  string error_code = 3;
+  string error_message = 4;
+  bool exists = 5;
+  bool non_empty = 6;
+  int32 existing_files = 7;
+  int64 existing_bytes = 8;
+  bool cloud_drive_warning = 9;
+  string cloud_drive_name = 10;
+  bool removable_warning = 11;
+  bool standard_folder_warning = 12;
+  int64 free_bytes = 13;
+}
+
+message UpdateSharedSpaceConfigRequest {
+  optional bool enabled = 1;
+  optional string dir = 2;
+  optional string sync_mode = 3;
+  optional int32 sync_interval_minutes = 4;
+  bool set_excluded_peers = 5;
+  repeated string excluded_peers = 6;
+  optional int32 trash_retention_days = 7;
+  optional int64 trash_max_bytes = 8;
+  optional int64 max_file_bytes = 9;
+  optional int32 max_files = 10;
+}
+
+message SharedSpaceEntryItem {
+  string rel_path = 1;
+  string name = 2;
+  string parent_dir = 3;
+  string local_path = 4;
+  bool is_dir = 5;
+  int64 size = 6;
+  int64 mtime_unix = 7;
+  int32 child_count = 8;
+  // "synced" / "uploading" / "downloading" / "pending_sync" / "paused_relay" /
+  // "hot_writing" / "locked_retry" / "missing_after_sync" / "permission_denied" /
+  // "skipped_invalid_name" / "skipped_too_large" / "skipped_cloud_placeholder" / "conflict"
+  string sync_status = 9;
+  double progress = 10;             // 0.0 ~ 1.0
+  string status_detail = 11;
+  string last_device_id = 12;
+  string last_device_name = 13;
+  FilePreviewKind preview_kind = 14;
+  string mime_type = 15;
+  bool has_conflict = 16;
+  bool local_exists = 17;
+}
+
+message ListSharedSpaceEntriesRequest {
+  string parent_dir = 1;            // 空字符串表示根目录
+  string query = 2;                 // 非空时按文件名递归搜索
+}
+
+message ListSharedSpaceEntriesResponse {
+  string parent_dir = 1;
+  repeated SharedSpaceEntryItem entries = 2;
+}
+
+message ImportToSharedSpaceRequest {
+  repeated string source_paths = 1;
+  string target_dir = 2;            // 相对共享根目录的目标子目录，空为根目录
+  // "ask" / "overwrite" / "keep_both"
+  string conflict_policy = 3;
+}
+
+message ImportToSharedSpaceResponse {
+  int32 imported_count = 1;
+  repeated string conflict_names = 2; // conflict_policy=="ask" 且存在同名项时返回冲突列表，不执行复制
+  repeated string skipped_names = 3;  // 已在共享目录内等被跳过的项
+}
+
+message CreateSharedSpaceFolderRequest {
+  string parent_dir = 1;
+  string name = 2;
+}
+
+message DeleteSharedSpaceEntryRequest {
+  string rel_path = 1;
+}
+
+message ForceDownloadSharedSpaceEntryRequest {
+  string rel_path = 1;
+  bool allow_relay = 2;
+}
+
+message SharedSpaceTrashItem {
+  string id = 1;
+  string rel_path = 2;
+  string name = 3;
+  bool is_dir = 4;
+  int64 size = 5;
+  string deleted_by_id = 6;
+  string deleted_by_name = 7;
+  int64 deleted_at_unix = 8;
+  int64 expires_at_unix = 9;
+  string trash_path = 10;
+}
+
+message ListSharedSpaceTrashResponse {
+  repeated SharedSpaceTrashItem items = 1;
+  int64 total_bytes = 2;
+}
+
+message SharedSpaceTrashRef {
+  string id = 1;
+}
+
+message SharedSpaceEventItem {
+  int64 id = 1;
+  int64 at_unix = 2;
+  // "sync_in" / "sync_out" / "delete_in" / "delete_out" / "conflict" / "skipped" / "error" / "system" / "restore"
+  string kind = 3;
+  string rel_path = 4;
+  string peer_name = 5;
+  string message = 6;
+}
+
+message ListSharedSpaceEventsRequest {
+  int32 limit = 1;
+}
+
+message ListSharedSpaceEventsResponse {
+  repeated SharedSpaceEventItem events = 1;
+}
+
+message ResolveSharedSpaceConflictRequest {
+  string id = 1;
+  // "keep_both"（仅消除提示）/ "keep_original"（将冲突副本移入回收站）/ "keep_conflict"（用冲突副本替换原文件）
+  string action = 2;
+}
+
+message ConfirmSharedSpaceCircuitBreakerRequest {
+  // true=确认同步这些删除；false=保持暂停让用户先检查目录
+  bool confirm_delete = 1;
 }

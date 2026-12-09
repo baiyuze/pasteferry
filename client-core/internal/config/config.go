@@ -111,6 +111,17 @@ type Config struct {
 	ThemeScanlines bool `json:"theme_scanlines,omitempty"`
 	// UIScalePercent 是电脑上整个界面放大或缩小的百分比，取 [UIScaleSteps] 里的一档；0 表示 100%
 	UIScalePercent int `json:"ui_scale_percent,omitempty"`
+
+	// 共享空间配置（design/shared-space.md）
+	SharedSpaceEnabled             bool     `json:"shared_space_enabled,omitempty"`
+	SharedSpaceDir                 string   `json:"shared_space_dir,omitempty"`
+	SharedSpaceSyncMode            string   `json:"shared_space_sync_mode,omitempty"`             // "realtime" / "interval" / "manual"
+	SharedSpaceSyncIntervalMinutes int      `json:"shared_space_sync_interval_minutes,omitempty"` // 5 / 15 / 30 / 60
+	SharedSpaceExcludedPeers       []string `json:"shared_space_excluded_peers,omitempty"`
+	SharedSpaceTrashRetentionDays  int      `json:"shared_space_trash_retention_days,omitempty"`
+	SharedSpaceTrashMaxBytes       int64    `json:"shared_space_trash_max_bytes,omitempty"`
+	SharedSpaceMaxFileBytes        int64    `json:"shared_space_max_file_bytes,omitempty"`
+	SharedSpaceMaxFiles            int      `json:"shared_space_max_files,omitempty"`
 }
 
 // UIScaleSteps 是界面缩放能选的几档（百分比）
@@ -169,6 +180,83 @@ func (c Config) EffectiveReceiveDir() string {
 		return c.ReceiveDir
 	}
 	return DownloadsDir()
+}
+
+// 共享空间同步模式与默认参数
+const (
+	SharedSpaceModeRealtime = "realtime"
+	SharedSpaceModeInterval = "interval"
+	SharedSpaceModeManual   = "manual"
+
+	DefaultSharedSpaceIntervalMinutes    = 15
+	DefaultSharedSpaceTrashRetentionDays = 7
+	DefaultSharedSpaceTrashMaxBytes      = 2 << 30 // 2 GiB
+	DefaultSharedSpaceMaxFileBytes       = 4 << 30 // 4 GiB
+	DefaultSharedSpaceMaxFiles           = 5000
+)
+
+// DefaultSharedSpaceDir 返回默认的共享空间目录（~/PasteFerry Shared）。
+func DefaultSharedSpaceDir() string {
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		return filepath.Join(home, "PasteFerry Shared")
+	}
+	return filepath.Join(os.TempDir(), "PasteFerry Shared")
+}
+
+// EffectiveSharedSpaceDir 返回共享空间实际使用的目录。
+func (c Config) EffectiveSharedSpaceDir() string {
+	if c.SharedSpaceDir != "" {
+		return c.SharedSpaceDir
+	}
+	return DefaultSharedSpaceDir()
+}
+
+func (c Config) EffectiveSharedSpaceSyncMode() string {
+	switch c.SharedSpaceSyncMode {
+	case SharedSpaceModeInterval, SharedSpaceModeManual:
+		return c.SharedSpaceSyncMode
+	default:
+		return SharedSpaceModeRealtime
+	}
+}
+
+func (c Config) EffectiveSharedSpaceIntervalMinutes() int {
+	switch c.SharedSpaceSyncIntervalMinutes {
+	case 5, 15, 30, 60:
+		return c.SharedSpaceSyncIntervalMinutes
+	default:
+		return DefaultSharedSpaceIntervalMinutes
+	}
+}
+
+func (c Config) EffectiveSharedSpaceTrashRetentionDays() int {
+	switch c.SharedSpaceTrashRetentionDays {
+	case 3, 7, 30:
+		return c.SharedSpaceTrashRetentionDays
+	default:
+		return DefaultSharedSpaceTrashRetentionDays
+	}
+}
+
+func (c Config) EffectiveSharedSpaceTrashMaxBytes() int64 {
+	if c.SharedSpaceTrashMaxBytes > 0 {
+		return c.SharedSpaceTrashMaxBytes
+	}
+	return DefaultSharedSpaceTrashMaxBytes
+}
+
+func (c Config) EffectiveSharedSpaceMaxFileBytes() int64 {
+	if c.SharedSpaceMaxFileBytes > 0 {
+		return c.SharedSpaceMaxFileBytes
+	}
+	return DefaultSharedSpaceMaxFileBytes
+}
+
+func (c Config) EffectiveSharedSpaceMaxFiles() int {
+	if c.SharedSpaceMaxFiles > 0 {
+		return c.SharedSpaceMaxFiles
+	}
+	return DefaultSharedSpaceMaxFiles
 }
 
 // CurrentVersion 是当前的配置格式版本。
@@ -282,6 +370,24 @@ func (c *Config) Validate() {
 		c.ThemeMode = ""
 	}
 	c.UIScalePercent = NormalizeUIScale(c.UIScalePercent)
+	switch c.SharedSpaceSyncMode {
+	case "", SharedSpaceModeRealtime, SharedSpaceModeInterval, SharedSpaceModeManual:
+	default:
+		c.SharedSpaceSyncMode = ""
+	}
+	if c.SharedSpaceSyncIntervalMinutes != 0 &&
+		c.SharedSpaceSyncIntervalMinutes != 5 &&
+		c.SharedSpaceSyncIntervalMinutes != 15 &&
+		c.SharedSpaceSyncIntervalMinutes != 30 &&
+		c.SharedSpaceSyncIntervalMinutes != 60 {
+		c.SharedSpaceSyncIntervalMinutes = DefaultSharedSpaceIntervalMinutes
+	}
+	if c.SharedSpaceTrashRetentionDays != 0 &&
+		c.SharedSpaceTrashRetentionDays != 3 &&
+		c.SharedSpaceTrashRetentionDays != 7 &&
+		c.SharedSpaceTrashRetentionDays != 30 {
+		c.SharedSpaceTrashRetentionDays = DefaultSharedSpaceTrashRetentionDays
+	}
 }
 
 // ValidThemeID 报告 id 能不能当主题的 id 用：小写字母、数字和连字符，最长 40 个字符。空字符串也算（默认主题）

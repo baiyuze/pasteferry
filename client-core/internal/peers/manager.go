@@ -90,7 +90,8 @@ type Manager struct {
 	// 收到对端信令（SDP/candidate），M2 的 WebRTC 层在此接管
 	onSignal func(from string, msg *pb.SignalMessage)
 	// onPeerReady 见 Options.OnPeerReady
-	onPeerReady func(deviceID string)
+	onPeerReady           func(deviceID string)
+	onPeerFeaturesChanged func(deviceID string)
 
 	client   *signaling.Client
 	lan      *lan.Transport
@@ -118,7 +119,8 @@ type Manager struct {
 	// appVersion 是本机的版本号，随功能声明发给对端
 	appVersion string
 	// sendFiles 报告本机有没有隔空传送，见 Options.SendFiles
-	sendFiles bool
+	sendFiles   bool
+	sharedSpace bool
 	// noFeatures 让测试模拟不发功能声明的旧版本
 	noFeatures bool
 
@@ -188,6 +190,10 @@ type Options struct {
 	// 才能声明 send_files_v1，见 featuresFor。手机端一期没有隔空传送（design/phone-sync.md 3.1.2），
 	// 打开它会让电脑把文件发给手机、然后一直等不到应答
 	SendFiles bool
+	// SharedSpace 报告本机是否组装了共享空间（internal/sharedspace，仅桌面端）
+	SharedSpace bool
+	// OnPeerFeaturesChanged 在收到对端功能声明后通知上层模块（例如共享空间按对端开关触发握手）
+	OnPeerFeaturesChanged func(deviceID string)
 
 	// 好友（2.6.0）。Card 是发给好友的本机名片；Avatar 是本机头像（JPEG，没有时为空）；
 	// SaveAvatar 把好友发来的头像重新编码后存下，返回存放的路径；jpeg 为空时删掉存着的
@@ -225,7 +231,8 @@ func NewManager(opts Options) (*Manager, error) {
 		onDeviceChanged: opts.OnDeviceChanged,
 		onStatusChanged: opts.OnStatusChanged,
 		onSignal:        opts.OnSignal,
-		onPeerReady:     opts.OnPeerReady,
+		onPeerReady:           opts.OnPeerReady,
+		onPeerFeaturesChanged: opts.OnPeerFeaturesChanged,
 		known:           make(map[string]store.Device),
 		serverOnline:    make(map[string]bool),
 		conn:            make(map[string]p2p.ConnState),
@@ -236,6 +243,7 @@ func NewManager(opts Options) (*Manager, error) {
 		connectionEpoch: make(map[string]uint64),
 		appVersion:      opts.AppVersion,
 		sendFiles:       opts.SendFiles,
+		sharedSpace:     opts.SharedSpace,
 		contacts:        make(map[string]store.Contact),
 		confirmReplyAt:  make(map[string]time.Time),
 		strangers:       make(map[string]store.Contact),
@@ -517,6 +525,9 @@ const (
 	// 真的实现了隔空传送的接收端（2.7.5）。手机端一期没有这个功能，但 2.7.4 及更早的
 	// 安卓包会照抄桌面端的功能声明，所以手机平台只声明 send_files_v1 不算数，见 mobilePlatform
 	FeatureSendFilesRecv = "send_files_recv_v1"
+	// 共享空间（仅自己已配对电脑，不发给好友）
+	FeatureSharedSpace    = "shared_space_v1"
+	FeatureSharedSpaceOff = "shared_space_off"
 )
 
 // mobilePlatform 报告这个平台是不是手机。
@@ -602,6 +613,9 @@ func (m *Manager) updatePeerFeatures(id string, f *pb.PeerFeatures) {
 		m.notify(d)
 	}
 	m.notifyFriend(id)
+	if role == RoleSelf && m.onPeerFeaturesChanged != nil {
+		go m.onPeerFeaturesChanged(id)
+	}
 	// 首次收到声明时回一份，补救本端声明早到或切换连接时的丢失。
 	if reply {
 		_ = m.p2p.Send(id, m.featuresFor(role))
@@ -643,6 +657,9 @@ func (m *Manager) checkLegacy(id string, epoch uint64) {
 		m.notify(d)
 	}
 	m.notifyFriend(id)
+	if role == RoleSelf && m.onPeerFeaturesChanged != nil {
+		go m.onPeerFeaturesChanged(id)
+	}
 }
 
 // SendFilesSupport 返回对端能不能接收隔空传送：supported 为 false 说明是旧版本（或者还没收到它的声明），
@@ -1755,6 +1772,8 @@ func (m *Manager) toProtoLocked(d store.Device, online bool, session string) *pb
 		LanReachable:         online && m.lan.Reachable(d.ID),
 		FeaturesKnown:        declared || m.legacy[d.ID],
 		AppVersion:           m.peerVersion[d.ID],
+		SharedSpaceSupported: f[FeatureSharedSpace] || f[FeatureSharedSpaceOff],
+		SharedSpaceEnabled:   f[FeatureSharedSpace],
 	}
 }
 
