@@ -72,6 +72,24 @@ func (t *TrashManager) MoveToTrash(absPath, relPath string, sha []byte, deletedB
 	if err := t.store.PutTrash(item); err != nil {
 		return TrashItem{}, err
 	}
+	if isDir {
+		// 为被移入回收站的目录登记子文件 SHA-256 索引（零磁盘重算），确保整目录重命名在删除与新建分批到达时仍可 0 字节复用
+		if all, err := t.store.ListAllLocal(); err == nil {
+			prefix := relPath + "/"
+			var blobs []TrashBlob
+			for _, le := range all {
+				if le.Kind == "file" && len(le.SHA256) > 0 && strings.HasPrefix(le.RelPath, prefix) {
+					subRel := strings.TrimPrefix(le.RelPath, prefix)
+					blobs = append(blobs, TrashBlob{
+						SHA256:   le.SHA256,
+						Size:     le.Size,
+						FilePath: filepath.Join(destPath, filepath.FromSlash(subRel)),
+					})
+				}
+			}
+			_ = t.store.PutTrashBlobs(id, blobs)
+		}
+	}
 	t.GC(time.Now().Unix(), maxBytes)
 	return item, nil
 }

@@ -215,6 +215,15 @@ CREATE TABLE IF NOT EXISTS shared_trash (
 CREATE INDEX IF NOT EXISTS idx_trash_sha ON shared_trash(sha256);
 CREATE INDEX IF NOT EXISTS idx_trash_exp ON shared_trash(expires_at);
 
+CREATE TABLE IF NOT EXISTS shared_trash_blobs (
+	trash_id TEXT NOT NULL,
+	sha256 BLOB NOT NULL,
+	size INTEGER NOT NULL,
+	file_path TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_trash_blobs_sha ON shared_trash_blobs(sha256, size);
+CREATE INDEX IF NOT EXISTS idx_trash_blobs_id ON shared_trash_blobs(trash_id);
+
 CREATE TABLE IF NOT EXISTS shared_conflicts (
 	id TEXT PRIMARY KEY,
 	rel_path TEXT NOT NULL,
@@ -554,8 +563,9 @@ func (s *Store) ComputeRootHash() ([]byte, int64, error) {
 	return h.Sum(nil), count, rows.Err()
 }
 
-// ClearLocalState 更换共享目录时清空本机条目、对端游标与冲突（保留回收站与日志）。
-func (s *Store) ClearLocalState() error {
+// ClearLocalState 更换共享目录时清空本机条目、对端游标与冲突（保留回收站与日志），
+// 同时单调抬升本机版本向量下界 ver_floor，确保新目录中的同名文件不会因版本号回退而被旧版本静默覆盖。
+func (s *Store) ClearLocalState(selfDeviceID string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	tx, err := s.db.Begin()
@@ -563,6 +573,34 @@ func (s *Store) ClearLocalState() error {
 		return err
 	}
 	defer tx.Rollback()
+
+	// 计算当前曾发出过的最大本机版本计数，抬升 ver_floor
+	var maxSelf uint64
+	var curFloorStr string
+	if tx.QueryRow(`SELECT value FROM shared_meta WHERE key = 'ver_floor'`).Scan(&curFloorStr) == nil {
+		var f uint64
+		if _, err := fmt.Sscanf(curFloorStr, "%d", &f); err == nil && f > maxSelf {
+			maxSelf = f
+		}
+	}
+	if selfDeviceID != "" {
+		if rows, qErr := tx.Query(`SELECT version_json FROM local_entries`); qErr == nil {
+			for rows.Next() {
+				var raw string
+				if rows.Scan(&raw) == nil {
+					if v := DecodeVersion(raw)[selfDeviceID]; v > maxSelf {
+						maxSelf = v
+					}
+				}
+			}
+			_ = rows.Close()
+		}
+	}
+	nextFloor := maxSelf + 1
+	if _, err := tx.Exec(`INSERT INTO shared_meta(key, value) VALUES('ver_floor', ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value`, fmt.Sprintf("%d", nextFloor)); err != nil {
+		return err
+	}
+
 	for _, stmt := range []string{
 		`DELETE FROM local_entries`,
 		`DELETE FROM remote_entries`,
@@ -574,6 +612,19 @@ func (s *Store) ClearLocalState() error {
 		}
 	}
 	return tx.Commit()
+}
+
+// VersionFloor 返回本机版本向量计数的单调下界（更换目录后防止版本号倒退）。
+func (s *Store) VersionFloor() uint64 {
+	raw, err := s.GetMeta("ver_floor")
+	if err != nil || raw == "" {
+		return 1
+	}
+	var f uint64
+	if _, err := fmt.Sscanf(raw, "%d", &f); err != nil || f < 1 {
+		return 1
+	}
+	return f
 }
 
 // GCTombstones 清理早于 cutoff 的删除墓碑（默认 30 天）。
@@ -647,6 +698,48 @@ func (s *Store) ListRemoteForPeer(peerID string) ([]*RemoteEntry, error) {
 		out = append(out, &e)
 	}
 	return out, rows.Err()
+}
+
+// CountPendingRemote 一次性用单条 LEFT JOIN 统计对端领先或本地缺失的条目，避免 Status() 高频 N+1 查询。
+func (s *Store) CountPendingRemote(skipInvalid map[string]string) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	rows, err := s.db.Query(`
+		SELECT r.rel_path, r.deleted, r.version_json, l.rel_path, l.version_json
+		FROM remote_entries r
+		LEFT JOIN local_entries l ON l.rel_path = r.rel_path`)
+	if err != nil {
+		return 0
+	}
+	defer rows.Close()
+	seen := make(map[string]bool)
+	count := 0
+	for rows.Next() {
+		var rel, rVer string
+		var rDel int
+		var lRel, lVer sql.NullString
+		if rows.Scan(&rel, &rDel, &rVer, &lRel, &lVer) != nil {
+			continue
+		}
+		if seen[rel] {
+			continue
+		}
+		if _, skipped := skipInvalid[rel]; skipped {
+			continue
+		}
+		if !lRel.Valid {
+			if rDel == 0 {
+				seen[rel] = true
+				count++
+			}
+			continue
+		}
+		if CompareVersions(DecodeVersion(lVer.String), DecodeVersion(rVer)) == VersionLess {
+			seen[rel] = true
+			count++
+		}
+	}
+	return count
 }
 
 func (s *Store) ListAllRemote() ([]*RemoteEntry, error) {
@@ -775,6 +868,39 @@ func (s *Store) GetTrash(id string) (TrashItem, error) {
 	return it, err
 }
 
+type TrashBlob struct {
+	SHA256   []byte
+	Size     int64
+	FilePath string
+}
+
+func (s *Store) PutTrashBlobs(trashID string, blobs []TrashBlob) error {
+	if len(blobs) == 0 {
+		return nil
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	stmt, err := tx.Prepare(`INSERT INTO shared_trash_blobs(trash_id, sha256, size, file_path) VALUES(?, ?, ?, ?)`)
+	if err != nil {
+		return err
+	}
+	defer stmt.Close()
+	for _, b := range blobs {
+		if len(b.SHA256) == 0 {
+			continue
+		}
+		if _, err := stmt.Exec(trashID, b.SHA256, b.Size, b.FilePath); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
 func (s *Store) FindTrashBySHA256(sum []byte, size int64) (TrashItem, error) {
 	if len(sum) == 0 {
 		return TrashItem{}, ErrNotFound
@@ -787,16 +913,29 @@ func (s *Store) FindTrashBySHA256(sum []byte, size int64) (TrashItem, error) {
 		FROM shared_trash WHERE sha256=? AND size=? AND is_dir=0 ORDER BY deleted_at DESC LIMIT 1`, sum, size).
 		Scan(&it.ID, &it.RelPath, &it.Name, &dirInt, &it.Size, &it.SHA256, &it.TrashPath,
 			&it.DeletedByID, &it.DeletedByName, &it.DeletedAt, &it.ExpiresAt)
-	if errors.Is(err, sql.ErrNoRows) {
+	if err == nil {
+		it.IsDir = dirInt != 0
+		return it, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return TrashItem{}, err
+	}
+	// 兜底查找被整目录移入回收站的子文件索引（支持目录重命名跨清单 0 字节秒传）
+	var tid, fp string
+	bErr := s.db.QueryRow(`SELECT trash_id, file_path FROM shared_trash_blobs WHERE sha256=? AND size=? LIMIT 1`, sum, size).Scan(&tid, &fp)
+	if errors.Is(bErr, sql.ErrNoRows) {
 		return TrashItem{}, ErrNotFound
 	}
-	it.IsDir = dirInt != 0
-	return it, err
+	if bErr != nil {
+		return TrashItem{}, bErr
+	}
+	return TrashItem{ID: tid, Size: size, SHA256: sum, TrashPath: fp}, nil
 }
 
 func (s *Store) DeleteTrashRow(id string) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	_, _ = s.db.Exec(`DELETE FROM shared_trash_blobs WHERE trash_id=?`, id)
 	_, err := s.db.Exec(`DELETE FROM shared_trash WHERE id=?`, id)
 	return err
 }

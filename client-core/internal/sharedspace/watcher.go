@@ -42,7 +42,7 @@ func (w *dirWatcher) Start(root string) (pollingFallback bool, err error) {
 	defer w.mu.Unlock()
 	w.root = root
 	w.stop = make(chan struct{})
-	ch := make(chan notify.EventInfo, 512)
+	ch := make(chan notify.EventInfo, 4096)
 	pattern := filepath.Join(root, "...")
 	if err := notify.Watch(pattern, ch, notify.All); err != nil {
 		// Linux inotify 监控数上限（ENOSPC）时平滑降级为 10 秒轮询

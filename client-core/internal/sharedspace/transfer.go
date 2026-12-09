@@ -42,11 +42,12 @@ func IsStream(label string) bool {
 }
 
 type pullTask struct {
-	peerID        string
-	entry         *RemoteEntry
-	sourceRelPath string // 冲突副本拉取时，对端源路径与本机落盘路径不同
-	allowRelay    bool
-	force         bool
+	peerID           string
+	entry            *RemoteEntry
+	sourceRelPath    string      // 冲突副本拉取时，对端源路径与本机落盘路径不同
+	promoteAfterLand *LocalEntry // 本机胜出原名时，等冲突副本安全落盘后再抬升并广播原名版本，避免对端提前覆盖源文件
+	allowRelay       bool
+	force            bool
 }
 
 type activePull struct {
@@ -143,20 +144,47 @@ func (e *Engine) handlePullRequest(peerID string, req *pb.SharedSpacePullRequest
 		replyReject("not_found")
 		return
 	}
-	info, err := os.Lstat(abs)
-	if err != nil || info.IsDir() || info.Mode()&os.ModeSymlink != 0 {
-		replyReject("not_found")
+	// 查找源文件：若原路径在并发冲突中刚被改名成冲突副本或移入回收站，只要请求带了 ExpectedSha256，可按不可变内容哈希兜底找回提供下载
+	serveAbs := abs
+	serveInfo, err := os.Lstat(abs)
+	var serveSHA []byte
+	found := false
+	if err == nil && !serveInfo.IsDir() && serveInfo.Mode()&os.ModeSymlink == 0 {
+		if localEntry, lErr := e.store.GetLocal(rel); lErr == nil && !localEntry.Deleted {
+			diskFastMatch := serveInfo.Size() == localEntry.Size &&
+				localEntry.LocalMTimeNS > 0 && serveInfo.ModTime().UnixNano() == localEntry.LocalMTimeNS
+			if diskFastMatch {
+				if len(req.GetExpectedSha256()) == 0 || bytes.Equal(localEntry.SHA256, req.GetExpectedSha256()) {
+					serveSHA = localEntry.SHA256
+					found = true
+				}
+			} else if actualSum, hErr := hashFile(abs); hErr == nil {
+				// mtime 变化或并发落盘竞态窗口内：直接校验真实内容哈希，绝不把新文件内容配旧哈希发给对端
+				if len(req.GetExpectedSha256()) == 0 || bytes.Equal(actualSum, req.GetExpectedSha256()) {
+					serveSHA = actualSum
+					found = true
+				}
+			}
+		}
+	}
+	if !found && len(req.GetExpectedSha256()) > 0 {
+		if altAbs, altInfo, ok := e.findContentBySHA256(root, req.GetExpectedSha256()); ok {
+			serveAbs = altAbs
+			serveInfo = altInfo
+			serveSHA = req.GetExpectedSha256()
+			found = true
+		}
+	}
+	if !found {
+		if err == nil && serveInfo != nil {
+			replyReject("hash_changed")
+		} else {
+			replyReject("not_found")
+		}
 		return
 	}
-	localEntry, err := e.store.GetLocal(rel)
-	if err != nil || localEntry.Deleted {
-		replyReject("not_found")
-		return
-	}
-	if len(req.GetExpectedSha256()) > 0 && !bytes.Equal(localEntry.SHA256, req.GetExpectedSha256()) {
-		replyReject("hash_changed")
-		return
-	}
+	abs = serveAbs
+	info := serveInfo
 
 	// 计算实际发送起始偏移：支持断点续传与尾部追加增量（校验前 offset 字节哈希）
 	fromOffset := req.GetOffset()
@@ -185,8 +213,43 @@ func (e *Engine) handlePullRequest(peerID string, req *pb.SharedSpacePullRequest
 	e.wg.Add(1)
 	go func() {
 		defer e.wg.Done()
-		e.streamFileToPeer(peerID, req, abs, rel, info, fromOffset, localEntry.SHA256)
+		e.streamFileToPeer(peerID, req, abs, rel, info, fromOffset, serveSHA)
 	}()
+}
+
+// findContentBySHA256 按不可变内容哈希在本机现存条目或回收站中查找匹配文件（用于并发冲突重命名期间的可靠兜底拉取）。
+func (e *Engine) findContentBySHA256(root string, sum []byte) (string, os.FileInfo, bool) {
+	if len(sum) == 0 {
+		return "", nil, false
+	}
+	if all, err := e.store.ListAllLocal(); err == nil {
+		for _, it := range all {
+			if it.Deleted || it.Kind != "file" || !bytes.Equal(it.SHA256, sum) {
+				continue
+			}
+			if abs, aErr := SafeJoin(root, it.RelPath); aErr == nil {
+				if fi, sErr := os.Lstat(abs); sErr == nil && !fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 && fi.Size() == it.Size {
+					if it.LocalMTimeNS > 0 && fi.ModTime().UnixNano() == it.LocalMTimeNS {
+						return abs, fi, true
+					}
+					if actualSum, hErr := hashFile(abs); hErr == nil && bytes.Equal(actualSum, sum) {
+						return abs, fi, true
+					}
+				}
+			}
+		}
+	}
+	if items, err := e.store.ListTrash(); err == nil {
+		for _, tr := range items {
+			if tr.IsDir || !bytes.Equal(tr.SHA256, sum) {
+				continue
+			}
+			if fi, sErr := os.Lstat(tr.TrashPath); sErr == nil && !fi.IsDir() && fi.Size() == tr.Size {
+				return tr.TrashPath, fi, true
+			}
+		}
+	}
+	return "", nil, false
 }
 
 func (e *Engine) streamFileToPeer(peerID string, req *pb.SharedSpacePullRequest, abs, rel string, info os.FileInfo, fromOffset int64, expectedSHA []byte) {
@@ -304,16 +367,25 @@ func (e *Engine) streamFileToPeer(peerID string, req *pb.SharedSpacePullRequest,
 
 func (e *Engine) openOutboundPipe(ctx context.Context, peerID, label, lanAddr string) (io.WriteCloser, func(context.Context) error, error) {
 	if lanAddr != "" && e.opts.DialLAN != nil {
-		dctx, cancel := context.WithTimeout(ctx, lanDialTimeout)
-		c, err := e.opts.DialLAN(dctx, peerID, lanAddr, label)
-		cancel()
-		if err == nil {
-			return c, func(context.Context) error {
-				if cw, ok := c.(interface{ CloseWrite() error }); ok {
-					return cw.CloseWrite()
-				}
-				return nil
-			}, nil
+		e.mu.Lock()
+		skipLAN := time.Now().Before(e.lanDialFailedUntil[peerID])
+		e.mu.Unlock()
+		if !skipLAN {
+			dctx, cancel := context.WithTimeout(ctx, lanDialTimeout)
+			c, err := e.opts.DialLAN(dctx, peerID, lanAddr, label)
+			cancel()
+			if err == nil {
+				return c, func(context.Context) error {
+					if cw, ok := c.(interface{ CloseWrite() error }); ok {
+						return cw.CloseWrite()
+					}
+					return nil
+				}, nil
+			}
+			// 局域网地址不可达（例如跨网段/VPN/Docker NAT）：2 分钟内跳过 LAN 试探，直接走 WebRTC，避免每个小文件白等 2 秒
+			e.mu.Lock()
+			e.lanDialFailedUntil[peerID] = time.Now().Add(2 * time.Minute)
+			e.mu.Unlock()
 		}
 	}
 	dc, err := e.opts.OpenStream(peerID, label)
@@ -426,6 +498,9 @@ func (e *Engine) runPullTask(task pullTask) {
 
 	// 1. 尝试本地同哈希秒传（覆盖重命名、移动、复制相同大文件，0 字节网络传输）
 	if e.tryReuseLocalContent(root, task.entry, peerID) {
+		if task.promoteAfterLand != nil {
+			e.finishConflictPromote(task.promoteAfterLand)
+		}
 		return
 	}
 
@@ -565,11 +640,28 @@ func (e *Engine) runPullTask(task pullTask) {
 
 	if err := e.receivePullStream(ctx, ap, ans.GetFromOffset(), rc); err != nil {
 		e.log.Warn("共享空间接收文件流失败", "rel", rel, "err", err)
+		if e.ctx.Err() == nil {
+			e.enqueueLockedRetry(rel, peerID)
+		}
 		return
 	}
 
 	// 原子落盘到共享根目录（含占用写锁检测、防回环抑制与 30s 防杀软误删）
-	e.landPulledFile(root, peerID, task.entry, stagingPath)
+	// 冲突副本（sourceRelPath != ""）是对端尚没有的新文件名，广播时不能排除源对端！
+	e.landPulledFileEx(root, peerID, task.entry, stagingPath, task.sourceRelPath != "")
+	if task.promoteAfterLand != nil {
+		e.finishConflictPromote(task.promoteAfterLand)
+	}
+}
+
+func (e *Engine) finishConflictPromote(orig *LocalEntry) {
+	if orig == nil {
+		return
+	}
+	if err := e.store.UpsertLocal(orig); err == nil {
+		e.broadcastLocalDelta([]*LocalEntry{orig}, "")
+		e.notifyStatusChanged()
+	}
 }
 
 func (e *Engine) receivePullStream(ctx context.Context, ap *activePull, fromOffset int64, rc io.ReadCloser) error {
@@ -698,6 +790,10 @@ func (e *Engine) tryReuseLocalContent(root string, rem *RemoteEntry, peerID stri
 }
 
 func (e *Engine) landPulledFile(root, peerID string, rem *RemoteEntry, stagingPath string) {
+	e.landPulledFileEx(root, peerID, rem, stagingPath, false)
+}
+
+func (e *Engine) landPulledFileEx(root, peerID string, rem *RemoteEntry, stagingPath string, broadcastToSource bool) {
 	dstAbs, err := SafeJoin(root, rem.RelPath)
 	if err != nil {
 		return
@@ -763,8 +859,12 @@ func (e *Engine) landPulledFile(root, peerID string, rem *RemoteEntry, stagingPa
 	}
 	e.clearLockedRetry(rem.RelPath)
 	e.store.AppendEvent("sync_in", rem.RelPath, e.peerDisplayName(peerID), fmt.Sprintf("收到来自 %s 的更新", e.peerDisplayName(peerID)))
-	// 若有其他已连上的配对电脑，同步向它们广播该增量（支持 3+ 设备网状收敛）
-	e.broadcastLocalDelta([]*LocalEntry{entry}, peerID)
+	// 若有其他已连上的配对电脑，同步向它们广播该增量；若是本机新生成的冲突副本，连源对端也一并广播，确保双方都有完整两份
+	excludePeer := peerID
+	if broadcastToSource {
+		excludePeer = ""
+	}
+	e.broadcastLocalDelta([]*LocalEntry{entry}, excludePeer)
 	e.notifyStatusChanged()
 }
 

@@ -115,21 +115,28 @@ type Engine struct {
 	relayPaused         map[string]*RemoteEntry
 	lockedRetries       map[string]*lockedItem
 	peerInitialMerge    map[string]bool
+	initialMergeDone    map[string]bool // 已完成首次合并的对端，避免启动竞态下重复发送 InitialMerge=true 触发全量重推
 	lastHelloReplySeq   map[string]uint64
 	lastHelloReplyAt    map[string]time.Time
 	lastManifestSent    map[string]time.Time
 	lastFullFallback    map[string]time.Time
 	skippedInvalid      map[string]string // Windows 非法文件名缓存（relPath -> reason），防重复刷屏并供 UI 展示
-	explicitSyncUntil   time.Time         // 手动/定时同步窗口：窗口内收到对端清单立刻触发落盘
+	reconcileBusy       map[string]bool      // 串行化单对端对账，批量到达 300+ 清单时自动合并为 1~2 趟
+	reconcileAgain      map[string]bool
+	reconcileAllowRelay map[string]bool
+	activeManifests     map[string]int       // 按对端隔离的在途并发清单页计数，避免对端 C 的清单吞掉对端 A 的对账触发
+	pendingGapSeq       map[string]uint64    // 同对端并发清单入库期间累计发现的序号空洞最大值
+	lanDialFailedUntil  map[string]time.Time // 对端局域网直连拨号失败后短暂跳过（2分钟），避免跨网段/NAT 每文件白等 2 秒
+	explicitSyncUntil   time.Time            // 手动/定时同步窗口：窗口内收到对端清单立刻触发落盘
 	intervalStop        chan struct{}
 
 	// 测试可注入钩子（生产环境使用默认 OS 行为）
 	targetOS       string
 	writeLockCheck func(abs string) bool
 
-	revision     atomic.Int64
-	notifyDirty  chan struct{}
-	scanMu       sync.Mutex // 串行化扫描，避免并发重复入库
+	revision    atomic.Int64
+	notifyDirty chan struct{}
+	scanMu      sync.Mutex // 串行化扫描，避免并发重复入库
 }
 
 func New(opts Options) (*Engine, error) {
@@ -154,11 +161,18 @@ func New(opts Options) (*Engine, error) {
 		relayPaused:         make(map[string]*RemoteEntry),
 		lockedRetries:       make(map[string]*lockedItem),
 		peerInitialMerge:    make(map[string]bool),
+		initialMergeDone:    make(map[string]bool),
 		lastHelloReplySeq:   make(map[string]uint64),
 		lastHelloReplyAt:    make(map[string]time.Time),
 		lastManifestSent:    make(map[string]time.Time),
 		lastFullFallback:    make(map[string]time.Time),
 		skippedInvalid:      make(map[string]string),
+		reconcileBusy:       make(map[string]bool),
+		reconcileAgain:      make(map[string]bool),
+		reconcileAllowRelay: make(map[string]bool),
+		activeManifests:     make(map[string]int),
+		pendingGapSeq:       make(map[string]uint64),
+		lanDialFailedUntil:  make(map[string]time.Time),
 		notifyDirty:         make(chan struct{}, 1),
 	}
 	e.deb = newDebouncer(
@@ -351,10 +365,13 @@ func (e *Engine) ApplyConfig() {
 	initialized, _ := e.store.GetMeta("initialized")
 
 	if dirChanged {
-		// 更换目录：绝不删旧目录文件，清空同步状态表后按 Union Merge 重新对齐
-		_ = e.store.ClearLocalState()
+		// 更换目录：绝不删旧目录文件，清空同步状态表并抬升版本下界，按 Union Merge 安全对齐
+		_ = e.store.ClearLocalState(e.opts.DeviceID)
 		_ = e.store.SetMeta("initialized", "")
 		initialized = ""
+		e.mu.Lock()
+		clear(e.initialMergeDone)
+		e.mu.Unlock()
 		e.store.AppendEvent("system", "", "", fmt.Sprintf("已切换共享文件夹至 %s（安全合并模式）", root))
 	}
 
@@ -632,10 +649,70 @@ func (e *Engine) handleDebouncedPath(rel string, fromHotSnapshot bool) {
 	}
 
 	changed := e.indexSingleEntry(root, rel, abs, info, cfg)
+	if info.IsDir() && len(changed) > 0 {
+		// 整目录重命名（如 mv b/g0 b-renamed-g0）或从外部直接移入非空目录时，
+		// macOS FSEvents / Windows ReadDirectoryChangesW / Linux inotify 往往只发新目录本身事件，
+		// 不会逐条派发内部已有子文件事件；因此新目录入库时立即递归扫描其子树。
+		changed = append(changed, e.indexNewDirSubtree(root, abs, cfg)...)
+	}
 	if len(changed) > 0 {
 		e.broadcastLocalDelta(changed, "")
 		e.notifyStatusChanged()
 	}
+}
+
+func (e *Engine) indexNewDirSubtree(root, dirAbs string, cfg config.Config) []*LocalEntry {
+	maxFiles := cfg.EffectiveSharedSpaceMaxFiles()
+	existingFiles, _, _ := e.store.Stats()
+	fileCount := int(existingFiles)
+	var out []*LocalEntry
+
+	_ = filepath.WalkDir(dirAbs, func(cur string, d fs.DirEntry, walkErr error) error {
+		if e.ctx.Err() != nil {
+			return fs.SkipAll
+		}
+		if walkErr != nil || cur == dirAbs {
+			return nil
+		}
+		childRel, rErr := RelFromLocal(root, cur)
+		if rErr != nil {
+			return nil
+		}
+		if ShouldIgnore(childRel, d.IsDir()) {
+			if d.IsDir() {
+				return fs.SkipDir
+			}
+			return nil
+		}
+		if d.Type()&os.ModeSymlink != 0 {
+			return nil
+		}
+		cInfo, infoErr := d.Info()
+		if infoErr != nil {
+			return nil
+		}
+		if isCloudPlaceholder(cur, cInfo) {
+			return nil
+		}
+		if !cInfo.IsDir() {
+			if e.deb.MatchEcho(childRel, cInfo.Size(), cInfo.ModTime().UnixNano()) {
+				return nil
+			}
+			if e.checkFileWriteLocked(cur) {
+				e.deb.Push(childRel)
+				return nil
+			}
+			if fileCount >= maxFiles {
+				return nil
+			}
+			fileCount++
+		}
+		if c := e.indexSingleEntry(root, childRel, cur, cInfo, cfg); len(c) > 0 {
+			out = append(out, c...)
+		}
+		return nil
+	})
+	return out
 }
 
 func (e *Engine) handleLocalDeletion(rel string) {
@@ -882,6 +959,14 @@ func (e *Engine) indexSingleEntry(root, rel, abs string, info os.FileInfo, cfg c
 		ver = old.Version
 	}
 
+	bumpSelf := func(v VersionVector) VersionVector {
+		out := v.Bump(e.opts.DeviceID)
+		if floor := e.store.VersionFloor(); out[e.opts.DeviceID] < floor {
+			out[e.opts.DeviceID] = floor
+		}
+		return out
+	}
+
 	if info.IsDir() {
 		if oldErr == nil && !old.Deleted && old.Kind == "dir" {
 			return nil
@@ -893,7 +978,7 @@ func (e *Engine) indexSingleEntry(root, rel, abs string, info os.FileInfo, cfg c
 			Kind:         "dir",
 			MTimeUnix:    info.ModTime().Unix(),
 			LocalMTimeNS: info.ModTime().UnixNano(),
-			Version:      ver.Bump(e.opts.DeviceID),
+			Version:      bumpSelf(ver),
 			LastDeviceID: e.opts.DeviceID,
 			LastModUnix:  now,
 			Deleted:      false,
@@ -953,7 +1038,7 @@ func (e *Engine) indexSingleEntry(root, rel, abs string, info os.FileInfo, cfg c
 		LocalMTimeNS: info.ModTime().UnixNano(),
 		ExecBit:      execBit,
 		SHA256:       sum,
-		Version:      ver.Bump(e.opts.DeviceID),
+		Version:      bumpSelf(ver),
 		LastDeviceID: e.opts.DeviceID,
 		LastModUnix:  now,
 		Deleted:      false,
@@ -1009,11 +1094,20 @@ func (e *Engine) HandleMessage(peerID string, msg *pb.PeerMessage) bool {
 		}()
 		return true
 	case *pb.PeerMessage_SharedSpaceManifest:
+		e.mu.Lock()
+		e.activeManifests[peerID]++
+		e.mu.Unlock()
 		e.wg.Add(1)
 		go func() {
 			defer e.wg.Done()
 			if e.ctx.Err() == nil {
-				e.handleManifest(peerID, p.SharedSpaceManifest)
+				e.handleManifestWire(peerID, p.SharedSpaceManifest, true)
+			} else {
+				e.mu.Lock()
+				if e.activeManifests[peerID] > 0 {
+					e.activeManifests[peerID]--
+				}
+				e.mu.Unlock()
 			}
 		}()
 		return true
@@ -1069,7 +1163,7 @@ func (e *Engine) sendHello(peerID string, requestFull bool) {
 	rootHash, count, _ := e.store.ComputeRootHash()
 	cursor := e.store.GetPeerCursor(peerID)
 	e.mu.Lock()
-	initMerge := e.initialMerge
+	initMerge := e.initialMerge && !e.initialMergeDone[peerID]
 	e.mu.Unlock()
 	_ = e.opts.Send(peerID, &pb.PeerMessage{
 		Payload: &pb.PeerMessage_SharedSpaceHello{
@@ -1101,9 +1195,12 @@ func (e *Engine) handleHello(peerID string, hello *pb.SharedSpaceHello) {
 
 	e.mu.Lock()
 	e.peerInitialMerge[peerID] = hello.GetInitialMerge()
-	// 若对端初始为空目录（0 条目），对端不会回传清单，本机的首次合并标记应在此结束，避免永久滞留导致后续重连全量重推
-	if e.initialMerge && hello.GetTotalEntries() == 0 {
-		e.initialMerge = false
+	// 若对端初始为空目录（0 条目）或已持有我方同步游标（AckPeerSeq > 0），标记该对端首次合并已完成
+	if hello.GetTotalEntries() == 0 || hello.GetAckPeerSeq() > 0 {
+		e.initialMergeDone[peerID] = true
+		if e.initialMerge {
+			e.initialMerge = false
+		}
 	}
 	lastSentManifest := e.lastManifestSent[peerID]
 	lastFull := e.lastFullFallback[peerID]
@@ -1151,26 +1248,43 @@ func (e *Engine) sendFullManifest(peerID string, includePeerOriginated bool) {
 	if err != nil {
 		return
 	}
-	e.sendManifestPages(peerID, all, false, includePeerOriginated)
+	e.sendManifestPages(peerID, all, false, includePeerOriginated, true)
 }
 
 func (e *Engine) sendDeltaSince(peerID string, afterSeq uint64, includePeerOriginated bool) {
-	list, err := e.store.ListLocalAfterSeq(afterSeq, 2000)
-	if err != nil || len(list) == 0 {
+	var all []*LocalEntry
+	cur := afterSeq
+	for {
+		batch, err := e.store.ListLocalAfterSeq(cur, 2000)
+		if err != nil || len(batch) == 0 {
+			break
+		}
+		all = append(all, batch...)
+		last := batch[len(batch)-1].LocalSeq
+		if last <= cur || len(batch) < 2000 {
+			break
+		}
+		cur = last
+	}
+	if len(all) == 0 {
 		return
 	}
-	e.sendManifestPages(peerID, list, true, includePeerOriginated)
+	e.sendManifestPages(peerID, all, true, includePeerOriginated, true)
 }
 
-func (e *Engine) sendManifestPages(peerID string, list []*LocalEntry, isDelta, includePeerOriginated bool) {
+func (e *Engine) sendManifestPages(peerID string, list []*LocalEntry, isDelta, includePeerOriginated, advanceWatermark bool) {
 	if len(list) == 0 {
+		var through uint64
+		if advanceWatermark {
+			through = e.store.MaxLocalSeq()
+		}
 		_ = e.opts.Send(peerID, &pb.PeerMessage{
 			Payload: &pb.PeerMessage_SharedSpaceManifest{
 				SharedSpaceManifest: &pb.SharedSpaceManifest{
 					IsDelta:    isDelta,
 					PageIndex:  0,
 					HasMore:    false,
-					ThroughSeq: e.store.MaxLocalSeq(),
+					ThroughSeq: through,
 				},
 			},
 		})
@@ -1202,6 +1316,10 @@ func (e *Engine) sendManifestPages(peerID string, list []*LocalEntry, isDelta, i
 			e.lastManifestSent[peerID] = time.Now()
 			e.mu.Unlock()
 		}
+		var through uint64
+		if advanceWatermark {
+			through = maxSeq
+		}
 		_ = e.opts.Send(peerID, &pb.PeerMessage{
 			Payload: &pb.PeerMessage_SharedSpaceManifest{
 				SharedSpaceManifest: &pb.SharedSpaceManifest{
@@ -1209,7 +1327,7 @@ func (e *Engine) sendManifestPages(peerID string, list []*LocalEntry, isDelta, i
 					PageIndex:  page,
 					HasMore:    end < len(list),
 					Entries:    entries,
-					ThroughSeq: maxSeq,
+					ThroughSeq: through,
 				},
 			},
 		})
@@ -1224,15 +1342,42 @@ func (e *Engine) broadcastLocalDelta(entries []*LocalEntry, excludePeer string) 
 		if p.ID == excludePeer || !p.Connected || !p.Enabled || e.isPeerExcluded(p.ID) {
 			continue
 		}
-		e.sendManifestPages(p.ID, entries, true, false)
+		// 实时点推增量不携带 ThroughSeq 水位，防止对端游标跨越中间空洞漏掉早先条目
+		e.sendManifestPages(p.ID, entries, true, false, false)
 	}
 }
 
 func (e *Engine) handleManifest(peerID string, m *pb.SharedSpaceManifest) {
+	e.handleManifestWire(peerID, m, false)
+}
+
+func (e *Engine) handleManifestWire(peerID string, m *pb.SharedSpaceManifest, fromWire bool) {
+	decremented := false
+	finishWire := func(gapSeq uint64) (remaining int, mergedGap uint64) {
+		e.mu.Lock()
+		defer e.mu.Unlock()
+		if gapSeq > e.pendingGapSeq[peerID] {
+			e.pendingGapSeq[peerID] = gapSeq
+		}
+		if fromWire && !decremented {
+			decremented = true
+			if e.activeManifests[peerID] > 0 {
+				e.activeManifests[peerID]--
+			}
+		}
+		remaining = e.activeManifests[peerID]
+		if remaining == 0 {
+			mergedGap = e.pendingGapSeq[peerID]
+			delete(e.pendingGapSeq, peerID)
+		}
+		return remaining, mergedGap
+	}
+	defer func() { finishWire(0) }()
 	if !e.isPeerAllowed(peerID) {
 		return
 	}
 	cursor := e.store.GetPeerCursor(peerID)
+	var pointSeqs []uint64
 	for _, we := range m.GetEntries() {
 		rel, err := NormalizeRelPath(we.GetRelPath())
 		if err != nil || ShouldIgnore(rel, we.GetIsDir()) {
@@ -1260,16 +1405,54 @@ func (e *Engine) handleManifest(peerID string, m *pb.SharedSpaceManifest) {
 			DeletedBy:    we.GetDeletedBy(),
 		}
 		_ = e.store.UpsertRemote(rem)
-		if rem.RemoteSeq > cursor.AckRemoteSeq {
-			cursor.AckRemoteSeq = rem.RemoteSeq
+		if rem.RemoteSeq > 0 {
+			pointSeqs = append(pointSeqs, rem.RemoteSeq)
 		}
 	}
-	if m.GetThroughSeq() > cursor.AckRemoteSeq {
-		cursor.AckRemoteSeq = m.GetThroughSeq()
+	// 水位推进规则：
+	// - 若对端携带 ThroughSeq > 0（来自全量清单或按我方 AckPeerSeq 连续拉取的增量），直接推进连续水位；
+	// - 若 ThroughSeq == 0（来自实时点推 broadcastLocalDelta），仅当严格连续（seq == AckRemoteSeq+1）才推进，
+	//   若发现空洞（seq > AckRemoteSeq+1），保持原水位不变并限频发 Hello 请对端补齐空洞！
+	var maxGapSeq uint64
+	if m.GetThroughSeq() > 0 {
+		if m.GetThroughSeq() > cursor.AckRemoteSeq {
+			cursor.AckRemoteSeq = m.GetThroughSeq()
+		}
+	} else if len(pointSeqs) > 0 {
+		slices.Sort(pointSeqs)
+		for _, seq := range pointSeqs {
+			if seq == cursor.AckRemoteSeq+1 {
+				cursor.AckRemoteSeq = seq
+			} else if seq > cursor.AckRemoteSeq+1 && seq > maxGapSeq {
+				maxGapSeq = seq
+			}
+		}
 	}
 	_ = e.store.SavePeerCursor(cursor)
 
+	// 仅当同一对端并发到达的所有清单页全部落库完毕后再统一检查空洞与对账，杜绝跨对端互相吞触发与多页乱序漏同步
+	remActive, mergedGap := finishWire(maxGapSeq)
+	if remActive > 0 {
+		return
+	}
+	if mergedGap > 0 {
+		e.mu.Lock()
+		canAsk := time.Since(e.lastHelloReplyAt[peerID]) >= 400*time.Millisecond
+		if canAsk {
+			e.lastHelloReplySeq[peerID] = mergedGap
+			e.lastHelloReplyAt[peerID] = time.Now()
+		}
+		e.mu.Unlock()
+		if canAsk {
+			e.sendHello(peerID, false)
+		}
+	}
 	if m.GetHasMore() {
+		// 还有下一页尚未到达网络；但若早到的 HasMore=false 页已先完成，仍需对本页新入库的条目补对账
+		cfg := e.opts.LoadConfig()
+		if cfg.EffectiveSharedSpaceSyncMode() == config.SharedSpaceModeRealtime || e.isExplicitSyncActive() {
+			e.reconcilePeer(peerID, false)
+		}
 		return
 	}
 
@@ -1294,6 +1477,44 @@ func (e *Engine) reconcileAllPeers(allowRelay bool) {
 }
 
 func (e *Engine) reconcilePeer(peerID string, allowRelay bool) {
+	// 串行化并合并同对端的突发对账：300 个文件同时到来时自动合并成 1~2 趟，避免并发竞态与 O(N^2) 读库
+	e.mu.Lock()
+	if e.reconcileBusy[peerID] {
+		e.reconcileAgain[peerID] = true
+		if allowRelay {
+			e.reconcileAllowRelay[peerID] = true
+		}
+		e.mu.Unlock()
+		return
+	}
+	e.reconcileBusy[peerID] = true
+	e.mu.Unlock()
+
+	defer func() {
+		e.mu.Lock()
+		delete(e.reconcileBusy, peerID)
+		delete(e.reconcileAgain, peerID)
+		delete(e.reconcileAllowRelay, peerID)
+		e.mu.Unlock()
+	}()
+
+	curAllow := allowRelay
+	for {
+		e.reconcilePeerOnce(peerID, curAllow)
+		e.mu.Lock()
+		again := e.reconcileAgain[peerID]
+		nextAllow := e.reconcileAllowRelay[peerID]
+		e.reconcileAgain[peerID] = false
+		e.reconcileAllowRelay[peerID] = false
+		e.mu.Unlock()
+		if !again || e.ctx.Err() != nil {
+			return
+		}
+		curAllow = nextAllow
+	}
+}
+
+func (e *Engine) reconcilePeerOnce(peerID string, allowRelay bool) {
 	root := e.activeRoot()
 	if root == "" || e.isCircuitBreakerOpen() {
 		return
@@ -1310,22 +1531,38 @@ func (e *Engine) reconcilePeer(peerID string, allowRelay bool) {
 	inUnionMerge := localInit || peerInit
 
 	cfg := e.opts.LoadConfig()
-	// 两阶段对账：
-	// 1) 先同步处理所有删除（移入回收站并落库）与目录创建，确保重命名旧文件进回收站后再拉新路径可 100% 命中 0 字节秒传，且子目录先于文件就绪；
-	// 2) 再异步调度普通文件拉取。
+	// 四阶段对账：
+	// 1) 先创建所有非删除目录并登记防回环，确保子目录先于文件就绪且不被 watcher 误打本地版本；
+	// 2) 对所有非删除文件优先同步执行本地同哈希秒传（此时旧路径/旧目录仍在磁盘，整目录重命名可 100% 零流量复用）；
+	// 3) 同步执行所有删除（移入回收站并落库）；
+	// 4) 对剩余未命中本地复用的非删除文件异步调度网络拉取。
 	for _, rem := range remotes {
-		if rem.Deleted || rem.Kind == "dir" {
-			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg)
+		if !rem.Deleted && rem.Kind == "dir" {
+			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg, false)
+		}
+	}
+	reused := make(map[string]bool)
+	for _, rem := range remotes {
+		if !rem.Deleted && rem.Kind == "file" {
+			if e.tryReconcileReuseOnly(root, peerID, rem, inUnionMerge) {
+				reused[rem.RelPath] = true
+			}
 		}
 	}
 	for _, rem := range remotes {
-		if !rem.Deleted && rem.Kind != "dir" {
-			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg)
+		if rem.Deleted {
+			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg, false)
+		}
+	}
+	for _, rem := range remotes {
+		if !rem.Deleted && rem.Kind != "dir" && !reused[rem.RelPath] {
+			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg, false)
 		}
 	}
 	if localInit || peerInit {
 		e.mu.Lock()
 		e.initialMerge = false
+		e.initialMergeDone[peerID] = true
 		delete(e.peerInitialMerge, peerID)
 		e.mu.Unlock()
 	}
@@ -1335,7 +1572,45 @@ func (e *Engine) reconcilePeer(peerID string, allowRelay bool) {
 	e.notifyStatusChanged()
 }
 
-func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffset int64, unionMerge, allowRelay bool, cfg config.Config) {
+// tryReconcileReuseOnly 在删除旧目录/旧文件之前，尝试把纯粹新增或更新的远端文件直接通过本地同哈希 0 字节复用落盘。
+func (e *Engine) tryReconcileReuseOnly(root, peerID string, rem *RemoteEntry, unionMerge bool) bool {
+	osName := e.effectiveOS()
+	if osName == "windows" {
+		if ok, _ := ValidateWindowsPath(rem.RelPath); !ok {
+			return false
+		}
+	}
+	local, err := e.store.GetLocal(rem.RelPath)
+	if errors.Is(err, ErrNotFound) {
+		if osName == "darwin" || osName == "windows" {
+			if sameFold, fErr := e.store.FindLocalByFold(FoldPath(rem.RelPath)); fErr == nil && len(sameFold) > 0 && sameFold[0].RelPath != rem.RelPath {
+				return false
+			}
+		}
+		return e.tryReuseLocalContent(root, rem, peerID)
+	}
+	if err != nil {
+		return false
+	}
+	if CompareVersions(local.Version, rem.Version) == VersionLess {
+		if unionMerge && !local.Deleted && !bytes.Equal(local.SHA256, rem.SHA256) {
+			return false
+		}
+		if !local.Deleted && local.Kind == "file" {
+			if abs, aErr := SafeJoin(root, local.RelPath); aErr == nil {
+				if fi, sErr := os.Lstat(abs); sErr == nil && !fi.IsDir() &&
+					(fi.Size() != local.Size || (local.LocalMTimeNS > 0 && fi.ModTime().UnixNano() != local.LocalMTimeNS)) {
+					// 磁盘上已有尚未入库的本地修改，留给第四阶段做冲突保护，不在此静默覆盖
+					return false
+				}
+			}
+		}
+		return e.tryReuseLocalContent(root, rem, peerID)
+	}
+	return false
+}
+
+func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffset int64, unionMerge, allowRelay bool, cfg config.Config, _ bool) {
 	osName := e.effectiveOS()
 	// Windows 非法文件名单条跳过，不阻塞其余同步，并去重事件与标注 UI 状态
 	if osName == "windows" {
@@ -1392,6 +1667,7 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffs
 							remCopy.RelPath = confRel
 							remCopy.ParentDir = ParentDir(confRel)
 							remCopy.Version = VersionVector{e.opts.DeviceID: 1}
+							remCopy.LastDeviceID = e.opts.DeviceID
 							e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, sourceRelPath: rem.RelPath, allowRelay: allowRelay})
 						}
 					}
@@ -1411,6 +1687,21 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffs
 	}
 
 	ord := CompareVersions(local.Version, rem.Version)
+	// 防覆盖未入库本地修改：在手动/定时同步模式或实时防抖窗口内，若远端发来更高版本准备覆盖/删除本地文件，
+	// 先核对磁盘真实 Size + LocalMTimeNS；发现磁盘已被用户改动但尚未扫描入库时，立即先入库本地版本，
+	// 自动升级为并发冲突（两份全保留），绝不静默覆盖用户刚写下的内容！
+	if ord == VersionLess && !local.Deleted && local.Kind == "file" {
+		if abs, aErr := SafeJoin(root, local.RelPath); aErr == nil {
+			if fi, sErr := os.Lstat(abs); sErr == nil && !fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 &&
+				(fi.Size() != local.Size || (local.LocalMTimeNS > 0 && fi.ModTime().UnixNano() != local.LocalMTimeNS)) {
+				if changed := e.indexSingleEntry(root, local.RelPath, abs, fi, cfg); len(changed) > 0 {
+					e.broadcastLocalDelta(changed, "")
+					local = changed[0]
+					ord = CompareVersions(local.Version, rem.Version)
+				}
+			}
+		}
+	}
 	switch ord {
 	case VersionEqual, VersionGreater:
 		return
@@ -1424,6 +1715,11 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffs
 				return
 			}
 			e.applyRemoteDelete(root, peerID, local, rem, cfg)
+			return
+		}
+		// 首次合并 / 切换非空目录期间，若本地已有同名但内容不同的文件，绝不静默覆盖，按并发冲突两份全保留
+		if unionMerge && !local.Deleted && (local.Kind != rem.Kind || (local.Kind == "file" && !bytes.Equal(local.SHA256, rem.SHA256))) {
+			e.resolveConcurrent(root, peerID, local, rem, clockOffset, allowRelay)
 			return
 		}
 		if rem.Kind == "dir" {
@@ -1475,7 +1771,7 @@ func (e *Engine) applyRemoteDelete(root, peerID string, local *LocalEntry, rem *
 				}
 				// 远端删除一律进隔空贴专属回收站，绝不硬删！
 				if _, mErr := e.trash.MoveToTrash(abs, rem.RelPath, local.SHA256, rem.DeletedBy, peerName,
-					cfg.EffectiveSharedSpaceTrashRetentionDays(), cfg.EffectiveSharedSpaceTrashMaxBytes()); mErr != nil {
+					cfg.EffectiveSharedSpaceTrashRetentionDays(), cfg.EffectiveSharedSpaceTrashMaxBytes()); mErr != nil && !errors.Is(mErr, os.ErrNotExist) {
 					e.log.Warn("移入回收站失败", "rel", rem.RelPath, "err", mErr)
 					return
 				}
@@ -1522,7 +1818,10 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 	// 2. 文件 vs 目录：目录保留原名，文件另存冲突副本
 	if local.Kind != rem.Kind {
 		if local.Kind == "file" {
-			e.renameLocalToConflict(root, local, peerID, "file_dir")
+			if !e.renameLocalToConflict(root, local, peerID, "file_dir") {
+				e.enqueueLockedRetry(local.RelPath, peerID)
+				return
+			}
 			e.applyRemoteDir(root, rem)
 		} else {
 			// 对端是文件、本地是目录：目录留原名，把对端文件拉成冲突副本
@@ -1531,6 +1830,7 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 			remCopy.RelPath = confRel
 			remCopy.ParentDir = ParentDir(confRel)
 			remCopy.Version = VersionVector{e.opts.DeviceID: 1}
+			remCopy.LastDeviceID = e.opts.DeviceID
 			e.recordConflict(local.RelPath, confRel, "file_dir", peerID)
 			e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, sourceRelPath: rem.RelPath, allowRelay: allowRelay})
 		}
@@ -1544,46 +1844,67 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 		return
 	}
 
-	// 内容不同：两份全保留；用校准后的 last_mod_unix 决定谁保留原名（相等按 device_id 字典序）
-	remCalibratedMod := rem.LastModUnix + clockOffset
-	remoteWinsOriginal := remCalibratedMod > local.LastModUnix ||
-		(remCalibratedMod == local.LastModUnix && rem.LastDeviceID > local.LastDeviceID)
+	// 内容不同：两份全保留；严格使用双方清单里完全一致的字段做反对称决胜（不混入有截断误差的本机 clockOffset，
+	// 保证任意两台真实电脑无论时钟偏差多大，永远恰有一台胜出原名、另一台让出原名，绝不出现双胜或双败）：
+	// 1) last_mod_unix 大的保留原名；2) 相等则按内容 sha256 字典序大的保留原名；3) 兜底 peerID > 本机 ID。
+	remoteWinsOriginal := rem.LastModUnix > local.LastModUnix ||
+		(rem.LastModUnix == local.LastModUnix && (bytes.Compare(rem.SHA256, local.SHA256) > 0 ||
+			(bytes.Equal(rem.SHA256, local.SHA256) && peerID > e.opts.DeviceID)))
 
 	if remoteWinsOriginal {
-		// 本地让出原名给对端，本地内容先另存为冲突副本
-		e.renameLocalToConflict(root, local, peerID, "edit_edit")
+		// 本地让出原名给对端，本地内容先另存为冲突副本（若因 Windows 共享占用暂不可改名，先拷贝备份再覆盖，绝不静默丢数据）
+		if !e.renameLocalToConflict(root, local, peerID, "edit_edit") {
+			e.enqueueLockedRetry(local.RelPath, peerID)
+			return
+		}
 		merged := MergeVersions(local.Version, rem.Version)
 		remCopy := *rem
 		remCopy.Version = merged
 		e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, allowRelay: allowRelay})
 	} else {
-		// 本地保留原名，提升版本号覆盖原名因果链；对端内容拉取为冲突副本
+		// 本地保留原名，先拉取对端内容为冲突副本，落盘成功后再抬升并广播原名版本（防止对端提前覆写源文件导致拉取失败）
 		confRel := ConflictRelPath(rem.RelPath, e.peerDisplayName(peerID), time.Unix(rem.LastModUnix, 0))
-		local.Version = MergeVersions(local.Version, rem.Version).Bump(e.opts.DeviceID)
-		_ = e.store.UpsertLocal(local)
-		e.broadcastLocalDelta([]*LocalEntry{local}, "")
+		promote := *local
+		promote.Version = MergeVersions(local.Version, rem.Version).Bump(e.opts.DeviceID)
+		promote.LastDeviceID = e.opts.DeviceID
+		promote.LastModUnix = time.Now().Unix()
 
 		remCopy := *rem
 		remCopy.RelPath = confRel
 		remCopy.ParentDir = ParentDir(confRel)
 		remCopy.Version = VersionVector{e.opts.DeviceID: 1}
+		remCopy.LastDeviceID = e.opts.DeviceID
 		e.recordConflict(local.RelPath, confRel, "edit_edit", peerID)
-		e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, sourceRelPath: rem.RelPath, allowRelay: allowRelay})
+		e.enqueuePull(pullTask{
+			peerID:           peerID,
+			entry:            &remCopy,
+			sourceRelPath:    rem.RelPath,
+			promoteAfterLand: &promote,
+			allowRelay:       allowRelay,
+		})
 	}
 }
 
-func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, kind string) {
+func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, kind string) bool {
 	srcAbs, err := SafeJoin(root, local.RelPath)
 	if err != nil {
-		return
+		return false
 	}
-	confRel := ConflictRelPath(local.RelPath, e.opts.LoadConfig().DeviceName, time.Now())
+	ts := time.Now()
+	if local.LastModUnix > 0 {
+		ts = time.Unix(local.LastModUnix, 0)
+	}
+	confRel := ConflictRelPath(local.RelPath, e.opts.LoadConfig().DeviceName, ts)
 	dstAbs, err := SafeJoin(root, confRel)
 	if err != nil {
-		return
+		return false
 	}
 	if err := movePath(srcAbs, dstAbs); err != nil {
-		return
+		// Windows NTFS 上若本文件正被出站流读取（os.Open），MoveFileEx 会报共享冲突；
+		// 此时先以共享读方式原子拷贝出冲突副本，保证本地内容 100% 落盘留存。
+		if local.Kind != "file" || copyFileAtomic(srcAbs, dstAbs, 0o644) != nil {
+			return false
+		}
 	}
 	fi, _ := os.Lstat(dstAbs)
 	var mtimeNS int64
@@ -1610,6 +1931,7 @@ func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, k
 	_ = e.store.UpsertLocal(confEntry)
 	e.recordConflict(local.RelPath, confRel, kind, peerID)
 	e.broadcastLocalDelta([]*LocalEntry{confEntry}, "")
+	return true
 }
 
 func (e *Engine) recordConflict(origRel, conflictRel, kind, peerID string) {
@@ -2360,39 +2682,13 @@ func (e *Engine) Status() *pb.SharedSpaceStatus {
 }
 
 func (e *Engine) countPendingRemote() int {
-	remotes, err := e.store.ListAllRemote()
-	if err != nil || len(remotes) == 0 {
-		return 0
-	}
 	e.mu.Lock()
 	invalidMap := make(map[string]string, len(e.skippedInvalid))
 	for k, v := range e.skippedInvalid {
 		invalidMap[k] = v
 	}
 	e.mu.Unlock()
-	seen := make(map[string]bool)
-	count := 0
-	for _, r := range remotes {
-		if seen[r.RelPath] {
-			continue
-		}
-		if _, skipped := invalidMap[r.RelPath]; skipped {
-			continue
-		}
-		local, lErr := e.store.GetLocal(r.RelPath)
-		if errors.Is(lErr, ErrNotFound) {
-			if !r.Deleted {
-				seen[r.RelPath] = true
-				count++
-			}
-			continue
-		}
-		if lErr == nil && CompareVersions(local.Version, r.Version) == VersionLess {
-			seen[r.RelPath] = true
-			count++
-		}
-	}
-	return count
+	return e.store.CountPendingRemote(invalidMap)
 }
 
 // DiagSnapshot 生成脱敏诊断摘要（不含任何文件名与文件内容），供 ExportDiagnostics 附加。

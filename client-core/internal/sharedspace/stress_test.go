@@ -248,25 +248,38 @@ func TestMultiFileNestedTreeAndThreeNodeMesh(t *testing.T) {
 	engC.Start()
 	defer engC.Close()
 
-	waitUntil(t, 12*time.Second, "all 80 files + empty dir converged to B and C", func() bool {
-		if engB.Status().GetTotalFiles() != 80 || engC.Status().GetTotalFiles() != 80 {
-			return false
+	deadline := time.Now().Add(12 * time.Second)
+	for {
+		ok := func() bool {
+			if engB.Status().GetTotalFiles() != 80 || engC.Status().GetTotalFiles() != 80 {
+				return false
+			}
+			_, err1 := os.Stat(filepath.Join(dirB, "空目录/子空目录"))
+			_, err2 := os.Stat(filepath.Join(dirC, "空目录/子空目录"))
+			if err1 != nil || err2 != nil {
+				return false
+			}
+			fiB, errB := os.Stat(filepath.Join(dirB, "deploy.sh"))
+			fiC, errC := os.Stat(filepath.Join(dirC, "deploy.sh"))
+			if errB != nil || errC != nil {
+				return false
+			}
+			if runtime.GOOS != "windows" {
+				return fiB.Mode()&0o111 != 0 && fiC.Mode()&0o111 != 0
+			}
+			return true
+		}()
+		if ok {
+			break
 		}
-		_, err1 := os.Stat(filepath.Join(dirB, "空目录/子空目录"))
-		_, err2 := os.Stat(filepath.Join(dirC, "空目录/子空目录"))
-		if err1 != nil || err2 != nil {
-			return false
+		if time.Now().After(deadline) {
+			t.Fatalf("timeout: A(files=%d seq=%d) B(files=%d dirs=%d ackA=%d q=%d act=%d) C(files=%d dirs=%d ackA=%d q=%d act=%d)",
+				engA.Status().GetTotalFiles(), engA.store.MaxLocalSeq(),
+				engB.Status().GetTotalFiles(), engB.Status().GetTotalDirs(), engB.store.GetPeerCursor("devA").AckRemoteSeq, len(engB.pullQueue), len(engB.activePulls),
+				engC.Status().GetTotalFiles(), engC.Status().GetTotalDirs(), engC.store.GetPeerCursor("devA").AckRemoteSeq, len(engC.pullQueue), len(engC.activePulls))
 		}
-		fiB, errB := os.Stat(filepath.Join(dirB, "deploy.sh"))
-		fiC, errC := os.Stat(filepath.Join(dirC, "deploy.sh"))
-		if errB != nil || errC != nil {
-			return false
-		}
-		if runtime.GOOS != "windows" {
-			return fiB.Mode()&0o111 != 0 && fiC.Mode()&0o111 != 0
-		}
-		return true
-	})
+		time.Sleep(30 * time.Millisecond)
+	}
 
 	// 验证三端最终 root_hash 完全一致（等待全部目录与文件条目完全收敛）
 	waitUntil(t, 5*time.Second, "root hash converged across 3 nodes", func() bool {
