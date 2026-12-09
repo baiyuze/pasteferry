@@ -6,6 +6,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart'
     show getDirectoryPath, openFiles;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_state.dart';
 import '../gen/pasteferry/v1/daemon.pb.dart';
@@ -34,6 +35,9 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
   String _currentDir = '';
   String _query = '';
   final _searchCtrl = TextEditingController();
+  final _searchFocus = FocusNode();
+  final _pageFocus = FocusNode();
+  final Map<String, GlobalKey> _rowKeys = {};
   Timer? _searchDebounce;
 
   List<SharedSpaceEntryItem> _entries = const [];
@@ -41,23 +45,31 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
   int _lastLoadedRevision = -1;
   bool _dragging = false;
   bool _busy = false;
-  bool _splitEnabled = true;
+  bool _splitEnabled = false;
   String? _draftDir;
   String? _selectedRelPath;
 
   @override
   void initState() {
     super.initState();
+    _searchFocus.addListener(_onSearchFocusChange);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _refreshAll();
     });
   }
 
+  void _onSearchFocusChange() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _searchDebounce?.cancel();
+    _searchFocus.removeListener(_onSearchFocusChange);
     _searchCtrl.dispose();
+    _searchFocus.dispose();
+    _pageFocus.dispose();
     super.dispose();
   }
 
@@ -112,18 +124,86 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
   }
 
   SharedSpaceEntryItem? _resolveSelected() {
-    if (_entries.isEmpty) return null;
-    if (_selectedRelPath != null) {
-      for (final it in _entries) {
-        if (it.relPath == _selectedRelPath && !it.isDir && it.localExists) {
-          return it;
-        }
-      }
-    }
+    if (_entries.isEmpty || _selectedRelPath == null) return null;
     for (final it in _entries) {
-      if (!it.isDir && it.localExists) return it;
+      if (it.relPath == _selectedRelPath) return it;
     }
     return null;
+  }
+
+  void _clearSelection() {
+    if (_searchFocus.hasFocus) {
+      _searchFocus.unfocus();
+    }
+    if (_selectedRelPath != null || _splitEnabled) {
+      setState(() {
+        _selectedRelPath = null;
+        _splitEnabled = false;
+      });
+    }
+    _pageFocus.requestFocus();
+  }
+
+  void _openDir(String relPath) {
+    setState(() {
+      _currentDir = relPath;
+      _query = '';
+      _searchCtrl.clear();
+      _selectedRelPath = null;
+      _splitEnabled = false;
+    });
+    _pageFocus.requestFocus();
+    _loadEntries();
+  }
+
+  void _goParentDir() {
+    if (_currentDir.isEmpty) return;
+    final segs = _currentDir.split('/');
+    segs.removeLast();
+    _openDir(segs.join('/'));
+  }
+
+  void _stepSelection(int delta) {
+    if (_entries.isEmpty) return;
+    final curIdx = _selectedRelPath == null
+        ? -1
+        : _entries.indexWhere((e) => e.relPath == _selectedRelPath);
+    final nextIdx = curIdx < 0
+        ? (delta > 0 ? 0 : _entries.length - 1)
+        : (curIdx + delta).clamp(0, _entries.length - 1);
+    final target = _entries[nextIdx];
+    setState(() {
+      _selectedRelPath = target.relPath;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _rowKeys[target.relPath]?.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 120),
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+      }
+    });
+  }
+
+  void _activateSelected({required bool canSplit}) {
+    final selected = _resolveSelected();
+    if (selected == null) return;
+    if (selected.isDir) {
+      _openDir(selected.relPath);
+      return;
+    }
+    if (!selected.localExists) return;
+    if (canSplit) {
+      if (!_splitEnabled) {
+        setState(() => _splitEnabled = true);
+      } else if (selected.localPath.isNotEmpty) {
+        openFile(selected.localPath);
+      }
+    } else if (selected.localPath.isNotEmpty) {
+      openFile(selected.localPath);
+    }
   }
 
   String _shortPath(String path) {
@@ -908,20 +988,27 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
       builder: (context, constraints) {
         final canSplit = constraints.maxWidth >= 720;
         final selected = _resolveSelected();
-        final showPreview = canSplit && _splitEnabled && selected != null;
+        final previewItem =
+            (selected != null && !selected.isDir && selected.localExists)
+            ? selected
+            : null;
+        final showPreview = canSplit && _splitEnabled && previewItem != null;
 
-        return Column(
+        final workspace = Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 简洁高级的顶部标题区：路径与设备状态收拢为可点击的精致胶囊
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Insets.xl,
-                40,
-                Insets.xl,
-                Insets.md,
-              ),
-              child: Row(
+            // 简洁高级的顶部标题区：路径与设备状态收拢为可点击的精致胶囊；点击空白处取消选中
+            GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: _clearSelection,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Insets.xl,
+                  40,
+                  Insets.xl,
+                  Insets.md,
+                ),
+                child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Expanded(
@@ -974,7 +1061,7 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                           },
                         ),
                       const SizedBox(width: 2),
-                      if (canSplit)
+                      if (canSplit && previewItem != null)
                         IconAction(
                           tooltip: _splitEnabled ? '收起预览栏' : '展开预览栏',
                           icon: AppIcons.sidebarRight,
@@ -997,6 +1084,7 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                   ),
                 ],
               ),
+            ),
             ),
 
             // 熔断 / 目录异常 / 冲突告警条
@@ -1127,6 +1215,7 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                     children: [
                       SearchField(
                         controller: _searchCtrl,
+                        focusNode: _searchFocus,
                         hint: '搜索共享空间…',
                         clearTooltip: '清除',
                         width: 210,
@@ -1216,9 +1305,13 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                       children: [
                         Expanded(
                           flex: 5,
-                          child: _entries.isEmpty && !_loadingEntries
-                              ? _emptyDropCard(context)
-                              : _cardEntryList(context, selected),
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            onTap: _clearSelection,
+                            child: _entries.isEmpty && !_loadingEntries
+                                ? _emptyDropCard(context)
+                                : _cardEntryList(context, selected),
+                          ),
                         ),
                         if (showPreview)
                           Expanded(
@@ -1241,16 +1334,16 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                                     radius: context.shape.md,
                                   ),
                                   child: FilePreviewPane(
-                                    title: selected.name,
+                                    title: previewItem.name,
                                     subtitle:
-                                        '${humanBytes(selected.size.toInt())}'
-                                        '${selected.lastDeviceName.isNotEmpty ? " · ${selected.lastDeviceName}" : ""}',
-                                    localPath: selected.localPath,
+                                        '${humanBytes(previewItem.size.toInt())}'
+                                        '${previewItem.lastDeviceName.isNotEmpty ? " · ${previewItem.lastDeviceName}" : ""}',
+                                    localPath: previewItem.localPath,
                                     ownerKey:
-                                        '${selected.relPath}@${selected.mtimeUnix}',
+                                        '${previewItem.relPath}@${previewItem.mtimeUnix}',
                                     entries: [
                                       FilePreviewPane.entryFromSharedSpace(
-                                        selected,
+                                        previewItem,
                                       ),
                                     ],
                                     loadPreview:
@@ -1262,7 +1355,7 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                                           final targetRel =
                                               relativePath.isNotEmpty
                                               ? relativePath
-                                              : selected.relPath;
+                                              : previewItem.relPath;
                                           return state.previewSharedSpaceFile(
                                             relativePath: targetRel,
                                             offset: offset,
@@ -1356,6 +1449,43 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
               ),
             ),
           ],
+        );
+
+        return CallbackShortcuts(
+          bindings: {
+            SingleActivator(
+              LogicalKeyboardKey.keyF,
+              meta: Platform.isMacOS,
+              control: !Platform.isMacOS,
+            ): _searchFocus.requestFocus,
+            if (!_searchFocus.hasFocus) ...{
+              const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
+                  _stepSelection(1),
+              const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
+                  _stepSelection(-1),
+              const SingleActivator(LogicalKeyboardKey.enter): () =>
+                  _activateSelected(canSplit: canSplit),
+              const SingleActivator(LogicalKeyboardKey.numpadEnter): () =>
+                  _activateSelected(canSplit: canSplit),
+              const SingleActivator(LogicalKeyboardKey.escape): () {
+                if (_selectedRelPath != null || _splitEnabled) {
+                  _clearSelection();
+                } else if (_currentDir.isNotEmpty) {
+                  _goParentDir();
+                }
+              },
+              const SingleActivator(LogicalKeyboardKey.backspace): () {
+                if (_currentDir.isNotEmpty) {
+                  _goParentDir();
+                }
+              },
+            },
+          },
+          child: Focus(
+            focusNode: _pageFocus,
+            autofocus: true,
+            child: workspace,
+          ),
         );
       },
     );
@@ -1540,9 +1670,10 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // 白底圆角文件列表卡片（与复制记录页同一质感）
+          // 白底圆角文件列表卡片（与复制记录页同一质感与内边距）
           Container(
             clipBehavior: Clip.antiAlias,
+            padding: const EdgeInsets.all(Insets.xs),
             decoration: context.shape.box(
               color: context.panel(p.surface),
               border: p.border,
@@ -1552,25 +1683,29 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (var i = 0; i < _entries.length; i++) ...[
-                  if (i > 0) const ThemedDivider(indent: 56),
+                  if (i > 0) const ThemedDivider(indent: 52, endIndent: 8),
                   _EntryRow(
+                    key: _rowKeys.putIfAbsent(
+                      _entries[i].relPath,
+                      () => GlobalKey(),
+                    ),
                     item: _entries[i],
                     selected: selected?.relPath == _entries[i].relPath,
                     timeText: _timeText(_entries[i].mtimeUnix.toInt()),
                     onTap: () {
                       final item = _entries[i];
+                      _pageFocus.requestFocus();
                       if (item.isDir) {
-                        setState(() {
-                          _currentDir = item.relPath;
-                          _query = '';
-                          _searchCtrl.clear();
-                          _selectedRelPath = null;
-                        });
-                        _loadEntries();
+                        _openDir(item.relPath);
                       } else if (item.localExists) {
                         setState(() {
                           _selectedRelPath = item.relPath;
                           _splitEnabled = true;
+                        });
+                      } else {
+                        setState(() {
+                          _selectedRelPath = item.relPath;
+                          _splitEnabled = false;
                         });
                       }
                     },
@@ -1636,6 +1771,7 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
 
 class _EntryRow extends StatefulWidget {
   const _EntryRow({
+    super.key,
     required this.item,
     required this.selected,
     required this.timeText,
@@ -1790,6 +1926,8 @@ class _EntryRowState extends State<_EntryRow> {
       _ => Icon(AppIcons.checkmark, size: 14, color: p.online),
     };
 
+    final selectedBar = context.shape.pixel && widget.selected;
+
     return MouseRegion(
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
@@ -1803,9 +1941,19 @@ class _EntryRowState extends State<_EntryRow> {
             horizontal: Insets.md,
             vertical: Insets.sm + 2,
           ),
-          color: widget.selected
-              ? p.selection
-              : (_hovered ? p.hover : Colors.transparent),
+          decoration: selectedBar
+              ? BoxDecoration(
+                  color: p.selection,
+                  border: BorderDirectional(
+                    start: BorderSide(color: p.accent, width: 3),
+                  ),
+                )
+              : BoxDecoration(
+                  color: widget.selected
+                      ? p.accent.withValues(alpha: 0.12)
+                      : (_hovered ? p.hover : Colors.transparent),
+                  borderRadius: BorderRadius.circular(context.shape.sm),
+                ),
           child: Row(
             children: [
               // 34x34 柔和色块类型徽章
