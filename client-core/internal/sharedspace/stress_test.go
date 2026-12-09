@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -258,16 +259,22 @@ func TestMultiFileNestedTreeAndThreeNodeMesh(t *testing.T) {
 		}
 		fiB, errB := os.Stat(filepath.Join(dirB, "deploy.sh"))
 		fiC, errC := os.Stat(filepath.Join(dirC, "deploy.sh"))
-		return errB == nil && errC == nil && fiB.Mode()&0o111 != 0 && fiC.Mode()&0o111 != 0
+		if errB != nil || errC != nil {
+			return false
+		}
+		if runtime.GOOS != "windows" {
+			return fiB.Mode()&0o111 != 0 && fiC.Mode()&0o111 != 0
+		}
+		return true
 	})
 
-	// 验证三端最终 root_hash 完全一致
-	hA, _, _ := engA.store.ComputeRootHash()
-	hB, _, _ := engB.store.ComputeRootHash()
-	hC, _, _ := engC.store.ComputeRootHash()
-	if !bytes.Equal(hA, hB) || !bytes.Equal(hB, hC) {
-		t.Fatalf("root hash mismatch across 3 nodes: A=%x B=%x C=%x", hA[:8], hB[:8], hC[:8])
-	}
+	// 验证三端最终 root_hash 完全一致（等待全部目录与文件条目完全收敛）
+	waitUntil(t, 5*time.Second, "root hash converged across 3 nodes", func() bool {
+		hA, _, _ := engA.store.ComputeRootHash()
+		hB, _, _ := engB.store.ComputeRootHash()
+		hC, _, _ := engC.store.ComputeRootHash()
+		return bytes.Equal(hA, hB) && bytes.Equal(hB, hC)
+	})
 }
 
 // 2. 1-RTT local_seq 增量游标对账 & 同步一致时 0 流量

@@ -3,6 +3,7 @@ package sharedspace
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -285,14 +286,16 @@ func TestMacToWindowsIllegalFilenamesAndNonBlockingQueue(t *testing.T) {
 	engMac.targetOS = "darwin"
 	engWin.targetOS = "windows"
 
-	// Mac 写入正常文件 + Windows 非法文件名（POSIX macOS 允许这些文件名落盘）
+	// Mac 写入正常文件；POSIX 系统上直接在磁盘创建 Windows 非法文件名，在真实 Windows 宿主跑测试时通过协议清单注入模拟远端 Mac 发来非法名
 	_ = os.MkdirAll(filepath.Join(dirMac, "good"), 0o755)
 	_ = os.WriteFile(filepath.Join(dirMac, "good/before.txt"), []byte("ok-before"), 0o644)
 	_ = os.WriteFile(filepath.Join(dirMac, "good/中文 空格.md"), []byte("ok-cjk"), 0o644)
-	_ = os.WriteFile(filepath.Join(dirMac, "CON.txt"), []byte("reserved"), 0o644)
-	_ = os.WriteFile(filepath.Join(dirMac, "what?.md"), []byte("question"), 0o644)
-	_ = os.WriteFile(filepath.Join(dirMac, "trailing-dot."), []byte("dot"), 0o644)
-	_ = os.WriteFile(filepath.Join(dirMac, "trailing-space "), []byte("space"), 0o644)
+	if runtime.GOOS != "windows" {
+		_ = os.WriteFile(filepath.Join(dirMac, "CON.txt"), []byte("reserved"), 0o644)
+		_ = os.WriteFile(filepath.Join(dirMac, "what?.md"), []byte("question"), 0o644)
+		_ = os.WriteFile(filepath.Join(dirMac, "trailing-dot."), []byte("dot"), 0o644)
+		_ = os.WriteFile(filepath.Join(dirMac, "trailing-space "), []byte("space"), 0o644)
+	}
 	_ = os.WriteFile(filepath.Join(dirMac, "good/after.txt"), []byte("ok-after"), 0o644)
 
 	engMac.Start()
@@ -310,26 +313,40 @@ func TestMacToWindowsIllegalFilenamesAndNonBlockingQueue(t *testing.T) {
 			e3 == nil && string(b3) == "ok-after"
 	})
 
-	// 额外通过协议注入带 ':' 的文件名（macOS Finder 对 ':' 映射特殊），确保协议层也准确拦截
+	// 通过协议注入 Mac 发来的 Windows 非法文件名（确保在 Windows 真实宿主跑测试时同样完整覆盖每一种非法名）
+	injectBad := []string{"report:2026.txt"}
+	if runtime.GOOS == "windows" {
+		injectBad = append(injectBad, "CON.txt", "what?.md", "trailing-dot.", "trailing-space ")
+	}
+	var injected []*pb.SharedSpaceEntry
+	for i, name := range injectBad {
+		injected = append(injected, &pb.SharedSpaceEntry{
+			RelPath:      name,
+			Size:         5,
+			Sha256:       []byte("12345678901234567890123456789012"),
+			Version:      map[string]uint64{"devMac": 1},
+			LastDeviceId: "devMac",
+			LastModUnix:  time.Now().Unix(),
+			Seq:          uint64(990 + i),
+		})
+	}
 	engWin.handleManifest("devMac", &pb.SharedSpaceManifest{
-		IsDelta: true,
-		Entries: []*pb.SharedSpaceEntry{
-			{
-				RelPath:      "report:2026.txt",
-				Size:         5,
-				Sha256:       []byte("12345678901234567890123456789012"),
-				Version:      map[string]uint64{"devMac": 1},
-				LastDeviceId: "devMac",
-				LastModUnix:  time.Now().Unix(),
-				Seq:          999,
-			},
-		},
-		ThroughSeq: 999,
+		IsDelta:    true,
+		Entries:    injected,
+		ThroughSeq: uint64(990 + len(injected)),
 	})
 
-	// 验证 WinPC 磁盘上绝不落盘非法文件
+	// 通过 os.ReadDir 验证 WinPC 磁盘上绝不落盘非法文件（注：Windows 下 os.Lstat("CON.txt") 会命中 Win32 控制台设备而非普通文件）
+	dirEntries, err := os.ReadDir(dirWin)
+	if err != nil {
+		t.Fatalf("ReadDir(dirWin) failed: %v", err)
+	}
+	onDisk := map[string]bool{}
+	for _, de := range dirEntries {
+		onDisk[strings.ToLower(de.Name())] = true
+	}
 	for _, bad := range []string{"CON.txt", "what?.md", "trailing-dot.", "trailing-space ", "report:2026.txt"} {
-		if _, err := os.Lstat(filepath.Join(dirWin, bad)); !os.IsNotExist(err) {
+		if onDisk[strings.ToLower(bad)] {
 			t.Fatalf("Windows peer must NOT materialize illegal filename %q", bad)
 		}
 	}

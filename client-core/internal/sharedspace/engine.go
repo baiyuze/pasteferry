@@ -424,6 +424,9 @@ func (e *Engine) ApplyConfig() {
 		if initialMerge {
 			_ = e.store.SetMeta("initialized", "1")
 		}
+		if mode == config.SharedSpaceModeRealtime {
+			e.reconcileAllPeers(false)
+		}
 		e.greetAllPeers()
 	}()
 }
@@ -930,6 +933,10 @@ func (e *Engine) indexSingleEntry(root, rel, abs string, info os.FileInfo, cfg c
 		return nil
 	}
 	execBit := info.Mode()&0o111 != 0
+	// Windows NTFS 不支持 POSIX 可执行位，保留已有元数据中的 ExecBit，防止把 Mac/Linux 的 chmod +x 抹掉
+	if e.effectiveOS() == "windows" && oldErr == nil && !old.Deleted && old.Kind == "file" {
+		execBit = old.ExecBit
+	}
 
 	// 内容与类型均未变化：只更新本机磁盘时间戳，不递增版本号也不广播
 	if oldErr == nil && !old.Deleted && old.Kind == "file" && bytes.Equal(old.SHA256, sum) && old.ExecBit == execBit {
@@ -988,15 +995,36 @@ func (e *Engine) Busy(peerID string) bool {
 }
 
 func (e *Engine) HandleMessage(peerID string, msg *pb.PeerMessage) bool {
+	if e.ctx.Err() != nil {
+		return false
+	}
 	switch p := msg.GetPayload().(type) {
 	case *pb.PeerMessage_SharedSpaceHello:
-		go e.handleHello(peerID, p.SharedSpaceHello)
+		e.wg.Add(1)
+		go func() {
+			defer e.wg.Done()
+			if e.ctx.Err() == nil {
+				e.handleHello(peerID, p.SharedSpaceHello)
+			}
+		}()
 		return true
 	case *pb.PeerMessage_SharedSpaceManifest:
-		go e.handleManifest(peerID, p.SharedSpaceManifest)
+		e.wg.Add(1)
+		go func() {
+			defer e.wg.Done()
+			if e.ctx.Err() == nil {
+				e.handleManifest(peerID, p.SharedSpaceManifest)
+			}
+		}()
 		return true
 	case *pb.PeerMessage_SharedSpacePullRequest:
-		go e.handlePullRequest(peerID, p.SharedSpacePullRequest)
+		e.wg.Add(1)
+		go func() {
+			defer e.wg.Done()
+			if e.ctx.Err() == nil {
+				e.handlePullRequest(peerID, p.SharedSpacePullRequest)
+			}
+		}()
 		return true
 	case *pb.PeerMessage_SharedSpacePullAnswer:
 		e.handlePullAnswer(p.SharedSpacePullAnswer)
@@ -1073,6 +1101,10 @@ func (e *Engine) handleHello(peerID string, hello *pb.SharedSpaceHello) {
 
 	e.mu.Lock()
 	e.peerInitialMerge[peerID] = hello.GetInitialMerge()
+	// 若对端初始为空目录（0 条目），对端不会回传清单，本机的首次合并标记应在此结束，避免永久滞留导致后续重连全量重推
+	if e.initialMerge && hello.GetTotalEntries() == 0 {
+		e.initialMerge = false
+	}
 	lastSentManifest := e.lastManifestSent[peerID]
 	lastFull := e.lastFullFallback[peerID]
 	e.mu.Unlock()
@@ -1278,8 +1310,18 @@ func (e *Engine) reconcilePeer(peerID string, allowRelay bool) {
 	inUnionMerge := localInit || peerInit
 
 	cfg := e.opts.LoadConfig()
+	// 两阶段对账：
+	// 1) 先同步处理所有删除（移入回收站并落库）与目录创建，确保重命名旧文件进回收站后再拉新路径可 100% 命中 0 字节秒传，且子目录先于文件就绪；
+	// 2) 再异步调度普通文件拉取。
 	for _, rem := range remotes {
-		e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg)
+		if rem.Deleted || rem.Kind == "dir" {
+			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg)
+		}
+	}
+	for _, rem := range remotes {
+		if !rem.Deleted && rem.Kind != "dir" {
+			e.reconcileEntry(root, peerID, rem, cursor.ClockOffset, inUnionMerge, allowRelay, cfg)
+		}
 	}
 	if localInit || peerInit {
 		e.mu.Lock()
