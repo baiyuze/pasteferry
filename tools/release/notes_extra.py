@@ -8,6 +8,86 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.16.4": {
+        "ar": {
+            "changes": [
+                "قناة تحديثات تجريبية اختيارية: عند توفر إصدار تجريبي يمكنك التبديل بين المستقر والتجريبي مباشرة داخل نافذة التحديث أو من الإعدادات، والعودة إلى المستقر في أي وقت مع الاحتفاظ بالأجهزة المقترنة والسجل والإعدادات.",
+            ],
+            "fixes": [],
+        },
+        "de": {
+            "changes": [
+                "Optionaler Beta-Update-Kanal: Sobald eine Beta-Version verfügbar ist, kannst du direkt im Update-Dialog zwischen Stabil und Beta wechseln oder die Option in den Einstellungen aktivieren und jederzeit ohne Datenverlust zu Stabil zurückkehren.",
+            ],
+            "fixes": [],
+        },
+        "es": {
+            "changes": [
+                "Canal opcional de actualizaciones Beta: cuando haya una versión Beta disponible, podrás cambiar entre Estable y Beta directamente desde la ventana de actualización o en Ajustes, y volver a Estable en cualquier momento conservando tus datos.",
+            ],
+            "fixes": [],
+        },
+        "fr": {
+            "changes": [
+                "Canal de mises à jour Bêta optionnel : lorsqu’une version Bêta est disponible, vous pouvez basculer entre Stable et Bêta directement dans la fenêtre de mise à jour ou dans les réglages, et revenir à Stable à tout moment sans perdre vos données.",
+            ],
+            "fixes": [],
+        },
+        "id": {
+            "changes": [
+                "Saluran pembaruan Beta opsional: saat versi Beta tersedia, Anda dapat beralih antara Stabil dan Beta langsung di dialog pembaruan atau lewat Pengaturan, lalu kembali ke Stabil kapan saja tanpa kehilangan data.",
+            ],
+            "fixes": [],
+        },
+        "it": {
+            "changes": [
+                "Canale opzionale di aggiornamenti Beta: quando è disponibile una Beta puoi passare tra Stabile e Beta direttamente nella finestra di aggiornamento o nelle Impostazioni e tornare a Stabile in qualsiasi momento mantenendo dati e cronologia.",
+            ],
+            "fixes": [],
+        },
+        "ko": {
+            "changes": [
+                "선택형 베타 업데이트 채널: 베타 버전이 있을 때 업데이트 창에서 정식 버전과 베타 버전을 바로 전환하거나 설정에서 베타 수신을 켜고 끌 수 있으며, 페어링과 기록을 유지한 채 언제든 정식 버전으로 돌아갈 수 있습니다.",
+            ],
+            "fixes": [],
+        },
+        "pl": {
+            "changes": [
+                "Opcjonalny kanał aktualizacji Beta: gdy dostępna jest wersja Beta, możesz przełączać się między wersją Stabilną i Betą bezpośrednio w oknie aktualizacji lub w Ustawieniach i w każdej chwili wrócić do Stabilnej bez utraty danych.",
+            ],
+            "fixes": [],
+        },
+        "pt-BR": {
+            "changes": [
+                "Canal opcional de atualizações Beta: quando houver uma versão Beta disponível, você pode alternar entre Estável e Beta diretamente na janela de atualização ou nas Configurações e voltar para a Estável quando quiser mantendo seus dados.",
+            ],
+            "fixes": [],
+        },
+        "ru": {
+            "changes": [
+                "Необязательный бета-канал обновлений: при наличии бета-сборки можно переключаться между стабильной и бета-версией прямо в окне обновления или в настройках и в любой момент вернуться к стабильной версии без потери данных.",
+            ],
+            "fixes": [],
+        },
+        "tr": {
+            "changes": [
+                "İsteğe bağlı Beta güncelleme kanalı: Beta sürümü mevcut olduğunda doğrudan güncelleme penceresinden veya Ayarlar’dan Kararlı ve Beta arasında geçiş yapabilir, verilerinizi koruyarak istediğiniz zaman Kararlı sürüme dönebilirsiniz.",
+            ],
+            "fixes": [],
+        },
+        "uk": {
+            "changes": [
+                "Необов’язковий бета-канал оновлень: за наявності бета-збірки можна перемикатися між стабільною та бета-версією просто у вікні оновлення або в налаштуваннях і будь-коли повернутися до стабільної без втрати даних.",
+            ],
+            "fixes": [],
+        },
+        "vi": {
+            "changes": [
+                "Kênh cập nhật Beta tùy chọn: khi có bản Beta, bạn có thể chuyển giữa Ổn định và Beta ngay trong hộp thoại cập nhật hoặc trong Cài đặt và quay lại bản Ổn định bất cứ lúc nào mà vẫn giữ nguyên dữ liệu.",
+            ],
+            "fixes": [],
+        },
+    },
     "2.16.3": {
         "ar": {
             "changes": [],

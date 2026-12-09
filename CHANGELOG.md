@@ -1,5 +1,20 @@
 # 更新记录 / Changelog
 
+## 2.16.4 — 2026-12-10
+
+Adds an opt-in Beta update channel so you can try preview builds directly from the update dialog or Settings and switch back to Stable at any time.
+
+### Changes
+
+- **Opt-in Beta update channel**: When a Beta build is available, you can switch between Stable and Beta directly inside the update dialog, or toggle Receive beta updates in Settings. You can switch back to Stable at any time while keeping your pairings, history and settings.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Update to get the Stable/Beta channel switcher in the update dialog and Settings. Updating keeps your pairings, history and settings.
+- **Android**: Update to check for optional Beta builds in Settings.
+- **Server**: No update needed.
+- The device-to-device protocol is unchanged.
+
 ## 2.16.3 — 2026-12-09
 
 Stops repeated file sync loops between Macs using Apple Universal Clipboard while keeping Handoff working for your local copies.

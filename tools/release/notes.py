@@ -14,6 +14,14 @@
 MAX_RELEASES = 10
 
 RELEASES = [
+{'version': '2.16.4',
+ 'date': '2026-12-10',
+ 'changes': [('Opt-in Beta update channel: When a Beta build is available, you can switch between Stable and Beta directly inside the update dialog, or toggle Receive beta updates in Settings. You can switch back to Stable at any time while keeping your pairings, history and settings.',
+              '可选内测版通道：打开更新弹窗（或点击左侧更新提示）时，如线上有内测版，可直接在弹窗里切换「正式版 / 内测版」自愿体验新功能，也可在「设置 › 关于」里开启「接收内测版更新」并随时一键退回正式版（配对与复制记录均会保留）。',
+              'ベータ版チャンネルの選択：ベータ版が公開されている場合、アップデート画面から安定版とベータ版を切り替えられるようになりました。「設定」からベータ版の受信をオン／オフでき、いつでも安定版へ戻せます（ペアリングと履歴は保持されます）。',
+              '可選內測版通道：開啟更新視窗（或點擊左側更新提示）時，若線上有內測版，可直接在視窗裡切換「正式版 / 內測版」自願體驗新功能，也可在「設定 › 關於」中開啟「接收內測版更新」並隨時一鍵退回正式版（配對與複製記錄均會保留）。',
+              '可選內測版通道：開啟更新視窗（或點擊左側更新提示）時，如果線上有內測版，可以直接喺視窗切換「正式版 / 內測版」自願體驗新功能，亦可以喺「設定 › 關於」開啟「接收內測版更新」並隨時一鍵退回正式版（配對同複製記錄都會保留）。')],
+ 'fixes': []},
 {'version': '2.16.3',
  'date': '2026-12-09',
  'changes': [],
