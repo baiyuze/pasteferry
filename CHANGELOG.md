@@ -1,5 +1,20 @@
 # 更新记录 / Changelog
 
+## 2.16.3 — 2026-12-09
+
+Stops repeated file sync loops between Macs using Apple Universal Clipboard while keeping Handoff working for your local copies.
+
+### Fixes
+
+- Copying a file between two Macs signed into the same Apple ID could repeat the same transfer over and over when Apple Universal Clipboard was enabled. Synced items received on Mac are no longer bounced back through Universal Clipboard, while your own local copies on Mac still work with iPhone and iPad via Handoff.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Update on Mac if you use PasteFerry on two Macs with the same Apple ID; optional on Windows and Linux. Updating keeps your pairings, history and settings.
+- **Android**: Optional.
+- **Server**: No update needed.
+- The device-to-device protocol is unchanged.
+
 ## 2.16.2 — 2026-12-08
 
 Fixes the copy confirmation message on computers and stops files dropped outside a send dialog from triggering the background screen.

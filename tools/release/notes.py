@@ -14,6 +14,14 @@
 MAX_RELEASES = 10
 
 RELEASES = [
+{'version': '2.16.3',
+ 'date': '2026-12-09',
+ 'changes': [],
+ 'fixes': [('Copying a file between two Macs signed into the same Apple ID could repeat the same transfer over and over when Apple Universal Clipboard was enabled. Synced items received on Mac are no longer bounced back through Universal Clipboard, while your own local copies on Mac still work with iPhone and iPad via Handoff.',
+            '两台登录同一 Apple ID 的 Mac 同时开启苹果通用剪贴板时，复制文件可能被反复来回同步。现在收到对端同步的内容不再经通用剪贴板回弹，本机正常复制仍可继续通过 Handoff 同步到 iPhone 和 iPad。',
+            '同じ Apple ID でサインインした 2 台の Mac でユニバーサルクリップボードを有効にしていると、ファイルのコピーが何度も繰り返し同期されることがありました。他のデバイスから同期された内容はユニバーサルクリップボードへ送り返さなくなり、Mac 上での通常のコピーは引き続き Handoff で iPhone や iPad と共有できます。',
+            '兩台登入同一 Apple ID 的 Mac 同時開啟蘋果通用剪貼簿時，複製檔案可能會被反覆來回同步。現在收到對端同步的內容不再經由通用剪貼簿回彈，本機正常複製仍可繼續透過 Handoff 同步到 iPhone 與 iPad。',
+            '兩部登入同一 Apple ID 嘅 Mac 同時開啟蘋果通用剪貼簿時，複製檔案可能會被反覆來回同步。而家收到對端同步嘅內容唔再經通用剪貼簿回彈，本機正常複製依然可以繼續透過 Handoff 同步到 iPhone 同 iPad。')]},
 {'version': '2.16.2',
  'date': '2026-12-08',
  'changes': [],

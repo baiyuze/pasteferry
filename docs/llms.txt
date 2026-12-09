@@ -8,7 +8,7 @@ Name: PasteFerry in English, 隔空贴 in Chinese. Versions before 2.0.0 (Octobe
 
 Key facts:
 
-- Current version: 2.16.2, dated 2026-12-08. Fixes the copy confirmation toast on desktop preview panes and prevents file drops outside an open send dialog from triggering the Send Files screen behind it. The device-to-device protocol is unchanged. The server does not need an update.
+- Current version: 2.16.3, dated 2026-12-09. Prevents repeated file sync loops between two Macs using Apple Universal Clipboard while keeping local Mac copies shareable with iPhone and iPad via Handoff. The device-to-device protocol is unchanged. The server does not need an update.
 - Downloads: https://pasteferry.cc/download/ and GitHub Releases. For mainland China, the code and the installers of the latest two releases are mirrored at https://gitee.com/baiyuze/pasteferry/releases (same files; verify with SHA256SUMS).
 - Mac client: macOS 13 Ventura or later. Distributed as a DMG for Apple silicon (PasteFerry-mac-apple-silicon.dmg), one for Intel (PasteFerry-mac-intel.dmg), and a universal one (PasteFerry.dmg); not notarized by Apple, so the first launch needs "Open Anyway" in System Settings → Privacy & Security.
 - Windows client: Windows 10 and Windows 11, x64. Per-user installer (PasteFerry-Setup.exe, no admin rights) or portable zip; not code-signed, so SmartScreen needs "More info → Run anyway" once. Runs in the notification area; pasted files are real files usable in Explorer, WeChat and Office. Skips content that password managers mark as sensitive.

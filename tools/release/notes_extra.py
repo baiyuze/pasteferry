@@ -8,6 +8,86 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.16.3": {
+        "ar": {
+            "changes": [],
+            "fixes": [
+                "عند نسخ ملف بين جهازي Mac مسجلين بنفس Apple ID مع تفعيل الحافظة العامة من Apple، كان قد يتكرر إرسال الملف نفسه باستمرار. لم تعد العناصر المستلمة عبر المزامنة تُعاد عبر الحافظة العامة، بينما يظل النسخ المحلي على Mac يعمل مع iPhone وiPad عبر Handoff.",
+            ],
+        },
+        "de": {
+            "changes": [],
+            "fixes": [
+                "Beim Kopieren einer Datei zwischen zwei Macs mit derselben Apple-ID konnte die Übertragung bei aktivierter Allgemeiner Zwischenablage endlos wiederholt werden. Auf dem Mac empfangene Inhalte werden nicht mehr über die Allgemeine Zwischenablage zurückgespielt, während lokale Kopien auf dem Mac weiterhin per Handoff mit iPhone und iPad funktionieren.",
+            ],
+        },
+        "es": {
+            "changes": [],
+            "fixes": [
+                "Al copiar un archivo entre dos Mac con el mismo Apple ID y el Portapapeles universal activado, la transferencia podía repetirse sin parar. Los elementos sincronizados recibidos en Mac ya no rebotan por el Portapapeles universal, mientras que las copias locales en Mac siguen funcionando con iPhone y iPad mediante Handoff.",
+            ],
+        },
+        "fr": {
+            "changes": [],
+            "fixes": [
+                "Copier un fichier entre deux Mac connectés au même identifiant Apple avec le Presse-papiers universel activé pouvait répéter le transfert en boucle. Les éléments reçus sur Mac ne sont plus renvoyés par le Presse-papiers universel, tandis que vos copies locales sur Mac fonctionnent toujours avec iPhone et iPad via Handoff.",
+            ],
+        },
+        "id": {
+            "changes": [],
+            "fixes": [
+                "Menyalin file antara dua Mac dengan Apple ID yang sama saat Papan Klip Universal Apple aktif dapat mengulang transfer terus-menerus. Item sinkronisasi yang diterima di Mac tidak lagi memantul lewat Papan Klip Universal, sementara salinan lokal di Mac tetap berfungsi dengan iPhone dan iPad melalui Handoff.",
+            ],
+        },
+        "it": {
+            "changes": [],
+            "fixes": [
+                "Copiare un file tra due Mac con lo stesso Apple ID con Appunti condivisi attivo poteva ripetere il trasferimento all’infinito. Gli elementi ricevuti sul Mac non rimbalzano più tramite Appunti condivisi, mentre le copie locali sul Mac continuano a funzionare con iPhone e iPad via Handoff.",
+            ],
+        },
+        "ko": {
+            "changes": [],
+            "fixes": [
+                "같은 Apple ID를 쓰는 두 대의 Mac에서 Apple 공통 클립보드가 켜져 있으면 파일 복사가 계속 반복 전송될 수 있었습니다. 이제 Mac에서 동기화로 받은 항목은 공통 클립보드로 되돌아가지 않으며, Mac에서 직접 복사한 내용은 Handoff로 iPhone과 iPad에서 계속 사용할 수 있습니다.",
+            ],
+        },
+        "pl": {
+            "changes": [],
+            "fixes": [
+                "Kopiowanie pliku między dwoma Macami z tym samym Apple ID przy włączonym Uniwersalnym schowku Apple mogło w kółko powtarzać ten sam transfer. Zsynchronizowane elementy odebrane na Macu nie wracają już przez Uniwersalny schowek, a lokalne kopie na Macu nadal działają z iPhonem i iPadem przez Handoff.",
+            ],
+        },
+        "pt-BR": {
+            "changes": [],
+            "fixes": [
+                "Copiar um arquivo entre dois Macs com o mesmo Apple ID e a Área de Transferência Universal ativada podia repetir a transferência sem parar. Itens sincronizados recebidos no Mac não retornam mais pela Área de Transferência Universal, enquanto suas cópias locais no Mac continuam funcionando com iPhone e iPad via Handoff.",
+            ],
+        },
+        "ru": {
+            "changes": [],
+            "fixes": [
+                "При копировании файла между двумя Mac с одним Apple ID и включённым Универсальным буфером обмена Apple передача могла повторяться по кругу. Полученные по синхронизации элементы на Mac больше не возвращаются через Универсальный буфер обмена, а локальные копии на Mac по-прежнему работают с iPhone и iPad через Handoff.",
+            ],
+        },
+        "tr": {
+            "changes": [],
+            "fixes": [
+                "Aynı Apple Kimliği ile oturum açmış iki Mac arasında Apple Evrensel Pano etkinken dosya kopyalamak aynı aktarımı sürekli tekrarlayabiliyordu. Mac’te eşzamanlamayla alınan öğeler artık Evrensel Pano üzerinden geri dönmez; Mac’teki yerel kopyalarınız ise Handoff ile iPhone ve iPad’de çalışmaya devam eder.",
+            ],
+        },
+        "uk": {
+            "changes": [],
+            "fixes": [
+                "Під час копіювання файлу між двома Mac з одним Apple ID та увімкненим Універсальним буфером обміну Apple передавання могло повторюватися по колу. Синхронізовані елементи, отримані на Mac, більше не повертаються через Універсальний буфер обміну, а локальні копії на Mac і надалі працюють з iPhone та iPad через Handoff.",
+            ],
+        },
+        "vi": {
+            "changes": [],
+            "fixes": [
+                "Khi sao chép tệp giữa hai máy Mac dùng chung Apple ID và bật Bảng nhớ tạm chung của Apple, tệp có thể bị gửi lặp đi lặp lại. Nội dung đồng bộ nhận trên Mac không còn bị dội lại qua Bảng nhớ tạm chung, còn các bản sao cục bộ trên Mac vẫn hoạt động với iPhone và iPad qua Handoff.",
+            ],
+        },
+    },
     "2.16.2": {
         "ar": {
             "changes": [],
