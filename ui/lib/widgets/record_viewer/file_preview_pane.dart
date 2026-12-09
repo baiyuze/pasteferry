@@ -59,10 +59,7 @@ class FilePreviewPane extends StatelessWidget {
     final canOpen = path.isNotEmpty;
 
     return Container(
-      decoration: BoxDecoration(
-        color: context.panel(p.surface),
-        border: BorderDirectional(start: BorderSide(color: p.border)),
-      ),
+      color: context.panel(p.surface),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -132,13 +129,14 @@ class FilePreviewPane extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(Insets.md),
               child: FilePreviewBody(
                 key: ValueKey('shared-preview-$ownerKey'),
                 entries: entries,
                 loadPreview: loadPreview,
                 ownerKey: ownerKey,
+                autoOpenSingle: true,
               ),
             ),
           ),

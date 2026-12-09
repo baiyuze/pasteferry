@@ -85,6 +85,7 @@ class FilePreviewBody extends StatefulWidget {
     required this.loadPreview,
     this.ownerKey = '',
     this.compact = false,
+    this.autoOpenSingle = false,
     this.onOpenImageIndex,
   });
 
@@ -92,6 +93,9 @@ class FilePreviewBody extends StatefulWidget {
   final FilePreviewLoader loadPreview;
   final String ownerKey;
   final bool compact;
+
+  /// 单个文件直接进入内联预览/播放，不先显示一层文件列表也不画冗余返回面包屑。
+  final bool autoOpenSingle;
   final ValueChanged<int>? onOpenImageIndex;
 
   @override
@@ -122,6 +126,7 @@ class _FilePreviewBodyState extends State<FilePreviewBody> {
   void initState() {
     super.initState();
     _scheduleAutoExpand();
+    _scheduleAutoOpenSingle();
   }
 
   @override
@@ -155,6 +160,18 @@ class _FilePreviewBodyState extends State<FilePreviewBody> {
       _autoExpandTriggered = false;
     });
     _scheduleAutoExpand();
+    _scheduleAutoOpenSingle();
+  }
+
+  void _scheduleAutoOpenSingle() {
+    if (!widget.autoOpenSingle) return;
+    if (widget.entries.length != 1) return;
+    final only = widget.entries.first;
+    if (only.isDir || only.relativePath.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(_openEntry(only));
+    });
   }
 
   void _closeActiveFile() {
@@ -355,14 +372,22 @@ class _FilePreviewBodyState extends State<FilePreviewBody> {
   @override
   Widget build(BuildContext context) {
     if (_crumbs.isEmpty) {
+      if (widget.autoOpenSingle && widget.entries.length == 1 && !widget.entries.first.isDir) {
+        return const Padding(
+          padding: EdgeInsets.all(Insets.xl),
+          child: Center(child: ThemedSpinner(strokeWidth: 2)),
+        );
+      }
       return _treeCard(context, widget.entries);
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _breadcrumbBar(context),
-        const SizedBox(height: Insets.sm),
+        if (!widget.autoOpenSingle) ...[
+          _breadcrumbBar(context),
+          const SizedBox(height: Insets.sm),
+        ],
         if (_loading)
           const Padding(
             padding: EdgeInsets.all(Insets.xl),
