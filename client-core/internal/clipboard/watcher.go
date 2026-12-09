@@ -179,6 +179,13 @@ func (w *Watcher) poll(ctx context.Context) {
 			w.onSensitive(snap)
 		}
 		return
+	case snap.Remote:
+		// 系统通用剪贴板（macOS Handoff）同步来的远端内容：不读取（避免拉起 Continuity 下载），也不广播
+		w.log.Debug("跳过系统通用剪贴板远端内容", "changeCount", snap.ChangeCount)
+		if w.onSensitive != nil {
+			w.onSensitive(snap)
+		}
+		return
 	}
 
 	w.log.Debug("检测到剪贴板变化",

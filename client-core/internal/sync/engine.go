@@ -212,6 +212,13 @@ func (e *Engine) HandleClipboardChange(ctx context.Context, snap clipboard.Snaps
 		e.clipNow.forget()
 		return
 	}
+	if content.Kind == clipboard.KindFile && len(content.Files) > 0 {
+		content.Files = clipfilter.UserFiles(content.Files)
+		if len(content.Files) == 0 {
+			e.log.Debug("跳过远程软件占位或系统通用剪贴板临时文件")
+			return
+		}
+	}
 	if !e.clipNow.claim(content) {
 		e.log.Debug("剪贴板里还是同样的内容，不是新的复制，跳过")
 		return
@@ -493,7 +500,7 @@ func (e *Engine) handleOffer(ctx context.Context, from string, offer *pb.ClipOff
 
 	// 文本类内容可以马上写进剪贴板；补发来的是旧内容，不覆盖本机剪贴板
 	if clip.Status == store.StatusReady && cfg.AutoApplyToClipboard && !backlog {
-		if err := e.applyToClipboard(ctx, clip); err != nil {
+		if err := e.applyToClipboard(ctx, clip, true); err != nil {
 			e.log.Warn("写入剪贴板失败", "err", err)
 		}
 	}
@@ -811,10 +818,10 @@ func (e *Engine) finishReceive(r *receiver, cacheRel string, tops []string) bool
 		defer cancel()
 		if a.manual {
 			if a.revision != nil {
-				result = e.writeClipboard(ctx, clip, a.revision)
+				result = e.writeClipboard(ctx, clip, a.revision, true)
 			}
 		} else {
-			result = e.writeClipboard(ctx, clip, nil)
+			result = e.writeClipboard(ctx, clip, nil, true)
 		}
 	}
 	if !a.preview {
@@ -865,7 +872,8 @@ func (e *Engine) ApplyToClipboardAs(ctx context.Context, clipID string, plain bo
 	if plain && (clip.Kind == store.KindHTML || clip.Kind == store.KindText) {
 		clip.TextContent, clip.Kind = plainText(clip), store.KindText
 	}
-	result := e.writeClipboard(ctx, clip, nil)
+	// 用户主动点「复制」或快捷剪贴板放回剪贴板：保持 localOnly=false，允许走 macOS Handoff 同步到 iPhone / iPad
+	result := e.writeClipboard(ctx, clip, nil, false)
 	e.clipboardResult(result)
 	if result.Outcome == pb.ClipboardWriteOutcome_CLIPBOARD_WRITE_OUTCOME_FAILED {
 		return errors.New(result.Error)
@@ -873,8 +881,8 @@ func (e *Engine) ApplyToClipboardAs(ctx context.Context, clipID string, plain bo
 	return nil
 }
 
-func (e *Engine) applyToClipboard(ctx context.Context, clip store.Clip) error {
-	result := e.writeClipboard(ctx, clip, nil)
+func (e *Engine) applyToClipboard(ctx context.Context, clip store.Clip, localOnly bool) error {
+	result := e.writeClipboard(ctx, clip, nil, localOnly)
 	if result.Outcome == pb.ClipboardWriteOutcome_CLIPBOARD_WRITE_OUTCOME_FAILED {
 		return errors.New(result.Error)
 	}

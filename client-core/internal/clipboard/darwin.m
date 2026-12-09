@@ -199,21 +199,32 @@ int cs_read_image_png(void **out, int *outLen) {
 
 #pragma mark - 写入剪贴板
 
-int cs_write_text(const char *utf8) {
+// 清空剪贴板准备写入新内容。
+// localOnly 为非零时加上 NSPasteboardContentsCurrentHostOnly，告知 macOS 不要通过
+// 通用剪贴板（Handoff）把这条来自对端的同步内容再转发回同账号的其他设备。
+static void preparePasteboard(NSPasteboard *pb, int localOnly) {
+    if (localOnly) {
+        [pb prepareForNewContentsWithOptions:NSPasteboardContentsCurrentHostOnly];
+    } else {
+        [pb clearContents];
+    }
+}
+
+int cs_write_text(const char *utf8, int localOnly) {
     if (utf8 == NULL) return 0;
     @autoreleasepool {
         NSString *s = @(utf8);
         NSPasteboard *pb = NSPasteboard.generalPasteboard;
-        [pb clearContents];
+        preparePasteboard(pb, localOnly);
         return [pb setString:s forType:NSPasteboardTypeString] ? 1 : 0;
     }
 }
 
-int cs_write_html(const char *html, const char *plain) {
+int cs_write_html(const char *html, const char *plain, int localOnly) {
     if (html == NULL) return 0;
     @autoreleasepool {
         NSPasteboard *pb = NSPasteboard.generalPasteboard;
-        [pb clearContents];
+        preparePasteboard(pb, localOnly);
         BOOL ok = [pb setString:@(html) forType:NSPasteboardTypeHTML];
         // 同时放纯文本兜底：很多应用不接受 HTML
         if (plain != NULL) [pb setString:@(plain) forType:NSPasteboardTypeString];
@@ -221,12 +232,12 @@ int cs_write_html(const char *html, const char *plain) {
     }
 }
 
-int cs_write_image_png(const void *data, int len) {
+int cs_write_image_png(const void *data, int len, int localOnly) {
     if (data == NULL || len <= 0) return 0;
     @autoreleasepool {
         NSData *png = [NSData dataWithBytes:data length:(NSUInteger)len];
         NSPasteboard *pb = NSPasteboard.generalPasteboard;
-        [pb clearContents];
+        preparePasteboard(pb, localOnly);
         return [pb setData:png forType:NSPasteboardTypePNG] ? 1 : 0;
     }
 }
@@ -235,7 +246,7 @@ int cs_write_image_png(const void *data, int len) {
 //
 // 文件必须已真实存在于磁盘——M-1 验证过，延迟渲染（promise）在 macOS 的
 // 剪贴板粘贴路径上不成立，所以这里只能写真实路径。
-int cs_write_files_json(const char *pathsJSON) {
+int cs_write_files_json(const char *pathsJSON, int localOnly) {
     if (pathsJSON == NULL) return 0;
     @autoreleasepool {
         NSData *data = [@(pathsJSON) dataUsingEncoding:NSUTF8StringEncoding];
@@ -252,7 +263,7 @@ int cs_write_files_json(const char *pathsJSON) {
         if (urls.count == 0) return 0;
 
         NSPasteboard *pb = NSPasteboard.generalPasteboard;
-        [pb clearContents];
+        preparePasteboard(pb, localOnly);
         return [pb writeObjects:urls] ? 1 : 0;
     }
 }

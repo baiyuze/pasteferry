@@ -16,10 +16,10 @@ char *cs_read_text(void);
 char *cs_read_html(void);
 char *cs_read_file_urls_json(void);
 int   cs_read_image_png(void **out, int *outLen);
-int   cs_write_text(const char *utf8);
-int   cs_write_html(const char *html, const char *plain);
-int   cs_write_image_png(const void *data, int len);
-int   cs_write_files_json(const char *pathsJSON);
+int   cs_write_text(const char *utf8, int localOnly);
+int   cs_write_html(const char *html, const char *plain, int localOnly);
+int   cs_write_image_png(const void *data, int len, int localOnly);
+int   cs_write_files_json(const char *pathsJSON, int localOnly);
 void  cs_open_permission_settings(void);
 void  cs_run_loop_once(double seconds);
 void  cs_init_app(void);
@@ -89,10 +89,24 @@ func (c darwinClipboard) Peek() (Snapshot, error) {
 	s := Snapshot{
 		ChangeCount: int64(C.cs_change_count()),
 		Types:       goStringSlice(C.cs_types_json()),
-		ContentType: goString(C.cs_detect_content_type()),
+	}
+	s.Remote = isRemoteClipboard(s.Types)
+	if !s.Remote {
+		s.ContentType = goString(C.cs_detect_content_type())
 	}
 	s.Kind = classify(s.Types, s.ContentType)
 	return s, nil
+}
+
+// isRemoteClipboard 判断当前剪贴板是否由 macOS 通用剪贴板（Handoff）从另一台
+// Apple 设备同步而来。macOS 会在此类剪贴板上附带 com.apple.is-remote-clipboard 标记。
+func isRemoteClipboard(types []string) bool {
+	for _, t := range types {
+		if t == "com.apple.is-remote-clipboard" {
+			return true
+		}
+	}
+	return false
 }
 
 // classify 由类型列表和 UTType 推断内容分类。
@@ -179,6 +193,10 @@ func (c darwinClipboard) Read() (Content, error) {
 // 文件类型要求路径已真实存在——M-1 验证过延迟渲染在 macOS 的粘贴路径上
 // 不成立，所以内容必须先落盘再写剪贴板。
 func (c darwinClipboard) Write(content Content) error {
+	localOnly := C.int(0)
+	if content.LocalOnly {
+		localOnly = 1
+	}
 	switch content.Kind {
 	case KindFile:
 		if len(content.Files) == 0 {
@@ -190,14 +208,14 @@ func (c darwinClipboard) Write(content Content) error {
 		}
 		cs := C.CString(string(data))
 		defer C.free(unsafe.Pointer(cs))
-		if C.cs_write_files_json(cs) == 0 {
+		if C.cs_write_files_json(cs, localOnly) == 0 {
 			return errors.New("写入文件到剪贴板失败（路径可能不存在）")
 		}
 
 	case KindText:
 		cs := C.CString(content.Text)
 		defer C.free(unsafe.Pointer(cs))
-		if C.cs_write_text(cs) == 0 {
+		if C.cs_write_text(cs, localOnly) == 0 {
 			return errors.New("写入文本到剪贴板失败")
 		}
 
@@ -206,7 +224,7 @@ func (c darwinClipboard) Write(content Content) error {
 		defer C.free(unsafe.Pointer(chtml))
 		cplain := C.CString(content.Text)
 		defer C.free(unsafe.Pointer(cplain))
-		if C.cs_write_html(chtml, cplain) == 0 {
+		if C.cs_write_html(chtml, cplain, localOnly) == 0 {
 			return errors.New("写入 HTML 到剪贴板失败")
 		}
 
@@ -215,7 +233,7 @@ func (c darwinClipboard) Write(content Content) error {
 			return errors.New("没有要写入的图片数据")
 		}
 		if C.cs_write_image_png(
-			unsafe.Pointer(&content.Image[0]), C.int(len(content.Image))) == 0 {
+			unsafe.Pointer(&content.Image[0]), C.int(len(content.Image)), localOnly) == 0 {
 			return errors.New("写入图片到剪贴板失败")
 		}
 

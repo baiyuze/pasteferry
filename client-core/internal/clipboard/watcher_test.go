@@ -10,12 +10,19 @@ import (
 
 type testClipboard struct {
 	revision          int64
+	remote            bool
 	writeErr, peekErr error
 	writes            int
+	reads             int
 }
 
-func (c *testClipboard) Peek() (Snapshot, error) { return Snapshot{ChangeCount: c.revision}, c.peekErr }
-func (*testClipboard) Read() (Content, error)    { return Content{}, nil }
+func (c *testClipboard) Peek() (Snapshot, error) {
+	return Snapshot{ChangeCount: c.revision, Kind: KindFile, Remote: c.remote}, c.peekErr
+}
+func (c *testClipboard) Read() (Content, error) {
+	c.reads++
+	return Content{}, nil
+}
 func (c *testClipboard) Write(Content) error {
 	if c.writeErr != nil {
 		return c.writeErr
@@ -143,5 +150,47 @@ func TestSettleGivesUpAfterMax(t *testing.T) {
 	settle(ctx, notify, 50*time.Millisecond, 200*time.Millisecond)
 	if took := time.Since(start); took < 190*time.Millisecond || took > 600*time.Millisecond {
 		t.Fatalf("settle took %v, want it to stop at the 200ms limit", took)
+	}
+}
+
+func TestWatcherSkipsRemoteClipboardWithoutReading(t *testing.T) {
+	loop := NewMainLoop()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for {
+			select {
+			case fn := <-loop.tasks:
+				fn()
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+	t.Cleanup(func() { cancel(); <-done })
+
+	cb := &testClipboard{revision: 1}
+	w := NewWatcher(WatcherOptions{Clipboard: cb, MainLoop: loop})
+	var changes, skipped atomic.Int32
+	w.SetOnChange(func(Snapshot) { changes.Add(1) })
+	w.SetOnSensitive(func(Snapshot) { skipped.Add(1) })
+
+	// First poll establishes baseline.
+	w.poll(ctx)
+	// Remote Handoff update arrives: must skip onChange and never read clipboard.
+	cb.revision = 2
+	cb.remote = true
+	w.poll(ctx)
+
+	if changes.Load() != 0 {
+		t.Fatalf("remote clipboard triggered %d onChange callbacks", changes.Load())
+	}
+	if cb.reads != 0 {
+		t.Fatalf("remote clipboard triggered %d Read calls", cb.reads)
+	}
+	if skipped.Load() != 1 {
+		t.Fatalf("remote clipboard skipped callback count = %d, want 1", skipped.Load())
 	}
 }

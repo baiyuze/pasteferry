@@ -253,3 +253,95 @@ func TestEchoedOfferIsNotRecorded(t *testing.T) {
 		t.Fatalf("新内容没有记录：%v", err)
 	}
 }
+
+func TestClipboardStateSameFileAlias(t *testing.T) {
+	dir := t.TempDir()
+	realDir := filepath.Join(dir, "real")
+	linkDir := filepath.Join(dir, "link")
+	otherDir := filepath.Join(dir, "other")
+	for _, d := range []string{realDir, otherDir} {
+		if err := os.MkdirAll(d, 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(realDir, linkDir); err != nil {
+		t.Fatal(err)
+	}
+	realFile := filepath.Join(realDir, "a.dmg")
+	linkFile := filepath.Join(linkDir, "a.dmg")
+	otherFile := filepath.Join(otherDir, "a.dmg")
+	for _, p := range []string{realFile, otherFile} {
+		if err := os.WriteFile(p, []byte("same-bytes"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var s clipboardState
+	if !s.claim(clipboard.Content{Kind: clipboard.KindFile, Files: []string{realFile}}) {
+		t.Fatal("first file copy was not new")
+	}
+	if s.claim(clipboard.Content{Kind: clipboard.KindFile, Files: []string{linkFile}}) {
+		t.Fatal("alias path to same file was treated as a new copy")
+	}
+	if !s.claim(clipboard.Content{Kind: clipboard.KindFile, Files: []string{otherFile}}) {
+		t.Fatal("distinct file with same basename/size was not treated as a new copy")
+	}
+}
+
+func TestHandoffTempFileIsSkippedWithoutClobberingState(t *testing.T) {
+	e, cb, peers := localFixture(t, config.Default())
+	dir := t.TempDir()
+	realFile := filepath.Join(dir, "PasteFerry.dmg")
+	if err := os.WriteFile(realFile, []byte("dmg"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	handoffDir := filepath.Join(dir, "Library", "Group Containers", "group.com.apple.coreservices.useractivityd", "shared-pasteboard", "items", "4C9BA5F5-02FD-4B81-BC2C-C33BEB93D5EB")
+	if err := os.MkdirAll(handoffDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	handoffFile := filepath.Join(handoffDir, "PasteFerry.dmg")
+	if err := os.WriteFile(handoffFile, []byte("dmg"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	copyLocally(e, cb, clipboard.Content{Kind: clipboard.KindFile, Files: []string{realFile}})
+	copyLocally(e, cb, clipboard.Content{Kind: clipboard.KindFile, Files: []string{handoffFile}})
+	// Because the Handoff temp file did not clobber clipNow, re-seeing the real file is still deduped.
+	copyLocally(e, cb, clipboard.Content{Kind: clipboard.KindFile, Files: []string{realFile}})
+
+	if got := outgoingTexts(t, e); len(got) != 1 {
+		t.Fatalf("records = %q, want 1", got)
+	}
+	if offers := peers.received("office"); len(offers) != 1 {
+		t.Fatalf("offers = %d, want 1", len(offers))
+	}
+}
+
+func TestWriteClipboardLocalOnlyFlag(t *testing.T) {
+	e, cb, _ := localFixture(t, config.Default())
+
+	// 1. Remote offer auto-applied to clipboard must set LocalOnly=true (prevents Handoff bounce).
+	e.handleOffer(context.Background(), "office", &pb.ClipOffer{
+		ClipId: "remote-1", Kind: pb.ClipKind(store.KindText), TextContent: "from peer", TotalSize: 9,
+	})
+	if len(cb.written) != 1 || !cb.written[0].LocalOnly {
+		t.Fatalf("remote auto-apply LocalOnly = %+v, want true", cb.written)
+	}
+
+	// 2. Manual ApplyToClipboard (user clicks Copy in UI/Quick Paste) must keep LocalOnly=false
+	// so macOS Handoff can still forward it to iPhone/iPad.
+	if err := e.ApplyToClipboard(context.Background(), "remote-1"); err != nil {
+		t.Fatal(err)
+	}
+	if len(cb.written) != 2 || cb.written[1].LocalOnly {
+		t.Fatalf("manual ApplyToClipboard LocalOnly = %+v, want false", cb.written[1])
+	}
+
+	// 3. SubmitLocal (e.g. phone web) with applyLocal=true keeps LocalOnly=false.
+	if _, err := e.SubmitLocal(context.Background(), clipboard.Content{Kind: clipboard.KindText, Text: "from phone"}, "Phone", true); err != nil {
+		t.Fatal(err)
+	}
+	if len(cb.written) != 3 || cb.written[2].LocalOnly {
+		t.Fatalf("SubmitLocal LocalOnly = %+v, want false", cb.written[2])
+	}
+}
