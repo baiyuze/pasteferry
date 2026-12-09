@@ -7,6 +7,8 @@ import (
 	"image"
 	"image/color"
 	_ "image/png" // 剪贴板图片在各平台读出来都是 PNG
+	"os"
+	"slices"
 	"strings"
 	"sync"
 
@@ -38,6 +40,8 @@ type knownContent struct {
 	// text 是内容的纯文字形式：文字本身、网页的纯文字、文件路径（一行一个）。
 	// 程序退出后剪贴板常常只剩这一种格式，据此认出它
 	text string
+	// files 是文件类内容的路径列表，用于识别指向同一磁盘文件的路径别名（如 /tmp 与 /private/tmp）
+	files []string
 	// 图片：同一张图被剪贴板管理器重新编码、或从位图转成 PNG 后字节不同，按像素认出它。
 	// 像素摘要用到时才算，算完就不再留着图片数据
 	image      []byte
@@ -85,6 +89,9 @@ func (s *clipboardState) forget() {
 
 func newKnownContent(c clipboard.Content) knownContent {
 	k := knownContent{known: true, sum: contentDigest(c), kind: c.Kind, text: plainForm(c)}
+	if c.Kind == clipboard.KindFile {
+		k.files = slices.Clone(c.Files)
+	}
 	if c.Kind == clipboard.KindImage {
 		if cfg, _, err := image.DecodeConfig(bytes.NewReader(c.Image)); err == nil {
 			k.image, k.imageSize = c.Image, image.Pt(cfg.Width, cfg.Height)
@@ -108,8 +115,28 @@ func (s *knownContent) matches(c clipboard.Content) bool {
 		return t != "" && t == normalizeText(s.text)
 	case c.Kind == clipboard.KindImage && s.kind == clipboard.KindImage:
 		return s.samePixels(c.Image)
+	case c.Kind == clipboard.KindFile && s.kind == clipboard.KindFile:
+		return s.sameFiles(c.Files)
 	}
 	return false
+}
+
+// sameFiles 判断两组路径是否逐一指向磁盘上的同一文件（如 macOS 上 /var 与 /private/var 别名）。
+func (s *knownContent) sameFiles(paths []string) bool {
+	if len(paths) == 0 || len(paths) != len(s.files) {
+		return false
+	}
+	for i := range paths {
+		if paths[i] == s.files[i] {
+			continue
+		}
+		a, errA := os.Stat(s.files[i])
+		b, errB := os.Stat(paths[i])
+		if errA != nil || errB != nil || !os.SameFile(a, b) {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *knownContent) samePixels(data []byte) bool {

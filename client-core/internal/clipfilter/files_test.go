@@ -33,3 +33,31 @@ func TestRemotePlaceholder(t *testing.T) {
 		t.Fatal("modified input slice")
 	}
 }
+
+func TestHandoffTempFile(t *testing.T) {
+	for _, p := range []string{
+		"/Users/me/Library/Group Containers/group.com.apple.coreservices.useractivityd/shared-pasteboard/items/4C9BA5F5-02FD-4B81-BC2C-C33BEB93D5EB/PasteFerry-mac-apple-silicon.dmg",
+		"/Users/me/Library/Group Containers/group.com.apple.coreservices.useractivityd/shared-pasteboard/items/UUID/doc.pdf",
+	} {
+		if !HandoffTempFile(p) {
+			t.Errorf("missed Handoff temp file %q", p)
+		}
+	}
+	for _, p := range []string{
+		"",
+		"/Users/me/Downloads/PasteFerry-mac-apple-silicon.dmg",
+		"/Users/me/Library/Group Containers/other/shared-pasteboard/file.dmg",
+	} {
+		if HandoffTempFile(p) {
+			t.Errorf("ordinary file incorrectly matched as Handoff temp: %q", p)
+		}
+	}
+	paths := []string{
+		"/Users/me/Library/Group Containers/group.com.apple.coreservices.useractivityd/shared-pasteboard/items/UUID/a.dmg",
+		"/Users/me/Downloads/b.dmg",
+	}
+	want := []string{"/Users/me/Downloads/b.dmg"}
+	if got := UserFiles(paths); !reflect.DeepEqual(got, want) {
+		t.Fatalf("UserFiles = %v, want %v", got, want)
+	}
+}

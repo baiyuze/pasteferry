@@ -34,7 +34,7 @@ func (e *Engine) SubmitLocal(ctx context.Context, content clipboard.Content, via
 		e.offerToPeers(ctx, clip, cfg)
 	}
 	if applyLocal && cfg.AutoApplyToClipboard {
-		if err := e.applyToClipboard(ctx, clip); err != nil {
+		if err := e.applyToClipboard(ctx, clip, false); err != nil {
 			e.log.Warn("写入剪贴板失败", "clip", clip.ID, "err", err)
 		}
 	}

@@ -22,13 +22,24 @@ func RemotePlaceholder(name string) bool {
 	return true
 }
 
+// HandoffTempFile matches files materialized in macOS Universal Clipboard's
+// transient cache (useractivityd shared-pasteboard). Each Handoff round-trip
+// places the file under a fresh random UUID directory and deletes it once the
+// clipboard changes, so treating it as a local user file both breaks dedup and
+// can echo back and forth between two Macs on the same Apple ID.
+func HandoffTempFile(path string) bool {
+	normalized := strings.ReplaceAll(path, `\`, "/")
+	return strings.Contains(normalized, "/group.com.apple.coreservices.useractivityd/shared-pasteboard/")
+}
+
 // UserFiles keeps the ordinary files in mixed selections without modifying the
-// caller's slice. Filter before stat/scan so a disappearing placeholder cannot
-// become a zero-byte history entry or trigger another remote clipboard write.
+// caller's slice. Filter before stat/scan so a disappearing placeholder or
+// macOS Universal Clipboard temp file cannot become a history entry or trigger
+// another remote clipboard write.
 func UserFiles(paths []string) []string {
 	var out []string
 	for _, p := range paths {
-		if !RemotePlaceholder(p) {
+		if !RemotePlaceholder(p) && !HandoffTempFile(p) {
 			out = append(out, p)
 		}
 	}

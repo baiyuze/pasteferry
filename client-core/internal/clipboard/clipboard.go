@@ -96,6 +96,9 @@ type Snapshot struct {
 	// Sensitive 表示复制它的程序（多为密码管理器）标明了「不要记录、不要同步」。
 	// 目前只有 Windows 实现会设置，见 windows.go 的 sensitive
 	Sensitive bool
+	// Remote 表示系统自带的跨设备剪贴板（目前为 macOS 通用剪贴板 / Handoff）
+	// 放进来的远端内容：不能调用 Read（会触发系统拉取远端大文件），也不应再次广播。
+	Remote bool
 }
 
 // Content 是剪贴板的实际内容。读取它可能触发授权弹窗。
@@ -105,6 +108,10 @@ type Content struct {
 	HTML  string   // KindHTML 的原始标记
 	Image []byte   // KindImage 的 PNG 字节
 	Files []string // KindFile 的绝对路径
+	// LocalOnly 表示本次写入来自其他设备的同步内容，不要让系统自带的通用剪贴板
+	// （macOS Handoff）再转发给同账号下的其他设备，避免形成回声循环。
+	// 用户主动把某条历史记录放回本机剪贴板时保持 false，仍可通过 Handoff 同步到 iPhone / iPad。
+	LocalOnly bool
 }
 
 // Empty 表示内容里没有可记录、可同步的东西。读取格式失败时平台实现可能给出空内容，

@@ -23,6 +23,7 @@ type receiveClipboard struct {
 	mu       sync.Mutex
 	revision int64
 	writes   int
+	written  []clipboard.Content
 	failure  error
 	// content 是 Read 返回的内容；零值时是空的（大多数用例不关心读到的内容）
 	content clipboard.Content
@@ -38,13 +39,14 @@ func (c *receiveClipboard) Read() (clipboard.Content, error) {
 	defer c.mu.Unlock()
 	return c.content, nil
 }
-func (c *receiveClipboard) Write(clipboard.Content) error {
+func (c *receiveClipboard) Write(content clipboard.Content) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.failure != nil {
 		return c.failure
 	}
 	c.writes++
+	c.written = append(c.written, content)
 	c.revision++
 	return nil
 }

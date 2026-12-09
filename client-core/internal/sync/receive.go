@@ -165,10 +165,11 @@ func (e *Engine) failReceive(id string, expected *receiveAttempt, failure error)
 	e.failPendingFavorites(id, failure)
 }
 
-func (e *Engine) writeClipboard(ctx context.Context, clip store.Clip, revision *int64) *pb.ClipboardWriteResult {
+func (e *Engine) writeClipboard(ctx context.Context, clip store.Clip, revision *int64, localOnly bool) *pb.ClipboardWriteResult {
 	result := &pb.ClipboardWriteResult{ClipId: clip.ID, Outcome: pb.ClipboardWriteOutcome_CLIPBOARD_WRITE_OUTCOME_FAILED}
 	content, err := e.clipboardContent(clip)
 	if err == nil {
+		content.LocalOnly = localOnly
 		if e.watcher == nil {
 			err = errors.New("剪贴板服务不可用")
 		} else if revision != nil {
