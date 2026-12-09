@@ -1,75 +1,171 @@
 {
   "schema": 1,
-  "latest": "2.16.3",
-  "date": "2026-12-09",
+  "latest": "2.16.4",
+  "date": "2026-12-10",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.3/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.4/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.3/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.4/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 30996927,
-      "sha256": "b355f14959af5804c1e412bf03ee1effaac67a7c07aa48ca1d7fab966366b578"
+      "size": 31033252,
+      "sha256": "be9e5021c8cd50e03f9d91aac50c1e3c425af611c92c0b040875df57c6366854"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 33283910,
-      "sha256": "d80a8cf4c7ccaf06a063cfe03d1324bd7647cf919782e0a15b8837179284f86d"
+      "size": 33324708,
+      "sha256": "e40de25ad302782f851fb67a280b48df06f728589dffe280cecfb906ffdb0d3d"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 61084849,
-      "sha256": "f09195789dc1763487747e0df73c63ad76d47e369adb28702fd1e7f0531a7f40"
+      "size": 61139567,
+      "sha256": "5e32f61f294293cd823270338b090faf0f40052d3f0df013e9463bb52b102ed9"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 28574307,
-      "sha256": "1efb4f222587d8a7d1c1fe84a957397efc737e69668ec6020dc1d523e6ffb85d"
+      "size": 28597809,
+      "sha256": "7f86416221e5e688fd8c63fa142a86d729f477e253fd300739fe9620f1dde129"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 37106032,
-      "sha256": "4cb87bbc4e4fa4e6735c3e3532a8380c9c9d1bedfde22082fcb7af1dd67b3071"
+      "size": 37152227,
+      "sha256": "b21957a7a8a945b4362ac1c269affd4f0634fbf172117b935b8d2fd635ed02ee"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 28233140,
-      "sha256": "ad3bd58facaaad861af2cfba0cad3a5b3e808efbe6c32e4d475ac536349e1580"
+      "size": 28255612,
+      "sha256": "c433230557e96534ff9db4087409556edea9cea5b68ad028ede1927fdc3ca0d0"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 26472100,
-      "sha256": "60428fc71496ced8d3d0b8e82f61b5807f3298659319bcf888ade389ab29e4df"
+      "size": 26503794,
+      "sha256": "d979176ece5c50985d6e6c5ecc12b90cedeb9b0f6f31817b4379d4fdcb18bf4f"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 34641956,
-      "sha256": "e2d081487b1c31d1015092c14fa569dc4fcaeb487f90866515e84850e78954d2"
+      "size": 34683430,
+      "sha256": "c87b88c309ed440030c651858a181cbba5d841a060f77e6c8e1d3dd7bde7ad65"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 32715177,
-      "sha256": "d54a8a50f2fb70d17b7791a8c1c8d4391c6d6c57aeaa6dd7e5efc9b86e78edf5"
+      "size": 32756722,
+      "sha256": "45ace101bf4345a6e7092753a6c4b80c68e2fcb39b302708520a6c1d3b4038b3"
     },
     "linux-amd64-cli": {
       "name": "pasteferry-cli-linux-amd64.tar.gz",
-      "size": 18400211,
-      "sha256": "074b409a7d0f55760ce38688f7c1b4f8618f1fa53d9d532a8d9e42c6e765746b"
+      "size": 18417203,
+      "sha256": "84cdec3ecb6ddc770a6b16bde7848860fbb5b7c5344ac97e192992a631bdf16a"
     },
     "linux-arm64-cli": {
       "name": "pasteferry-cli-linux-arm64.tar.gz",
-      "size": 16919556,
-      "sha256": "487d70d602d5456cb280fab04e77f43156f25d93bb10c29806785c6a703eed1b"
+      "size": 16937444,
+      "sha256": "a231f1f12a85cd93cd7282ef46c912b58af33ea248d8542f415adad504aa7a3a"
     }
   },
   "releases": [
+    {
+      "version": "2.16.4",
+      "date": "2026-12-10",
+      "notes": {
+        "en": {
+          "changes": [
+            "Opt-in Beta update channel: When a Beta build is available, you can switch between Stable and Beta directly inside the update dialog, or toggle Receive beta updates in Settings. You can switch back to Stable at any time while keeping your pairings, history and settings."
+          ]
+        },
+        "zh-Hans": {
+          "changes": [
+            "可选内测版通道：打开更新弹窗（或点击左侧更新提示）时，如线上有内测版，可直接在弹窗里切换「正式版 / 内测版」自愿体验新功能，也可在「设置 › 关于」里开启「接收内测版更新」并随时一键退回正式版（配对与复制记录均会保留）。"
+          ]
+        },
+        "ja": {
+          "changes": [
+            "ベータ版チャンネルの選択：ベータ版が公開されている場合、アップデート画面から安定版とベータ版を切り替えられるようになりました。「設定」からベータ版の受信をオン／オフでき、いつでも安定版へ戻せます（ペアリングと履歴は保持されます）。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "changes": [
+            "可選內測版通道：開啟更新視窗（或點擊左側更新提示）時，若線上有內測版，可直接在視窗裡切換「正式版 / 內測版」自願體驗新功能，也可在「設定 › 關於」中開啟「接收內測版更新」並隨時一鍵退回正式版（配對與複製記錄均會保留）。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "changes": [
+            "可選內測版通道：開啟更新視窗（或點擊左側更新提示）時，如果線上有內測版，可以直接喺視窗切換「正式版 / 內測版」自願體驗新功能，亦可以喺「設定 › 關於」開啟「接收內測版更新」並隨時一鍵退回正式版（配對同複製記錄都會保留）。"
+          ]
+        },
+        "ar": {
+          "changes": [
+            "قناة تحديثات تجريبية اختيارية: عند توفر إصدار تجريبي يمكنك التبديل بين المستقر والتجريبي مباشرة داخل نافذة التحديث أو من الإعدادات، والعودة إلى المستقر في أي وقت مع الاحتفاظ بالأجهزة المقترنة والسجل والإعدادات."
+          ]
+        },
+        "de": {
+          "changes": [
+            "Optionaler Beta-Update-Kanal: Sobald eine Beta-Version verfügbar ist, kannst du direkt im Update-Dialog zwischen Stabil und Beta wechseln oder die Option in den Einstellungen aktivieren und jederzeit ohne Datenverlust zu Stabil zurückkehren."
+          ]
+        },
+        "es": {
+          "changes": [
+            "Canal opcional de actualizaciones Beta: cuando haya una versión Beta disponible, podrás cambiar entre Estable y Beta directamente desde la ventana de actualización o en Ajustes, y volver a Estable en cualquier momento conservando tus datos."
+          ]
+        },
+        "fr": {
+          "changes": [
+            "Canal de mises à jour Bêta optionnel : lorsqu’une version Bêta est disponible, vous pouvez basculer entre Stable et Bêta directement dans la fenêtre de mise à jour ou dans les réglages, et revenir à Stable à tout moment sans perdre vos données."
+          ]
+        },
+        "id": {
+          "changes": [
+            "Saluran pembaruan Beta opsional: saat versi Beta tersedia, Anda dapat beralih antara Stabil dan Beta langsung di dialog pembaruan atau lewat Pengaturan, lalu kembali ke Stabil kapan saja tanpa kehilangan data."
+          ]
+        },
+        "it": {
+          "changes": [
+            "Canale opzionale di aggiornamenti Beta: quando è disponibile una Beta puoi passare tra Stabile e Beta direttamente nella finestra di aggiornamento o nelle Impostazioni e tornare a Stabile in qualsiasi momento mantenendo dati e cronologia."
+          ]
+        },
+        "ko": {
+          "changes": [
+            "선택형 베타 업데이트 채널: 베타 버전이 있을 때 업데이트 창에서 정식 버전과 베타 버전을 바로 전환하거나 설정에서 베타 수신을 켜고 끌 수 있으며, 페어링과 기록을 유지한 채 언제든 정식 버전으로 돌아갈 수 있습니다."
+          ]
+        },
+        "pl": {
+          "changes": [
+            "Opcjonalny kanał aktualizacji Beta: gdy dostępna jest wersja Beta, możesz przełączać się między wersją Stabilną i Betą bezpośrednio w oknie aktualizacji lub w Ustawieniach i w każdej chwili wrócić do Stabilnej bez utraty danych."
+          ]
+        },
+        "pt-BR": {
+          "changes": [
+            "Canal opcional de atualizações Beta: quando houver uma versão Beta disponível, você pode alternar entre Estável e Beta diretamente na janela de atualização ou nas Configurações e voltar para a Estável quando quiser mantendo seus dados."
+          ]
+        },
+        "ru": {
+          "changes": [
+            "Необязательный бета-канал обновлений: при наличии бета-сборки можно переключаться между стабильной и бета-версией прямо в окне обновления или в настройках и в любой момент вернуться к стабильной версии без потери данных."
+          ]
+        },
+        "tr": {
+          "changes": [
+            "İsteğe bağlı Beta güncelleme kanalı: Beta sürümü mevcut olduğunda doğrudan güncelleme penceresinden veya Ayarlar’dan Kararlı ve Beta arasında geçiş yapabilir, verilerinizi koruyarak istediğiniz zaman Kararlı sürüme dönebilirsiniz."
+          ]
+        },
+        "uk": {
+          "changes": [
+            "Необов’язковий бета-канал оновлень: за наявності бета-збірки можна перемикатися між стабільною та бета-версією просто у вікні оновлення або в налаштуваннях і будь-коли повернутися до стабільної без втрати даних."
+          ]
+        },
+        "vi": {
+          "changes": [
+            "Kênh cập nhật Beta tùy chọn: khi có bản Beta, bạn có thể chuyển giữa Ổn định và Beta ngay trong hộp thoại cập nhật hoặc trong Cài đặt và quay lại bản Ổn định bất cứ lúc nào mà vẫn giữ nguyên dữ liệu."
+          ]
+        }
+      }
+    },
     {
       "version": "2.16.3",
       "date": "2026-12-09",
@@ -1074,192 +1170,6 @@
         "vi": {
           "changes": [
             "Điều khiển dịch vụ: Trang Dịch vụ luôn có trong thanh bên trên máy tính ngay cả khi dịch vụ chính thức đang tắt. Bật từ công tắc ở đầu trang hoặc nút ở giữa; công tắc trong Cài đặt vẫn dùng được."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.14.0",
-      "date": "2026-11-26",
-      "notes": {
-        "en": {
-          "changes": [
-            "Higher direct connection success: On networks with several internet lines, PasteFerry now finds the line that leads to the other device, so connections that used to go through the relay connect directly. Only the device on that network needs this update.",
-            "Router port mapping: When the router supports UPnP, NAT-PMP or PCP and has a public address, PasteFerry opens a port on it, so other devices can connect directly even from networks that are otherwise hard to reach."
-          ],
-          "fixes": [
-            "Direct connection attempts no longer give up on each address after 1.4 seconds, and ports on carrier-grade NAT lines are refreshed before each attempt, so attempts that narrowly failed now connect.",
-            "When the other device took more than nine seconds to approve the official relay, the relay always failed and was retried only a minute later; it now waits up to 22 seconds."
-          ]
-        },
-        "zh-Hans": {
-          "changes": [
-            "远程直连成功率提升：在有多条线路的网络里，现在能找到通往对方设备的那条线路，以前只能经中转的连接改为直连。只需升级处在这类网络里的那台设备。",
-            "路由器端口映射：路由器支持 UPnP、NAT-PMP 或 PCP 且有公网地址时，自动在路由器上开一个端口，其他设备即使在难以打通的网络里也能直接连进来。"
-          ],
-          "fixes": [
-            "直连尝试不再每个地址只试 1.4 秒就放弃，运营商级 NAT 线路的端口也会在每次尝试前重新获取，以前差一点没连上的情况现在能直连。",
-            "对方设备同意官方中转超过 9 秒时，中转必然失败、一分钟后才重试；现在最多等 22 秒。"
-          ]
-        },
-        "ja": {
-          "changes": [
-            "リモート直接接続の成功率が向上：複数の回線があるネットワークで、相手デバイスにつながる回線を見つけられるようになり、これまで中継経由だった接続が直接つながります。更新が必要なのは、そのネットワークにあるデバイスだけです。",
-            "ルーターのポートマッピング：ルーターが UPnP・NAT-PMP・PCP のいずれかに対応し、グローバルアドレスを持つ場合、ルーターに自動でポートを開きます。つながりにくいネットワークにある他のデバイスからも直接接続できます。"
-          ],
-          "fixes": [
-            "直接接続の試行で、アドレスごとに 1.4 秒で諦めることがなくなりました。キャリアグレード NAT 回線のポートも試行のたびに取り直すため、あと少しで失敗していた接続がつながります。",
-            "相手デバイスが公式中継の承認に 9 秒以上かかると中継が必ず失敗し、再試行は 1 分後でした。最大 22 秒まで待つようにしました。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "changes": [
-            "遠端直連成功率提升：在有多條線路的網路裡，現在能找到通往對方裝置的那條線路，以前只能經中繼的連線改為直連。只需更新位於這類網路中的那台裝置。",
-            "路由器連接埠對應：路由器支援 UPnP、NAT-PMP 或 PCP 且有公用位址時，會自動在路由器上開一個連接埠，其他裝置即使在難以打通的網路裡也能直接連進來。"
-          ],
-          "fixes": [
-            "直連嘗試不再每個位址只試 1.4 秒就放棄，電信級 NAT 線路的連接埠也會在每次嘗試前重新取得，以往差一點沒連上的情況現在能直連。",
-            "對方裝置同意官方中繼超過 9 秒時，中繼必定失敗，一分鐘後才重試；現在最多等 22 秒。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "changes": [
-            "遙距直連成功率提升：在有多條線路的網絡裏，現在能找到通往對方裝置的那條線路，以往只能經中轉的連線改為直連。只需更新位於這類網絡中的那部裝置。",
-            "路由器連接埠映射：路由器支援 UPnP、NAT-PMP 或 PCP 並有公用地址時，會自動在路由器上開一個連接埠，其他裝置即使在難以打通的網絡裏亦能直接連進來。"
-          ],
-          "fixes": [
-            "直連嘗試不再每個地址只試 1.4 秒便放棄，電訊級 NAT 線路的連接埠亦會在每次嘗試前重新取得，以往差一點連不上的情況現在能直連。",
-            "對方裝置同意官方中轉超過 9 秒時，中轉必定失敗，一分鐘後才重試；現在最多等 22 秒。"
-          ]
-        },
-        "ar": {
-          "changes": [
-            "نجاح أكبر في الاتصال المباشر: في الشبكات التي تضم عدة خطوط إنترنت، يعثر PasteFerry الآن على الخط الذي يصل إلى الجهاز الآخر، فتتصل مباشرةً اتصالاتٌ كانت تمر عبر الترحيل. يكفي تحديث الجهاز الموجود على تلك الشبكة.",
-            "تعيين المنافذ على الموجّه: إذا كان الموجّه يدعم UPnP أو NAT-PMP أو PCP ولديه عنوان عام، يفتح PasteFerry منفذًا عليه، فتتمكن الأجهزة الأخرى من الاتصال مباشرةً حتى من الشبكات التي يصعب الوصول إليها."
-          ],
-          "fixes": [
-            "لم تعد محاولات الاتصال المباشر تتوقف عن كل عنوان بعد 1.4 ثانية، وتُحدَّث منافذ خطوط NAT لدى المشغّل قبل كل محاولة، فصارت تنجح المحاولات التي كانت تفشل بفارق بسيط.",
-            "عندما كان الجهاز الآخر يستغرق أكثر من تسع ثوانٍ للموافقة على الترحيل الرسمي، كان الترحيل يفشل دائمًا ولا يُعاد إلا بعد دقيقة؛ أصبح الانتظار الآن حتى 22 ثانية."
-          ]
-        },
-        "de": {
-          "changes": [
-            "Mehr direkte Verbindungen: In Netzen mit mehreren Internetleitungen findet PasteFerry jetzt die Leitung, die zum anderen Gerät führt, sodass bisher über das Relay laufende Verbindungen direkt zustande kommen. Nur das Gerät in diesem Netz braucht das Update.",
-            "Portfreigabe am Router: Unterstützt der Router UPnP, NAT-PMP oder PCP und hat er eine öffentliche Adresse, öffnet PasteFerry dort einen Port, sodass andere Geräte auch aus schwer erreichbaren Netzen direkt verbinden können."
-          ],
-          "fixes": [
-            "Direkte Verbindungsversuche geben eine Adresse nicht mehr nach 1,4 Sekunden auf, und Ports auf Carrier-NAT-Leitungen werden vor jedem Versuch neu ermittelt, sodass knapp gescheiterte Versuche jetzt gelingen.",
-            "Brauchte das andere Gerät länger als neun Sekunden, um das offizielle Relay freizugeben, scheiterte das Relay immer und wurde erst nach einer Minute erneut versucht; jetzt wird bis zu 22 Sekunden gewartet."
-          ]
-        },
-        "es": {
-          "changes": [
-            "Más conexiones directas: en redes con varias líneas de internet, PasteFerry ahora encuentra la línea que lleva al otro dispositivo, y las conexiones que antes pasaban por retransmisión se conectan directamente. Solo hace falta actualizar el dispositivo de esa red.",
-            "Asignación de puertos en el router: si el router admite UPnP, NAT-PMP o PCP y tiene una dirección pública, PasteFerry abre un puerto en él para que otros dispositivos se conecten directamente incluso desde redes difíciles de alcanzar."
-          ],
-          "fixes": [
-            "Los intentos de conexión directa ya no abandonan cada dirección tras 1,4 segundos, y los puertos de las líneas con NAT de operador se renuevan antes de cada intento, así que los intentos que fallaban por poco ahora se conectan.",
-            "Cuando el otro dispositivo tardaba más de nueve segundos en aprobar la retransmisión oficial, esta siempre fallaba y no se reintentaba hasta un minuto después; ahora espera hasta 22 segundos."
-          ]
-        },
-        "fr": {
-          "changes": [
-            "Plus de connexions directes : sur les réseaux à plusieurs lignes Internet, PasteFerry trouve désormais la ligne qui mène à l’autre appareil, et les connexions qui passaient par le relais se font en direct. Seul l’appareil de ce réseau doit être mis à jour.",
-            "Redirection de port sur le routeur : si le routeur prend en charge UPnP, NAT-PMP ou PCP et dispose d’une adresse publique, PasteFerry y ouvre un port, pour que les autres appareils se connectent en direct même depuis des réseaux difficiles à joindre."
-          ],
-          "fixes": [
-            "Les tentatives de connexion directe n’abandonnent plus chaque adresse au bout de 1,4 seconde, et les ports des lignes en NAT d’opérateur sont actualisés avant chaque tentative : les tentatives qui échouaient de peu aboutissent désormais.",
-            "Lorsque l’autre appareil mettait plus de neuf secondes à autoriser le relais officiel, celui-ci échouait toujours et n’était retenté qu’une minute plus tard ; l’attente va maintenant jusqu’à 22 secondes."
-          ]
-        },
-        "id": {
-          "changes": [
-            "Lebih banyak koneksi langsung: Di jaringan dengan beberapa jalur internet, PasteFerry kini menemukan jalur yang menuju perangkat lain, sehingga koneksi yang dulu lewat relai kini tersambung langsung. Hanya perangkat di jaringan itu yang perlu diperbarui.",
-            "Pemetaan port di router: Jika router mendukung UPnP, NAT-PMP, atau PCP dan punya alamat publik, PasteFerry membuka port di sana, sehingga perangkat lain bisa terhubung langsung bahkan dari jaringan yang sulit dijangkau."
-          ],
-          "fixes": [
-            "Percobaan koneksi langsung tidak lagi menyerah pada setiap alamat setelah 1,4 detik, dan port pada jalur NAT operator diperbarui sebelum setiap percobaan, sehingga percobaan yang nyaris berhasil kini tersambung.",
-            "Saat perangkat lain butuh lebih dari sembilan detik untuk menyetujui relai resmi, relai selalu gagal dan baru dicoba lagi semenit kemudian; kini menunggu hingga 22 detik."
-          ]
-        },
-        "it": {
-          "changes": [
-            "Più connessioni dirette: sulle reti con più linee Internet, PasteFerry ora trova la linea che porta all’altro dispositivo, e le connessioni che passavano tramite inoltro si collegano direttamente. Basta aggiornare il dispositivo su quella rete.",
-            "Mappatura delle porte sul router: se il router supporta UPnP, NAT-PMP o PCP e ha un indirizzo pubblico, PasteFerry vi apre una porta, così gli altri dispositivi possono collegarsi direttamente anche da reti difficili da raggiungere."
-          ],
-          "fixes": [
-            "I tentativi di connessione diretta non rinunciano più a ogni indirizzo dopo 1,4 secondi e le porte delle linee con NAT dell’operatore vengono aggiornate prima di ogni tentativo: i tentativi che fallivano di poco ora riescono.",
-            "Quando l’altro dispositivo impiegava più di nove secondi ad approvare l’inoltro ufficiale, l’inoltro falliva sempre e veniva ritentato solo dopo un minuto; ora attende fino a 22 secondi."
-          ]
-        },
-        "ko": {
-          "changes": [
-            "원격 직접 연결 성공률 향상: 여러 인터넷 회선을 쓰는 네트워크에서 상대 기기로 이어지는 회선을 찾아, 그동안 중계를 거치던 연결이 직접 연결됩니다. 해당 네트워크에 있는 기기만 업데이트하면 됩니다.",
-            "라우터 포트 매핑: 라우터가 UPnP, NAT-PMP 또는 PCP를 지원하고 공인 주소가 있으면 라우터에 포트를 열어, 연결하기 어려운 네트워크에 있는 기기도 직접 연결할 수 있습니다."
-          ],
-          "fixes": [
-            "직접 연결을 시도할 때 주소마다 1.4초 만에 포기하지 않으며, 통신사급 NAT 회선의 포트도 시도할 때마다 새로 가져옵니다. 아깝게 실패하던 연결이 이제 연결됩니다.",
-            "상대 기기가 공식 중계를 승인하는 데 9초 넘게 걸리면 중계가 항상 실패하고 1분 뒤에야 다시 시도했습니다. 이제 최대 22초까지 기다립니다."
-          ]
-        },
-        "pl": {
-          "changes": [
-            "Więcej połączeń bezpośrednich: w sieciach z kilkoma łączami internetowymi PasteFerry znajduje teraz łącze prowadzące do drugiego urządzenia, więc połączenia, które szły przez przekaźnik, łączą się bezpośrednio. Wystarczy zaktualizować urządzenie w tej sieci.",
-            "Przekierowanie portów na routerze: jeśli router obsługuje UPnP, NAT-PMP lub PCP i ma adres publiczny, PasteFerry otwiera na nim port, dzięki czemu inne urządzenia mogą łączyć się bezpośrednio nawet z trudno dostępnych sieci."
-          ],
-          "fixes": [
-            "Próby połączenia bezpośredniego nie rezygnują już z adresu po 1,4 sekundy, a porty na łączach z NAT operatora są odświeżane przed każdą próbą, więc próby, które o włos się nie udawały, teraz się łączą.",
-            "Gdy drugie urządzenie potrzebowało ponad dziewięciu sekund na zatwierdzenie oficjalnego przekaźnika, przekaźnik zawsze zawodził i był ponawiany dopiero po minucie; teraz czeka do 22 sekund."
-          ]
-        },
-        "pt-BR": {
-          "changes": [
-            "Mais conexões diretas: em redes com várias linhas de internet, o PasteFerry agora encontra a linha que leva ao outro dispositivo, e conexões que passavam por retransmissão se conectam diretamente. Só o dispositivo nessa rede precisa da atualização.",
-            "Mapeamento de portas no roteador: quando o roteador oferece UPnP, NAT-PMP ou PCP e tem um endereço público, o PasteFerry abre uma porta nele, para que outros dispositivos se conectem diretamente mesmo de redes difíceis de alcançar."
-          ],
-          "fixes": [
-            "As tentativas de conexão direta não desistem mais de cada endereço após 1,4 segundo, e as portas de linhas com NAT da operadora são renovadas antes de cada tentativa, então tentativas que falhavam por pouco agora se conectam.",
-            "Quando o outro dispositivo levava mais de nove segundos para aprovar a retransmissão oficial, ela sempre falhava e só era tentada de novo um minuto depois; agora espera até 22 segundos."
-          ]
-        },
-        "ru": {
-          "changes": [
-            "Больше прямых подключений: в сетях с несколькими интернет-линиями PasteFerry теперь находит линию, ведущую к другому устройству, и подключения, которые шли через ретрансляцию, устанавливаются напрямую. Обновить нужно только устройство в такой сети.",
-            "Проброс портов на роутере: если роутер поддерживает UPnP, NAT-PMP или PCP и имеет публичный адрес, PasteFerry открывает на нём порт, и другие устройства могут подключаться напрямую даже из труднодоступных сетей."
-          ],
-          "fixes": [
-            "Попытки прямого подключения больше не бросают адрес через 1,4 секунды, а порты на линиях с операторским NAT обновляются перед каждой попыткой, поэтому попытки, которые едва не удавались, теперь проходят.",
-            "Если другому устройству требовалось больше девяти секунд, чтобы одобрить официальную ретрансляцию, она всегда завершалась неудачей и повторялась лишь через минуту; теперь ожидание длится до 22 секунд."
-          ]
-        },
-        "tr": {
-          "changes": [
-            "Daha fazla doğrudan bağlantı: Birden fazla internet hattı olan ağlarda PasteFerry artık diğer cihaza giden hattı buluyor; eskiden aktarma üzerinden giden bağlantılar doğrudan kuruluyor. Yalnızca o ağdaki cihazın güncellenmesi yeterli.",
-            "Yönlendiricide port eşleme: Yönlendirici UPnP, NAT-PMP veya PCP destekliyor ve genel bir adrese sahipse PasteFerry üzerinde bir port açar; böylece diğer cihazlar ulaşılması zor ağlardan bile doğrudan bağlanabilir."
-          ],
-          "fixes": [
-            "Doğrudan bağlantı denemeleri artık her adresten 1,4 saniye sonra vazgeçmiyor ve operatör NAT hatlarındaki portlar her denemeden önce yenileniyor; kıl payı başarısız olan denemeler artık bağlanıyor.",
-            "Diğer cihazın resmî aktarmayı onaylaması dokuz saniyeden uzun sürdüğünde aktarma her zaman başarısız oluyor ve ancak bir dakika sonra yeniden deneniyordu; artık 22 saniyeye kadar bekleniyor."
-          ]
-        },
-        "uk": {
-          "changes": [
-            "Більше прямих підключень: у мережах із кількома інтернет-лініями PasteFerry тепер знаходить лінію, що веде до іншого пристрою, і підключення, які йшли через ретрансляцію, встановлюються напряму. Оновити потрібно лише пристрій у такій мережі.",
-            "Переадресація портів на роутері: якщо роутер підтримує UPnP, NAT-PMP або PCP і має публічну адресу, PasteFerry відкриває на ньому порт, і інші пристрої можуть підключатися напряму навіть із важкодоступних мереж."
-          ],
-          "fixes": [
-            "Спроби прямого підключення більше не кидають адресу через 1,4 секунди, а порти на лініях з операторським NAT оновлюються перед кожною спробою, тож спроби, які ледь не вдавалися, тепер проходять.",
-            "Якщо іншому пристрою потрібно було понад дев’ять секунд, щоб схвалити офіційну ретрансляцію, вона завжди завершувалася невдачею й повторювалася лише за хвилину; тепер очікування триває до 22 секунд."
-          ]
-        },
-        "vi": {
-          "changes": [
-            "Kết nối trực tiếp thành công hơn: Trên mạng có nhiều đường truyền internet, PasteFerry giờ tìm ra đường dẫn tới thiết bị kia, nên các kết nối trước đây đi qua chuyển tiếp giờ kết nối trực tiếp. Chỉ cần cập nhật thiết bị trong mạng đó.",
-            "Ánh xạ cổng trên bộ định tuyến: Khi bộ định tuyến hỗ trợ UPnP, NAT-PMP hoặc PCP và có địa chỉ công khai, PasteFerry mở một cổng trên đó để các thiết bị khác kết nối trực tiếp, kể cả từ những mạng khó kết nối."
-          ],
-          "fixes": [
-            "Các lần thử kết nối trực tiếp không còn bỏ một địa chỉ sau 1,4 giây, và cổng trên các đường truyền NAT của nhà mạng được làm mới trước mỗi lần thử, nên những lần thử suýt thành công giờ đã kết nối được.",
-            "Khi thiết bị kia mất hơn chín giây để chấp thuận chuyển tiếp chính thức, chuyển tiếp luôn thất bại và chỉ thử lại sau một phút; giờ sẽ chờ tới 22 giây."
           ]
         }
       }
