@@ -42,10 +42,11 @@ func IsStream(label string) bool {
 }
 
 type pullTask struct {
-	peerID     string
-	entry      *RemoteEntry
-	allowRelay bool
-	force      bool
+	peerID        string
+	entry         *RemoteEntry
+	sourceRelPath string // 冲突副本拉取时，对端源路径与本机落盘路径不同
+	allowRelay    bool
+	force         bool
 }
 
 type activePull struct {
@@ -519,12 +520,16 @@ func (e *Engine) runPullTask(task pullTask) {
 		}
 	}
 
+	reqRel := task.sourceRelPath
+	if reqRel == "" {
+		reqRel = rel
+	}
 	if err := e.opts.Send(peerID, &pb.PeerMessage{
 		Payload: &pb.PeerMessage_SharedSpacePullRequest{
 			SharedSpacePullRequest: &pb.SharedSpacePullRequest{
 				PullId:         pullID,
 				Attempt:        attempt,
-				RelPath:        rel,
+				RelPath:        reqRel,
 				ExpectedSha256: task.entry.SHA256,
 				Offset:         reqOffset,
 				BaseSha256:     baseSHA,
@@ -698,7 +703,7 @@ func (e *Engine) landPulledFile(root, peerID string, rem *RemoteEntry, stagingPa
 		return
 	}
 	// 若目标文件正被 Office/WPS 独占写锁占用，进入独立 locked_retry 退避队列，不阻塞全局
-	if _, statErr := os.Lstat(dstAbs); statErr == nil && isFileWriteLocked(dstAbs) {
+	if _, statErr := os.Lstat(dstAbs); statErr == nil && e.checkFileWriteLocked(dstAbs) {
 		e.enqueueLockedRetry(rem.RelPath, peerID)
 		_ = e.store.UpdateLocalStatusOnly(rem.RelPath, StatusLockedRetry, "正在被其他程序使用，关闭后自动更新")
 		e.notifyStatusChanged()

@@ -130,32 +130,75 @@ func ValidateDir(rawPath, receiveDir, dataDir string) *pb.ValidateSharedSpaceDir
 }
 
 func isForbiddenDir(abs, dataDir string) bool {
-	if abs == string(filepath.Separator) || abs == filepath.VolumeName(abs)+string(filepath.Separator) {
+	home, _ := os.UserHomeDir()
+	dAbs := ""
+	if dataDir != "" {
+		if a, err := filepath.Abs(dataDir); err == nil {
+			dAbs = filepath.Clean(a)
+		}
+	}
+	return isForbiddenDirForOS(runtime.GOOS, abs, dAbs, home)
+}
+
+func isForbiddenDirForOS(goos, abs, dataDir, home string) bool {
+	if goos == "windows" {
+		norm := cleanWindowsSlash(abs)
+		lower := strings.ToLower(norm)
+		// 拦截盘符根目录（如 C:\）与 UNC 共享根（如 \\server\share）
+		if len(lower) == 3 && lower[1] == ':' && lower[2] == '/' {
+			return true
+		}
+		if strings.HasPrefix(lower, "//") {
+			parts := strings.Split(strings.TrimPrefix(lower, "//"), "/")
+			if len(parts) <= 2 {
+				return true
+			}
+		}
+		if home != "" && strings.EqualFold(cleanWindowsSlash(home), norm) {
+			return true
+		}
+		if dataDir != "" && sameOrNestedForOS("windows", abs, dataDir) {
+			return true
+		}
+		// 仅拦截卷根目录下的系统目录（如 C:\Windows），不误伤 D:\MyDocs\Windows
+		if len(lower) >= 3 && lower[1] == ':' && lower[2] == '/' {
+			sub := lower[2:] // 以 '/' 开头，例如 "/windows/system32"
+			for _, p := range []string{
+				"/windows",
+				"/program files",
+				"/program files (x86)",
+				"/programdata",
+				"/$recycle.bin",
+				"/system volume information",
+			} {
+				if sub == p || strings.HasPrefix(sub, p+"/") {
+					return true
+				}
+			}
+		}
+		return false
+	}
+
+	if abs == "/" || abs == string(filepath.Separator) {
 		return true
 	}
-	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		if strings.EqualFold(filepath.Clean(home), abs) {
+	if home != "" {
+		if goos == "darwin" {
+			if strings.EqualFold(filepath.Clean(home), abs) {
+				return true
+			}
+		} else if filepath.Clean(home) == abs {
 			return true
 		}
 	}
-	if dataDir != "" {
-		if dAbs, err := filepath.Abs(dataDir); err == nil {
-			if sameOrNested(abs, filepath.Clean(dAbs)) {
-				return true
-			}
-		}
+	if dataDir != "" && sameOrNestedForOS(goos, abs, dataDir) {
+		return true
 	}
 	lower := strings.ToLower(abs)
-	switch runtime.GOOS {
+	switch goos {
 	case "darwin":
-		for _, p := range []string{"/system", "/library", "/applications", "/usr", "/bin", "/sbin", "/etc", "/var", "/private"} {
+		for _, p := range []string{"/system", "/library", "/applications", "/usr", "/bin", "/sbin", "/etc", "/private/etc", "/private/var/db", "/private/var/root"} {
 			if lower == p || strings.HasPrefix(lower, p+"/") {
-				return true
-			}
-		}
-	case "windows":
-		for _, p := range []string{`\windows`, `\program files`, `\program files (x86)`, `\programdata`} {
-			if strings.HasSuffix(lower, p) || strings.Contains(lower, p+`\`) {
 				return true
 			}
 		}
@@ -183,7 +226,15 @@ func isStandardHomeSubdir(abs string) bool {
 }
 
 func detectCloudDrive(abs string) string {
-	lower := strings.ToLower(filepath.ToSlash(abs))
+	return detectCloudDriveForOS(runtime.GOOS, abs)
+}
+
+func detectCloudDriveForOS(goos, abs string) string {
+	normalized := strings.ReplaceAll(abs, `\`, "/")
+	if goos == "windows" {
+		normalized = cleanWindowsSlash(abs)
+	}
+	lower := strings.ToLower(normalized)
 	checks := []struct {
 		needle string
 		label  string
@@ -193,6 +244,7 @@ func detectCloudDrive(abs string) string {
 		{"/library/cloudstorage/onedrive", "OneDrive"},
 		{"/library/cloudstorage/dropbox", "Dropbox"},
 		{"/library/cloudstorage/googledrive", "Google Drive"},
+		{"/iclouddrive", "iCloud Drive"},
 		{"/onedrive", "OneDrive"},
 		{"/dropbox", "Dropbox"},
 		{"/google drive", "Google Drive"},
@@ -212,10 +264,27 @@ func detectCloudDrive(abs string) string {
 }
 
 func sameOrNested(a, b string) bool {
+	return sameOrNestedForOS(runtime.GOOS, a, b)
+}
+
+func sameOrNestedForOS(goos, a, b string) bool {
+	if goos == "windows" {
+		na := strings.ToLower(cleanWindowsSlash(a))
+		nb := strings.ToLower(cleanWindowsSlash(b))
+		pa := na
+		if !strings.HasSuffix(pa, "/") {
+			pa += "/"
+		}
+		pb := nb
+		if !strings.HasSuffix(pb, "/") {
+			pb += "/"
+		}
+		return na == nb || strings.HasPrefix(na, pb) || strings.HasPrefix(nb, pa)
+	}
 	a = filepath.Clean(a)
 	b = filepath.Clean(b)
 	sep := string(filepath.Separator)
-	if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {
+	if goos == "darwin" {
 		la, lb := strings.ToLower(a), strings.ToLower(b)
 		return la == lb || strings.HasPrefix(la, lb+sep) || strings.HasPrefix(lb, la+sep)
 	}

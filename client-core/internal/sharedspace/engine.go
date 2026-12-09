@@ -97,6 +97,7 @@ type Engine struct {
 	mu                  sync.Mutex
 	running             bool
 	rootDir             string
+	rootReal            string // EvalSymlinks 后的真实路径，匹配 macOS FSEvents 上报的 canonical path
 	spaceUUID           string
 	initialMerge        bool
 	rootUnavailable     bool
@@ -114,7 +115,17 @@ type Engine struct {
 	relayPaused         map[string]*RemoteEntry
 	lockedRetries       map[string]*lockedItem
 	peerInitialMerge    map[string]bool
+	lastHelloReplySeq   map[string]uint64
+	lastHelloReplyAt    map[string]time.Time
+	lastManifestSent    map[string]time.Time
+	lastFullFallback    map[string]time.Time
+	skippedInvalid      map[string]string // Windows 非法文件名缓存（relPath -> reason），防重复刷屏并供 UI 展示
+	explicitSyncUntil   time.Time         // 手动/定时同步窗口：窗口内收到对端清单立刻触发落盘
 	intervalStop        chan struct{}
+
+	// 测试可注入钩子（生产环境使用默认 OS 行为）
+	targetOS       string
+	writeLockCheck func(abs string) bool
 
 	revision     atomic.Int64
 	notifyDirty  chan struct{}
@@ -143,6 +154,11 @@ func New(opts Options) (*Engine, error) {
 		relayPaused:         make(map[string]*RemoteEntry),
 		lockedRetries:       make(map[string]*lockedItem),
 		peerInitialMerge:    make(map[string]bool),
+		lastHelloReplySeq:   make(map[string]uint64),
+		lastHelloReplyAt:    make(map[string]time.Time),
+		lastManifestSent:    make(map[string]time.Time),
+		lastFullFallback:    make(map[string]time.Time),
+		skippedInvalid:      make(map[string]string),
 		notifyDirty:         make(chan struct{}, 1),
 	}
 	e.deb = newDebouncer(
@@ -150,6 +166,9 @@ func New(opts Options) (*Engine, error) {
 			e.handleDebouncedPath(relPath, fromHotSnapshot)
 		},
 		func(relPath string, hot bool) {
+			if cur, err := e.store.GetLocal(relPath); err == nil && cur.LocalStatus == StatusMissingAfterSync {
+				return
+			}
 			if hot {
 				_ = e.store.UpdateLocalStatusOnly(relPath, StatusHotWriting, "正在持续写入，已降低同步频率")
 			} else {
@@ -276,14 +295,19 @@ func (e *Engine) checkRootAndRetries() {
 		return
 	}
 	if ok && wasUnavailable {
+		rootReal := root
+		if r, err := filepath.EvalSymlinks(root); err == nil && r != "" {
+			rootReal = r
+		}
 		e.mu.Lock()
+		e.rootReal = rootReal
 		e.rootUnavailable = false
 		e.errorCode = ""
 		e.errorDetail = ""
 		e.mu.Unlock()
 		cfg := e.opts.LoadConfig()
 		if cfg.EffectiveSharedSpaceSyncMode() == config.SharedSpaceModeRealtime {
-			_, _ = e.watcher.Start(root)
+			_, _ = e.watcher.Start(rootReal)
 		}
 		e.store.AppendEvent("system", "", "", "共享文件夹已恢复可访问，继续同步")
 		e.notifyStatusChanged()
@@ -351,9 +375,15 @@ func (e *Engine) ApplyConfig() {
 		_ = e.store.DeletePeerData(ex)
 	}
 
+	rootReal := root
+	if r, err := filepath.EvalSymlinks(root); err == nil && r != "" {
+		rootReal = r
+	}
+
 	e.mu.Lock()
 	e.running = true
 	e.rootDir = root
+	e.rootReal = rootReal
 	e.spaceUUID = spaceUUID
 	e.initialMerge = initialMerge
 	e.rootUnavailable = false
@@ -363,11 +393,11 @@ func (e *Engine) ApplyConfig() {
 	e.circuitBreaker = circuitBreakerState{}
 	e.mu.Unlock()
 
-	// 按同步模式启停实时监听与周期定时器
+	// 按同步模式启停实时监听与周期定时器（macOS FSEvents 需基于 EvalSymlinks 真实路径监听）
 	e.stopIntervalLoop()
 	if mode == config.SharedSpaceModeRealtime {
-		if _, err := e.watcher.Start(root); err != nil {
-			e.log.Warn("启动共享空间目录监听失败", "dir", root, "err", err)
+		if _, err := e.watcher.Start(rootReal); err != nil {
+			e.log.Warn("启动共享空间目录监听失败", "dir", rootReal, "err", err)
 		}
 	} else {
 		e.watcher.Stop()
@@ -503,23 +533,34 @@ func (e *Engine) activeRoot() string {
 // ── 目录监听与扫描 ──
 
 func (e *Engine) onWatchEvent(ev WatchEvent) {
-	root := e.activeRoot()
-	if root == "" {
+	e.mu.Lock()
+	running := e.running && !e.rootUnavailable && !e.permissionPaused
+	root := e.rootDir
+	rootReal := e.rootReal
+	e.mu.Unlock()
+	if !running || root == "" {
 		return
 	}
 	// Office ~$ 锁文件消失时，立即提前唤醒被锁住的重试队列
-	base := filepath.Base(ev.AbsPath)
+	base := path.Base(strings.ReplaceAll(ev.AbsPath, `\`, "/"))
 	if IsOfficeLockFile(base) && (ev.IsRemove || ev.IsRename) {
 		e.wakeLockedRetries()
 		return
 	}
 	rel, err := RelFromLocal(root, ev.AbsPath)
+	if err != nil && rootReal != "" && rootReal != root {
+		rel, err = RelFromLocal(rootReal, ev.AbsPath)
+	}
 	if err != nil {
 		return
 	}
 	info, statErr := os.Lstat(ev.AbsPath)
 	isDir := statErr == nil && info.IsDir()
 	if ShouldIgnore(rel, isDir) {
+		return
+	}
+	// 入口先做回环过滤：本机刚刚落盘的远端文件产生的内核事件直接丢弃，避免污染 hot_writing 计数
+	if statErr == nil && !isDir && e.deb.MatchEcho(rel, info.Size(), info.ModTime().UnixNano()) {
 		return
 	}
 	e.deb.Push(rel)
@@ -1028,6 +1069,8 @@ func (e *Engine) handleHello(peerID string, hello *pb.SharedSpaceHello) {
 
 	e.mu.Lock()
 	e.peerInitialMerge[peerID] = hello.GetInitialMerge()
+	lastSentManifest := e.lastManifestSent[peerID]
+	lastFull := e.lastFullFallback[peerID]
 	e.mu.Unlock()
 
 	localHash, _, _ := e.store.ComputeRootHash()
@@ -1038,34 +1081,52 @@ func (e *Engine) handleHello(peerID string, hello *pb.SharedSpaceHello) {
 		return
 	}
 
-	if hello.GetRequestFullResync() || hello.GetAckPeerSeq() == 0 {
-		e.sendFullManifest(peerID)
-		return
+	if hello.GetRequestFullResync() || (hello.GetAckPeerSeq() == 0 && localMax > 0 && (hello.GetInitialMerge() || !bytes.Equal(localHash, hello.GetRootHash()))) {
+		e.sendFullManifest(peerID, hello.GetInitialMerge() || hello.GetRequestFullResync())
+	} else if localMax > hello.GetAckPeerSeq() {
+		e.sendDeltaSince(peerID, hello.GetAckPeerSeq(), hello.GetInitialMerge())
+	} else if !bytes.Equal(localHash, hello.GetRootHash()) && localMax > 0 && hello.GetMaxLocalSeq() <= cursor.AckRemoteSeq &&
+		!e.Busy(peerID) && time.Since(lastSentManifest) > 5*time.Second && time.Since(lastFull) > 30*time.Second {
+		// 只有双方游标都已追平、近期无在途增量/下载，且 root_hash 仍持续失配时，才做一次限频全量兜底纠偏
+		e.mu.Lock()
+		e.lastFullFallback[peerID] = time.Now()
+		e.mu.Unlock()
+		e.sendFullManifest(peerID, true)
 	}
-	if localMax > hello.GetAckPeerSeq() {
-		e.sendDeltaSince(peerID, hello.GetAckPeerSeq())
-	} else if !bytes.Equal(localHash, hello.GetRootHash()) {
-		e.sendFullManifest(peerID)
+
+	// 关键防竞态：如果对端的 max_local_seq 大于本机记录的 ack_remote_seq，
+	// 说明对端有我还没收到的更新（例如启动扫描先后竞态），主动回发一次 Hello 带上我的 ack_peer_seq 请对端立刻补推！
+	if hello.GetMaxLocalSeq() > cursor.AckRemoteSeq {
+		e.mu.Lock()
+		canReply := hello.GetMaxLocalSeq() > e.lastHelloReplySeq[peerID] || time.Since(e.lastHelloReplyAt[peerID]) >= 300*time.Millisecond
+		if canReply {
+			e.lastHelloReplySeq[peerID] = hello.GetMaxLocalSeq()
+			e.lastHelloReplyAt[peerID] = time.Now()
+		}
+		e.mu.Unlock()
+		if canReply {
+			e.sendHello(peerID, false)
+		}
 	}
 }
 
-func (e *Engine) sendFullManifest(peerID string) {
+func (e *Engine) sendFullManifest(peerID string, includePeerOriginated bool) {
 	all, err := e.store.ListAllLocal()
 	if err != nil {
 		return
 	}
-	e.sendManifestPages(peerID, all, false)
+	e.sendManifestPages(peerID, all, false, includePeerOriginated)
 }
 
-func (e *Engine) sendDeltaSince(peerID string, afterSeq uint64) {
+func (e *Engine) sendDeltaSince(peerID string, afterSeq uint64, includePeerOriginated bool) {
 	list, err := e.store.ListLocalAfterSeq(afterSeq, 2000)
 	if err != nil || len(list) == 0 {
 		return
 	}
-	e.sendManifestPages(peerID, list, true)
+	e.sendManifestPages(peerID, list, true, includePeerOriginated)
 }
 
-func (e *Engine) sendManifestPages(peerID string, list []*LocalEntry, isDelta bool) {
+func (e *Engine) sendManifestPages(peerID string, list []*LocalEntry, isDelta, includePeerOriginated bool) {
 	if len(list) == 0 {
 		_ = e.opts.Send(peerID, &pb.PeerMessage{
 			Payload: &pb.PeerMessage_SharedSpaceManifest{
@@ -1088,13 +1149,22 @@ func (e *Engine) sendManifestPages(peerID string, list []*LocalEntry, isDelta bo
 		entries := make([]*pb.SharedSpaceEntry, 0, len(chunk))
 		var maxSeq uint64
 		for _, it := range chunk {
-			if it.LocalStatus == StatusSkippedTooLarge || it.LocalStatus == StatusSkippedInvalidName || it.LocalStatus == StatusSkippedCloudPlaceholder {
-				continue
-			}
 			if it.LocalSeq > maxSeq {
 				maxSeq = it.LocalSeq
 			}
+			if it.LocalStatus == StatusSkippedTooLarge || it.LocalStatus == StatusSkippedInvalidName || it.LocalStatus == StatusSkippedCloudPlaceholder {
+				continue
+			}
+			// 非初始合并/纠偏时，不再把原本就由对端自己发过来的条目回弹回去，仅推进对端的 ThroughSeq 游标
+			if !includePeerOriginated && it.LastDeviceID == peerID {
+				continue
+			}
 			entries = append(entries, localToWireEntry(it))
+		}
+		if len(entries) > 0 {
+			e.mu.Lock()
+			e.lastManifestSent[peerID] = time.Now()
+			e.mu.Unlock()
 		}
 		_ = e.opts.Send(peerID, &pb.PeerMessage{
 			Payload: &pb.PeerMessage_SharedSpaceManifest{
@@ -1118,7 +1188,7 @@ func (e *Engine) broadcastLocalDelta(entries []*LocalEntry, excludePeer string) 
 		if p.ID == excludePeer || !p.Connected || !p.Enabled || e.isPeerExcluded(p.ID) {
 			continue
 		}
-		e.sendManifestPages(p.ID, entries, true)
+		e.sendManifestPages(p.ID, entries, true, false)
 	}
 }
 
@@ -1167,9 +1237,9 @@ func (e *Engine) handleManifest(peerID string, m *pb.SharedSpaceManifest) {
 		return
 	}
 
-	// 若本机为「周期同步」或「手动同步」，只写入 remote_entries，不动本地磁盘，等定时或用户点「立即同步」
+	// 若本机为「周期同步」或「手动同步」，且不在本次主动同步窗口内，只写入 remote_entries，不动本地磁盘
 	cfg := e.opts.LoadConfig()
-	if cfg.EffectiveSharedSpaceSyncMode() != config.SharedSpaceModeRealtime {
+	if cfg.EffectiveSharedSpaceSyncMode() != config.SharedSpaceModeRealtime && !e.isExplicitSyncActive() {
 		e.notifyStatusChanged()
 		return
 	}
@@ -1220,12 +1290,28 @@ func (e *Engine) reconcilePeer(peerID string, allowRelay bool) {
 }
 
 func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffset int64, unionMerge, allowRelay bool, cfg config.Config) {
-	// Windows 非法文件名单条跳过，不阻塞其余同步
-	if runtime.GOOS == "windows" {
+	osName := e.effectiveOS()
+	// Windows 非法文件名单条跳过，不阻塞其余同步，并去重事件与标注 UI 状态
+	if osName == "windows" {
 		if ok, reason := ValidateWindowsPath(rem.RelPath); !ok {
-			e.store.AppendEvent("skipped", rem.RelPath, e.peerDisplayName(peerID), "文件名不兼容 Windows ("+reason+")，请重命名")
+			if rem.Deleted {
+				e.mu.Lock()
+				delete(e.skippedInvalid, rem.RelPath)
+				e.mu.Unlock()
+				return
+			}
+			e.mu.Lock()
+			prev, seen := e.skippedInvalid[rem.RelPath]
+			e.skippedInvalid[rem.RelPath] = reason
+			e.mu.Unlock()
+			if !seen || prev != reason {
+				e.store.AppendEvent("skipped", rem.RelPath, e.peerDisplayName(peerID), "文件名不兼容 Windows ("+reason+")，请重命名")
+			}
 			return
 		}
+		e.mu.Lock()
+		delete(e.skippedInvalid, rem.RelPath)
+		e.mu.Unlock()
 	}
 
 	local, err := e.store.GetLocal(rem.RelPath)
@@ -1248,11 +1334,21 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, clockOffs
 			}
 			return
 		}
-		// 大小写冲突检查（macOS / Windows 不区分大小写）
-		if runtime.GOOS == "darwin" || runtime.GOOS == "windows" {
+		// 大小写冲突检查（macOS / Windows 不区分大小写）：把对端异大小写文件另存冲突副本，两份全保留且不覆写
+		if osName == "darwin" || osName == "windows" {
 			if sameFold, fErr := e.store.FindLocalByFold(FoldPath(rem.RelPath)); fErr == nil && len(sameFold) > 0 {
 				if sameFold[0].RelPath != rem.RelPath {
-					e.recordConflict(sameFold[0].RelPath, rem.RelPath, "case", peerID)
+					if !e.hasExistingCaseConflict(sameFold[0].RelPath, peerID) {
+						confRel := ConflictRelPath(rem.RelPath, e.peerDisplayName(peerID), time.Now())
+						e.recordConflict(sameFold[0].RelPath, confRel, "case", peerID)
+						if rem.Kind == "file" {
+							remCopy := *rem
+							remCopy.RelPath = confRel
+							remCopy.ParentDir = ParentDir(confRel)
+							remCopy.Version = VersionVector{e.opts.DeviceID: 1}
+							e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, sourceRelPath: rem.RelPath, allowRelay: allowRelay})
+						}
+					}
 					return
 				}
 			}
@@ -1390,7 +1486,7 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 			remCopy.ParentDir = ParentDir(confRel)
 			remCopy.Version = VersionVector{e.opts.DeviceID: 1}
 			e.recordConflict(local.RelPath, confRel, "file_dir", peerID)
-			e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, allowRelay: allowRelay})
+			e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, sourceRelPath: rem.RelPath, allowRelay: allowRelay})
 		}
 		return
 	}
@@ -1426,7 +1522,7 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 		remCopy.ParentDir = ParentDir(confRel)
 		remCopy.Version = VersionVector{e.opts.DeviceID: 1}
 		e.recordConflict(local.RelPath, confRel, "edit_edit", peerID)
-		e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, allowRelay: allowRelay})
+		e.enqueuePull(pullTask{peerID: peerID, entry: &remCopy, sourceRelPath: rem.RelPath, allowRelay: allowRelay})
 	}
 }
 
@@ -1549,10 +1645,50 @@ func (e *Engine) runExplicitSync() {
 	}
 	e.mu.Lock()
 	clear(e.lockedRetries)
+	e.explicitSyncUntil = time.Now().Add(10 * time.Second)
 	e.mu.Unlock()
 	e.scanAndBroadcast(false)
 	e.greetAllPeers()
 	e.reconcileAllPeers(false)
+}
+
+func (e *Engine) isExplicitSyncActive() bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return !e.explicitSyncUntil.IsZero() && time.Now().Before(e.explicitSyncUntil)
+}
+
+func (e *Engine) effectiveOS() string {
+	e.mu.Lock()
+	osName := e.targetOS
+	e.mu.Unlock()
+	if osName != "" {
+		return osName
+	}
+	return runtime.GOOS
+}
+
+func (e *Engine) checkFileWriteLocked(abs string) bool {
+	e.mu.Lock()
+	fn := e.writeLockCheck
+	e.mu.Unlock()
+	if fn != nil {
+		return fn(abs)
+	}
+	return isFileWriteLocked(abs)
+}
+
+func (e *Engine) hasExistingCaseConflict(origRel, peerID string) bool {
+	conflicts, err := e.store.ListConflicts()
+	if err != nil {
+		return false
+	}
+	for _, c := range conflicts {
+		if c.Kind == "case" && c.RelPath == origRel && c.PeerDeviceID == peerID {
+			return true
+		}
+	}
+	return false
 }
 
 func (e *Engine) ForceDownload(relPath string, allowRelay bool) error {
@@ -1613,7 +1749,8 @@ func (e *Engine) ImportPaths(sources []string, targetDir, conflictPolicy string)
 		if err != nil {
 			continue
 		}
-		if sameOrNested(absSrc, root) && strings.HasPrefix(strings.ToLower(absSrc), strings.ToLower(root)+string(filepath.Separator)) {
+		// 严禁把共享目录本身、目录内已有项或其祖先目录导入（防止无限递归拷贝撑爆磁盘）
+		if sameOrNested(absSrc, root) {
 			resp.SkippedNames = append(resp.SkippedNames, filepath.Base(absSrc))
 			continue
 		}
@@ -1893,7 +2030,7 @@ func (e *Engine) PreviewFile(relPath string, offset int64, limit int) (*pb.Previ
 	if fi.Mode()&os.ModeSymlink != 0 {
 		return nil, docpreview.ErrForbiddenPath
 	}
-	return docpreview.PreviewResolved([]string{root}, filepath.Base(root)+"/"+rel, offset, limit)
+	return docpreview.PreviewResolved([]string{root}, filepath.Base(filepath.Clean(root))+"/"+rel, offset, limit)
 }
 
 func (e *Engine) ListEntries(parentDir, query string) (*pb.ListSharedSpaceEntriesResponse, error) {
@@ -1935,6 +2072,10 @@ func (e *Engine) ListEntries(parentDir, query string) (*pb.ListSharedSpaceEntrie
 	relayMap := make(map[string]*RemoteEntry, len(e.relayPaused))
 	for k, v := range e.relayPaused {
 		relayMap[k] = v
+	}
+	invalidMap := make(map[string]string, len(e.skippedInvalid))
+	for k, v := range e.skippedInvalid {
+		invalidMap[k] = v
 	}
 	e.mu.Unlock()
 
@@ -2009,6 +2150,9 @@ func (e *Engine) ListEntries(parentDir, query string) (*pb.ListSharedSpaceEntrie
 				} else if _, ok := relayMap[rem.RelPath]; ok {
 					syncStatus = "paused_relay"
 					detail = "经官方中转，等待直连或手动点击下载"
+				} else if reason, ok := invalidMap[rem.RelPath]; ok {
+					syncStatus = StatusSkippedInvalidName
+					detail = "文件名不兼容 Windows (" + reason + ")，请重命名"
 				}
 				name := path.Base(rem.RelPath)
 				items = append(items, &pb.SharedSpaceEntryItem{
@@ -2174,10 +2318,19 @@ func (e *Engine) countPendingRemote() int {
 	if err != nil || len(remotes) == 0 {
 		return 0
 	}
+	e.mu.Lock()
+	invalidMap := make(map[string]string, len(e.skippedInvalid))
+	for k, v := range e.skippedInvalid {
+		invalidMap[k] = v
+	}
+	e.mu.Unlock()
 	seen := make(map[string]bool)
 	count := 0
 	for _, r := range remotes {
 		if seen[r.RelPath] {
+			continue
+		}
+		if _, skipped := invalidMap[r.RelPath]; skipped {
 			continue
 		}
 		local, lErr := e.store.GetLocal(r.RelPath)

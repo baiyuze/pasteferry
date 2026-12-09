@@ -5,6 +5,7 @@ import (
 	"errors"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"unicode/utf8"
 
@@ -59,8 +60,66 @@ func FoldPath(rel string) string {
 	return strings.ToLower(rel)
 }
 
+// stripWindowsExtendedPrefix 剥离 Windows 长路径前缀（\\?\C:\...、\\?\UNC\server\share\...、\\.\C:\...）。
+func stripWindowsExtendedPrefix(p string) string {
+	switch {
+	case strings.HasPrefix(p, `\\?\UNC\`):
+		return `\\` + strings.TrimPrefix(p, `\\?\UNC\`)
+	case strings.HasPrefix(p, `\\?\unc\`):
+		return `\\` + strings.TrimPrefix(p, `\\?\unc\`)
+	case strings.HasPrefix(p, `\\?\`):
+		return strings.TrimPrefix(p, `\\?\`)
+	case strings.HasPrefix(p, `\\.\`):
+		return strings.TrimPrefix(p, `\\.\`)
+	default:
+		return p
+	}
+}
+
+// cleanWindowsSlash 将 Windows 路径（支持反斜杠、盘符、UNC、\\?\ 长路径前缀）规范为 '/' 分隔的清洗路径。
+func cleanWindowsSlash(p string) string {
+	p = stripWindowsExtendedPrefix(strings.TrimSpace(p))
+	p = strings.ReplaceAll(p, `\`, "/")
+	if strings.HasPrefix(p, "//") {
+		rest := path.Clean("/" + strings.TrimLeft(p, "/"))
+		return "/" + rest
+	}
+	if len(p) >= 2 && p[1] == ':' {
+		drive := strings.ToUpper(p[:2])
+		rest := p[2:]
+		if rest == "" || rest == "/" {
+			return drive + "/"
+		}
+		cleaned := path.Clean("/" + rest)
+		return drive + cleaned
+	}
+	return path.Clean(p)
+}
+
 // RelFromLocal 将共享根目录下的本地绝对路径转为规范化相对路径。
 func RelFromLocal(root, abs string) (string, error) {
+	return RelFromLocalForOS(runtime.GOOS, root, abs)
+}
+
+// RelFromLocalForOS 按指定操作系统规则将本地绝对路径转为规范化 POSIX 相对路径（便于在非 Windows 平台模拟测试 Windows 路径）。
+func RelFromLocalForOS(goos, root, abs string) (string, error) {
+	if goos == "windows" {
+		r := cleanWindowsSlash(root)
+		a := cleanWindowsSlash(abs)
+		if r == "" || a == "" {
+			return "", ErrInvalidPath
+		}
+		prefix := r
+		if !strings.HasSuffix(prefix, "/") {
+			prefix += "/"
+		}
+		if len(a) <= len(prefix) || !strings.EqualFold(a[:len(prefix)], prefix) {
+			return "", ErrInvalidPath
+		}
+		// 严格保留相对路径部分原有的大小写，仅盘符与根目录前缀不区分大小写
+		rel := a[len(prefix):]
+		return NormalizeRelPath(rel)
+	}
 	rel, err := filepath.Rel(root, abs)
 	if err != nil {
 		return "", err
@@ -80,10 +139,36 @@ func SafeJoin(root, rel string) (string, error) {
 	}
 	rootClean := filepath.Clean(root)
 	joined := filepath.Join(rootClean, filepath.FromSlash(normRel))
-	if joined == rootClean || !strings.HasPrefix(joined, rootClean+string(filepath.Separator)) {
+	sep := string(filepath.Separator)
+	prefix := rootClean
+	if !strings.HasSuffix(prefix, sep) {
+		prefix += sep
+	}
+	if joined == rootClean || !strings.HasPrefix(joined, prefix) {
 		return "", ErrForbiddenPath
 	}
 	return joined, nil
+}
+
+// SafeJoinWindows 使用 Windows 反斜杠语义拼接并校验防穿越（用于在任意 OS 上模拟测试 Windows 路径落盘）。
+func SafeJoinWindows(root, rel string) (string, error) {
+	normRel, err := NormalizeRelPath(rel)
+	if err != nil {
+		return "", err
+	}
+	r := cleanWindowsSlash(root)
+	if r == "" || r == "." {
+		return "", ErrForbiddenPath
+	}
+	prefix := r
+	if !strings.HasSuffix(prefix, "/") {
+		prefix += "/"
+	}
+	joined := prefix + normRel
+	if joined == r || !strings.EqualFold(joined[:len(prefix)], prefix) {
+		return "", ErrForbiddenPath
+	}
+	return strings.ReplaceAll(joined, "/", `\`), nil
 }
 
 var windowsReservedNames = map[string]bool{
@@ -99,6 +184,9 @@ func ValidateWindowsPath(rel string) (bool, string) {
 	for _, seg := range strings.Split(rel, "/") {
 		if seg == "" {
 			return false, "empty_segment"
+		}
+		if len(seg) > 255 {
+			return false, "segment_too_long"
 		}
 		if strings.HasSuffix(seg, " ") || strings.HasSuffix(seg, ".") {
 			return false, "trailing_space_or_dot"
@@ -116,6 +204,7 @@ func ValidateWindowsPath(rel string) (bool, string) {
 		if dot := strings.IndexByte(seg, '.'); dot >= 0 {
 			base = seg[:dot]
 		}
+		base = strings.TrimRight(base, " ")
 		if windowsReservedNames[strings.ToUpper(base)] {
 			return false, "reserved_name"
 		}
