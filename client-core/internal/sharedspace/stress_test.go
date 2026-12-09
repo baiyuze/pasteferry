@@ -515,6 +515,9 @@ func TestAntiAVBounceRootUnplugAndSymlinkGuard(t *testing.T) {
 	defer engB.Close()
 
 	waitUntil(t, 6*time.Second, "tool.bin synced to B", func() bool {
+		if engB.Status().GetTotalFiles() != 1 {
+			return false
+		}
 		b, err := os.ReadFile(filepath.Join(dirB, "tool.bin"))
 		return err == nil && string(b) == "safe-tool"
 	})

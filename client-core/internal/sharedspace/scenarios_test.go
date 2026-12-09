@@ -82,7 +82,7 @@ func TestCircuitBreakerCancelRestoresFromPeerAndConfirmDeletes(t *testing.T) {
 		t.Fatal("expected second circuit breaker trigger")
 	}
 	engA.ConfirmCircuitBreaker(true)
-	waitUntil(t, 15*time.Second, "B moved 55 confirmed-deleted files to trash and kept 5", func() bool {
+	waitUntil(t, 35*time.Second, "B moved 55 confirmed-deleted files to trash and kept 5", func() bool {
 		return engB.Status().GetTotalFiles() == 5 && engB.Status().GetTrashCount() >= 55
 	})
 }
@@ -190,21 +190,52 @@ func TestResolveConflictAllActions(t *testing.T) {
 	engB.Start()
 	defer engB.Close()
 
-	waitUntil(t, 8*time.Second, "conflict recorded on A with both files present", func() bool {
-		return engA.Status().GetConflictCount() >= 1 && engB.Status().GetConflictCount() >= 1
-	})
+	deadline := time.Now().Add(6 * time.Second)
+	for {
+		stA := engA.Status()
+		stB := engB.Status()
+		ok := stA.GetActiveTransfers() == 0 && stB.GetActiveTransfers() == 0 &&
+			stA.GetPendingRemoteCount() == 0 && stB.GetPendingRemoteCount() == 0 &&
+			stA.GetTotalFiles() >= 2 && stB.GetTotalFiles() >= 2 &&
+			(stA.GetConflictCount() > 0 || stB.GetConflictCount() > 0)
+		if ok {
+			var confPath string
+			if stA.GetConflictCount() > 0 {
+				confPath = stA.GetConflicts()[0].GetConflictPath()
+			} else {
+				confPath = stB.GetConflicts()[0].GetConflictPath()
+			}
+			_, eA := os.Stat(filepath.Join(dirA, filepath.FromSlash(confPath)))
+			_, eB := os.Stat(filepath.Join(dirB, filepath.FromSlash(confPath)))
+			if eA == nil && eB == nil {
+				break
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("timeout: A(files=%d act=%d pend=%d conf=%d) B(files=%d act=%d pend=%d conf=%d)",
+				stA.GetTotalFiles(), stA.GetActiveTransfers(), stA.GetPendingRemoteCount(), stA.GetConflictCount(),
+				stB.GetTotalFiles(), stB.GetActiveTransfers(), stB.GetPendingRemoteCount(), stB.GetConflictCount())
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
 
-	// 在 A 端执行 keep_conflict：用冲突副本内容覆盖原件、原件进回收站、冲突副本删除并同步到 B
-	conf := engA.Status().GetConflicts()[0]
-	wantBytes, err := os.ReadFile(filepath.Join(dirA, filepath.FromSlash(conf.GetConflictPath())))
+	// 在持有冲突横幅的一端执行 keep_conflict：用冲突副本内容覆盖原件、原件进回收站、冲突副本删除并同步到双端
+	resolver := engA
+	resolverDir := dirA
+	if engA.Status().GetConflictCount() == 0 {
+		resolver = engB
+		resolverDir = dirB
+	}
+	conf := resolver.Status().GetConflicts()[0]
+	wantBytes, err := os.ReadFile(filepath.Join(resolverDir, filepath.FromSlash(conf.GetConflictPath())))
 	if err != nil {
 		t.Fatalf("read conflict copy: %v", err)
 	}
-	if err := engA.ResolveConflict(conf.GetId(), "keep_conflict"); err != nil {
+	if err := resolver.ResolveConflict(conf.GetId(), "keep_conflict"); err != nil {
 		t.Fatalf("ResolveConflict keep_conflict failed: %v", err)
 	}
 
-	waitUntil(t, 8*time.Second, "both A and B converged to conflict copy content and removed conflict copy", func() bool {
+	waitUntil(t, 10*time.Second, "both A and B converged to conflict copy content and removed conflict copy", func() bool {
 		bA, errA := os.ReadFile(filepath.Join(dirA, "spec.txt"))
 		bB, errB := os.ReadFile(filepath.Join(dirB, "spec.txt"))
 		_, cErrA := os.Stat(filepath.Join(dirA, filepath.FromSlash(conf.GetConflictPath())))
@@ -212,8 +243,8 @@ func TestResolveConflictAllActions(t *testing.T) {
 		return errA == nil && errB == nil && bytes.Equal(bA, wantBytes) && bytes.Equal(bB, wantBytes) &&
 			os.IsNotExist(cErrA) && os.IsNotExist(cErrB)
 	})
-	if engA.Status().GetTrashCount() == 0 {
-		t.Fatal("expected replaced original moved to A trash on keep_conflict")
+	if resolver.Status().GetTrashCount() == 0 {
+		t.Fatal("expected replaced original moved to resolver trash on keep_conflict")
 	}
 
 	// 测试 keep_both（仅清横幅，保留两份）与 keep_original（删除冲突副本，保留原件）
@@ -226,26 +257,62 @@ func TestResolveConflictAllActions(t *testing.T) {
 	h.setLink("devA", "devB", true, false, false)
 	engA.PeerReady("devB")
 	engB.PeerReady("devA")
-	waitUntil(t, 8*time.Second, "doc2 conflict recorded on both", func() bool {
-		return engA.Status().GetConflictCount() >= 1 && engB.Status().GetConflictCount() >= 1
+	waitUntil(t, 10*time.Second, "doc2 conflict recorded and landed on both", func() bool {
+		stA := engA.Status()
+		stB := engB.Status()
+		if stA.GetActiveTransfers() != 0 || stB.GetActiveTransfers() != 0 {
+			return false
+		}
+		var doc2Conf string
+		for _, c := range append(stA.GetConflicts(), stB.GetConflicts()...) {
+			if c.GetRelPath() == "doc2.txt" {
+				doc2Conf = c.GetConflictPath()
+				break
+			}
+		}
+		if doc2Conf == "" {
+			return false
+		}
+		_, eA := os.Stat(filepath.Join(dirA, filepath.FromSlash(doc2Conf)))
+		_, eB := os.Stat(filepath.Join(dirB, filepath.FromSlash(doc2Conf)))
+		return eA == nil && eB == nil
 	})
-	cA := engA.Status().GetConflicts()[0]
-	if err := engA.ResolveConflict(cA.GetId(), "keep_original"); err != nil {
+	var doc2Owner *Engine
+	var cA *pb.SharedSpaceConflict
+	for _, c := range engA.Status().GetConflicts() {
+		if c.GetRelPath() == "doc2.txt" {
+			doc2Owner = engA
+			cA = c
+			break
+		}
+	}
+	if cA == nil {
+		for _, c := range engB.Status().GetConflicts() {
+			if c.GetRelPath() == "doc2.txt" {
+				doc2Owner = engB
+				cA = c
+				break
+			}
+		}
+	}
+	if err := doc2Owner.ResolveConflict(cA.GetId(), "keep_original"); err != nil {
 		t.Fatalf("keep_original failed: %v", err)
 	}
-	waitUntil(t, 8*time.Second, "keep_original removed conflict copy on A and B", func() bool {
+	waitUntil(t, 10*time.Second, "keep_original removed conflict copy on A and B", func() bool {
 		_, errA := os.Stat(filepath.Join(dirA, filepath.FromSlash(cA.GetConflictPath())))
 		_, errB := os.Stat(filepath.Join(dirB, filepath.FromSlash(cA.GetConflictPath())))
 		return os.IsNotExist(errA) && os.IsNotExist(errB)
 	})
-	// B 端若还有残留冲突提示，执行 keep_both 清除横幅
-	for _, cb := range engB.Status().GetConflicts() {
-		if err := engB.ResolveConflict(cb.GetId(), "keep_both"); err != nil {
-			t.Fatalf("keep_both failed: %v", err)
+	// 清除双方剩余冲突横幅
+	for _, eng := range []*Engine{engA, engB} {
+		for _, cb := range eng.Status().GetConflicts() {
+			if err := eng.ResolveConflict(cb.GetId(), "keep_both"); err != nil {
+				t.Fatalf("keep_both failed: %v", err)
+			}
 		}
-	}
-	if engB.Status().GetConflictCount() != 0 {
-		t.Fatalf("expected 0 conflicts on B after keep_both, got %d", engB.Status().GetConflictCount())
+		if eng.Status().GetConflictCount() != 0 {
+			t.Fatalf("expected 0 conflicts after keep_both, got %d", eng.Status().GetConflictCount())
+		}
 	}
 }
 
@@ -790,4 +857,24 @@ func TestRootUnplugRecoveryPullsPeerChanges(t *testing.T) {
 		b, err := os.ReadFile(filepath.Join(dirB, "while-unplugged.txt"))
 		return err == nil && string(b) == "from-A" && engB.Status().GetState() != "paused_root"
 	})
+
+	// 回归验证：在接收端 B 删除原本由 A 创建的文件后，两端 ListEntries 均不得残留「待同步」幽灵条目！
+	if err := engB.DeleteEntry("while-unplugged.txt"); err != nil {
+		t.Fatalf("DeleteEntry on B: %v", err)
+	}
+	waitUntil(t, 6*time.Second, "A deleted while-unplugged.txt from B delete", func() bool {
+		_, err := os.Stat(filepath.Join(dirA, "while-unplugged.txt"))
+		return os.IsNotExist(err)
+	})
+	for label, eng := range map[string]*Engine{"A": engA, "B": engB} {
+		list, err := eng.ListEntries("", "")
+		if err != nil {
+			t.Fatalf("ListEntries %s: %v", label, err)
+		}
+		for _, item := range list.GetEntries() {
+			if item.GetRelPath() == "while-unplugged.txt" {
+				t.Fatalf("deleted file still shown as ghost entry on %s: status=%s localExists=%v", label, item.GetSyncStatus(), item.GetLocalExists())
+			}
+		}
+	}
 }

@@ -197,6 +197,16 @@ func (e *Engine) handlePullRequest(peerID string, req *pb.SharedSpacePullRequest
 		}
 	}
 
+	// 同步立刻打开文件句柄（锁定 inode），避免回复 Accepted 后异步打开前文件被并发替换导致 sha256_mismatch
+	f, openErr := os.Open(abs)
+	if openErr != nil {
+		replyReject("not_found")
+		return
+	}
+	if fInfo, sErr := f.Stat(); sErr == nil {
+		info = fInfo
+	}
+
 	_ = e.opts.Send(peerID, &pb.PeerMessage{
 		Payload: &pb.PeerMessage_SharedSpacePullAnswer{
 			SharedSpacePullAnswer: &pb.SharedSpacePullAnswer{
@@ -212,7 +222,7 @@ func (e *Engine) handlePullRequest(peerID string, req *pb.SharedSpacePullRequest
 	e.wg.Add(1)
 	go func() {
 		defer e.wg.Done()
-		e.streamFileToPeer(peerID, req, abs, rel, info, fromOffset, serveSHA)
+		e.streamFileToPeer(peerID, req, f, abs, rel, info, fromOffset, serveSHA)
 	}()
 }
 
@@ -249,7 +259,8 @@ func (e *Engine) findContentBySHA256(root string, sum []byte) (string, os.FileIn
 	return "", nil, false
 }
 
-func (e *Engine) streamFileToPeer(peerID string, req *pb.SharedSpacePullRequest, abs, rel string, info os.FileInfo, fromOffset int64, expectedSHA []byte) {
+func (e *Engine) streamFileToPeer(peerID string, req *pb.SharedSpacePullRequest, f *os.File, abs, rel string, info os.FileInfo, fromOffset int64, expectedSHA []byte) {
+	defer f.Close()
 	var releasePower func()
 	if info.Size() >= 50<<20 && e.opts.Inhibit != nil {
 		releasePower = e.opts.Inhibit()
@@ -266,12 +277,6 @@ func (e *Engine) streamFileToPeer(peerID string, req *pb.SharedSpacePullRequest,
 		return
 	}
 	defer pipe.Close()
-
-	f, err := os.Open(abs)
-	if err != nil {
-		return
-	}
-	defer f.Close()
 
 	if fromOffset > 0 {
 		if _, err := f.Seek(fromOffset, io.SeekStart); err != nil {
@@ -303,6 +308,7 @@ func (e *Engine) streamFileToPeer(peerID string, req *pb.SharedSpacePullRequest,
 	remain := info.Size() - fromOffset
 	buf := make([]byte, 64<<10)
 	var written int64
+	var streamHash = sha256.New()
 	for written < remain {
 		if ctx.Err() != nil {
 			_ = zw.Close()
@@ -314,6 +320,9 @@ func (e *Engine) streamFileToPeer(peerID string, req *pb.SharedSpacePullRequest,
 		}
 		n, rErr := f.Read(buf[:toRead])
 		if n > 0 {
+			if fromOffset == 0 {
+				streamHash.Write(buf[:n])
+			}
 			if _, wErr := zw.Write(buf[:n]); wErr != nil {
 				_ = zw.Close()
 				return
@@ -329,8 +338,14 @@ func (e *Engine) streamFileToPeer(peerID string, req *pb.SharedSpacePullRequest,
 		}
 	}
 
-	// 发送完后核对源文件未在读取中途被改写（防快照错乱）
+	// 发送完后核对源文件未在读取中途被改写，且整文件读取时校验实际发送字节哈希与 expectedSHA 一致
+	sourceChanged := false
 	if curInfo, sErr := os.Lstat(abs); sErr != nil || curInfo.Size() != info.Size() || curInfo.ModTime().UnixNano() != info.ModTime().UnixNano() {
+		sourceChanged = true
+	} else if fromOffset == 0 && len(expectedSHA) > 0 && !bytes.Equal(streamHash.Sum(nil), expectedSHA) {
+		sourceChanged = true
+	}
+	if sourceChanged {
 		_ = zw.Close()
 		_ = e.opts.Send(peerID, &pb.PeerMessage{
 			Payload: &pb.PeerMessage_SharedSpacePullCancel{
@@ -437,6 +452,8 @@ func (e *Engine) schedulePulls() {
 	var remain []pullTask
 	for _, task := range e.pullQueue {
 		if e.activePullsByPath[task.entry.RelPath] != "" {
+			// 同路径已有拉取在途：保留到队尾待当前任务结束后立刻续拉最新版本，绝不静默丢弃！
+			remain = append(remain, task)
 			continue
 		}
 		if e.activePeerPullCount[task.peerID] >= maxConcurrentPulls {
@@ -648,6 +665,9 @@ func (e *Engine) runPullTask(task pullTask) {
 	}
 	if !ans.GetAccepted() {
 		e.log.Debug("共享空间拉取被对端拒绝", "rel", rel, "reason", ans.GetReason())
+		if (ans.GetReason() == "not_found" || ans.GetReason() == "hash_changed") && e.ctx.Err() == nil {
+			e.enqueueLockedRetry(rel, peerID)
+		}
 		return
 	}
 
@@ -893,7 +913,7 @@ func (e *Engine) landPulledFileEx(root, peerID string, rem *RemoteEntry, staging
 		ParentDir:    ParentDir(rem.RelPath),
 		FoldPath:     FoldPath(rem.RelPath),
 		Kind:         "file",
-		Size:         fi.Size(),
+		Size:         rem.Size,
 		MTimeUnix:    rem.MTimeUnix,
 		LocalMTimeNS: fi.ModTime().UnixNano(),
 		ExecBit:      rem.ExecBit,

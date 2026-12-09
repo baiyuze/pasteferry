@@ -293,6 +293,9 @@ func TestConcurrentConflictPreservesBoth(t *testing.T) {
 	time.Sleep(150 * time.Millisecond)
 	engB.runExplicitSync()
 	waitUntil(t, 5*time.Second, "B received v1", func() bool {
+		if engB.Status().GetTotalFiles() != 1 || engB.Status().GetActiveTransfers() != 0 {
+			return false
+		}
 		b, err := os.ReadFile(filepath.Join(dirB, "doc.txt"))
 		return err == nil && string(b) == "v1"
 	})
@@ -306,7 +309,8 @@ func TestConcurrentConflictPreservesBoth(t *testing.T) {
 	engA.reconcileAllPeers(false)
 	engB.reconcileAllPeers(false)
 
-	waitUntil(t, 5*time.Second, "conflict copy created preserving both contents", func() bool {
+	deadline := time.Now().Add(5 * time.Second)
+	for {
 		hasBoth := func(dir string) bool {
 			entries, _ := os.ReadDir(dir)
 			vals := map[string]bool{}
@@ -319,8 +323,25 @@ func TestConcurrentConflictPreservesBoth(t *testing.T) {
 			}
 			return vals["edit by A"] && vals["edit by B"]
 		}
-		return hasBoth(dirA) && hasBoth(dirB) && (engA.Status().GetConflictCount() > 0 || engB.Status().GetConflictCount() > 0)
-	})
+		if hasBoth(dirA) && hasBoth(dirB) && (engA.Status().GetConflictCount() > 0 || engB.Status().GetConflictCount() > 0) {
+			break
+		}
+		if time.Now().After(deadline) {
+			dump := func(dir string) map[string]string {
+				m := map[string]string{}
+				entries, _ := os.ReadDir(dir)
+				for _, e := range entries {
+					if !e.IsDir() && strings.HasPrefix(e.Name(), "doc") {
+						b, _ := os.ReadFile(filepath.Join(dir, e.Name()))
+						m[e.Name()] = string(b)
+					}
+				}
+				return m
+			}
+			t.Fatalf("timeout: dirA=%v dirB=%v confA=%d confB=%d", dump(dirA), dump(dirB), engA.Status().GetConflictCount(), engB.Status().GetConflictCount())
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
 }
 
 func TestMassDeleteCircuitBreakerAndImportCopy(t *testing.T) {

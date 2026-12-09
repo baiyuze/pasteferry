@@ -1081,6 +1081,12 @@ func (e *Engine) Busy(peerID string) bool {
 	return e.activePeerPullCount[peerID] > 0
 }
 
+func (e *Engine) isPathPulling(relPath string) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.activePullsByPath[relPath] != ""
+}
+
 func (e *Engine) HandleMessage(peerID string, msg *pb.PeerMessage) bool {
 	if e.ctx.Err() != nil {
 		return false
@@ -1197,8 +1203,9 @@ func (e *Engine) handleHello(peerID string, hello *pb.SharedSpaceHello) {
 
 	e.mu.Lock()
 	e.peerInitialMerge[peerID] = hello.GetInitialMerge()
-	// 若对端初始为空目录（0 条目）或已持有我方同步游标（AckPeerSeq > 0），标记该对端首次合并已完成
-	if hello.GetTotalEntries() == 0 || hello.GetAckPeerSeq() > 0 {
+	// 仅当对端已完成自身首次扫描（!InitialMerge）且为空目录或已持有游标时，才标记首次合并结束，
+	// 避免对端刚启动尚未扫完本地文件时发来的 TotalEntries=0 提前关闭本机 Union Merge 保护
+	if !hello.GetInitialMerge() && (hello.GetTotalEntries() == 0 || hello.GetAckPeerSeq() > 0) {
 		e.initialMergeDone[peerID] = true
 		if e.initialMerge {
 			e.initialMerge = false
@@ -1605,6 +1612,8 @@ func (e *Engine) tryReconcileReuseOnly(root, peerID string, rem *RemoteEntry, un
 		if !local.Deleted && local.Kind == "file" {
 			if abs, aErr := SafeJoin(root, local.RelPath); aErr == nil {
 				if fi, sErr := os.Lstat(abs); sErr == nil && !fi.IsDir() &&
+					!e.deb.MatchEcho(local.RelPath, fi.Size(), fi.ModTime().UnixNano()) &&
+					!e.isPathPulling(local.RelPath) &&
 					(fi.Size() != local.Size || (local.LocalMTimeNS > 0 && fi.ModTime().UnixNano() != local.LocalMTimeNS)) {
 					// 磁盘上已有尚未入库的本地修改，留给第四阶段做冲突保护，不在此静默覆盖
 					return false
@@ -1699,10 +1708,15 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, remoteMap
 	if ord == VersionLess && !local.Deleted && local.Kind == "file" {
 		if abs, aErr := SafeJoin(root, local.RelPath); aErr == nil {
 			if fi, sErr := os.Lstat(abs); sErr == nil && !fi.IsDir() && fi.Mode()&os.ModeSymlink == 0 &&
+				!e.deb.MatchEcho(local.RelPath, fi.Size(), fi.ModTime().UnixNano()) &&
+				!e.isPathPulling(local.RelPath) &&
 				(fi.Size() != local.Size || (local.LocalMTimeNS > 0 && fi.ModTime().UnixNano() != local.LocalMTimeNS)) {
 				if changed := e.indexSingleEntry(root, local.RelPath, abs, fi, cfg); len(changed) > 0 {
 					e.broadcastLocalDelta(changed, "")
-					local = changed[0]
+				}
+				// 无论由本协程还是并发的 scanAndBroadcast 刚入库，必须重新从 SQLite 读回最新 local 并重算因果序！
+				if fresh, fErr := e.store.GetLocal(local.RelPath); fErr == nil {
+					local = fresh
 					ord = CompareVersions(local.Version, rem.Version)
 				}
 			}
@@ -1721,11 +1735,6 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, remoteMap
 				return
 			}
 			e.applyRemoteDelete(root, peerID, local, rem, remoteMap, cfg)
-			return
-		}
-		// 首次合并 / 切换非空目录期间，若本地已有同名但内容不同的文件，绝不静默覆盖，按并发冲突两份全保留
-		if unionMerge && !local.Deleted && (local.Kind != rem.Kind || (local.Kind == "file" && !bytes.Equal(local.SHA256, rem.SHA256))) {
-			e.resolveConcurrent(root, peerID, local, rem, clockOffset, allowRelay)
 			return
 		}
 		if rem.Kind == "dir" {
@@ -1964,10 +1973,18 @@ func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, k
 	if err != nil {
 		return false
 	}
-	if err := movePath(srcAbs, dstAbs); err != nil {
-		// Windows NTFS 上若本文件正被出站流读取（os.Open），MoveFileEx 会报共享冲突；
-		// 此时先以共享读方式原子拷贝出冲突副本，保证本地内容 100% 落盘留存。
-		if local.Kind != "file" || copyFileAtomic(srcAbs, dstAbs, 0o644) != nil {
+	// 先原子拷贝生成冲突副本再落库广播，绝不在入库前移走源文件：
+	// 1) 杜绝并发拉取窗口内对端读不到原文件报 not_found/sha256_mismatch；
+	// 2) 杜绝 Windows NTFS 上源文件正被出站流读取时 MoveFileEx 报共享占用；
+	// 3) 若为 file_dir（需在原路径建同名目录），在副本安全入库后再移除原文件；edit_edit 则由后续 landPulledFile 原子替换。
+	if local.Kind == "file" {
+		if err := copyFileAtomic(srcAbs, dstAbs, 0o644); err != nil {
+			if err := movePath(srcAbs, dstAbs); err != nil {
+				return false
+			}
+		}
+	} else {
+		if err := movePath(srcAbs, dstAbs); err != nil {
 			return false
 		}
 	}
@@ -1994,6 +2011,10 @@ func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, k
 		LocalStatus:  StatusNormal,
 	}
 	_ = e.store.UpsertLocal(confEntry)
+	if kind == "file_dir" && local.Kind == "file" {
+		clearReadOnlyIfNeeded(srcAbs)
+		_ = retryFileOp(func() error { return os.Remove(srcAbs) })
+	}
 	e.recordConflict(local.RelPath, confRel, kind, peerID)
 	e.broadcastLocalDelta([]*LocalEntry{confEntry}, "")
 	return true
@@ -2646,6 +2667,13 @@ func (e *Engine) ListEntries(parentDir, query string) (*pb.ListSharedSpaceEntrie
 			for _, rem := range remotes {
 				if rem.Deleted || rem.ParentDir != parentNorm || seen[rem.RelPath] {
 					continue
+				}
+				// 本地若已有同版本或更新版本（特别是本机刚删除并打了更新版本墓碑），
+				// 说明 remote_entries 里残留的只是旧版本快照，绝不能再显示成「待同步」幽灵项！
+				if local, lErr := e.store.GetLocal(rem.RelPath); lErr == nil {
+					if CompareVersions(local.Version, rem.Version) != VersionLess {
+						continue
+					}
 				}
 				seen[rem.RelPath] = true
 				syncStatus := "pending_sync"

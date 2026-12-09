@@ -140,9 +140,12 @@ func TestSwitchDirToNonEmptyFolderWithHigherPeerVersionPreservesBoth(t *testing.
 
 	// B 连续修改 doc.txt 3 次，把版本向量推高到 {devA:1, devB:3} 并同步到 A
 	for i := 2; i <= 4; i++ {
-		_ = os.WriteFile(filepath.Join(dirB, "doc.txt"), []byte(fmt.Sprintf("v%d-from-old-B", i)), 0o644)
-		engB.scanAndBroadcast(false)
 		want := fmt.Sprintf("v%d-from-old-B", i)
+		p := filepath.Join(dirB, "doc.txt")
+		_ = os.WriteFile(p, []byte(want), 0o644)
+		mt := time.Now().Add(time.Duration(i) * time.Second)
+		_ = os.Chtimes(p, mt, mt)
+		engB.scanAndBroadcast(false)
 		waitUntil(t, 5*time.Second, "A gets "+want, func() bool {
 			b, err := os.ReadFile(filepath.Join(dirA, "doc.txt"))
 			return err == nil && string(b) == want
