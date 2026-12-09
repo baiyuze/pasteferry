@@ -713,37 +713,82 @@ func (s *Store) CountPendingRemote(skipInvalid map[string]string) int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	rows, err := s.db.Query(`
-		SELECT r.rel_path, r.deleted, r.version_json, l.rel_path, l.version_json
+		SELECT r.rel_path, r.deleted, r.version_json, l.rel_path, l.deleted, l.version_json
 		FROM remote_entries r
 		LEFT JOIN local_entries l ON l.rel_path = r.rel_path`)
 	if err != nil {
 		return 0
 	}
 	defer rows.Close()
-	seen := make(map[string]bool)
-	count := 0
+	type remVer struct {
+		deleted bool
+		ver     VersionVector
+	}
+	type group struct {
+		hasLocal bool
+		localDel bool
+		localVer VersionVector
+		remotes  []remVer
+	}
+	groups := make(map[string]*group)
 	for rows.Next() {
 		var rel, rVer string
 		var rDel int
 		var lRel, lVer sql.NullString
-		if rows.Scan(&rel, &rDel, &rVer, &lRel, &lVer) != nil {
-			continue
-		}
-		if seen[rel] {
+		var lDel sql.NullInt64
+		if rows.Scan(&rel, &rDel, &rVer, &lRel, &lDel, &lVer) != nil {
 			continue
 		}
 		if _, skipped := skipInvalid[rel]; skipped {
 			continue
 		}
-		if !lRel.Valid {
-			if rDel == 0 {
-				seen[rel] = true
-				count++
+		g := groups[rel]
+		if g == nil {
+			g = &group{
+				hasLocal: lRel.Valid,
+				localDel: lDel.Valid && lDel.Int64 != 0,
 			}
-			continue
+			if lRel.Valid {
+				g.localVer = DecodeVersion(lVer.String)
+			}
+			groups[rel] = g
 		}
-		if CompareVersions(DecodeVersion(lVer.String), DecodeVersion(rVer)) == VersionLess {
-			seen[rel] = true
+		g.remotes = append(g.remotes, remVer{
+			deleted: rDel != 0,
+			ver:     DecodeVersion(rVer),
+		})
+	}
+	count := 0
+	for _, g := range groups {
+		pending := false
+		for _, r := range g.remotes {
+			// 多设备场景：若已有其他对端持有更新版本的墓碑，说明该旧版远端记录已过期，绝不计为待同步
+			if !r.deleted {
+				dominated := false
+				for _, other := range g.remotes {
+					if other.deleted && CompareVersions(other.ver, r.ver) == VersionGreater {
+						dominated = true
+						break
+					}
+				}
+				if dominated {
+					continue
+				}
+			}
+			if !g.hasLocal {
+				if !r.deleted {
+					pending = true
+					break
+				}
+				continue
+			}
+			cmp := CompareVersions(g.localVer, r.ver)
+			if cmp == VersionLess || (cmp == VersionConcurrent && g.localDel && !r.deleted) {
+				pending = true
+				break
+			}
+		}
+		if pending {
 			count++
 		}
 	}

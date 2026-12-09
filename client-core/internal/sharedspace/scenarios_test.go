@@ -878,3 +878,51 @@ func TestRootUnplugRecoveryPullsPeerChanges(t *testing.T) {
 		}
 	}
 }
+
+// TestScenario_MultiPeerStaleRemoteTombstoneHidden 验证多设备场景下：
+// 即使本机尚未拉取过某文件（无 local_entries），只要任意对端已同步更新版本的删除墓碑，
+// 另一对端残留的旧版非删除快照在 ListEntries、PendingRemoteCount 和 ForceDownload 中都必须被过滤。
+func TestScenario_MultiPeerStaleRemoteTombstoneHidden(t *testing.T) {
+	h := newAdvHarness(t)
+	eng, _ := h.addNode("dev-B", "MacB", config.SharedSpaceModeManual)
+	eng.Start()
+	defer eng.Close()
+
+	// dev-C 仍持有旧版本（deleted=false, {dev-A:1}），dev-A 已删除并推进到 {dev-A:2}
+	if err := eng.store.UpsertRemote(&RemoteEntry{
+		PeerID:    "dev-C",
+		RelPath:   "ghost.tar.gz",
+		ParentDir: "",
+		Kind:      "file",
+		Size:      1024,
+		Version:   VersionVector{"dev-A": 1},
+		Deleted:   false,
+	}); err != nil {
+		t.Fatalf("UpsertRemote dev-C: %v", err)
+	}
+	if err := eng.store.UpsertRemote(&RemoteEntry{
+		PeerID:    "dev-A",
+		RelPath:   "ghost.tar.gz",
+		ParentDir: "",
+		Kind:      "file",
+		Size:      1024,
+		Version:   VersionVector{"dev-A": 2},
+		Deleted:   true,
+	}); err != nil {
+		t.Fatalf("UpsertRemote dev-A: %v", err)
+	}
+
+	resp, err := eng.ListEntries("", "")
+	if err != nil {
+		t.Fatalf("ListEntries: %v", err)
+	}
+	if len(resp.GetEntries()) != 0 {
+		t.Fatalf("expected 0 ghost entries, got %d (%v)", len(resp.GetEntries()), resp.GetEntries()[0].GetRelPath())
+	}
+	if got := eng.Status().GetPendingRemoteCount(); got != 0 {
+		t.Fatalf("expected PendingRemoteCount=0, got %d", got)
+	}
+	if err := eng.ForceDownload("ghost.tar.gz", true); err != ErrNotFound {
+		t.Fatalf("expected ForceDownload to return ErrNotFound for tombstone-dominated entry, got %v", err)
+	}
+}

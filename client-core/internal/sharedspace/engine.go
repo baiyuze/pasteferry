@@ -2161,11 +2161,21 @@ func (e *Engine) ForceDownload(relPath string, allowRelay bool) error {
 	if err != nil {
 		return err
 	}
+	var best *RemoteEntry
 	for _, r := range remotes {
-		if r.RelPath == rel && !r.Deleted {
-			e.enqueuePull(pullTask{peerID: r.PeerID, entry: r, allowRelay: allowRelay, force: true})
-			return nil
+		if r.RelPath != rel || r.Deleted {
+			continue
 		}
+		if isDominatedByRemoteTombstone(r, remotes) {
+			continue
+		}
+		if best == nil || CompareVersions(best.Version, r.Version) == VersionLess {
+			best = r
+		}
+	}
+	if best != nil {
+		e.enqueuePull(pullTask{peerID: best.PeerID, entry: best, allowRelay: allowRelay, force: true})
+		return nil
 	}
 	return ErrNotFound
 }
@@ -2664,14 +2674,23 @@ func (e *Engine) ListEntries(parentDir, query string) (*pb.ListSharedSpaceEntrie
 	// 把只存在于对端、尚未落盘（例如中转挂起、手动模式待同步、正在首次下载）的条目也展示出来
 	if strings.TrimSpace(query) == "" {
 		if remotes, rErr := e.store.ListAllRemote(); rErr == nil {
+			remotesByPath := make(map[string][]*RemoteEntry, len(remotes))
+			for _, rem := range remotes {
+				remotesByPath[rem.RelPath] = append(remotesByPath[rem.RelPath], rem)
+			}
 			for _, rem := range remotes {
 				if rem.Deleted || rem.ParentDir != parentNorm || seen[rem.RelPath] {
+					continue
+				}
+				// 多设备场景：若另一台对端已有更新版本的删除墓碑覆盖该记录，绝不能再显示成「待同步」幽灵项
+				if isDominatedByRemoteTombstone(rem, remotesByPath[rem.RelPath]) {
 					continue
 				}
 				// 本地若已有同版本或更新版本（特别是本机刚删除并打了更新版本墓碑），
 				// 说明 remote_entries 里残留的只是旧版本快照，绝不能再显示成「待同步」幽灵项！
 				if local, lErr := e.store.GetLocal(rem.RelPath); lErr == nil {
-					if CompareVersions(local.Version, rem.Version) != VersionLess {
+					cmp := CompareVersions(local.Version, rem.Version)
+					if cmp == VersionEqual || cmp == VersionGreater {
 						continue
 					}
 				}
@@ -2983,6 +3002,21 @@ func localToWireEntry(it *LocalEntry) *pb.SharedSpaceEntry {
 		DeletedBy:     it.DeletedBy,
 		Seq:           it.LocalSeq,
 	}
+}
+
+func isDominatedByRemoteTombstone(rem *RemoteEntry, candidates []*RemoteEntry) bool {
+	if rem == nil || rem.Deleted {
+		return false
+	}
+	for _, other := range candidates {
+		if other == nil || !other.Deleted || other.RelPath != rem.RelPath {
+			continue
+		}
+		if CompareVersions(other.Version, rem.Version) == VersionGreater {
+			return true
+		}
+	}
+	return false
 }
 
 func samePath(a, b string) bool {
