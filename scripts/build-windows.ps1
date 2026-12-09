@@ -18,7 +18,7 @@ Set-Location $root
 
 # 版本号与 Mac 版共用 scripts/build.sh 里的那一个
 if (-not $Version) {
-    $m = Select-String -Path scripts\build.sh -Pattern 'VERSION=\$\{VERSION:-([0-9.]+)\}'
+    $m = Select-String -Path scripts\build.sh -Pattern 'VERSION=\$\{VERSION:-([0-9A-Za-z.-]+)\}'
     $Version = $m.Matches[0].Groups[1].Value
 }
 
