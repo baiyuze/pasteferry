@@ -1,75 +1,171 @@
 {
   "schema": 1,
-  "latest": "2.16.2",
-  "date": "2026-12-08",
+  "latest": "2.16.3",
+  "date": "2026-12-09",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.2/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.3/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.2/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.3/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 30999075,
-      "sha256": "04f6c9a3b16649848bde6bfbb051cf40752211d6304405cb0b49d2b59d7c90bf"
+      "size": 30996927,
+      "sha256": "b355f14959af5804c1e412bf03ee1effaac67a7c07aa48ca1d7fab966366b578"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 33276872,
-      "sha256": "b4a202185745a0bbafd66a5fd9279795cc0296843e47488a32f26679e55963e4"
+      "size": 33283910,
+      "sha256": "d80a8cf4c7ccaf06a063cfe03d1324bd7647cf919782e0a15b8837179284f86d"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 61061353,
-      "sha256": "9a0585ca71324d733c5df04adfb40a235c86d150fe53cd8a6dda246a7b4a6107"
+      "size": 61084849,
+      "sha256": "f09195789dc1763487747e0df73c63ad76d47e369adb28702fd1e7f0531a7f40"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 28570753,
-      "sha256": "07d79867eff0e89d5c4399874852b65fa1123a263ff4a73d38eb8f0553438734"
+      "size": 28574307,
+      "sha256": "1efb4f222587d8a7d1c1fe84a957397efc737e69668ec6020dc1d523e6ffb85d"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 37103854,
-      "sha256": "f7e577856f53d5efea966a7e1d8afd8be8da093f53d2068009f684dabeef3c54"
+      "size": 37106032,
+      "sha256": "4cb87bbc4e4fa4e6735c3e3532a8380c9c9d1bedfde22082fcb7af1dd67b3071"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 28234804,
-      "sha256": "71e544831217666cc58decb11ccb63dc7f70cfae914f7b63e7f91b269785c853"
+      "size": 28233140,
+      "sha256": "ad3bd58facaaad861af2cfba0cad3a5b3e808efbe6c32e4d475ac536349e1580"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 26470500,
-      "sha256": "813274ab98b29a5189b9cce2bc20b184cfe676cc0df142a7d54d2f1fc5db3e94"
+      "size": 26472100,
+      "sha256": "60428fc71496ced8d3d0b8e82f61b5807f3298659319bcf888ade389ab29e4df"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 34639753,
-      "sha256": "5559c3c2694aece52fadc101ef1c6358512b5b6003f43ba5db8b16b32fa53bc4"
+      "size": 34641956,
+      "sha256": "e2d081487b1c31d1015092c14fa569dc4fcaeb487f90866515e84850e78954d2"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 32713675,
-      "sha256": "2f3d768658346d139e02ad0e250185175bf41c67841707bade1cc335079027fe"
+      "size": 32715177,
+      "sha256": "d54a8a50f2fb70d17b7791a8c1c8d4391c6d6c57aeaa6dd7e5efc9b86e78edf5"
     },
     "linux-amd64-cli": {
       "name": "pasteferry-cli-linux-amd64.tar.gz",
-      "size": 18395442,
-      "sha256": "decdbb6b5b34b1b7e7a3cbb92cf6e8fa0ee3021888cd98349b041a999e4144c2"
+      "size": 18400211,
+      "sha256": "074b409a7d0f55760ce38688f7c1b4f8618f1fa53d9d532a8d9e42c6e765746b"
     },
     "linux-arm64-cli": {
       "name": "pasteferry-cli-linux-arm64.tar.gz",
-      "size": 16917495,
-      "sha256": "91cf2d92e9ebdedaef6af08720ad05ca4e52f64676103d00226aa325da303da6"
+      "size": 16919556,
+      "sha256": "487d70d602d5456cb280fab04e77f43156f25d93bb10c29806785c6a703eed1b"
     }
   },
   "releases": [
+    {
+      "version": "2.16.3",
+      "date": "2026-12-09",
+      "notes": {
+        "en": {
+          "fixes": [
+            "Copying a file between two Macs signed into the same Apple ID could repeat the same transfer over and over when Apple Universal Clipboard was enabled. Synced items received on Mac are no longer bounced back through Universal Clipboard, while your own local copies on Mac still work with iPhone and iPad via Handoff."
+          ]
+        },
+        "zh-Hans": {
+          "fixes": [
+            "两台登录同一 Apple ID 的 Mac 同时开启苹果通用剪贴板时，复制文件可能被反复来回同步。现在收到对端同步的内容不再经通用剪贴板回弹，本机正常复制仍可继续通过 Handoff 同步到 iPhone 和 iPad。"
+          ]
+        },
+        "ja": {
+          "fixes": [
+            "同じ Apple ID でサインインした 2 台の Mac でユニバーサルクリップボードを有効にしていると、ファイルのコピーが何度も繰り返し同期されることがありました。他のデバイスから同期された内容はユニバーサルクリップボードへ送り返さなくなり、Mac 上での通常のコピーは引き続き Handoff で iPhone や iPad と共有できます。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "fixes": [
+            "兩台登入同一 Apple ID 的 Mac 同時開啟蘋果通用剪貼簿時，複製檔案可能會被反覆來回同步。現在收到對端同步的內容不再經由通用剪貼簿回彈，本機正常複製仍可繼續透過 Handoff 同步到 iPhone 與 iPad。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "fixes": [
+            "兩部登入同一 Apple ID 嘅 Mac 同時開啟蘋果通用剪貼簿時，複製檔案可能會被反覆來回同步。而家收到對端同步嘅內容唔再經通用剪貼簿回彈，本機正常複製依然可以繼續透過 Handoff 同步到 iPhone 同 iPad。"
+          ]
+        },
+        "ar": {
+          "fixes": [
+            "عند نسخ ملف بين جهازي Mac مسجلين بنفس Apple ID مع تفعيل الحافظة العامة من Apple، كان قد يتكرر إرسال الملف نفسه باستمرار. لم تعد العناصر المستلمة عبر المزامنة تُعاد عبر الحافظة العامة، بينما يظل النسخ المحلي على Mac يعمل مع iPhone وiPad عبر Handoff."
+          ]
+        },
+        "de": {
+          "fixes": [
+            "Beim Kopieren einer Datei zwischen zwei Macs mit derselben Apple-ID konnte die Übertragung bei aktivierter Allgemeiner Zwischenablage endlos wiederholt werden. Auf dem Mac empfangene Inhalte werden nicht mehr über die Allgemeine Zwischenablage zurückgespielt, während lokale Kopien auf dem Mac weiterhin per Handoff mit iPhone und iPad funktionieren."
+          ]
+        },
+        "es": {
+          "fixes": [
+            "Al copiar un archivo entre dos Mac con el mismo Apple ID y el Portapapeles universal activado, la transferencia podía repetirse sin parar. Los elementos sincronizados recibidos en Mac ya no rebotan por el Portapapeles universal, mientras que las copias locales en Mac siguen funcionando con iPhone y iPad mediante Handoff."
+          ]
+        },
+        "fr": {
+          "fixes": [
+            "Copier un fichier entre deux Mac connectés au même identifiant Apple avec le Presse-papiers universel activé pouvait répéter le transfert en boucle. Les éléments reçus sur Mac ne sont plus renvoyés par le Presse-papiers universel, tandis que vos copies locales sur Mac fonctionnent toujours avec iPhone et iPad via Handoff."
+          ]
+        },
+        "id": {
+          "fixes": [
+            "Menyalin file antara dua Mac dengan Apple ID yang sama saat Papan Klip Universal Apple aktif dapat mengulang transfer terus-menerus. Item sinkronisasi yang diterima di Mac tidak lagi memantul lewat Papan Klip Universal, sementara salinan lokal di Mac tetap berfungsi dengan iPhone dan iPad melalui Handoff."
+          ]
+        },
+        "it": {
+          "fixes": [
+            "Copiare un file tra due Mac con lo stesso Apple ID con Appunti condivisi attivo poteva ripetere il trasferimento all’infinito. Gli elementi ricevuti sul Mac non rimbalzano più tramite Appunti condivisi, mentre le copie locali sul Mac continuano a funzionare con iPhone e iPad via Handoff."
+          ]
+        },
+        "ko": {
+          "fixes": [
+            "같은 Apple ID를 쓰는 두 대의 Mac에서 Apple 공통 클립보드가 켜져 있으면 파일 복사가 계속 반복 전송될 수 있었습니다. 이제 Mac에서 동기화로 받은 항목은 공통 클립보드로 되돌아가지 않으며, Mac에서 직접 복사한 내용은 Handoff로 iPhone과 iPad에서 계속 사용할 수 있습니다."
+          ]
+        },
+        "pl": {
+          "fixes": [
+            "Kopiowanie pliku między dwoma Macami z tym samym Apple ID przy włączonym Uniwersalnym schowku Apple mogło w kółko powtarzać ten sam transfer. Zsynchronizowane elementy odebrane na Macu nie wracają już przez Uniwersalny schowek, a lokalne kopie na Macu nadal działają z iPhonem i iPadem przez Handoff."
+          ]
+        },
+        "pt-BR": {
+          "fixes": [
+            "Copiar um arquivo entre dois Macs com o mesmo Apple ID e a Área de Transferência Universal ativada podia repetir a transferência sem parar. Itens sincronizados recebidos no Mac não retornam mais pela Área de Transferência Universal, enquanto suas cópias locais no Mac continuam funcionando com iPhone e iPad via Handoff."
+          ]
+        },
+        "ru": {
+          "fixes": [
+            "При копировании файла между двумя Mac с одним Apple ID и включённым Универсальным буфером обмена Apple передача могла повторяться по кругу. Полученные по синхронизации элементы на Mac больше не возвращаются через Универсальный буфер обмена, а локальные копии на Mac по-прежнему работают с iPhone и iPad через Handoff."
+          ]
+        },
+        "tr": {
+          "fixes": [
+            "Aynı Apple Kimliği ile oturum açmış iki Mac arasında Apple Evrensel Pano etkinken dosya kopyalamak aynı aktarımı sürekli tekrarlayabiliyordu. Mac’te eşzamanlamayla alınan öğeler artık Evrensel Pano üzerinden geri dönmez; Mac’teki yerel kopyalarınız ise Handoff ile iPhone ve iPad’de çalışmaya devam eder."
+          ]
+        },
+        "uk": {
+          "fixes": [
+            "Під час копіювання файлу між двома Mac з одним Apple ID та увімкненим Універсальним буфером обміну Apple передавання могло повторюватися по колу. Синхронізовані елементи, отримані на Mac, більше не повертаються через Універсальний буфер обміну, а локальні копії на Mac і надалі працюють з iPhone та iPad через Handoff."
+          ]
+        },
+        "vi": {
+          "fixes": [
+            "Khi sao chép tệp giữa hai máy Mac dùng chung Apple ID và bật Bảng nhớ tạm chung của Apple, tệp có thể bị gửi lặp đi lặp lại. Nội dung đồng bộ nhận trên Mac không còn bị dội lại qua Bảng nhớ tạm chung, còn các bản sao cục bộ trên Mac vẫn hoạt động với iPhone và iPad qua Handoff."
+          ]
+        }
+      }
+    },
     {
       "version": "2.16.2",
       "date": "2026-12-08",
@@ -1164,102 +1260,6 @@
           "fixes": [
             "Các lần thử kết nối trực tiếp không còn bỏ một địa chỉ sau 1,4 giây, và cổng trên các đường truyền NAT của nhà mạng được làm mới trước mỗi lần thử, nên những lần thử suýt thành công giờ đã kết nối được.",
             "Khi thiết bị kia mất hơn chín giây để chấp thuận chuyển tiếp chính thức, chuyển tiếp luôn thất bại và chỉ thử lại sau một phút; giờ sẽ chờ tới 22 giây."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.13.2",
-      "date": "2026-11-21",
-      "notes": {
-        "en": {
-          "fixes": [
-            "Reopening the desktop app after quitting from the tray now starts the background service automatically instead of repeatedly loading until Restart is clicked."
-          ]
-        },
-        "zh-Hans": {
-          "fixes": [
-            "从托盘退出后重新打开桌面应用，现在会自动启动后台服务，不再反复加载、必须手动点击“重新启动”。"
-          ]
-        },
-        "ja": {
-          "fixes": [
-            "トレイから終了したデスクトップアプリを開き直すと、バックグラウンドサービスが自動で起動します。「再起動」をクリックするまで読み込みを繰り返す問題を修正しました。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "fixes": [
-            "從系統匣結束後重新開啟桌面應用程式，現在會自動啟動背景服務，不再反覆載入、必須手動按「重新啟動」。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "fixes": [
-            "從系統匣退出後重新開啟桌面應用程式，現在會自動啟動背景服務，不再反覆載入、必須手動按「重新啟動」。"
-          ]
-        },
-        "ar": {
-          "fixes": [
-            "عند فتح تطبيق سطح المكتب مجددًا بعد الخروج من علبة النظام، تبدأ خدمة الخلفية تلقائيًا بدلًا من تكرار التحميل حتى النقر على إعادة التشغيل."
-          ]
-        },
-        "de": {
-          "fixes": [
-            "Beim erneuten Öffnen der Desktop-App nach dem Beenden über das Infobereich-Symbol startet der Hintergrunddienst automatisch, statt bis zum Klick auf Neustart wiederholt zu laden."
-          ]
-        },
-        "es": {
-          "fixes": [
-            "Al volver a abrir la aplicación de escritorio después de salir desde la bandeja del sistema, el servicio en segundo plano se inicia automáticamente, sin repetir la carga hasta pulsar Reiniciar."
-          ]
-        },
-        "fr": {
-          "fixes": [
-            "Après avoir quitté l’application de bureau depuis la zone de notification, sa réouverture démarre automatiquement le service en arrière-plan, sans chargement en boucle jusqu’au clic sur Redémarrer."
-          ]
-        },
-        "id": {
-          "fixes": [
-            "Saat aplikasi desktop dibuka kembali setelah keluar dari baki sistem, layanan latar belakang kini dimulai otomatis, tanpa terus memuat hingga Mulai ulang diklik."
-          ]
-        },
-        "it": {
-          "fixes": [
-            "Riaprendo l’app desktop dopo averla chiusa dall’area di notifica, il servizio in background si avvia automaticamente senza ripetere il caricamento fino al clic su Riavvia."
-          ]
-        },
-        "ko": {
-          "fixes": [
-            "트레이에서 종료한 데스크톱 앱을 다시 열면 백그라운드 서비스가 자동으로 시작됩니다. 다시 시작을 누를 때까지 로딩이 반복되던 문제를 수정했습니다."
-          ]
-        },
-        "pl": {
-          "fixes": [
-            "Po ponownym otwarciu aplikacji po zamknięciu jej z zasobnika systemowego usługa w tle uruchamia się automatycznie, zamiast wielokrotnie się ładować do kliknięcia Uruchom ponownie."
-          ]
-        },
-        "pt-BR": {
-          "fixes": [
-            "Ao reabrir o aplicativo após sair pela bandeja do sistema, o serviço em segundo plano inicia automaticamente, sem repetir o carregamento até clicar em Reiniciar."
-          ]
-        },
-        "ru": {
-          "fixes": [
-            "При повторном открытии приложения после выхода через системный трей фоновая служба запускается автоматически, без бесконечной загрузки до нажатия «Перезапустить»."
-          ]
-        },
-        "tr": {
-          "fixes": [
-            "Sistem tepsisinden kapatılan masaüstü uygulaması yeniden açıldığında arka plan hizmeti artık otomatik başlar; Yeniden başlat tıklanana kadar yükleme tekrarlanmaz."
-          ]
-        },
-        "uk": {
-          "fixes": [
-            "Після повторного відкриття застосунку після виходу через системний трей фонова служба запускається автоматично, без повторного завантаження до натискання «Перезапустити»."
-          ]
-        },
-        "vi": {
-          "fixes": [
-            "Khi mở lại ứng dụng sau khi thoát từ khay hệ thống, dịch vụ nền tự khởi động, không còn tải lặp lại cho đến khi nhấn Khởi động lại."
           ]
         }
       }
