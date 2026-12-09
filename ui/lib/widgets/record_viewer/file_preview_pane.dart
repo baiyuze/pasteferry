@@ -9,6 +9,7 @@ import '../../icons.dart';
 import '../../platform.dart';
 import '../../theme.dart';
 import '../backdrop.dart';
+import '../common.dart';
 import '../send_dialog.dart' show revealLabel;
 import 'file_preview_body.dart';
 import 'preview_toolbar.dart';
@@ -67,19 +68,19 @@ class FilePreviewPane extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.fromLTRB(
-              Insets.md,
+              Insets.lg,
               Insets.sm + 2,
-              Insets.sm,
+              Insets.md,
               Insets.sm + 2,
             ),
             decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: p.border)),
+              border: Border(bottom: BorderSide(color: p.separator)),
             ),
             child: PreviewToolbar(
               bottomGap: 0,
               leading: [
                 ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 240),
+                  constraints: const BoxConstraints(maxWidth: 260),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
@@ -95,9 +96,7 @@ class FilePreviewPane extends StatelessWidget {
                           subtitle!,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: context.text.bodySmall?.copyWith(
-                            color: p.textDim,
-                          ),
+                          style: context.text.bodySmall,
                         ),
                     ],
                   ),
@@ -106,32 +105,28 @@ class FilePreviewPane extends StatelessWidget {
               trailing: [
                 ...extraActions,
                 if (canOpen && Platform.isMacOS)
-                  IconButton(
+                  IconAction(
                     tooltip: '快速查看',
-                    icon: Icon(AppIcons.eye, size: 16),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => quickLookFiles([path]),
+                    icon: AppIcons.eye,
+                    onTap: () => quickLookFiles([path]),
                   ),
                 if (canOpen)
-                  IconButton(
+                  IconAction(
                     tooltip: '用默认应用打开',
-                    icon: Icon(AppIcons.openExternal, size: 16),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => openFile(path),
+                    icon: AppIcons.openExternal,
+                    onTap: () => openFile(path),
                   ),
                 if (canOpen)
-                  IconButton(
+                  IconAction(
                     tooltip: revealLabel(context.l10n),
-                    icon: Icon(AppIcons.folder, size: 16),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () => revealFile(path),
+                    icon: AppIcons.folder,
+                    onTap: () => revealFile(path),
                   ),
                 if (onClose != null)
-                  IconButton(
+                  IconAction(
                     tooltip: '关闭预览',
-                    icon: Icon(AppIcons.xmark, size: 16),
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onClose,
+                    icon: AppIcons.xmark,
+                    onTap: onClose,
                   ),
               ],
             ),
