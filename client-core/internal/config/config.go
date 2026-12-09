@@ -66,6 +66,8 @@ type Config struct {
 	UpdateCheckDisabled bool `json:"update_check_disabled,omitempty"`
 	// UpdateSkipVersion 是用户选择跳过的版本：自动检查不再提示它
 	UpdateSkipVersion string `json:"update_skip_version,omitempty"`
+	// UpdateChannel 更新通道：空或 "stable" 表示只接收正式版；"beta" 表示接收内测版
+	UpdateChannel string `json:"update_channel,omitempty"`
 
 	// QuickPasteDisabled 关掉快捷粘贴窗口。写成反向的，旧配置文件没有这一项时就是开启。
 	QuickPasteDisabled bool `json:"quick_paste_disabled,omitempty"`

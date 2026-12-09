@@ -3238,4 +3238,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dateYesterday => 'أمس';
+
+  @override
+  String get updateChannelStable => 'مستقر';
+
+  @override
+  String get updateChannelBeta => 'تجريبي';
+
+  @override
+  String get updateBetaToggleTitle => 'تلقي التحديثات التجريبية';
+
+  @override
+  String get updateBetaToggleDesc =>
+      'جرّب الميزات القادمة مبكراً. قد تكون النسخ التجريبية غير مستقرة ويمكنك العودة للنسخة المستقرة في أي وقت.';
+
+  @override
+  String get updateBetaNotice =>
+      'تحتوي النسخ التجريبية على ميزات قيد الاختبار وقد تكون غير مستقرة. لاستخدام المساحة المشتركة فعّل النسخة التجريبية على كل جهاز. يمكنك العودة إلى المستقر في أي وقت من الإعدادات.';
+
+  @override
+  String get updateBetaInstall => 'تنزيل وتثبيت النسخة التجريبية';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return 'العودة إلى النسخة المستقرة $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return 'سيتم تثبيت النسخة المستقرة $version بدلاً من التجريبية مع الحفاظ على الأجهزة المقترنة والسجل والإعدادات.';
+  }
+
+  @override
+  String get updateDowngradeAction => 'العودة للمستقر';
+
+  @override
+  String get updateBetaOffTitle => 'تم إيقاف التحديثات التجريبية';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return 'أنت تستخدم النسخة التجريبية $version حالياً. يمكنك العودة للنسخة المستقرة الآن (مع حفظ السجل والأجهزة المقترنة) أو انتظار الإصدار المستقر القادم.';
+  }
+
+  @override
+  String get updateBetaOffWait => 'انتظار المستقر القادم';
+
+  @override
+  String get updateBetaOffSwitchNow => 'العودة للمستقر الآن';
+
+  @override
+  String get mBetaDownloadInstall => 'تنزيل النسخة التجريبية';
 }

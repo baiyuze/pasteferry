@@ -2914,4 +2914,54 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dateYesterday => '昨日';
+
+  @override
+  String get updateChannelStable => '安定版';
+
+  @override
+  String get updateChannelBeta => 'ベータ版';
+
+  @override
+  String get updateBetaToggleTitle => 'ベータ版のアップデートを受け取る';
+
+  @override
+  String get updateBetaToggleDesc =>
+      '開発中の新機能をいち早く試せます。不安定な場合がありますが、いつでも安定版へ戻せます。';
+
+  @override
+  String get updateBetaNotice =>
+      'ベータ版には開発中の新機能が含まれており、不安定な場合があります。デバイス間で共有スペースを使うには、各デバイスでベータ版を有効にしてください。設定からいつでも安定版に戻せます。';
+
+  @override
+  String get updateBetaInstall => 'ベータ版をダウンロードしてインストール';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return '安定版 $version に戻す';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return '現在のベータ版を安定版 $version に置き換えます。ペアリング、履歴、設定はそのまま保持されます。';
+  }
+
+  @override
+  String get updateDowngradeAction => '安定版に戻す';
+
+  @override
+  String get updateBetaOffTitle => 'ベータ版アップデートをオフにしました';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return '現在ベータ版 $version を実行しています。今すぐ最新の安定版へ戻すか（ペアリングと履歴は保持されます）、次の安定版リリースまでこのまま使い続けられます。';
+  }
+
+  @override
+  String get updateBetaOffWait => '次の安定版を待つ';
+
+  @override
+  String get updateBetaOffSwitchNow => '今すぐ安定版に戻す';
+
+  @override
+  String get mBetaDownloadInstall => 'ベータ版をダウンロード';
 }

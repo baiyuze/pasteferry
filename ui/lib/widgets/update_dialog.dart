@@ -16,11 +16,15 @@ import 'common.dart';
 import '../pixel_art.dart';
 
 /// 打开更新窗口：先检查，有新版本时列出各版的更新日志，用户确认后下载、校验、安装并自动重新打开。
-Future<void> showUpdateDialog(BuildContext context) => showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const UpdateDialog(),
-    );
+/// [initialChannel] 可指定先打开 'stable' 或 'beta' 通道（空字符串则按当前配置）。
+Future<void> showUpdateDialog(
+  BuildContext context, {
+  String initialChannel = '',
+}) => showDialog<void>(
+  context: context,
+  barrierDismissible: false,
+  builder: (_) => UpdateDialog(initialChannel: initialChannel),
+);
 
 /// 安装开始后界面要退出，让更新助手替换文件。测试里换成不退出的实现。
 @visibleForTesting
@@ -29,7 +33,9 @@ void Function() quitForUpdate = () => exit(0);
 enum _Phase { checking, failed, upToDate, available, downloading, verifying, installing, downloadFailed }
 
 class UpdateDialog extends StatefulWidget {
-  const UpdateDialog({super.key});
+  const UpdateDialog({super.key, this.initialChannel = ''});
+
+  final String initialChannel;
 
   @override
   State<UpdateDialog> createState() => _UpdateDialogState();
@@ -39,6 +45,9 @@ class _UpdateDialogState extends State<UpdateDialog> {
   _Phase _phase = _Phase.checking;
   UpdateInfo? _info;
   String? _error;
+  late String _channel = widget.initialChannel;
+  String _knownBetaVersion = '';
+  String _knownStableVersion = '';
   int _done = 0, _total = 0;
   StreamSubscription<UpdateProgress>? _download;
 
@@ -54,19 +63,46 @@ class _UpdateDialogState extends State<UpdateDialog> {
     super.dispose();
   }
 
-  Future<void> _check() async {
+  bool get _isBetaTarget => (_info?.latestVersion ?? '').contains('-');
+  bool get _isDowngrade => _info?.isDowngrade ?? false;
+  bool get _showChannelSwitcher {
+    if (_phase != _Phase.available && _phase != _Phase.upToDate) return false;
+    final state = AppScope.read(context);
+    return _knownBetaVersion.isNotEmpty || _channel == 'beta' || state.runningBeta;
+  }
+
+  Future<void> _check({String? channel}) async {
+    final targetChannel = channel ?? _channel;
     setState(() {
+      _channel = targetChannel;
       _phase = _Phase.checking;
       _error = null;
     });
     final state = AppScope.read(context);
     final language = settingFromLocale(Localizations.localeOf(context));
     try {
-      final info = await state.checkForUpdate(language);
+      final info = await state.checkForUpdate(language, channel: targetChannel);
       if (!mounted) return;
+      final resolvedChannel = info.channel.isNotEmpty ? info.channel : (targetChannel.isNotEmpty ? targetChannel : 'stable');
       setState(() {
         _info = info;
-        _phase = info.available ? _Phase.available : _Phase.upToDate;
+        _channel = resolvedChannel;
+        if (resolvedChannel == 'beta') {
+          if (info.latestVersion.contains('-')) {
+            _knownBetaVersion = info.latestVersion;
+          }
+          if (info.alternateVersion.isNotEmpty) {
+            _knownStableVersion = info.alternateVersion;
+          }
+        } else {
+          if (info.latestVersion.isNotEmpty) {
+            _knownStableVersion = info.latestVersion;
+          }
+          if (info.alternateVersion.isNotEmpty) {
+            _knownBetaVersion = info.alternateVersion;
+          }
+        }
+        _phase = (info.available || info.isDowngrade) ? _Phase.available : _Phase.upToDate;
       });
     } catch (e) {
       if (!mounted) return;
@@ -80,12 +116,19 @@ class _UpdateDialogState extends State<UpdateDialog> {
 
   void _startDownload() {
     final info = _info!;
+    final state = AppScope.read(context);
+    // 选了测试版安装时顺手打开测试版通道，选了退回正式版时切回正式版通道
+    if (info.latestVersion.contains('-')) {
+      unawaited(state.setUpdateChannel('beta').catchError((_) {}));
+    } else if (info.isDowngrade) {
+      unawaited(state.setUpdateChannel('stable').catchError((_) {}));
+    }
     setState(() {
       _phase = _Phase.downloading;
       _done = 0;
       _total = info.downloadBytes.toInt();
     });
-    _download = AppScope.read(context).downloadUpdate(info.latestVersion).listen(
+    _download = state.downloadUpdate(info.latestVersion).listen(
       (p) {
         if (!mounted) return;
         setState(() {
@@ -151,14 +194,114 @@ class _UpdateDialogState extends State<UpdateDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final p = context.palette;
     final info = _info;
+    final titleText = switch (_phase) {
+      _Phase.upToDate || _Phase.checking || _Phase.failed => l.updateCheck,
+      _ when _isDowngrade => l.updateDowngradeTitle(info!.latestVersion),
+      _ => l.updateAvailableTitle(info!.latestVersion),
+    };
     return AlertDialog(
-      title: Text(switch (_phase) {
-        _Phase.upToDate || _Phase.checking || _Phase.failed => l.updateCheck,
-        _ => l.updateAvailableTitle(info!.latestVersion),
-      }),
-      content: SizedBox(width: 440, child: _body(context)),
+      title: Row(
+        children: [
+          Expanded(child: Text(titleText)),
+          if (_isBetaTarget && _phase != _Phase.checking && _phase != _Phase.failed && _phase != _Phase.upToDate)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: p.warning.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(context.shape.scaled(99)),
+                border: Border.all(color: p.warning.withValues(alpha: 0.45)),
+              ),
+              child: Text(
+                'BETA',
+                style: context.text.labelSmall?.copyWith(color: p.warning, fontWeight: FontWeight.w700, letterSpacing: 0.5),
+              ),
+            ),
+        ],
+      ),
+      content: SizedBox(
+        width: 440,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_showChannelSwitcher) ...[
+              _channelSwitcher(context),
+              const SizedBox(height: Insets.md),
+            ],
+            _body(context),
+          ],
+        ),
+      ),
       actions: _actions(context),
+    );
+  }
+
+  Widget _channelSwitcher(BuildContext context) {
+    final l = context.l10n;
+    final p = context.palette;
+    final selected = _channel == 'beta' ? 'beta' : 'stable';
+    Widget tab(String key, String label, {String? badge}) {
+      final active = selected == key;
+      return Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(context.shape.sm),
+          onTap: active ? null : () => _check(channel: key),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.sm, vertical: 6),
+            decoration: BoxDecoration(
+              color: active ? p.surface : Colors.transparent,
+              borderRadius: BorderRadius.circular(context.shape.sm),
+              border: active ? Border.all(color: p.border) : null,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.labelMedium?.copyWith(
+                      color: active ? p.text : p.textDim,
+                      fontWeight: active ? FontWeight.w600 : FontWeight.w500,
+                    ),
+                  ),
+                ),
+                if (badge != null && badge.isNotEmpty) ...[
+                  const SizedBox(width: 5),
+                  Text(
+                    badge,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.bodySmall?.copyWith(
+                      color: key == 'beta' ? p.warning : p.textFaint,
+                      fontSize: 11,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: p.fill,
+        borderRadius: BorderRadius.circular(context.shape.md),
+        border: Border.all(color: p.border),
+      ),
+      child: Row(
+        children: [
+          tab('stable', l.updateChannelStable, badge: _knownStableVersion.isNotEmpty ? _knownStableVersion : null),
+          const SizedBox(width: 3),
+          tab('beta', l.updateChannelBeta, badge: _knownBetaVersion.isNotEmpty ? _knownBetaVersion : null),
+        ],
+      ),
     );
   }
 
@@ -254,6 +397,29 @@ class _UpdateDialogState extends State<UpdateDialog> {
           l.updateCurrentSize(info.currentVersion, humanBytes(info.downloadBytes.toInt())),
           style: context.text.bodySmall,
         ),
+        if (_isBetaTarget) ...[
+          const SizedBox(height: Insets.sm),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+            decoration: BoxDecoration(
+              color: p.warning.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(context.shape.sm),
+              border: Border.all(color: p.warning.withValues(alpha: 0.35)),
+            ),
+            child: Text(l.updateBetaNotice, style: context.text.bodySmall?.copyWith(color: p.text)),
+          ),
+        ] else if (_isDowngrade) ...[
+          const SizedBox(height: Insets.sm),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: Insets.md, vertical: Insets.sm),
+            decoration: BoxDecoration(
+              color: p.fill,
+              borderRadius: BorderRadius.circular(context.shape.sm),
+              border: Border.all(color: p.border),
+            ),
+            child: Text(l.updateDowngradeNotice(info.latestVersion), style: context.text.bodySmall?.copyWith(color: p.text)),
+          ),
+        ],
         const SizedBox(height: Insets.md),
         ConstrainedBox(
           // 最小窗口只有 560 高：日志区让出标题、说明与按钮的位置，其余滚动
@@ -344,10 +510,15 @@ class _UpdateDialogState extends State<UpdateDialog> {
             FilledButton(onPressed: _openDownloadPage, child: Text(l.updateOpenDownload)),
           ];
         }
+        final installLabel = _isDowngrade
+            ? l.updateDowngradeAction
+            : _isBetaTarget
+                ? l.updateBetaInstall
+                : l.updateInstall;
         return [
-          TextButton(onPressed: _skip, child: Text(l.updateSkip)),
+          if (!_isDowngrade) TextButton(onPressed: _skip, child: Text(l.updateSkip)),
           TextButton(onPressed: close, child: Text(l.updateLater)),
-          FilledButton(onPressed: _startDownload, child: Text(l.updateInstall)),
+          FilledButton(onPressed: _startDownload, child: Text(installLabel)),
         ];
       case _Phase.downloading:
         return [TextButton(onPressed: _cancelDownload, child: Text(l.cancel))];

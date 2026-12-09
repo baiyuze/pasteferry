@@ -5199,6 +5199,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Yesterday'**
   String get dateYesterday;
+
+  /// No description provided for @updateChannelStable.
+  ///
+  /// In en, this message translates to:
+  /// **'Stable'**
+  String get updateChannelStable;
+
+  /// No description provided for @updateChannelBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta'**
+  String get updateChannelBeta;
+
+  /// No description provided for @updateBetaToggleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive beta updates'**
+  String get updateBetaToggleTitle;
+
+  /// No description provided for @updateBetaToggleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Try upcoming features early. Beta builds may be unstable; you can switch back to Stable anytime.'**
+  String get updateBetaToggleDesc;
+
+  /// No description provided for @updateBetaNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta builds contain work-in-progress features and may be unstable. To use Shared Space across devices, enable Beta on each device. You can switch back to Stable anytime in Settings.'**
+  String get updateBetaNotice;
+
+  /// No description provided for @updateBetaInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download and install Beta'**
+  String get updateBetaInstall;
+
+  /// No description provided for @updateDowngradeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch back to Stable {version}'**
+  String updateDowngradeTitle(String version);
+
+  /// No description provided for @updateDowngradeNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Install Stable {version} instead of the current Beta. Your pairings, history and settings are preserved.'**
+  String updateDowngradeNotice(String version);
+
+  /// No description provided for @updateDowngradeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Stable'**
+  String get updateDowngradeAction;
+
+  /// No description provided for @updateBetaOffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta updates turned off'**
+  String get updateBetaOffTitle;
+
+  /// No description provided for @updateBetaOffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You are currently running Beta {version}. Switch back to the latest Stable build now (your pairings and history are preserved), or stay on this build until the next Stable release.'**
+  String updateBetaOffBody(String version);
+
+  /// No description provided for @updateBetaOffWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for next Stable'**
+  String get updateBetaOffWait;
+
+  /// No description provided for @updateBetaOffSwitchNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to Stable now'**
+  String get updateBetaOffSwitchNow;
+
+  /// No description provided for @mBetaDownloadInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Beta'**
+  String get mBetaDownloadInstall;
 }
 
 class _AppLocalizationsDelegate

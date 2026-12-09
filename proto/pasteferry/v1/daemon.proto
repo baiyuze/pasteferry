@@ -831,6 +831,9 @@ message Config {
   int32 ui_scale_percent = 38;
   // 保留复制记录及其缓存。旧界面不带这一项时保留原设置。
   optional bool keep_history_forever = 39;
+  // 更新通道：空或 "stable" 表示只接收正式版；"beta" 表示接收内测版（同时接收更新的正式版）。
+  // 字段号跳过 40–48，避免与共享空间分支的 Config 字段冲突。
+  string update_channel = 50;
 }
 
 // 浅色还是深色
@@ -921,6 +924,9 @@ message Status {
 message CheckForUpdateRequest {
   // 界面语言，用来挑更新日志："en"、"zh-Hans"、"zh-Hant-TW"、"zh-Hant-HK"、"ja"
   string language = 1;
+  // 要检查的更新通道：空表示按配置（Config.update_channel）；"stable" 只查正式版；"beta" 查测试版（与正式版取新）。
+  // 更新窗口里切换「正式版 / 测试版」直接传此字段
+  string channel = 2;
 }
 
 message UpdateRelease {
@@ -947,6 +953,13 @@ message UpdateInfo {
   // 本机的安装方式：mac-app、windows-setup、windows-portable、linux-deb、linux-tar。
   // linux-deb 安装时系统会要求输入密码，界面提前说明
   string install_kind = 9;
+  // 本次检查实际采用的更新通道："stable" 或 "beta"
+  string channel = 10;
+  // 目标版本比当前版本旧（例如从测试版一键退回正式版）
+  bool is_downgrade = 11;
+  // 另一通道可切换到的最新版本（空表示不可用或无更高版本）：
+  // 查正式版时为比当前及正式版都新的测试版号；查测试版时为当前正式版号（方便切回或退回）
+  string alternate_version = 12;
 }
 
 message DownloadUpdateRequest {

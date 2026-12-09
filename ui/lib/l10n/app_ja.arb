@@ -843,5 +843,19 @@
   "previewModeOutline": "テキスト",
   "previewLegacyDocHint": "古い .doc 形式はシステムプレビューでレイアウトがずれることがあります。正確に確認するには「開く」を使用してください。",
   "dateToday": "今日",
-  "dateYesterday": "昨日"
+  "dateYesterday": "昨日",
+  "updateChannelStable": "安定版",
+  "updateChannelBeta": "ベータ版",
+  "updateBetaToggleTitle": "ベータ版のアップデートを受け取る",
+  "updateBetaToggleDesc": "開発中の新機能をいち早く試せます。不安定な場合がありますが、いつでも安定版へ戻せます。",
+  "updateBetaNotice": "ベータ版には開発中の新機能が含まれており、不安定な場合があります。デバイス間で共有スペースを使うには、各デバイスでベータ版を有効にしてください。設定からいつでも安定版に戻せます。",
+  "updateBetaInstall": "ベータ版をダウンロードしてインストール",
+  "updateDowngradeTitle": "安定版 {version} に戻す",
+  "updateDowngradeNotice": "現在のベータ版を安定版 {version} に置き換えます。ペアリング、履歴、設定はそのまま保持されます。",
+  "updateDowngradeAction": "安定版に戻す",
+  "updateBetaOffTitle": "ベータ版アップデートをオフにしました",
+  "updateBetaOffBody": "現在ベータ版 {version} を実行しています。今すぐ最新の安定版へ戻すか（ペアリングと履歴は保持されます）、次の安定版リリースまでこのまま使い続けられます。",
+  "updateBetaOffWait": "次の安定版を待つ",
+  "updateBetaOffSwitchNow": "今すぐ安定版に戻す",
+  "mBetaDownloadInstall": "ベータ版をダウンロード"
 }

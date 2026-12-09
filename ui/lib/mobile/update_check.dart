@@ -12,13 +12,31 @@ class UpdateCheck {
     'https://gitee.com/baiyuze/pasteferry/raw/main/updates/latest.json',
   ];
 
-  /// 安装包地址：文件名固定，永远指向最新版
+  static const betaManifestUrls = [
+    'https://pasteferry.cc/updates/beta.json',
+    'https://gitee.com/baiyuze/pasteferry/raw/main/updates/beta.json',
+  ];
+
+  /// 正式版安装包地址：文件名固定，永远指向最新版
   static const apkUrl =
       'https://github.com/baiyuze/pasteferry/releases/latest/download/PasteFerry-android-arm64.apk';
 
-  /// 返回最新版本号；全都取不到时返回 null
-  static Future<String?> latest() async {
-    for (final url in manifestUrls) {
+  /// 指定版本（如测试版）的 APK 下载地址。
+  static String apkUrlForVersion(String version) {
+    if (version.contains('-')) {
+      return 'https://github.com/baiyuze/pasteferry/releases/download/v$version/PasteFerry-android-arm64.apk';
+    }
+    return apkUrl;
+  }
+
+  /// 返回最新正式版版本号；全都取不到时返回 null
+  static Future<String?> latest() => _firstOf(manifestUrls);
+
+  /// 返回最新测试版版本号；尚未发布或取不到时返回 null
+  static Future<String?> latestBeta() => _firstOf(betaManifestUrls);
+
+  static Future<String?> _firstOf(List<String> urls) async {
+    for (final url in urls) {
       final v = await _read(url);
       if (v != null) return v;
     }
@@ -42,19 +60,43 @@ class UpdateCheck {
     }
   }
 
-  /// a 是否比 b 新。只比较数字段，忽略 -dev 之类的后缀。
-  static bool isNewer(String a, String b) {
-    List<int> parts(String s) => s
-        .split(RegExp(r'[^0-9]+'))
-        .where((x) => x.isNotEmpty)
-        .map((x) => int.tryParse(x) ?? 0)
-        .toList();
-    final x = parts(a), y = parts(b);
-    for (var i = 0; i < 3; i++) {
-      final xi = i < x.length ? x[i] : 0;
-      final yi = i < y.length ? y[i] : 0;
-      if (xi != yi) return xi > yi;
+  /// a 是否比 b 新（遵循 SemVer，预发布号比同号正式版旧，beta.10 > beta.2）。
+  static bool isNewer(String a, String b) => compare(a, b) > 0;
+
+  static int compare(String a, String b) {
+    (List<int>, String) parse(String s) {
+      final clean = s.trim().replaceFirst(RegExp(r'^v'), '');
+      final dash = clean.indexOf('-');
+      final coreStr = dash >= 0 ? clean.substring(0, dash) : clean;
+      final pre = dash >= 0 ? clean.substring(dash + 1) : '';
+      final nums = coreStr
+          .split('.')
+          .map((x) => int.tryParse(x) ?? 0)
+          .toList();
+      while (nums.length < 3) {
+        nums.add(0);
+      }
+      return (nums, pre);
     }
-    return false;
+
+    final (xa, preA) = parse(a);
+    final (xb, preB) = parse(b);
+    for (var i = 0; i < 3; i++) {
+      if (xa[i] != xb[i]) return xa[i].compareTo(xb[i]);
+    }
+    if (preA == preB) return 0;
+    if (preA.isEmpty) return 1;
+    if (preB.isEmpty) return -1;
+    final pa = preA.split('.'), pb = preB.split('.');
+    final n = pa.length < pb.length ? pa.length : pb.length;
+    for (var i = 0; i < n; i++) {
+      if (pa[i] == pb[i]) continue;
+      final na = int.tryParse(pa[i]), nb = int.tryParse(pb[i]);
+      if (na != null && nb != null) return na.compareTo(nb);
+      if (na != null) return -1;
+      if (nb != null) return 1;
+      return pa[i].compareTo(pb[i]);
+    }
+    return pa.length.compareTo(pb.length);
   }
 }

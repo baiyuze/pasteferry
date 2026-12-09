@@ -21,6 +21,19 @@ import (
 // Schema 是清单格式的版本。不认识的格式一律当作没有更新，不去猜。
 const Schema = 1
 
+const (
+	ChannelStable = "stable"
+	ChannelBeta   = "beta"
+)
+
+// NormalizeChannel 把配置或请求里的通道名规范化为 "stable" 或 "beta"。
+func NormalizeChannel(s string) string {
+	if strings.EqualFold(strings.TrimSpace(s), ChannelBeta) {
+		return ChannelBeta
+	}
+	return ChannelStable
+}
+
 // Manifest 是 updates/latest.json 的内容。
 type Manifest struct {
 	Schema int    `json:"schema"`
@@ -138,6 +151,14 @@ type Version struct {
 	Pre                 string
 }
 
+// IsPrerelease 表示这是带预发布后缀的版本（如 2.17.0-beta.2）。
+func (v Version) IsPrerelease() bool { return v.Pre != "" }
+
+// Core 返回不含预发布后缀的核心版本号 X.Y.Z，用于按大版本系列记录公测提示。
+func (v Version) Core() string {
+	return fmt.Sprintf("%d.%d.%d", v.Major, v.Minor, v.Patch)
+}
+
 func ParseVersion(s string) (Version, error) {
 	core, pre, _ := strings.Cut(strings.TrimPrefix(strings.TrimSpace(s), "v"), "-")
 	parts := strings.Split(core, ".")
@@ -171,11 +192,48 @@ func (v Version) Compare(o Version) int {
 		return 1
 	case o.Pre == "":
 		return -1
-	case v.Pre < o.Pre:
-		return -1
 	default:
+		return comparePre(v.Pre, o.Pre)
+	}
+}
+
+// comparePre 按 SemVer 2.0 规则比较点分预发布段：纯数字按数值比较（beta.10 > beta.2），
+// 数字段小于非数字段，前缀相同时段数多的大。
+func comparePre(a, b string) int {
+	pa, pb := strings.Split(a, "."), strings.Split(b, ".")
+	n := len(pa)
+	if len(pb) < n {
+		n = len(pb)
+	}
+	for i := 0; i < n; i++ {
+		if pa[i] == pb[i] {
+			continue
+		}
+		na, errA := strconv.Atoi(pa[i])
+		nb, errB := strconv.Atoi(pb[i])
+		switch {
+		case errA == nil && errB == nil:
+			if na < nb {
+				return -1
+			}
+			return 1
+		case errA == nil:
+			return -1
+		case errB == nil:
+			return 1
+		case pa[i] < pb[i]:
+			return -1
+		default:
+			return 1
+		}
+	}
+	if len(pa) < len(pb) {
+		return -1
+	}
+	if len(pa) > len(pb) {
 		return 1
 	}
+	return 0
 }
 
 func (v Version) String() string {

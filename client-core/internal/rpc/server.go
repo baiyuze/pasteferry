@@ -92,7 +92,7 @@ type Deps struct {
 
 	// 检查与安装更新，见 internal/update。UpdateNotice 是自动检查发现、要提示的新版本；
 	// LastUpdate 是刚完成的那次更新
-	CheckUpdate    func(ctx context.Context, language string) (*pb.UpdateInfo, error)
+	CheckUpdate    func(ctx context.Context, language, channel string) (*pb.UpdateInfo, error)
 	DownloadUpdate func(ctx context.Context, version string, progress func(done, total int64)) error
 	InstallUpdate  func(version string, uiPID int) error
 	UpdateNotice   func() string
@@ -763,7 +763,7 @@ func (s *Server) CheckForUpdate(ctx context.Context, req *pb.CheckForUpdateReque
 	if s.deps.CheckUpdate == nil {
 		return nil, status.Error(codes.Unimplemented, "当前版本不支持检查更新")
 	}
-	info, err := s.deps.CheckUpdate(ctx, req.GetLanguage())
+	info, err := s.deps.CheckUpdate(ctx, req.GetLanguage(), req.GetChannel())
 	if err != nil {
 		return nil, status.Error(codes.Unavailable, err.Error())
 	}

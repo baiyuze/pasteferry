@@ -1351,6 +1351,15 @@ class AppState extends ChangeNotifier implements RecordDetails {
   /// 自动检查发现、要在侧边栏提示的新版本；空字符串表示没有。
   String get updateAvailable => _status?.updateAvailable ?? '';
 
+  /// 当前配置的更新通道：'stable' 或 'beta'。
+  String get updateChannel =>
+      (_config?.updateChannel ?? '') == 'beta' ? 'beta' : 'stable';
+
+  bool get receiveBetaUpdates => updateChannel == 'beta';
+
+  /// 当前正在运行的版本是否是带预发布后缀的测试版（如 2.17.0-beta.2）。
+  bool get runningBeta => (_status?.version ?? '').contains('-');
+
   /// 刚完成的那次自动更新，后台服务过一会儿就不再带。
   UpdateResult? get lastUpdate =>
       _status?.hasLastUpdate() == true ? _status!.lastUpdate : null;
@@ -1358,8 +1367,12 @@ class AppState extends ChangeNotifier implements RecordDetails {
   bool get autoCheckUpdates => !(_config?.updateCheckDisabled ?? false);
 
   /// [language] 是更新日志的语言，见 [settingFromLocale]。
-  Future<UpdateInfo> checkForUpdate(String language) => _client.checkForUpdate(
-    CheckForUpdateRequest(language: language),
+  /// [channel] 为空时跟随配置，也可显式指定 'stable' 或 'beta'。
+  Future<UpdateInfo> checkForUpdate(
+    String language, {
+    String channel = '',
+  }) => _client.checkForUpdate(
+    CheckForUpdateRequest(language: language, channel: channel),
     options: CallOptions(timeout: const Duration(seconds: 30)),
   );
 
@@ -1385,6 +1398,14 @@ class AppState extends ChangeNotifier implements RecordDetails {
 
   Future<void> setAutoCheckUpdates(bool on) =>
       updateConfig(config!.deepCopy()..updateCheckDisabled = !on);
+
+  Future<void> setUpdateChannel(String channel) {
+    final c = config;
+    if (c == null) return Future<void>.value();
+    return updateConfig(
+      c.deepCopy()..updateChannel = channel == 'beta' ? 'beta' : '',
+    );
+  }
 
   // ─────────────────────────── 反馈问题 ───────────────────────────
 

@@ -571,6 +571,7 @@ func run(dataDir string, headless bool) error {
 	quickPaste := newQuickPasteRunner(ctx, dataDir == "" && !headless, !cfg.QuickPasteDisabled)
 
 	// 改了服务器地址要立即重连，否则用户得重启 daemon 才生效
+	var updater *update.Service
 	saveCfgAndApply := func(c config.Config) error {
 		prev := loadCfg()
 		if err := saveCfg(c); err != nil {
@@ -603,10 +604,16 @@ func run(dataDir string, headless bool) error {
 			hub.Publish(rpc.EventProfileChanged(prof.Proto(id.DeviceID)))
 		}
 		if c.EffectiveSignalingURL() != prev.EffectiveSignalingURL() || c.ServiceMode != prev.ServiceMode || c.LANDisabled != prev.LANDisabled ||
-			c.UpdateCheckDisabled != prev.UpdateCheckDisabled || c.UpdateSkipVersion != prev.UpdateSkipVersion {
+			c.UpdateCheckDisabled != prev.UpdateCheckDisabled || c.UpdateSkipVersion != prev.UpdateSkipVersion ||
+			c.UpdateChannel != prev.UpdateChannel {
 			select {
 			case statusDirty <- struct{}{}:
 			default:
+			}
+			if updater != nil && c.UpdateChannel == "beta" && prev.UpdateChannel != "beta" {
+				go func() {
+					_, _ = updater.Check(ctx)
+				}()
 			}
 		}
 		// 快捷窗口据此重新注册快捷键、换语言；关掉快捷粘贴时它自己退出
@@ -645,7 +652,7 @@ func run(dataDir string, headless bool) error {
 	if err != nil {
 		return err
 	}
-	updater := newUpdater(paths.Root, loadCfg, func() {
+	updater = newUpdater(paths.Root, loadCfg, func() {
 		select {
 		case statusDirty <- struct{}{}:
 		default:

@@ -11,15 +11,16 @@ func TestUpdateSettingsRoundTrip(t *testing.T) {
 	c := config.Default()
 	c.UpdateCheckDisabled = true
 	c.UpdateSkipVersion = "2.3.1"
+	c.UpdateChannel = "beta"
 	got := configFromProto(configToProto(c), config.Default())
-	if !got.UpdateCheckDisabled || got.UpdateSkipVersion != "2.3.1" {
+	if !got.UpdateCheckDisabled || got.UpdateSkipVersion != "2.3.1" || got.UpdateChannel != "beta" {
 		t.Fatalf("round trip lost update settings: %+v", got)
 	}
-	// 界面清空跳过的版本、重新打开自动检查
+	// 界面清空跳过的版本、重新打开自动检查并切回正式版通道
 	in := configToProto(c)
-	in.UpdateCheckDisabled, in.UpdateSkipVersion = false, ""
+	in.UpdateCheckDisabled, in.UpdateSkipVersion, in.UpdateChannel = false, "", ""
 	got = configFromProto(in, c)
-	if got.UpdateCheckDisabled || got.UpdateSkipVersion != "" {
+	if got.UpdateCheckDisabled || got.UpdateSkipVersion != "" || got.UpdateChannel != "" {
 		t.Fatalf("update settings not cleared: %+v", got)
 	}
 }

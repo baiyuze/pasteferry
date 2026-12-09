@@ -82,3 +82,35 @@ func TestMacPrepareAndSwap(t *testing.T) {
 		t.Fatal("DMG still mounted")
 	}
 }
+
+func TestBundleVersionMatchesPrerelease(t *testing.T) {
+	dir := t.TempDir()
+	app := filepath.Join(dir, "PasteFerry.app")
+	daemon := filepath.Join(app, "Contents", "Helpers", "PasteFerryDaemon.app")
+	os.MkdirAll(filepath.Join(app, "Contents"), 0o755)
+	os.MkdirAll(filepath.Join(daemon, "Contents"), 0o755)
+	writePlist := func(bundle, ver string) {
+		plist := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleShortVersionString</key><string>%s</string>
+</dict></plist>`, ver)
+		if err := os.WriteFile(filepath.Join(bundle, "Contents", "Info.plist"), []byte(plist), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Flutter macOS builds sanitize "2.17.0-beta.2" to "2.17.0.2" in the main app Info.plist
+	// while PasteFerryDaemon.app preserves the full semver prerelease string.
+	writePlist(app, "2.17.0.2")
+	writePlist(daemon, "2.17.0-beta.2")
+
+	if !bundleVersionMatches(app, "2.17.0-beta.2") {
+		t.Fatal("expected prerelease bundle with matching daemon version to pass")
+	}
+	if bundleVersionMatches(app, "2.17.0-beta.3") {
+		t.Fatal("mismatched prerelease version unexpectedly passed")
+	}
+	if bundleVersionMatches(app, "2.17.0") {
+		t.Fatal("stable version should require exact main app plist match")
+	}
+}

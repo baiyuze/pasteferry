@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -27,6 +28,23 @@ var DefaultSources = []Source{
 	{Name: "pasteferry", Manifest: "https://pasteferry.cc/updates/latest.json", Params: true},
 	{Name: "github", Manifest: "https://raw.githubusercontent.com/baiyuze/pasteferry/main/updates/latest.json"},
 	{Name: "gitee", Manifest: "https://gitee.com/baiyuze/pasteferry/raw/main/updates/latest.json"},
+}
+
+// DefaultBetaSources 提供测试版更新清单（updates/beta.json）；不附带统计参数，避免重复计数。
+var DefaultBetaSources = BetaSourcesFor(DefaultSources)
+
+// BetaSourcesFor 从一组正式版清单地址推导出对应的 beta.json 地址，供正式环境与本地测试源共用。
+func BetaSourcesFor(sources []Source) []Source {
+	out := make([]Source, 0, len(sources))
+	for _, s := range sources {
+		if strings.HasSuffix(s.Manifest, "/latest.json") {
+			out = append(out, Source{
+				Name:     s.Name,
+				Manifest: strings.TrimSuffix(s.Manifest, "/latest.json") + "/beta.json",
+			})
+		}
+	}
+	return out
 }
 
 // testSourcesFile 放在数据目录里时取代默认地址，只用于发版前的端到端测试。

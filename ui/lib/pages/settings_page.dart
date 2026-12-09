@@ -570,6 +570,43 @@ class _SettingsPageState extends State<SettingsPage> {
                   ],
                 ),
               ),
+              SettingRow(
+                title: l.updateBetaToggleTitle,
+                description: l.updateBetaToggleDesc,
+                child: SmallSwitch(
+                  value: cfg.updateChannel == 'beta',
+                  onChanged: (v) async {
+                    await _update(state, cfg..updateChannel = v ? 'beta' : '');
+                    if (!v && state.runningBeta && context.mounted) {
+                      final switchNow = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: Text(l.updateBetaOffTitle),
+                          content: Text(
+                            l.updateBetaOffBody(state.status?.version ?? ''),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx, false),
+                              child: Text(l.updateBetaOffWait),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: Text(l.updateBetaOffSwitchNow),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (switchNow == true && context.mounted) {
+                        await showUpdateDialog(
+                          context,
+                          initialChannel: 'stable',
+                        );
+                      }
+                    }
+                  },
+                ),
+              ),
             ],
           ),
         ),

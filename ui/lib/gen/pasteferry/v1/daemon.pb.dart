@@ -5729,6 +5729,7 @@ class Config extends $pb.GeneratedMessage {
     $core.bool? themeScanlines,
     $core.int? uiScalePercent,
     $core.bool? keepHistoryForever,
+    $core.String? updateChannel,
   }) {
     final result = Config._();
     if (autoSyncThresholdBytes != null)
@@ -5781,6 +5782,7 @@ class Config extends $pb.GeneratedMessage {
     if (uiScalePercent != null) result.uiScalePercent = uiScalePercent;
     if (keepHistoryForever != null)
       result.keepHistoryForever = keepHistoryForever;
+    if (updateChannel != null) result.updateChannel = updateChannel;
     return result;
   }
 
@@ -5838,6 +5840,7 @@ class Config extends $pb.GeneratedMessage {
     ..aOB(37, _omitFieldNames ? '' : 'themeScanlines')
     ..aI(38, _omitFieldNames ? '' : 'uiScalePercent')
     ..aOB(39, _omitFieldNames ? '' : 'keepHistoryForever')
+    ..aOS(50, _omitFieldNames ? '' : 'updateChannel')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -6236,6 +6239,17 @@ class Config extends $pb.GeneratedMessage {
   $core.bool hasKeepHistoryForever() => $_has(38);
   @$pb.TagNumber(39)
   void clearKeepHistoryForever() => $_clearField(39);
+
+  /// 更新通道：空或 "stable" 表示只接收正式版；"beta" 表示接收内测版（同时接收更新的正式版）。
+  /// 字段号跳过 40–48，避免与共享空间分支的 Config 字段冲突。
+  @$pb.TagNumber(50)
+  $core.String get updateChannel => $_getSZ(39);
+  @$pb.TagNumber(50)
+  set updateChannel($core.String value) => $_setString(39, value);
+  @$pb.TagNumber(50)
+  $core.bool hasUpdateChannel() => $_has(39);
+  @$pb.TagNumber(50)
+  void clearUpdateChannel() => $_clearField(50);
 }
 
 class OfficialUsage extends $pb.GeneratedMessage {
@@ -7049,9 +7063,11 @@ class Status extends $pb.GeneratedMessage {
 class CheckForUpdateRequest extends $pb.GeneratedMessage {
   factory CheckForUpdateRequest({
     $core.String? language,
+    $core.String? channel,
   }) {
     final result = CheckForUpdateRequest._();
     if (language != null) result.language = language;
+    if (channel != null) result.channel = channel;
     return result;
   }
 
@@ -7069,6 +7085,7 @@ class CheckForUpdateRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
       createEmptyInstance: CheckForUpdateRequest.$_createMessage)
     ..aOS(1, _omitFieldNames ? '' : 'language')
+    ..aOS(2, _omitFieldNames ? '' : 'channel')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -7104,6 +7121,17 @@ class CheckForUpdateRequest extends $pb.GeneratedMessage {
   $core.bool hasLanguage() => $_has(0);
   @$pb.TagNumber(1)
   void clearLanguage() => $_clearField(1);
+
+  /// 要检查的更新通道：空表示按配置（Config.update_channel）；"stable" 只查正式版；"beta" 查测试版（与正式版取新）。
+  /// 更新窗口里切换「正式版 / 测试版」直接传此字段
+  @$pb.TagNumber(2)
+  $core.String get channel => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set channel($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasChannel() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearChannel() => $_clearField(2);
 }
 
 class UpdateRelease extends $pb.GeneratedMessage {
@@ -7198,6 +7226,9 @@ class UpdateInfo extends $pb.GeneratedMessage {
     $core.String? source,
     $fixnum.Int64? checkedAtUnix,
     $core.String? installKind,
+    $core.String? channel,
+    $core.bool? isDowngrade,
+    $core.String? alternateVersion,
   }) {
     final result = UpdateInfo._();
     if (currentVersion != null) result.currentVersion = currentVersion;
@@ -7209,6 +7240,9 @@ class UpdateInfo extends $pb.GeneratedMessage {
     if (source != null) result.source = source;
     if (checkedAtUnix != null) result.checkedAtUnix = checkedAtUnix;
     if (installKind != null) result.installKind = installKind;
+    if (channel != null) result.channel = channel;
+    if (isDowngrade != null) result.isDowngrade = isDowngrade;
+    if (alternateVersion != null) result.alternateVersion = alternateVersion;
     return result;
   }
 
@@ -7235,6 +7269,9 @@ class UpdateInfo extends $pb.GeneratedMessage {
     ..aOS(7, _omitFieldNames ? '' : 'source')
     ..aInt64(8, _omitFieldNames ? '' : 'checkedAtUnix')
     ..aOS(9, _omitFieldNames ? '' : 'installKind')
+    ..aOS(10, _omitFieldNames ? '' : 'channel')
+    ..aOB(11, _omitFieldNames ? '' : 'isDowngrade')
+    ..aOS(12, _omitFieldNames ? '' : 'alternateVersion')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -7338,6 +7375,37 @@ class UpdateInfo extends $pb.GeneratedMessage {
   $core.bool hasInstallKind() => $_has(8);
   @$pb.TagNumber(9)
   void clearInstallKind() => $_clearField(9);
+
+  /// 本次检查实际采用的更新通道："stable" 或 "beta"
+  @$pb.TagNumber(10)
+  $core.String get channel => $_getSZ(9);
+  @$pb.TagNumber(10)
+  set channel($core.String value) => $_setString(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasChannel() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearChannel() => $_clearField(10);
+
+  /// 目标版本比当前版本旧（例如从测试版一键退回正式版）
+  @$pb.TagNumber(11)
+  $core.bool get isDowngrade => $_getBF(10);
+  @$pb.TagNumber(11)
+  set isDowngrade($core.bool value) => $_setBool(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasIsDowngrade() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearIsDowngrade() => $_clearField(11);
+
+  /// 另一通道可切换到的最新版本（空表示不可用或无更高版本）：
+  /// 查正式版时为比当前及正式版都新的测试版号；查测试版时为当前正式版号（方便切回或退回）
+  @$pb.TagNumber(12)
+  $core.String get alternateVersion => $_getSZ(11);
+  @$pb.TagNumber(12)
+  set alternateVersion($core.String value) => $_setString(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasAlternateVersion() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearAlternateVersion() => $_clearField(12);
 }
 
 class DownloadUpdateRequest extends $pb.GeneratedMessage {

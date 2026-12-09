@@ -845,6 +845,30 @@ class _ConnectionFooter extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (state.runningBeta) ...[
+            const SizedBox(width: Insets.xs),
+            InkWell(
+              borderRadius: BorderRadius.circular(context.shape.scaled(99)),
+              onTap: () => showUpdateDialog(context),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                decoration: BoxDecoration(
+                  color: p.warning.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(context.shape.scaled(99)),
+                  border: Border.all(color: p.warning.withValues(alpha: 0.45)),
+                ),
+                child: Text(
+                  'BETA',
+                  style: context.text.labelSmall?.copyWith(
+                    color: p.warning,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.4,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

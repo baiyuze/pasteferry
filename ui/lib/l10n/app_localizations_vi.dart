@@ -3010,4 +3010,54 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get dateYesterday => 'Hôm qua';
+
+  @override
+  String get updateChannelStable => 'Ổn định';
+
+  @override
+  String get updateChannelBeta => 'Beta';
+
+  @override
+  String get updateBetaToggleTitle => 'Nhận bản cập nhật beta';
+
+  @override
+  String get updateBetaToggleDesc =>
+      'Trải nghiệm sớm tính năng mới. Bản beta có thể chưa ổn định; bạn có thể quay lại bản Ổn định bất cứ lúc nào.';
+
+  @override
+  String get updateBetaNotice =>
+      'Bản beta chứa tính năng đang thử nghiệm và có thể chưa ổn định. Để dùng Không gian chung, hãy bật Beta trên từng thiết bị. Bạn có thể quay lại bản Ổn định trong Cài đặt.';
+
+  @override
+  String get updateBetaInstall => 'Tải xuống và cài đặt Beta';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return 'Quay lại bản Ổn định $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return 'Cài đặt bản Ổn định $version thay cho bản Beta hiện tại. Ghép nối, lịch sử và cài đặt vẫn được giữ nguyên.';
+  }
+
+  @override
+  String get updateDowngradeAction => 'Chuyển sang Ổn định';
+
+  @override
+  String get updateBetaOffTitle => 'Đã tắt cập nhật beta';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return 'Bạn đang dùng bản Beta $version. Bạn có thể quay lại bản Ổn định ngay (giữ nguyên ghép nối và lịch sử) hoặc đợi bản Ổn định tiếp theo.';
+  }
+
+  @override
+  String get updateBetaOffWait => 'Đợi bản Ổn định tiếp theo';
+
+  @override
+  String get updateBetaOffSwitchNow => 'Quay lại Ổn định ngay';
+
+  @override
+  String get mBetaDownloadInstall => 'Tải bản Beta';
 }

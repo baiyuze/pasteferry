@@ -3164,4 +3164,54 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dateYesterday => 'Gestern';
+
+  @override
+  String get updateChannelStable => 'Stabil';
+
+  @override
+  String get updateChannelBeta => 'Beta';
+
+  @override
+  String get updateBetaToggleTitle => 'Beta-Updates erhalten';
+
+  @override
+  String get updateBetaToggleDesc =>
+      'Neue Funktionen früh testen. Beta-Versionen können instabil sein; Wechsel zurück auf Stabil jederzeit möglich.';
+
+  @override
+  String get updateBetaNotice =>
+      'Beta-Versionen enthalten neue Funktionen in Entwicklung und können instabil sein. Aktivieren Sie Beta auf allen teilnehmenden Geräten für den gemeinsamen Bereich. Rückkehr zu Stabil jederzeit in den Einstellungen möglich.';
+
+  @override
+  String get updateBetaInstall => 'Beta herunterladen & installieren';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return 'Zurück zu Stabil $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return 'Installiert Stabil $version anstelle der aktuellen Beta. Kopplungen, Verlauf und Einstellungen bleiben erhalten.';
+  }
+
+  @override
+  String get updateDowngradeAction => 'Zu Stabil wechseln';
+
+  @override
+  String get updateBetaOffTitle => 'Beta-Updates deaktiviert';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return 'Sie verwenden derzeit Beta $version. Wechseln Sie jetzt zurück zur stabilen Version (Kopplungen und Verlauf bleiben erhalten) oder warten Sie auf die nächste stabile Version.';
+  }
+
+  @override
+  String get updateBetaOffWait => 'Auf nächste stabile warten';
+
+  @override
+  String get updateBetaOffSwitchNow => 'Jetzt zu Stabil wechseln';
+
+  @override
+  String get mBetaDownloadInstall => 'Beta herunterladen';
 }

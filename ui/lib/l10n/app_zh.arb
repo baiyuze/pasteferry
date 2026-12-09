@@ -843,5 +843,19 @@
   "previewModeOutline": "文本大纲",
   "previewLegacyDocHint": "旧版 .doc 受系统预览引擎限制可能出现排版偏移，复杂表格建议点「打开」查看原版。",
   "dateToday": "今天",
-  "dateYesterday": "昨天"
+  "dateYesterday": "昨天",
+  "updateChannelStable": "正式版",
+  "updateChannelBeta": "内测版",
+  "updateBetaToggleTitle": "接收内测版更新",
+  "updateBetaToggleDesc": "抢先体验内测中的新功能，可能不够稳定；随时可关闭并退回正式版。",
+  "updateBetaNotice": "内测版包含开发验证中的新功能，可能不够稳定。如需跨设备使用共享空间，请在参与的设备上都开启内测版。随时可在设置中关闭并退回正式版。",
+  "updateBetaInstall": "下载并安装内测版",
+  "updateDowngradeTitle": "退回正式版 {version}",
+  "updateDowngradeNotice": "将安装正式版 {version} 替换当前内测版，你的配对关系、复制记录和设置都会保留。",
+  "updateDowngradeAction": "退回正式版",
+  "updateBetaOffTitle": "已关闭内测版更新",
+  "updateBetaOffBody": "当前正在运行内测版 {version}。你可以立即退回当前正式版（配对与复制记录都会保留），或保持当前版本直到下个正式版自动覆盖。",
+  "updateBetaOffWait": "等待下个正式版",
+  "updateBetaOffSwitchNow": "立即退回正式版",
+  "mBetaDownloadInstall": "下载内测版"
 }

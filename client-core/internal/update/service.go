@@ -23,25 +23,37 @@ const (
 
 // Service 是后台服务里的更新功能：定时检查、下载、交给更新助手安装。
 type Service struct {
-	Current Version
-	Root    string // 数据目录；下载放在 Root/updates/<版本>/ 里
-	Target  Target
-	Checker *Checker
-	HTTP    *http.Client
-	// AutoCheck 为 false 时不自动检查（设置里关掉了）；Skipped 是用户选择跳过的版本
+	Current     Version
+	Root        string // 数据目录；下载放在 Root/updates/<版本>/ 里
+	Target      Target
+	Checker     *Checker
+	BetaChecker *Checker
+	HTTP        *http.Client
+	// AutoCheck 为 false 时不自动检查（设置里关掉了）；Skipped 是用户选择跳过的版本；
+	// Channel 返回 "beta" 或 "stable"
 	AutoCheck func() bool
 	Skipped   func() string
+	Channel   func() string
 	// Changed 在检查结果变化时调用，让界面刷新状态
 	Changed func()
 	Log     *slog.Logger
 
-	mu        sync.Mutex
-	found     *Found
-	checkedAt time.Time
-	lastAuto  time.Time
-	files     map[string]string // 版本 → 已下载并校验过的安装包
-	result    *Result
-	resultMod time.Time
+	mu          sync.Mutex
+	found       *Found // 最近一次按当前通道选出的有效清单（兼容旧调用）
+	stableFound *Found
+	betaFound   *Found
+	checkedAt   time.Time
+	lastAuto    time.Time
+	files       map[string]string // 版本 → 已下载并校验过的安装包
+	result      *Result
+	resultMod   time.Time
+}
+
+// CheckResult 是按指定通道检查更新的结果。
+type CheckResult struct {
+	Channel          string
+	Found            *Found
+	AlternateVersion string
 }
 
 // NewService 读出上一次安装的结果（如果有）。
@@ -53,11 +65,23 @@ func NewService(current, root string, log *slog.Logger) (*Service, error) {
 	client := NewHTTPClient()
 	target := DetectTarget()
 	stamp := &Stamp{Path: filepath.Join(root, "update-state.json"), Identity: filepath.Join(root, "identity.json"), Version: v.String(), Target: target}
-	s := &Service{
-		Current: v, Root: root, Target: target, HTTP: client, Log: log,
-		Checker: &Checker{HTTP: client, Sources: LoadSources(root), Keys: PublicKeys(), Stamp: stamp},
-		files:   map[string]string{},
+	sources := LoadSources(root)
+	betaSources := BetaSourcesFor(sources)
+	var betaChecker *Checker
+	if len(betaSources) > 0 {
+		betaChecker = &Checker{HTTP: client, Sources: betaSources, Keys: PublicKeys()}
 	}
+	s := &Service{
+		Current:     v,
+		Root:        root,
+		Target:      target,
+		HTTP:        client,
+		Log:         log,
+		Checker:     &Checker{HTTP: client, Sources: sources, Keys: PublicKeys()},
+		BetaChecker: betaChecker,
+		files:       map[string]string{},
+	}
+	s.Checker.Stamp = stamp
 	s.result = ReadResult(root)
 	return s, nil
 }
@@ -90,20 +114,144 @@ func (s *Service) Run(ctx context.Context) {
 	}
 }
 
-// Check 立即检查一次。
+func (s *Service) activeChannel() string {
+	if s.Channel != nil {
+		return NormalizeChannel(s.Channel())
+	}
+	return ChannelStable
+}
+
+// Check 立即检查一次（并行检查正式版与测试版清单；测试版清单不存在时静默忽略）。
 func (s *Service) Check(ctx context.Context) (*Found, error) {
-	found, err := s.Checker.Check(ctx)
+	res, err := s.CheckChannel(ctx, "")
 	if err != nil {
 		return nil, err
 	}
+	return res.Found, nil
+}
+
+// CheckChannel 按指定通道（空则跟随配置）检查更新，同时尽力刷新另一通道的清单以便弹窗切换与退回。
+func (s *Service) CheckChannel(ctx context.Context, channel string) (*CheckResult, error) {
+	ch := s.activeChannel()
+	if strings.TrimSpace(channel) != "" {
+		ch = NormalizeChannel(channel)
+	}
+
+	var (
+		stableFound *Found
+		stableErr   error
+		betaFound   *Found
+		betaErr     error
+		wg          sync.WaitGroup
+	)
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		stableFound, stableErr = s.Checker.Check(ctx)
+	}()
+	if s.BetaChecker != nil && len(s.BetaChecker.Sources) > 0 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			betaFound, betaErr = s.BetaChecker.Check(ctx)
+		}()
+	}
+	wg.Wait()
+
+	if stableErr != nil && (ch != ChannelBeta || betaFound == nil) {
+		return nil, stableErr
+	}
+
 	s.mu.Lock()
-	changed := s.found == nil || s.found.Manifest.Latest != found.Manifest.Latest
-	s.found, s.checkedAt = found, time.Now()
+	prevNotice := s.noticeLocked()
+	if stableFound != nil {
+		s.stableFound = stableFound
+	}
+	if betaFound != nil {
+		s.betaFound = betaFound
+	} else if betaErr != nil && s.BetaChecker != nil {
+		// 线上尚无 beta.json 时保持 nil，不保留过期缓存
+		s.betaFound = nil
+	}
+	s.found = s.effectiveLocked(s.activeChannel())
+	s.checkedAt = time.Now()
+	newNotice := s.noticeLocked()
+	curStable := s.stableFound
+	curBeta := s.betaFound
 	s.mu.Unlock()
-	if changed && s.Changed != nil {
+
+	if newNotice != prevNotice && s.Changed != nil {
 		s.Changed()
 	}
-	return found, nil
+
+	selected := pickFound(ch, curStable, curBeta)
+	if selected == nil {
+		if stableErr != nil {
+			return nil, stableErr
+		}
+		if betaErr != nil {
+			return nil, betaErr
+		}
+		return nil, errors.New("没有可用的更新清单")
+	}
+
+	alt := alternateVersion(ch, s.Current, curStable, curBeta, selected)
+	return &CheckResult{
+		Channel:          ch,
+		Found:            selected,
+		AlternateVersion: alt,
+	}, nil
+}
+
+func pickFound(channel string, stable, beta *Found) *Found {
+	if channel != ChannelBeta {
+		return stable
+	}
+	if beta == nil {
+		return stable
+	}
+	if stable == nil {
+		return beta
+	}
+	sv, errS := ParseVersion(stable.Manifest.Latest)
+	bv, errB := ParseVersion(beta.Manifest.Latest)
+	if errS == nil && errB == nil && sv.Compare(bv) > 0 {
+		return stable
+	}
+	return beta
+}
+
+func alternateVersion(channel string, current Version, stable, beta, selected *Found) string {
+	switch channel {
+	case ChannelStable:
+		if beta == nil {
+			return ""
+		}
+		bv, err := ParseVersion(beta.Manifest.Latest)
+		if err != nil || bv.Compare(current) <= 0 {
+			return ""
+		}
+		if stable != nil {
+			if sv, err := ParseVersion(stable.Manifest.Latest); err == nil && bv.Compare(sv) <= 0 {
+				return ""
+			}
+		}
+		return bv.String()
+	case ChannelBeta:
+		if stable == nil {
+			return ""
+		}
+		if selected != nil && stable.Manifest.Latest == selected.Manifest.Latest {
+			return ""
+		}
+		return stable.Manifest.Latest
+	default:
+		return ""
+	}
+}
+
+func (s *Service) effectiveLocked(channel string) *Found {
+	return pickFound(channel, s.stableFound, s.betaFound)
 }
 
 // Latest 是最近一次检查拿到的清单与检查时间。
@@ -113,12 +261,19 @@ func (s *Service) Latest() (*Found, time.Time) {
 	return s.found, s.checkedAt
 }
 
-// Notice 是要在界面上提示的新版本：比当前新、没被跳过、自动检查开着。没有返回空字符串。
+// Notice 是要在界面侧边栏提示的新版本：按当前配置通道取比当前新、没被跳过、且自动检查开着的版本。
 func (s *Service) Notice() string {
 	s.mu.Lock()
-	found := s.found
-	s.mu.Unlock()
-	if found == nil || (s.AutoCheck != nil && !s.AutoCheck()) {
+	defer s.mu.Unlock()
+	return s.noticeLocked()
+}
+
+func (s *Service) noticeLocked() string {
+	if s.AutoCheck != nil && !s.AutoCheck() {
+		return ""
+	}
+	found := s.effectiveLocked(s.activeChannel())
+	if found == nil {
 		return ""
 	}
 	v, err := ParseVersion(found.Manifest.Latest)
@@ -129,6 +284,21 @@ func (s *Service) Notice() string {
 		return ""
 	}
 	return v.String()
+}
+
+func (s *Service) findManifest(version string) *Found {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.stableFound != nil && s.stableFound.Manifest.Latest == version {
+		return s.stableFound
+	}
+	if s.betaFound != nil && s.betaFound.Manifest.Latest == version {
+		return s.betaFound
+	}
+	if s.found != nil && s.found.Manifest.Latest == version {
+		return s.found
+	}
+	return nil
 }
 
 // LastResult 是刚完成的那次安装的结果，过了 resultFresh 就不再提。
@@ -172,10 +342,10 @@ func (s *Service) workDir(version string) string {
 	return filepath.Join(s.Root, "updates", version)
 }
 
-// Download 下载并校验 version 的安装包。只能下载最近一次检查到的最新版本。
+// Download 下载并校验 version 的安装包。支持下载最近一次检查到的正式版或测试版（含退回正式版）。
 func (s *Service) Download(ctx context.Context, version string, progress func(done, total int64)) error {
-	found, _ := s.Latest()
-	if found == nil || found.Manifest.Latest != version {
+	found := s.findManifest(version)
+	if found == nil {
 		return errors.New("先检查更新")
 	}
 	if s.Target.Blocker != "" {

@@ -843,5 +843,19 @@
   "previewModeOutline": "Outline",
   "previewLegacyDocHint": "Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.",
   "dateToday": "Hoje",
-  "dateYesterday": "Ontem"
+  "dateYesterday": "Ontem",
+  "updateChannelStable": "Estável",
+  "updateChannelBeta": "Beta",
+  "updateBetaToggleTitle": "Receber atualizações beta",
+  "updateBetaToggleDesc": "Experimente novos recursos antes. Versões beta podem ser instáveis; você pode voltar para a Estável a qualquer momento.",
+  "updateBetaNotice": "Versões beta contêm recursos em desenvolvimento e podem ser instáveis. Ative o Beta em cada dispositivo para usar o Espaço compartilhado. Volte para a Estável quando quiser nas Configurações.",
+  "updateBetaInstall": "Baixar e instalar Beta",
+  "updateDowngradeTitle": "Voltar para a Estável {version}",
+  "updateDowngradeNotice": "Instala a Estável {version} no lugar da Beta atual. Seus pareamentos, histórico e configurações são preservados.",
+  "updateDowngradeAction": "Voltar para Estável",
+  "updateBetaOffTitle": "Atualizações beta desativadas",
+  "updateBetaOffBody": "Você está usando a Beta {version}. Volte agora para a versão Estável (pareamentos e histórico preservados) ou aguarde o próximo lançamento Estável.",
+  "updateBetaOffWait": "Aguardar próxima Estável",
+  "updateBetaOffSwitchNow": "Voltar para Estável agora",
+  "mBetaDownloadInstall": "Baixar Beta"
 }

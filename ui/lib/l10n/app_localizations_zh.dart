@@ -2882,6 +2882,55 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dateYesterday => '昨天';
+
+  @override
+  String get updateChannelStable => '正式版';
+
+  @override
+  String get updateChannelBeta => '内测版';
+
+  @override
+  String get updateBetaToggleTitle => '接收内测版更新';
+
+  @override
+  String get updateBetaToggleDesc => '抢先体验内测中的新功能，可能不够稳定；随时可关闭并退回正式版。';
+
+  @override
+  String get updateBetaNotice =>
+      '内测版包含开发验证中的新功能，可能不够稳定。如需跨设备使用共享空间，请在参与的设备上都开启内测版。随时可在设置中关闭并退回正式版。';
+
+  @override
+  String get updateBetaInstall => '下载并安装内测版';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return '退回正式版 $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return '将安装正式版 $version 替换当前内测版，你的配对关系、复制记录和设置都会保留。';
+  }
+
+  @override
+  String get updateDowngradeAction => '退回正式版';
+
+  @override
+  String get updateBetaOffTitle => '已关闭内测版更新';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return '当前正在运行内测版 $version。你可以立即退回当前正式版（配对与复制记录都会保留），或保持当前版本直到下个正式版自动覆盖。';
+  }
+
+  @override
+  String get updateBetaOffWait => '等待下个正式版';
+
+  @override
+  String get updateBetaOffSwitchNow => '立即退回正式版';
+
+  @override
+  String get mBetaDownloadInstall => '下载内测版';
 }
 
 /// The translations for Chinese, as used in Hong Kong, using the Han script (`zh_Hant_HK`).
@@ -5762,6 +5811,55 @@ class AppLocalizationsZhHantHk extends AppLocalizationsZh {
 
   @override
   String get dateYesterday => '尋日';
+
+  @override
+  String get updateChannelStable => '正式版';
+
+  @override
+  String get updateChannelBeta => '內測版';
+
+  @override
+  String get updateBetaToggleTitle => '接收內測版更新';
+
+  @override
+  String get updateBetaToggleDesc => '搶先體驗內測緊嘅新功能，可能唔夠穩定；隨時可以關閉並退回正式版。';
+
+  @override
+  String get updateBetaNotice =>
+      '內測版包含開發驗證緊嘅新功能，可能唔夠穩定。如需跨裝置使用共享空間，請喺參與嘅裝置上都開啟內測版。隨時可以喺設定中關閉並退回正式版。';
+
+  @override
+  String get updateBetaInstall => '下載並安裝內測版';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return '退回正式版 $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return '將會安裝正式版 $version 取代目前內測版，你嘅配對關係、複製記錄同設定都會保留。';
+  }
+
+  @override
+  String get updateDowngradeAction => '退回正式版';
+
+  @override
+  String get updateBetaOffTitle => '已關閉內測版更新';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return '目前正運行內測版 $version。你可以即刻退回目前正式版（配對同複製記錄都會保留），或者保持目前版本直到下個正式版自動覆蓋。';
+  }
+
+  @override
+  String get updateBetaOffWait => '等待下個正式版';
+
+  @override
+  String get updateBetaOffSwitchNow => '即刻退回正式版';
+
+  @override
+  String get mBetaDownloadInstall => '下載內測版';
 }
 
 /// The translations for Chinese, as used in Taiwan, using the Han script (`zh_Hant_TW`).
@@ -8642,4 +8740,53 @@ class AppLocalizationsZhHantTw extends AppLocalizationsZh {
 
   @override
   String get dateYesterday => '昨天';
+
+  @override
+  String get updateChannelStable => '正式版';
+
+  @override
+  String get updateChannelBeta => '內測版';
+
+  @override
+  String get updateBetaToggleTitle => '接收內測版更新';
+
+  @override
+  String get updateBetaToggleDesc => '搶先體驗內測中的新功能，可能不夠穩定；隨時可關閉並退回正式版。';
+
+  @override
+  String get updateBetaNotice =>
+      '內測版包含開發驗證中的新功能，可能不夠穩定。如需跨裝置使用共享空間，請在參與的裝置上都開啟內測版。隨時可在設定中關閉並退回正式版。';
+
+  @override
+  String get updateBetaInstall => '下載並安裝內測版';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return '退回正式版 $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return '將安裝正式版 $version 取代目前內測版，你的配對關係、複製記錄和設定都會保留。';
+  }
+
+  @override
+  String get updateDowngradeAction => '退回正式版';
+
+  @override
+  String get updateBetaOffTitle => '已關閉內測版更新';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return '目前正在執行內測版 $version。你可以立即退回目前正式版（配對與複製記錄都會保留），或保持目前版本直到下個正式版自動覆蓋。';
+  }
+
+  @override
+  String get updateBetaOffWait => '等待下個正式版';
+
+  @override
+  String get updateBetaOffSwitchNow => '立即退回正式版';
+
+  @override
+  String get mBetaDownloadInstall => '下載內測版';
 }

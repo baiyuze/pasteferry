@@ -4936,8 +4936,11 @@ type Config struct {
 	UiScalePercent int32 `protobuf:"varint,38,opt,name=ui_scale_percent,json=uiScalePercent,proto3" json:"ui_scale_percent,omitempty"`
 	// 保留复制记录及其缓存。旧界面不带这一项时保留原设置。
 	KeepHistoryForever *bool `protobuf:"varint,39,opt,name=keep_history_forever,json=keepHistoryForever,proto3,oneof" json:"keep_history_forever,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// 更新通道：空或 "stable" 表示只接收正式版；"beta" 表示接收内测版（同时接收更新的正式版）。
+	// 字段号跳过 40–48，避免与共享空间分支的 Config 字段冲突。
+	UpdateChannel string `protobuf:"bytes,50,opt,name=update_channel,json=updateChannel,proto3" json:"update_channel,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Config) Reset() {
@@ -5241,6 +5244,13 @@ func (x *Config) GetKeepHistoryForever() bool {
 		return *x.KeepHistoryForever
 	}
 	return false
+}
+
+func (x *Config) GetUpdateChannel() string {
+	if x != nil {
+		return x.UpdateChannel
+	}
+	return ""
 }
 
 type OfficialUsage struct {
@@ -5837,7 +5847,10 @@ func (x *Status) GetLastUpdate() *UpdateResult {
 type CheckForUpdateRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// 界面语言，用来挑更新日志："en"、"zh-Hans"、"zh-Hant-TW"、"zh-Hant-HK"、"ja"
-	Language      string `protobuf:"bytes,1,opt,name=language,proto3" json:"language,omitempty"`
+	Language string `protobuf:"bytes,1,opt,name=language,proto3" json:"language,omitempty"`
+	// 要检查的更新通道：空表示按配置（Config.update_channel）；"stable" 只查正式版；"beta" 查测试版（与正式版取新）。
+	// 更新窗口里切换「正式版 / 测试版」直接传此字段
+	Channel       string `protobuf:"bytes,2,opt,name=channel,proto3" json:"channel,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -5875,6 +5888,13 @@ func (*CheckForUpdateRequest) Descriptor() ([]byte, []int) {
 func (x *CheckForUpdateRequest) GetLanguage() string {
 	if x != nil {
 		return x.Language
+	}
+	return ""
+}
+
+func (x *CheckForUpdateRequest) GetChannel() string {
+	if x != nil {
+		return x.Channel
 	}
 	return ""
 }
@@ -5964,9 +5984,16 @@ type UpdateInfo struct {
 	CheckedAtUnix int64  `protobuf:"varint,8,opt,name=checked_at_unix,json=checkedAtUnix,proto3" json:"checked_at_unix,omitempty"`
 	// 本机的安装方式：mac-app、windows-setup、windows-portable、linux-deb、linux-tar。
 	// linux-deb 安装时系统会要求输入密码，界面提前说明
-	InstallKind   string `protobuf:"bytes,9,opt,name=install_kind,json=installKind,proto3" json:"install_kind,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	InstallKind string `protobuf:"bytes,9,opt,name=install_kind,json=installKind,proto3" json:"install_kind,omitempty"`
+	// 本次检查实际采用的更新通道："stable" 或 "beta"
+	Channel string `protobuf:"bytes,10,opt,name=channel,proto3" json:"channel,omitempty"`
+	// 目标版本比当前版本旧（例如从测试版一键退回正式版）
+	IsDowngrade bool `protobuf:"varint,11,opt,name=is_downgrade,json=isDowngrade,proto3" json:"is_downgrade,omitempty"`
+	// 另一通道可切换到的最新版本（空表示不可用或无更高版本）：
+	// 查正式版时为比当前及正式版都新的测试版号；查测试版时为当前正式版号（方便切回或退回）
+	AlternateVersion string `protobuf:"bytes,12,opt,name=alternate_version,json=alternateVersion,proto3" json:"alternate_version,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *UpdateInfo) Reset() {
@@ -6058,6 +6085,27 @@ func (x *UpdateInfo) GetCheckedAtUnix() int64 {
 func (x *UpdateInfo) GetInstallKind() string {
 	if x != nil {
 		return x.InstallKind
+	}
+	return ""
+}
+
+func (x *UpdateInfo) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
+}
+
+func (x *UpdateInfo) GetIsDowngrade() bool {
+	if x != nil {
+		return x.IsDowngrade
+	}
+	return false
+}
+
+func (x *UpdateInfo) GetAlternateVersion() string {
+	if x != nil {
+		return x.AlternateVersion
 	}
 	return ""
 }
@@ -8907,7 +8955,7 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"\x04kind\x18\x01 \x01(\x0e2\x1d.pasteferry.v1.ConnectionKindR\x04kind\"P\n" +
 	"\x17SetDeviceAddressRequest\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12\x18\n" +
-	"\aaddress\x18\x02 \x01(\tR\aaddress\"\xcc\r\n" +
+	"\aaddress\x18\x02 \x01(\tR\aaddress\"\xf3\r\n" +
 	"\x06Config\x129\n" +
 	"\x19auto_sync_threshold_bytes\x18\x01 \x01(\x03R\x16autoSyncThresholdBytes\x12.\n" +
 	"\x13history_ttl_seconds\x18\x02 \x01(\x03R\x11historyTtlSeconds\x12*\n" +
@@ -8952,7 +9000,8 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"theme_mode\x18$ \x01(\x0e2\x18.pasteferry.v1.ThemeModeR\tthemeMode\x12'\n" +
 	"\x0ftheme_scanlines\x18% \x01(\bR\x0ethemeScanlines\x12(\n" +
 	"\x10ui_scale_percent\x18& \x01(\x05R\x0euiScalePercent\x125\n" +
-	"\x14keep_history_forever\x18' \x01(\bH\x00R\x12keepHistoryForever\x88\x01\x01B\x17\n" +
+	"\x14keep_history_forever\x18' \x01(\bH\x00R\x12keepHistoryForever\x88\x01\x01\x12%\n" +
+	"\x0eupdate_channel\x182 \x01(\tR\rupdateChannelB\x17\n" +
 	"\x15_keep_history_forever\"\xd8\x02\n" +
 	"\rOfficialUsage\x12\x1c\n" +
 	"\tavailable\x18\x01 \x01(\bR\tavailable\x12\x10\n" +
@@ -9017,14 +9066,15 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"\x0eofficial_usage\x18\f \x01(\v2\x1c.pasteferry.v1.OfficialUsageR\rofficialUsage\x12)\n" +
 	"\x10update_available\x18\r \x01(\tR\x0fupdateAvailable\x12<\n" +
 	"\vlast_update\x18\x0e \x01(\v2\x1b.pasteferry.v1.UpdateResultR\n" +
-	"lastUpdate\"3\n" +
+	"lastUpdate\"M\n" +
 	"\x15CheckForUpdateRequest\x12\x1a\n" +
-	"\blanguage\x18\x01 \x01(\tR\blanguage\"m\n" +
+	"\blanguage\x18\x01 \x01(\tR\blanguage\x12\x18\n" +
+	"\achannel\x18\x02 \x01(\tR\achannel\"m\n" +
 	"\rUpdateRelease\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\x12\n" +
 	"\x04date\x18\x02 \x01(\tR\x04date\x12\x18\n" +
 	"\achanges\x18\x03 \x03(\tR\achanges\x12\x14\n" +
-	"\x05fixes\x18\x04 \x03(\tR\x05fixes\"\xe7\x02\n" +
+	"\x05fixes\x18\x04 \x03(\tR\x05fixes\"\xd1\x03\n" +
 	"\n" +
 	"UpdateInfo\x12'\n" +
 	"\x0fcurrent_version\x18\x01 \x01(\tR\x0ecurrentVersion\x12%\n" +
@@ -9035,7 +9085,11 @@ const file_pasteferry_v1_daemon_proto_rawDesc = "" +
 	"\x0finstall_blocker\x18\x06 \x01(\tR\x0einstallBlocker\x12\x16\n" +
 	"\x06source\x18\a \x01(\tR\x06source\x12&\n" +
 	"\x0fchecked_at_unix\x18\b \x01(\x03R\rcheckedAtUnix\x12!\n" +
-	"\finstall_kind\x18\t \x01(\tR\vinstallKind\"1\n" +
+	"\finstall_kind\x18\t \x01(\tR\vinstallKind\x12\x18\n" +
+	"\achannel\x18\n" +
+	" \x01(\tR\achannel\x12!\n" +
+	"\fis_downgrade\x18\v \x01(\bR\visDowngrade\x12+\n" +
+	"\x11alternate_version\x18\f \x01(\tR\x10alternateVersion\"1\n" +
 	"\x15DownloadUpdateRequest\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\"Z\n" +
 	"\x0eUpdateProgress\x12\x1e\n" +

@@ -49,8 +49,8 @@ func prepare(p *Plan, work string) error {
 }
 
 func checkBundle(staged, current, version string) error {
-	got := plistValue(staged, "CFBundleShortVersionString")
-	if got != version {
+	if !bundleVersionMatches(staged, version) {
+		got := plistValue(staged, "CFBundleShortVersionString")
 		return fmt.Errorf("新 App 的版本是 %q，不是 %s", got, version)
 	}
 	if a, b := plistValue(staged, "CFBundleIdentifier"), plistValue(current, "CFBundleIdentifier"); a == "" || a != b {
@@ -60,6 +60,27 @@ func checkBundle(staged, current, version string) error {
 		return fmt.Errorf("新 App 的签名无效: %s", strings.TrimSpace(string(out)))
 	}
 	return nil
+}
+
+// bundleVersionMatches 校验 macOS App 包的版本号。
+// 正式版主 App 的 CFBundleShortVersionString 与 version 完全一致；
+// 预发布版（如 2.17.0-beta.2）经 Flutter 构建时主 App 的 Info.plist 会被规范化成纯数字
+// （如 2.17.0.2），但内嵌的 PasteFerryDaemon.app 仍保留完整的 2.17.0-beta.2。
+func bundleVersionMatches(staged, version string) bool {
+	got := plistValue(staged, "CFBundleShortVersionString")
+	if got == version {
+		return true
+	}
+	want, err := ParseVersion(version)
+	if err != nil || !want.IsPrerelease() {
+		return false
+	}
+	daemonApp := filepath.Join(staged, "Contents", "Helpers", "PasteFerryDaemon.app")
+	if plistValue(daemonApp, "CFBundleShortVersionString") != version {
+		return false
+	}
+	core := want.Core()
+	return got == core || strings.HasPrefix(got, core+".")
 }
 
 func plistValue(app, key string) string {

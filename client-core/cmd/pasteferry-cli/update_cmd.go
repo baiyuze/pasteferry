@@ -13,6 +13,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/baiyuze/pasteferry/client-core/internal/config"
 	"github.com/baiyuze/pasteferry/client-core/internal/update"
 )
 
@@ -24,9 +25,12 @@ type cliUpdateOptions struct {
 	ArchiveSubdir  string
 	CheckOnly      bool
 	AssumeYes      bool
+	Channel        string // "stable" 或 "beta"
+	AllowDowngrade bool
 	Lang           string
 	HTTP           *http.Client
 	Sources        []update.Source
+	BetaSources    []update.Source
 	Keys           []ed25519.PublicKey
 	Stdin          io.Reader
 	Stdout         io.Writer
@@ -36,20 +40,33 @@ type cliUpdateOptions struct {
 func updateCommand(ctx context.Context, dataDir string, args []string) error {
 	checkOnly := false
 	assumeYes := false
+	explicitChannel := ""
 	for _, a := range args {
 		switch a {
 		case "-check", "--check":
 			checkOnly = true
 		case "-y", "-yes", "--yes":
 			assumeYes = true
+		case "-beta", "--beta":
+			explicitChannel = update.ChannelBeta
+		case "-stable", "--stable":
+			explicitChannel = update.ChannelStable
 		default:
-			return fmt.Errorf("未知选项 %q（用法: pasteferry-cli update [-check] [-y]）", a)
+			return fmt.Errorf("未知选项 %q（用法: pasteferry-cli update [-check] [-y] [-beta|-stable]）", a)
 		}
 	}
 
 	paths, err := resolvePaths(dataDir)
 	if err != nil {
 		return err
+	}
+	channel := explicitChannel
+	if channel == "" {
+		if cfg, err := config.Load(paths); err == nil {
+			channel = update.NormalizeChannel(cfg.UpdateChannel)
+		} else {
+			channel = update.ChannelStable
+		}
 	}
 
 	self, err := os.Executable()
@@ -67,6 +84,7 @@ func updateCommand(ctx context.Context, dataDir string, args []string) error {
 		archiveSubdir = "pasteferry-cli-linux-" + runtime.GOARCH
 	}
 
+	sources := update.LoadSources(paths.Root)
 	return runCLIUpdate(ctx, cliUpdateOptions{
 		CurrentVersion: version,
 		DataRoot:       paths.Root,
@@ -75,9 +93,12 @@ func updateCommand(ctx context.Context, dataDir string, args []string) error {
 		ArchiveSubdir:  archiveSubdir,
 		CheckOnly:      checkOnly,
 		AssumeYes:      assumeYes,
+		Channel:        channel,
+		AllowDowngrade: explicitChannel == update.ChannelStable,
 		Lang:           detectTerminalLanguage(),
 		HTTP:           update.NewHTTPClient(),
-		Sources:        update.LoadSources(paths.Root),
+		Sources:        sources,
+		BetaSources:    update.BetaSourcesFor(sources),
 		Keys:           update.PublicKeys(),
 		Stdin:          os.Stdin,
 		Stdout:         os.Stdout,
@@ -98,6 +119,26 @@ func runCLIUpdate(ctx context.Context, opts cliUpdateOptions) error {
 		Keys:    opts.Keys,
 	}
 	found, err := checker.Check(ctx)
+	if update.NormalizeChannel(opts.Channel) == update.ChannelBeta {
+		betaSources := opts.BetaSources
+		if len(betaSources) == 0 {
+			betaSources = update.BetaSourcesFor(opts.Sources)
+		}
+		if len(betaSources) > 0 {
+			betaChecker := &update.Checker{HTTP: opts.HTTP, Sources: betaSources, Keys: opts.Keys}
+			if bf, berr := betaChecker.Check(ctx); berr == nil {
+				if found == nil {
+					found, err = bf, nil
+				} else {
+					sv, _ := update.ParseVersion(found.Manifest.Latest)
+					bv, _ := update.ParseVersion(bf.Manifest.Latest)
+					if bv.Compare(sv) > 0 {
+						found = bf
+					}
+				}
+			}
+		}
+	}
 	if err != nil {
 		return fmt.Errorf("检查更新失败: %w", err)
 	}
@@ -106,7 +147,9 @@ func runCLIUpdate(ctx context.Context, opts cliUpdateOptions) error {
 	if err != nil {
 		return fmt.Errorf("更新清单中的版本号无效: %w", err)
 	}
-	if latest.Compare(current) <= 0 {
+	cmp := latest.Compare(current)
+	isDowngrade := cmp < 0 && opts.AllowDowngrade && current.IsPrerelease()
+	if cmp <= 0 && !isDowngrade {
 		fmt.Fprintf(opts.Stdout, "当前已是最新版本 %s（更新源：%s）\n", current.String(), found.Source)
 		return nil
 	}

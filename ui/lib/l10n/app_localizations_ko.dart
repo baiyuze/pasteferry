@@ -2934,4 +2934,54 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dateYesterday => '어제';
+
+  @override
+  String get updateChannelStable => '정식 버전';
+
+  @override
+  String get updateChannelBeta => '베타 버전';
+
+  @override
+  String get updateBetaToggleTitle => '베타 업데이트 받기';
+
+  @override
+  String get updateBetaToggleDesc =>
+      '출시 예정 기능을 미리 체험합니다. 불안정할 수 있으며 언제든 정식 버전으로 돌아갈 수 있습니다.';
+
+  @override
+  String get updateBetaNotice =>
+      '베타 빌드에는 개발 중인 기능이 포함되어 불안정할 수 있습니다. 여러 기기에서 공유 공간을 사용하려면 각 기기에서 베타를 켜 주세요. 설정에서 언제든 정식 버전으로 돌아갈 수 있습니다.';
+
+  @override
+  String get updateBetaInstall => '베타 다운로드 및 설치';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return '정식 버전 $version(으)로 돌아가기';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return '현재 베타 대신 정식 버전 $version을(를) 설치합니다. 페어링, 기록 및 설정은 유지됩니다.';
+  }
+
+  @override
+  String get updateDowngradeAction => '정식 버전으로 전환';
+
+  @override
+  String get updateBetaOffTitle => '베타 업데이트가 꺼졌습니다';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return '현재 베타 $version을(를) 실행 중입니다. 지금 최신 정식 버전으로 돌아가거나(페어링과 기록 유지) 다음 정식 릴리스까지 유지할 수 있습니다.';
+  }
+
+  @override
+  String get updateBetaOffWait => '다음 정식 버전 기다리기';
+
+  @override
+  String get updateBetaOffSwitchNow => '지금 정식 버전으로 전환';
+
+  @override
+  String get mBetaDownloadInstall => '베타 다운로드';
 }

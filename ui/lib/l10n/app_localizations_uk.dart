@@ -3190,4 +3190,54 @@ class AppLocalizationsUk extends AppLocalizations {
 
   @override
   String get dateYesterday => 'Вчора';
+
+  @override
+  String get updateChannelStable => 'Стабільна';
+
+  @override
+  String get updateChannelBeta => 'Бета';
+
+  @override
+  String get updateBetaToggleTitle => 'Отримувати бета-оновлення';
+
+  @override
+  String get updateBetaToggleDesc =>
+      'Спробуйте нові функції заздалегідь. Бета-версії можуть бути нестабільними; повернутися до стабільної можна будь-коли.';
+
+  @override
+  String get updateBetaNotice =>
+      'Бета-збірки містять функції в розробці та можуть бути нестабільними. Для Спільного простору увімкніть бету на кожному пристрої. Повернутися до стабільної версії можна в налаштуваннях.';
+
+  @override
+  String get updateBetaInstall => 'Завантажити й встановити бету';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return 'Повернутися до стабільної $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return 'Встановить стабільну версію $version замість поточної бети. Пари пристроїв, історія та налаштування збережуться.';
+  }
+
+  @override
+  String get updateDowngradeAction => 'Повернутися до стабільної';
+
+  @override
+  String get updateBetaOffTitle => 'Бета-оновлення вимкнено';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return 'Зараз працює бета $version. Ви можете одразу повернутися до стабільної версії (історія та пари збережуться) або дочекатися наступного стабільного релізу.';
+  }
+
+  @override
+  String get updateBetaOffWait => 'Чекати стабільний реліз';
+
+  @override
+  String get updateBetaOffSwitchNow => 'Повернутися зараз';
+
+  @override
+  String get mBetaDownloadInstall => 'Завантажити бету';
 }

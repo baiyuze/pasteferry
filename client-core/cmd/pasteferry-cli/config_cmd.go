@@ -51,6 +51,11 @@ func showConfig(ctx context.Context, c pb.DaemonServiceClient) error {
 	fmt.Printf("允许谁发文件  %s\n", recvFrom)
 	fmt.Printf("仅用自建STUN  %v\n", cfg.GetOnlyOwnStun())
 	fmt.Printf("自动检查更新  %s\n", boolText(!cfg.GetUpdateCheckDisabled(), "开启", "关闭"))
+	ch := "正式版 (stable)"
+	if strings.EqualFold(cfg.GetUpdateChannel(), "beta") {
+		ch = "内测版 (beta)"
+	}
+	fmt.Printf("更新通道      %s\n", ch)
 	fmt.Printf("剪贴板同步    %s（自动写入本机剪贴板：%v）\n",
 		boolText(!cfg.GetRealtimeSyncDisabled(), "开启", "关闭"), cfg.GetAutoApplyToClipboard())
 	fmt.Printf("自动同步阈值  %s\n", humanBytes(cfg.GetAutoSyncThresholdBytes()))
@@ -81,7 +86,7 @@ func formatServiceMode(cfg *pb.Config) string {
 
 func setConfigItem(ctx context.Context, c pb.DaemonServiceClient, args []string) error {
 	if len(args) < 2 {
-		return errors.New("用法: pasteferry-cli config set <name|service|receive-dir|receive|receive-from|lan|only-own-stun|update-check> <值>")
+		return errors.New("用法: pasteferry-cli config set <name|service|receive-dir|receive|receive-from|lan|only-own-stun|update-check|update-channel> <值>")
 	}
 	key := strings.ToLower(strings.TrimSpace(args[0]))
 	val := strings.TrimSpace(strings.Join(args[1:], " "))
@@ -183,6 +188,16 @@ func setConfigItem(ctx context.Context, c pb.DaemonServiceClient, args []string)
 		}
 		cfg.UpdateCheckDisabled = !on
 
+	case "update-channel", "update_channel", "channel":
+		switch strings.ToLower(val) {
+		case "stable", "off", "release":
+			cfg.UpdateChannel = ""
+		case "beta", "on":
+			cfg.UpdateChannel = "beta"
+		default:
+			return fmt.Errorf("无效的更新通道 %q：应为 stable 或 beta", val)
+		}
+
 	default:
 		return fmt.Errorf("不支持的配置项 %q（运行 pasteferry-cli config --help 查看可配置项）", key)
 	}
@@ -212,6 +227,12 @@ func setConfigItem(ctx context.Context, c pb.DaemonServiceClient, args []string)
 		fmt.Printf("✓ 仅用自建 STUN：%v\n", updated.GetOnlyOwnStun())
 	case "update-check", "auto-update-check", "update_check":
 		fmt.Printf("✓ 自动检查更新：%s\n", boolText(!updated.GetUpdateCheckDisabled(), "开启", "关闭"))
+	case "update-channel", "update_channel", "channel":
+		label := "正式版 (stable)"
+		if strings.EqualFold(updated.GetUpdateChannel(), "beta") {
+			label = "内测版 (beta)"
+		}
+		fmt.Printf("✓ 更新通道：%s\n", label)
 	}
 	return nil
 }

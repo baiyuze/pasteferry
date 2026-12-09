@@ -21,6 +21,7 @@ func newUpdater(root string, loadCfg func() config.Config, changed func()) *upda
 	}
 	svc.AutoCheck = func() bool { return !loadCfg().UpdateCheckDisabled }
 	svc.Skipped = func() string { return loadCfg().UpdateSkipVersion }
+	svc.Channel = func() string { return loadCfg().UpdateChannel }
 	svc.Changed = changed
 	svc.Checker.Stamp.Lang = func() string {
 		if l := loadCfg().Language; l != "" {
@@ -39,12 +40,12 @@ func wireUpdater(deps *rpc.Deps, svc *update.Service) {
 	if svc == nil {
 		return
 	}
-	deps.CheckUpdate = func(ctx context.Context, lang string) (*pb.UpdateInfo, error) {
-		found, err := svc.Check(ctx)
+	deps.CheckUpdate = func(ctx context.Context, lang, channel string) (*pb.UpdateInfo, error) {
+		res, err := svc.CheckChannel(ctx, channel)
 		if err != nil {
 			return nil, err
 		}
-		return updateInfo(svc, found, lang), nil
+		return updateInfo(svc, res, lang), nil
 	}
 	deps.DownloadUpdate = svc.Download
 	deps.InstallUpdate = func(version string, uiPID int) error {
@@ -64,24 +65,34 @@ func wireUpdater(deps *rpc.Deps, svc *update.Service) {
 	}
 }
 
-func updateInfo(svc *update.Service, found *update.Found, lang string) *pb.UpdateInfo {
+func updateInfo(svc *update.Service, res *update.CheckResult, lang string) *pb.UpdateInfo {
+	found := res.Found
 	m := found.Manifest
 	info := &pb.UpdateInfo{
-		CurrentVersion: svc.Current.String(),
-		LatestVersion:  m.Latest,
-		InstallBlocker: svc.Target.Blocker,
-		InstallKind:    string(svc.Target.Kind),
-		Source:         found.Source,
-		CheckedAtUnix:  found.At.Unix(),
+		CurrentVersion:   svc.Current.String(),
+		LatestVersion:    m.Latest,
+		InstallBlocker:   svc.Target.Blocker,
+		InstallKind:      string(svc.Target.Kind),
+		Source:           found.Source,
+		CheckedAtUnix:    found.At.Unix(),
+		Channel:          res.Channel,
+		AlternateVersion: res.AlternateVersion,
 	}
 	latest, _ := update.ParseVersion(m.Latest)
-	info.Available = latest.Compare(svc.Current) > 0
+	cmp := latest.Compare(svc.Current)
+	info.Available = cmp > 0
+	info.IsDowngrade = cmp < 0
 	if a, ok := svc.Asset(m); ok {
 		info.DownloadBytes = a.Size
 	} else if info.InstallBlocker == "" {
 		info.InstallBlocker = update.BlockerUnsupported
 	}
-	for _, r := range m.Newer(svc.Current) {
+	releases := m.Newer(svc.Current)
+	if info.IsDowngrade && len(releases) == 0 && len(m.Releases) > 0 {
+		// 从测试版退回正式版时，展示目标正式版这一条摘要
+		releases = m.Releases[:1]
+	}
+	for _, r := range releases {
 		n := r.Localized(lang)
 		info.Releases = append(info.Releases, &pb.UpdateRelease{Version: r.Version, Date: r.Date, Changes: n.Changes, Fixes: n.Fixes})
 	}

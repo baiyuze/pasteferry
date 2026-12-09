@@ -3109,4 +3109,54 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dateYesterday => 'Dün';
+
+  @override
+  String get updateChannelStable => 'Kararlı';
+
+  @override
+  String get updateChannelBeta => 'Beta';
+
+  @override
+  String get updateBetaToggleTitle => 'Beta güncellemelerini al';
+
+  @override
+  String get updateBetaToggleDesc =>
+      'Yeni özellikleri erken deneyin. Beta sürümler kararsız olabilir; istediğiniz zaman Kararlı sürüme dönebilirsiniz.';
+
+  @override
+  String get updateBetaNotice =>
+      'Beta sürümleri test aşamasındaki özellikleri içerir ve kararsız olabilir. Paylaşılan Alan için her cihazda Beta’yı açın. Ayarlardan istediğiniz zaman Kararlı sürüme dönebilirsiniz.';
+
+  @override
+  String get updateBetaInstall => 'Beta’yı indir ve kur';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return 'Kararlı $version sürümüne dön';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return 'Mevcut Beta yerine Kararlı $version kurulur. Eşleşmeler, geçmiş ve ayarlar korunur.';
+  }
+
+  @override
+  String get updateDowngradeAction => 'Kararlı sürüme dön';
+
+  @override
+  String get updateBetaOffTitle => 'Beta güncellemeleri kapatıldı';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return 'Şu anda Beta $version çalışıyor. Şimdi en son Kararlı sürüme dönebilir (eşleşmeler ve geçmiş korunur) veya sonraki Kararlı sürümü bekleyebilirsiniz.';
+  }
+
+  @override
+  String get updateBetaOffWait => 'Sonraki Kararlı’yı bekle';
+
+  @override
+  String get updateBetaOffSwitchNow => 'Şimdi Kararlı’ya dön';
+
+  @override
+  String get mBetaDownloadInstall => 'Beta’yı indir';
 }

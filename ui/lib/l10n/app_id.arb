@@ -843,5 +843,19 @@
   "previewModeOutline": "Outline",
   "previewLegacyDocHint": "Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.",
   "dateToday": "Hari ini",
-  "dateYesterday": "Kemarin"
+  "dateYesterday": "Kemarin",
+  "updateChannelStable": "Stabil",
+  "updateChannelBeta": "Beta",
+  "updateBetaToggleTitle": "Terima pembaruan beta",
+  "updateBetaToggleDesc": "Coba fitur baru lebih awal. Versi beta mungkin belum stabil; bisa kembali ke Stabil kapan saja.",
+  "updateBetaNotice": "Versi beta berisi fitur uji coba dan mungkin belum stabil. Aktifkan Beta di setiap perangkat untuk Ruang Bersama. Anda dapat kembali ke Stabil kapan saja di Pengaturan.",
+  "updateBetaInstall": "Unduh dan pasang Beta",
+  "updateDowngradeTitle": "Kembali ke Stabil {version}",
+  "updateDowngradeNotice": "Memasang Stabil {version} menggantikan Beta saat ini. Pasangan perangkat, riwayat, dan pengaturan tetap aman.",
+  "updateDowngradeAction": "Kembali ke Stabil",
+  "updateBetaOffTitle": "Pembaruan beta dimatikan",
+  "updateBetaOffBody": "Anda sedang menjalankan Beta {version}. Kembali ke versi Stabil sekarang (riwayat dan perangkat tetap aman), atau tunggu rilis Stabil berikutnya.",
+  "updateBetaOffWait": "Tunggu Stabil berikutnya",
+  "updateBetaOffSwitchNow": "Kembali ke Stabil sekarang",
+  "mBetaDownloadInstall": "Unduh Beta"
 }

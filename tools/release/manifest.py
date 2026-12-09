@@ -103,12 +103,18 @@ def release_entry(r: dict) -> dict:
 
 def version_key(v: str) -> tuple:
     core, _, pre = v.partition("-")
-    return tuple(int(x) for x in core.split(".")) + ((1, "") if not pre else (0, pre))
+    base = tuple(int(x) for x in core.split("."))
+    if not pre:
+        return base + (1, ())
+    pre_parts = tuple((0, int(p)) if p.isdigit() else (1, p) for p in pre.split("."))
+    return base + (0, pre_parts)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("version")
+    ap.add_argument("--channel", choices=["stable", "beta"], default="stable",
+                    help="更新通道：stable 写 latest.json，beta 写 beta.json")
     ap.add_argument("--release-dir", default=str(ROOT / "release"))
     ap.add_argument("--out", default=str(ROOT / "updates"))
     ap.add_argument("--mirror", action="append", default=[], help="source=base，可重复；默认是 Gitee 与 GitHub")
@@ -119,7 +125,7 @@ def main() -> None:
         die(f"版本号 {version} 不是 X.Y.Z")
 
     test = args.test_notes or args.mirror
-    if not test:
+    if not test and args.channel == "stable":
         site = (ROOT / "tools/site/build.py").read_text(encoding="utf-8")
         m = re.search(r'^VERSION = "([^"]+)"', site, re.M)
         if not m or m.group(1) != version:
@@ -172,7 +178,8 @@ def main() -> None:
                 "assets": assets, "releases": entries}
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / "latest.json"
+    filename = "beta.json" if args.channel == "beta" else "latest.json"
+    path = out / filename
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
     # 签名，并用 App 内置的公钥回验
@@ -182,7 +189,7 @@ def main() -> None:
                            capture_output=True, text=True)
         if r.returncode != 0:
             die(f"updatesign {flag} 失败：{r.stderr.strip() or r.stdout.strip()}")
-    print(f"✓ {path}（{len(entries)} 个版本的更新日志，{len(assets)} 个安装包）与 latest.json.sig")
+    print(f"✓ {path}（{len(entries)} 个版本的更新日志，{len(assets)} 个安装包）与 {filename}.sig")
 
 
 if __name__ == "__main__":

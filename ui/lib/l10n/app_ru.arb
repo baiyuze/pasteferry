@@ -843,5 +843,19 @@
   "previewModeOutline": "Outline",
   "previewLegacyDocHint": "Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.",
   "dateToday": "Сегодня",
-  "dateYesterday": "Вчера"
+  "dateYesterday": "Вчера",
+  "updateChannelStable": "Стабильная",
+  "updateChannelBeta": "Бета",
+  "updateBetaToggleTitle": "Получать бета-обновления",
+  "updateBetaToggleDesc": "Пробуйте новые функции заранее. Бета-версии могут быть нестабильны; вернуться к стабильной можно в любой момент.",
+  "updateBetaNotice": "Бета-сборки содержат тестируемые функции и могут работать нестабильно. Для Общего пространства включите бету на всех нужных устройствах. Вернуться на стабильную версию можно в настройках.",
+  "updateBetaInstall": "Скачать и установить бету",
+  "updateDowngradeTitle": "Вернуться к стабильной {version}",
+  "updateDowngradeNotice": "Установит стабильную версию {version} вместо текущей беты. Пары устройств, история и настройки сохранятся.",
+  "updateDowngradeAction": "Вернуться к стабильной",
+  "updateBetaOffTitle": "Бета-обновления отключены",
+  "updateBetaOffBody": "Сейчас запущена бета {version}. Вы можете сразу вернуться к стабильной версии (история и пары сохранятся) или дождаться следующего стабильного релиза.",
+  "updateBetaOffWait": "Ждать стабильного релиза",
+  "updateBetaOffSwitchNow": "Вернуться сейчас",
+  "mBetaDownloadInstall": "Скачать бету"
 }

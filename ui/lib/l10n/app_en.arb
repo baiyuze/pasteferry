@@ -1979,5 +1979,40 @@
   "previewModeOutline": "Outline",
   "previewLegacyDocHint": "Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.",
   "dateToday": "Today",
-  "dateYesterday": "Yesterday"
+  "dateYesterday": "Yesterday",
+  "updateChannelStable": "Stable",
+  "updateChannelBeta": "Beta",
+  "updateBetaToggleTitle": "Receive beta updates",
+  "updateBetaToggleDesc": "Try upcoming features early. Beta builds may be unstable; you can switch back to Stable anytime.",
+  "updateBetaNotice": "Beta builds contain work-in-progress features and may be unstable. To use Shared Space across devices, enable Beta on each device. You can switch back to Stable anytime in Settings.",
+  "updateBetaInstall": "Download and install Beta",
+  "updateDowngradeTitle": "Switch back to Stable {version}",
+  "@updateDowngradeTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDowngradeNotice": "Install Stable {version} instead of the current Beta. Your pairings, history and settings are preserved.",
+  "@updateDowngradeNotice": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDowngradeAction": "Switch to Stable",
+  "updateBetaOffTitle": "Beta updates turned off",
+  "updateBetaOffBody": "You are currently running Beta {version}. Switch back to the latest Stable build now (your pairings and history are preserved), or stay on this build until the next Stable release.",
+  "@updateBetaOffBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBetaOffWait": "Wait for next Stable",
+  "updateBetaOffSwitchNow": "Switch to Stable now",
+  "mBetaDownloadInstall": "Download Beta"
 }

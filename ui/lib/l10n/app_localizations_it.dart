@@ -3175,4 +3175,54 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dateYesterday => 'Ieri';
+
+  @override
+  String get updateChannelStable => 'Stabile';
+
+  @override
+  String get updateChannelBeta => 'Beta';
+
+  @override
+  String get updateBetaToggleTitle => 'Ricevi aggiornamenti beta';
+
+  @override
+  String get updateBetaToggleDesc =>
+      'Prova in anteprima le nuove funzioni. Le versioni beta possono essere instabili; puoi tornare a Stabile in qualsiasi momento.';
+
+  @override
+  String get updateBetaNotice =>
+      'Le versioni beta includono funzioni in fase di test e possono essere instabili. Attiva Beta su tutti i dispositivi per usare lo Spazio condiviso. Puoi tornare a Stabile dalle Impostazioni.';
+
+  @override
+  String get updateBetaInstall => 'Scarica e installa Beta';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return 'Torna a Stabile $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return 'Installa Stabile $version al posto della Beta corrente. Associazioni, cronologia e impostazioni restano intatte.';
+  }
+
+  @override
+  String get updateDowngradeAction => 'Passa a Stabile';
+
+  @override
+  String get updateBetaOffTitle => 'Aggiornamenti beta disattivati';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return 'Stai usando la Beta $version. Torna subito alla versione Stabile (associazioni e cronologia restano) oppure attendi la prossima versione Stabile.';
+  }
+
+  @override
+  String get updateBetaOffWait => 'Attendi prossima Stabile';
+
+  @override
+  String get updateBetaOffSwitchNow => 'Torna a Stabile ora';
+
+  @override
+  String get mBetaDownloadInstall => 'Scarica Beta';
 }

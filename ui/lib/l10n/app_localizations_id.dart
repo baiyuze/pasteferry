@@ -3117,4 +3117,54 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dateYesterday => 'Kemarin';
+
+  @override
+  String get updateChannelStable => 'Stabil';
+
+  @override
+  String get updateChannelBeta => 'Beta';
+
+  @override
+  String get updateBetaToggleTitle => 'Terima pembaruan beta';
+
+  @override
+  String get updateBetaToggleDesc =>
+      'Coba fitur baru lebih awal. Versi beta mungkin belum stabil; bisa kembali ke Stabil kapan saja.';
+
+  @override
+  String get updateBetaNotice =>
+      'Versi beta berisi fitur uji coba dan mungkin belum stabil. Aktifkan Beta di setiap perangkat untuk Ruang Bersama. Anda dapat kembali ke Stabil kapan saja di Pengaturan.';
+
+  @override
+  String get updateBetaInstall => 'Unduh dan pasang Beta';
+
+  @override
+  String updateDowngradeTitle(String version) {
+    return 'Kembali ke Stabil $version';
+  }
+
+  @override
+  String updateDowngradeNotice(String version) {
+    return 'Memasang Stabil $version menggantikan Beta saat ini. Pasangan perangkat, riwayat, dan pengaturan tetap aman.';
+  }
+
+  @override
+  String get updateDowngradeAction => 'Kembali ke Stabil';
+
+  @override
+  String get updateBetaOffTitle => 'Pembaruan beta dimatikan';
+
+  @override
+  String updateBetaOffBody(String version) {
+    return 'Anda sedang menjalankan Beta $version. Kembali ke versi Stabil sekarang (riwayat dan perangkat tetap aman), atau tunggu rilis Stabil berikutnya.';
+  }
+
+  @override
+  String get updateBetaOffWait => 'Tunggu Stabil berikutnya';
+
+  @override
+  String get updateBetaOffSwitchNow => 'Kembali ke Stabil sekarang';
+
+  @override
+  String get mBetaDownloadInstall => 'Unduh Beta';
 }

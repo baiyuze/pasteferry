@@ -351,6 +351,7 @@ class _UpdateTile extends StatefulWidget {
 class _UpdateTileState extends State<_UpdateTile> {
   bool _busy = false;
   String? _latest;
+  String? _beta;
   String? _error;
 
   Future<void> _check() async {
@@ -359,17 +360,30 @@ class _UpdateTileState extends State<_UpdateTile> {
       _busy = true;
       _error = null;
       _latest = null;
+      _beta = null;
     });
-    final v = await UpdateCheck.latest();
+    final results = await Future.wait([
+      UpdateCheck.latest(),
+      UpdateCheck.latestBeta(),
+    ]);
+    final stable = results[0];
+    final beta = results[1];
     if (!mounted) return;
     setState(() {
       _busy = false;
-      if (v == null) {
+      if (stable == null && beta == null) {
         _error = l.mUpdateFailed;
-      } else if (UpdateCheck.isNewer(v, widget.current)) {
-        _latest = v;
+        return;
+      }
+      if (stable != null && UpdateCheck.isNewer(stable, widget.current)) {
+        _latest = stable;
       } else {
         _latest = '';
+      }
+      if (beta != null &&
+          UpdateCheck.isNewer(beta, widget.current) &&
+          (stable == null || UpdateCheck.isNewer(beta, stable))) {
+        _beta = beta;
       }
     });
   }
@@ -378,6 +392,7 @@ class _UpdateTileState extends State<_UpdateTile> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final p = context.palette;
+    final state = AppScope.of(context);
     return Column(
       children: [
         OutlinedButton(
@@ -390,7 +405,7 @@ class _UpdateTileState extends State<_UpdateTile> {
           const SizedBox(height: Insets.xs),
           Text(_error!, style: TextStyle(fontSize: 12, color: p.danger)),
         ],
-        if (_latest != null && _latest!.isEmpty) ...[
+        if (_latest != null && _latest!.isEmpty && _beta == null) ...[
           const SizedBox(height: Insets.xs),
           Text(l.mUpToDate, style: TextStyle(fontSize: 12, color: p.textDim)),
         ],
@@ -399,8 +414,23 @@ class _UpdateTileState extends State<_UpdateTile> {
           Text(l.mNewVersion(_latest!), style: TextStyle(fontSize: 12, color: p.accent)),
           const SizedBox(height: Insets.xs),
           FilledButton(
-            onPressed: () => Host.openUrl(UpdateCheck.apkUrl),
+            onPressed: () => Host.openUrl(UpdateCheck.apkUrlForVersion(_latest!)),
             child: Text(l.mDownloadInstall),
+          ),
+        ],
+        if (_beta != null) ...[
+          const SizedBox(height: Insets.sm),
+          Text(
+            '${l.updateChannelBeta} $_beta',
+            style: TextStyle(fontSize: 12, color: p.warning, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: Insets.xs),
+          OutlinedButton(
+            onPressed: () {
+              state.setUpdateChannel('beta').catchError((_) {});
+              Host.openUrl(UpdateCheck.apkUrlForVersion(_beta!));
+            },
+            child: Text(l.mBetaDownloadInstall),
           ),
         ],
       ],

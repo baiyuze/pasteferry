@@ -843,5 +843,19 @@
   "previewModeOutline": "Outline",
   "previewLegacyDocHint": "Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.",
   "dateToday": "Bugün",
-  "dateYesterday": "Dün"
+  "dateYesterday": "Dün",
+  "updateChannelStable": "Kararlı",
+  "updateChannelBeta": "Beta",
+  "updateBetaToggleTitle": "Beta güncellemelerini al",
+  "updateBetaToggleDesc": "Yeni özellikleri erken deneyin. Beta sürümler kararsız olabilir; istediğiniz zaman Kararlı sürüme dönebilirsiniz.",
+  "updateBetaNotice": "Beta sürümleri test aşamasındaki özellikleri içerir ve kararsız olabilir. Paylaşılan Alan için her cihazda Beta’yı açın. Ayarlardan istediğiniz zaman Kararlı sürüme dönebilirsiniz.",
+  "updateBetaInstall": "Beta’yı indir ve kur",
+  "updateDowngradeTitle": "Kararlı {version} sürümüne dön",
+  "updateDowngradeNotice": "Mevcut Beta yerine Kararlı {version} kurulur. Eşleşmeler, geçmiş ve ayarlar korunur.",
+  "updateDowngradeAction": "Kararlı sürüme dön",
+  "updateBetaOffTitle": "Beta güncellemeleri kapatıldı",
+  "updateBetaOffBody": "Şu anda Beta {version} çalışıyor. Şimdi en son Kararlı sürüme dönebilir (eşleşmeler ve geçmiş korunur) veya sonraki Kararlı sürümü bekleyebilirsiniz.",
+  "updateBetaOffWait": "Sonraki Kararlı’yı bekle",
+  "updateBetaOffSwitchNow": "Şimdi Kararlı’ya dön",
+  "mBetaDownloadInstall": "Beta’yı indir"
 }

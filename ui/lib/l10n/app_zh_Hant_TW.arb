@@ -843,5 +843,19 @@
   "previewModeOutline": "Outline",
   "previewLegacyDocHint": "Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.",
   "dateToday": "今天",
-  "dateYesterday": "昨天"
+  "dateYesterday": "昨天",
+  "updateChannelStable": "正式版",
+  "updateChannelBeta": "內測版",
+  "updateBetaToggleTitle": "接收內測版更新",
+  "updateBetaToggleDesc": "搶先體驗內測中的新功能，可能不夠穩定；隨時可關閉並退回正式版。",
+  "updateBetaNotice": "內測版包含開發驗證中的新功能，可能不夠穩定。如需跨裝置使用共享空間，請在參與的裝置上都開啟內測版。隨時可在設定中關閉並退回正式版。",
+  "updateBetaInstall": "下載並安裝內測版",
+  "updateDowngradeTitle": "退回正式版 {version}",
+  "updateDowngradeNotice": "將安裝正式版 {version} 取代目前內測版，你的配對關係、複製記錄和設定都會保留。",
+  "updateDowngradeAction": "退回正式版",
+  "updateBetaOffTitle": "已關閉內測版更新",
+  "updateBetaOffBody": "目前正在執行內測版 {version}。你可以立即退回目前正式版（配對與複製記錄都會保留），或保持目前版本直到下個正式版自動覆蓋。",
+  "updateBetaOffWait": "等待下個正式版",
+  "updateBetaOffSwitchNow": "立即退回正式版",
+  "mBetaDownloadInstall": "下載內測版"
 }

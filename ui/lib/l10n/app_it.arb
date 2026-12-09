@@ -843,5 +843,19 @@
   "previewModeOutline": "Outline",
   "previewLegacyDocHint": "Legacy .doc layouts may shift in system Quick Look; use Open for full fidelity.",
   "dateToday": "Oggi",
-  "dateYesterday": "Ieri"
+  "dateYesterday": "Ieri",
+  "updateChannelStable": "Stabile",
+  "updateChannelBeta": "Beta",
+  "updateBetaToggleTitle": "Ricevi aggiornamenti beta",
+  "updateBetaToggleDesc": "Prova in anteprima le nuove funzioni. Le versioni beta possono essere instabili; puoi tornare a Stabile in qualsiasi momento.",
+  "updateBetaNotice": "Le versioni beta includono funzioni in fase di test e possono essere instabili. Attiva Beta su tutti i dispositivi per usare lo Spazio condiviso. Puoi tornare a Stabile dalle Impostazioni.",
+  "updateBetaInstall": "Scarica e installa Beta",
+  "updateDowngradeTitle": "Torna a Stabile {version}",
+  "updateDowngradeNotice": "Installa Stabile {version} al posto della Beta corrente. Associazioni, cronologia e impostazioni restano intatte.",
+  "updateDowngradeAction": "Passa a Stabile",
+  "updateBetaOffTitle": "Aggiornamenti beta disattivati",
+  "updateBetaOffBody": "Stai usando la Beta {version}. Torna subito alla versione Stabile (associazioni e cronologia restano) oppure attendi la prossima versione Stabile.",
+  "updateBetaOffWait": "Attendi prossima Stabile",
+  "updateBetaOffSwitchNow": "Torna a Stabile ora",
+  "mBetaDownloadInstall": "Scarica Beta"
 }

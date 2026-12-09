@@ -1766,6 +1766,7 @@ const Config$json = {
       '10': 'keepHistoryForever',
       '17': true
     },
+    {'1': 'update_channel', '3': 50, '4': 1, '5': 9, '10': 'updateChannel'},
   ],
   '8': [
     {'1': '_keep_history_forever'},
@@ -1804,8 +1805,9 @@ final $typed_data.Uint8List configDescriptor = $convert.base64Decode(
     'hlbWVfaWQYIyABKAlSB3RoZW1lSWQSNwoKdGhlbWVfbW9kZRgkIAEoDjIYLnBhc3RlZmVycnku'
     'djEuVGhlbWVNb2RlUgl0aGVtZU1vZGUSJwoPdGhlbWVfc2NhbmxpbmVzGCUgASgIUg50aGVtZV'
     'NjYW5saW5lcxIoChB1aV9zY2FsZV9wZXJjZW50GCYgASgFUg51aVNjYWxlUGVyY2VudBI1ChRr'
-    'ZWVwX2hpc3RvcnlfZm9yZXZlchgnIAEoCEgAUhJrZWVwSGlzdG9yeUZvcmV2ZXKIAQFCFwoVX2'
-    'tlZXBfaGlzdG9yeV9mb3JldmVy');
+    'ZWVwX2hpc3RvcnlfZm9yZXZlchgnIAEoCEgAUhJrZWVwSGlzdG9yeUZvcmV2ZXKIAQESJQoOdX'
+    'BkYXRlX2NoYW5uZWwYMiABKAlSDXVwZGF0ZUNoYW5uZWxCFwoVX2tlZXBfaGlzdG9yeV9mb3Jl'
+    'dmVy');
 
 @$core.Deprecated('Use officialUsageDescriptor instead')
 const OfficialUsage$json = {
@@ -2013,13 +2015,14 @@ const CheckForUpdateRequest$json = {
   '1': 'CheckForUpdateRequest',
   '2': [
     {'1': 'language', '3': 1, '4': 1, '5': 9, '10': 'language'},
+    {'1': 'channel', '3': 2, '4': 1, '5': 9, '10': 'channel'},
   ],
 };
 
 /// Descriptor for `CheckForUpdateRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List checkForUpdateRequestDescriptor =
-    $convert.base64Decode(
-        'ChVDaGVja0ZvclVwZGF0ZVJlcXVlc3QSGgoIbGFuZ3VhZ2UYASABKAlSCGxhbmd1YWdl');
+final $typed_data.Uint8List checkForUpdateRequestDescriptor = $convert.base64Decode(
+    'ChVDaGVja0ZvclVwZGF0ZVJlcXVlc3QSGgoIbGFuZ3VhZ2UYASABKAlSCGxhbmd1YWdlEhgKB2'
+    'NoYW5uZWwYAiABKAlSB2NoYW5uZWw=');
 
 @$core.Deprecated('Use updateReleaseDescriptor instead')
 const UpdateRelease$json = {
@@ -2057,6 +2060,15 @@ const UpdateInfo$json = {
     {'1': 'source', '3': 7, '4': 1, '5': 9, '10': 'source'},
     {'1': 'checked_at_unix', '3': 8, '4': 1, '5': 3, '10': 'checkedAtUnix'},
     {'1': 'install_kind', '3': 9, '4': 1, '5': 9, '10': 'installKind'},
+    {'1': 'channel', '3': 10, '4': 1, '5': 9, '10': 'channel'},
+    {'1': 'is_downgrade', '3': 11, '4': 1, '5': 8, '10': 'isDowngrade'},
+    {
+      '1': 'alternate_version',
+      '3': 12,
+      '4': 1,
+      '5': 9,
+      '10': 'alternateVersion'
+    },
   ],
 };
 
@@ -2068,7 +2080,9 @@ final $typed_data.Uint8List updateInfoDescriptor = $convert.base64Decode(
     'Vhc2VSCHJlbGVhc2VzEiUKDmRvd25sb2FkX2J5dGVzGAUgASgDUg1kb3dubG9hZEJ5dGVzEicK'
     'D2luc3RhbGxfYmxvY2tlchgGIAEoCVIOaW5zdGFsbEJsb2NrZXISFgoGc291cmNlGAcgASgJUg'
     'Zzb3VyY2USJgoPY2hlY2tlZF9hdF91bml4GAggASgDUg1jaGVja2VkQXRVbml4EiEKDGluc3Rh'
-    'bGxfa2luZBgJIAEoCVILaW5zdGFsbEtpbmQ=');
+    'bGxfa2luZBgJIAEoCVILaW5zdGFsbEtpbmQSGAoHY2hhbm5lbBgKIAEoCVIHY2hhbm5lbBIhCg'
+    'xpc19kb3duZ3JhZGUYCyABKAhSC2lzRG93bmdyYWRlEisKEWFsdGVybmF0ZV92ZXJzaW9uGAwg'
+    'ASgJUhBhbHRlcm5hdGVWZXJzaW9u');
 
 @$core.Deprecated('Use downloadUpdateRequestDescriptor instead')
 const DownloadUpdateRequest$json = {

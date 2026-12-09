@@ -434,3 +434,93 @@ func TestReplaceExecutableAndCLIPackageKind(t *testing.T) {
 		t.Fatalf("executable bit missing: %v", st.Mode())
 	}
 }
+
+func TestVersionPrereleaseNumericCompare(t *testing.T) {
+	v2, _ := ParseVersion("2.17.0-beta.2")
+	v10, _ := ParseVersion("2.17.0-beta.10")
+	vRel, _ := ParseVersion("2.17.0")
+	if v2.Compare(v10) >= 0 {
+		t.Fatalf("expected %s < %s", v2, v10)
+	}
+	if v10.Compare(vRel) >= 0 {
+		t.Fatalf("expected %s < %s", v10, vRel)
+	}
+	if !v2.IsPrerelease() || vRel.IsPrerelease() || v2.Core() != "2.17.0" {
+		t.Fatalf("unexpected prerelease helpers: pre=%v relPre=%v core=%q", v2.IsPrerelease(), vRel.IsPrerelease(), v2.Core())
+	}
+}
+
+func TestServiceDualChannelAndDowngrade(t *testing.T) {
+	f := newFixture(t)
+	var srvURL string
+	dualSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		stableRaw := f.manifest("2.16.4", Mirror{Source: "s", Base: srvURL + "/pkg/"})
+		betaRaw := f.manifest("2.17.0-beta.2", Mirror{Source: "s", Base: srvURL + "/beta-pkg/"})
+		switch r.URL.Path {
+		case "/latest.json":
+			w.Write(stableRaw)
+		case "/latest.json.sig":
+			w.Write(f.sign(stableRaw))
+		case "/beta.json":
+			w.Write(betaRaw)
+		case "/beta.json.sig":
+			w.Write(f.sign(betaRaw))
+		case "/pkg/PasteFerry-test.bin", "/beta-pkg/PasteFerry-test.bin":
+			w.Write(f.payload)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer dualSrv.Close()
+	srvURL = dualSrv.URL
+
+	s, err := NewService("2.16.4", t.TempDir(), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Target = Target{Kind: KindMacApp, Asset: "test"}
+	s.Checker = &Checker{HTTP: NewHTTPClient(), Keys: []ed25519.PublicKey{f.pub}, Sources: []Source{{Name: "s", Manifest: dualSrv.URL + "/latest.json"}}}
+	s.BetaChecker = &Checker{HTTP: NewHTTPClient(), Keys: []ed25519.PublicKey{f.pub}, Sources: []Source{{Name: "s", Manifest: dualSrv.URL + "/beta.json"}}}
+
+	channel := "stable"
+	s.Channel = func() string { return channel }
+
+	// 1. On stable 2.16.4: Notice is empty (don't nag sidebar),
+	// and checking stable exposes alternate beta version for in-dialog switching.
+	res, err := s.CheckChannel(context.Background(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Channel != ChannelStable || res.Found.Manifest.Latest != "2.16.4" || res.AlternateVersion != "2.17.0-beta.2" {
+		t.Fatalf("stable check = %+v", res)
+	}
+	if s.Notice() != "" {
+		t.Fatalf("stable user got sidebar notice for beta: %q", s.Notice())
+	}
+
+	// 2. Switching to beta tab inside dialog (even before changing config) returns beta and lets user download it.
+	betaRes, err := s.CheckChannel(context.Background(), ChannelBeta)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if betaRes.Channel != ChannelBeta || betaRes.Found.Manifest.Latest != "2.17.0-beta.2" || betaRes.AlternateVersion != "2.16.4" {
+		t.Fatalf("beta check = %+v", betaRes)
+	}
+	if err := s.Download(context.Background(), "2.17.0-beta.2", nil); err != nil {
+		t.Fatalf("download beta failed: %v", err)
+	}
+
+	// 3. Running beta 2.17.0-beta.2: switching to stable tab exposes 2.16.4 for one-click downgrade and downloads it.
+	s.Current, _ = ParseVersion("2.17.0-beta.2")
+	channel = "beta"
+	downRes, err := s.CheckChannel(context.Background(), ChannelStable)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if downRes.Found.Manifest.Latest != "2.16.4" {
+		t.Fatalf("downgrade check latest = %q, want 2.16.4", downRes.Found.Manifest.Latest)
+	}
+	if err := s.Download(context.Background(), "2.16.4", nil); err != nil {
+		t.Fatalf("download stable for downgrade failed: %v", err)
+	}
+}

@@ -12,24 +12,44 @@ import 'package:pasteferry_ui/widgets/update_dialog.dart';
 
 /// 不连后台服务：检查、下载、安装都由测试给出结果。
 class UpdateTestState extends AppState {
-  UpdateTestState({String language = 'zh-Hans', this.info, String available = '', UpdateResult? last}) {
-    final status = Status(deviceId: 'abcdefghijklmnopqrstuvwxyz', version: '2.3.0', updateAvailable: available);
+  UpdateTestState({
+    String language = 'zh-Hans',
+    this.info,
+    this.betaInfo,
+    String currentVersion = '2.3.0',
+    String available = '',
+    String updateChannel = '',
+    UpdateResult? last,
+  }) {
+    final status = Status(
+      deviceId: 'abcdefghijklmnopqrstuvwxyz',
+      version: currentVersion,
+      updateAvailable: available,
+    );
     if (last != null) status.lastUpdate = last;
     debugSeed(
       status: status,
-      config: Config(serviceMode: ServiceMode.SERVICE_MODE_LAN, language: language),
+      config: Config(
+        serviceMode: ServiceMode.SERVICE_MODE_LAN,
+        language: language,
+        updateChannel: updateChannel,
+      ),
       self: Device(id: 'abcdefghijklmnopqrstuvwxyz'),
     );
   }
 
   UpdateInfo? info;
+  UpdateInfo? betaInfo;
   String? language;
+  String? lastChannel;
   final progress = StreamController<UpdateProgress>();
   String? installed, skipped;
 
   @override
-  Future<UpdateInfo> checkForUpdate(String language) async {
+  Future<UpdateInfo> checkForUpdate(String language, {String channel = ''}) async {
     this.language = language;
+    lastChannel = channel;
+    if (channel == 'beta' && betaInfo != null) return betaInfo!;
     return info!;
   }
 
@@ -212,4 +232,100 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('clicking sidebar update allows switching to Beta channel and installing Beta', (tester) async {
+    final state = UpdateTestState(
+      currentVersion: '2.16.3',
+      available: '2.16.4',
+      info: UpdateInfo(
+        currentVersion: '2.16.3',
+        latestVersion: '2.16.4',
+        available: true,
+        channel: 'stable',
+        alternateVersion: '2.17.0-beta.2',
+        downloadBytes: Int64(24 * 1024 * 1024),
+        releases: [UpdateRelease(version: '2.16.4', date: '2026-12-10', changes: ['正式版说明'])],
+      ),
+      betaInfo: UpdateInfo(
+        currentVersion: '2.16.3',
+        latestVersion: '2.17.0-beta.2',
+        available: true,
+        channel: 'beta',
+        alternateVersion: '2.16.4',
+        downloadBytes: Int64(26 * 1024 * 1024),
+        releases: [UpdateRelease(version: '2.17.0-beta.2', date: '2026-12-10', changes: ['共享空间公测'])],
+      ),
+    );
+    await tester.pumpWidget(PasteFerryApp(state: state));
+    await tester.pumpAndSettle();
+
+    // 点击左侧边栏升级入口
+    await tester.tap(find.text('新版本 2.16.4 可用'));
+    await tester.pumpAndSettle();
+    expect(find.text('有新版本：隔空贴 2.16.4'), findsOneWidget);
+    expect(find.text('内测版'), findsOneWidget);
+
+    // 切换到内测版并安装
+    await tester.tap(find.text('内测版'));
+    await tester.pumpAndSettle();
+    expect(state.lastChannel, 'beta');
+    expect(find.text('有新版本：隔空贴 2.17.0-beta.2'), findsOneWidget);
+    expect(find.text('共享空间公测'), findsOneWidget);
+
+    await tester.tap(find.text('下载并安装内测版'));
+    await tester.pump();
+    expect(state.config!.updateChannel, 'beta');
+    state.progress.add(UpdateProgress(done: true));
+    await state.progress.close();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(state.installed, '2.17.0-beta.2');
+    expect(quit, isTrue);
+  });
+
+  testWidgets('beta user can switch back to Stable in update dialog', (tester) async {
+    final state = UpdateTestState(
+      currentVersion: '2.17.0-beta.2',
+      updateChannel: 'beta',
+      info: UpdateInfo(
+        currentVersion: '2.17.0-beta.2',
+        latestVersion: '2.16.4',
+        available: false,
+        isDowngrade: true,
+        channel: 'stable',
+        alternateVersion: '2.17.0-beta.2',
+        downloadBytes: Int64(24 * 1024 * 1024),
+        releases: [UpdateRelease(version: '2.16.4', date: '2026-12-10', changes: ['稳定版'])],
+      ),
+      betaInfo: UpdateInfo(
+        currentVersion: '2.17.0-beta.2',
+        latestVersion: '2.17.0-beta.2',
+        available: false,
+        channel: 'beta',
+        alternateVersion: '2.16.4',
+      ),
+    );
+    await tester.pumpWidget(PasteFerryApp(state: state));
+    await tester.pumpAndSettle();
+    // 侧边栏底部展示 BETA 徽标
+    expect(find.text('BETA'), findsOneWidget);
+
+    final context = tester.element(find.byType(Shell));
+    unawaited(showUpdateDialog(context, initialChannel: 'beta'));
+    await tester.pumpAndSettle();
+    expect(find.text('正式版'), findsOneWidget);
+
+    await tester.tap(find.text('正式版'));
+    await tester.pumpAndSettle();
+    expect(find.text('退回正式版 2.16.4'), findsOneWidget);
+    await tester.tap(find.text('退回正式版'));
+    await tester.pump();
+    expect(state.config!.updateChannel, '');
+    state.progress.add(UpdateProgress(done: true));
+    await state.progress.close();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(state.installed, '2.16.4');
+    expect(quit, isTrue);
+  });
 }

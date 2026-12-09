@@ -1,6 +1,7 @@
 package rpc
 
 import (
+	"strings"
 	"time"
 
 	"google.golang.org/protobuf/proto"
@@ -86,6 +87,7 @@ func configToProto(c config.Config) *pb.Config {
 		ServiceMode:            serviceModeToProto(c), CustomSignalingUrl: c.CustomSignalingURL, OfficialNoticeAck: c.OfficialNoticeAck,
 		UpdateCheckDisabled:     c.UpdateCheckDisabled,
 		UpdateSkipVersion:       c.UpdateSkipVersion,
+		UpdateChannel:           c.UpdateChannel,
 		QuickPasteDisabled:      c.QuickPasteDisabled,
 		QuickPasteHotkey:        c.QuickPasteHotkey,
 		QuickPasteCopyOnly:      c.QuickPasteCopyOnly,
@@ -210,6 +212,11 @@ func configFromProto(in *pb.Config, base config.Config) config.Config {
 	c.LANDisabled = in.GetLanDisabled()
 	c.UpdateCheckDisabled = in.GetUpdateCheckDisabled()
 	c.UpdateSkipVersion = in.GetUpdateSkipVersion()
+	if ch := strings.ToLower(strings.TrimSpace(in.GetUpdateChannel())); ch == "beta" {
+		c.UpdateChannel = "beta"
+	} else {
+		c.UpdateChannel = ""
+	}
 	c.QuickPasteDisabled = in.GetQuickPasteDisabled()
 	// 空字符串就是默认快捷键
 	c.QuickPasteHotkey = in.GetQuickPasteHotkey()
