@@ -204,11 +204,22 @@ func movePath(src, dst string) error {
 }
 
 func copyPathRecursive(src, dst string) error {
+	return copyPathRecursiveFiltered(src, dst, false)
+}
+
+func copyImportRecursive(src, dst string) error {
+	return copyPathRecursiveFiltered(src, dst, true)
+}
+
+func copyPathRecursiveFiltered(src, dst string, skipIgnored bool) error {
 	info, err := os.Lstat(src)
 	if err != nil {
 		return err
 	}
 	if info.Mode()&os.ModeSymlink != 0 {
+		return nil
+	}
+	if skipIgnored && ignoreSegment(filepath.Base(src), info.IsDir()) {
 		return nil
 	}
 	if !info.IsDir() {
@@ -222,7 +233,10 @@ func copyPathRecursive(src, dst string) error {
 		return err
 	}
 	for _, e := range entries {
-		if err := copyPathRecursive(filepath.Join(src, e.Name()), filepath.Join(dst, e.Name())); err != nil {
+		if skipIgnored && ignoreSegment(e.Name(), e.IsDir()) {
+			continue
+		}
+		if err := copyPathRecursiveFiltered(filepath.Join(src, e.Name()), filepath.Join(dst, e.Name()), skipIgnored); err != nil {
 			return err
 		}
 	}

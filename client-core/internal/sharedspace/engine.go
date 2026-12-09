@@ -166,6 +166,9 @@ func New(opts Options) (*Engine, error) {
 			e.handleDebouncedPath(relPath, fromHotSnapshot)
 		},
 		func(relPath string, hot bool) {
+			if e.ctx.Err() != nil {
+				return
+			}
 			if cur, err := e.store.GetLocal(relPath); err == nil && cur.LocalStatus == StatusMissingAfterSync {
 				return
 			}
@@ -258,6 +261,7 @@ func (e *Engine) housekeepingLoop() {
 			}
 		case <-gcTick.C:
 			cfg := e.opts.LoadConfig()
+			e.deb.Prune()
 			e.trash.GC(time.Now().Unix(), cfg.EffectiveSharedSpaceTrashMaxBytes())
 			_, _ = e.store.GCTombstones(time.Now().Unix() - tombstoneRetentionSec)
 		}
@@ -610,7 +614,7 @@ func (e *Engine) handleDebouncedPath(rel string, fromHotSnapshot bool) {
 		if fromHotSnapshot {
 			delay = 0
 		}
-		stableInfo, ok := waitFileStable(abs, delay)
+		stableInfo, ok := waitFileStable(abs, delay, e.checkFileWriteLocked)
 		if !ok {
 			if !fromHotSnapshot {
 				e.deb.Push(rel)
@@ -1774,7 +1778,7 @@ func (e *Engine) ImportPaths(sources []string, targetDir, conflictPolicy string)
 		if _, err := os.Lstat(dst); err == nil && conflictPolicy == "keep_both" {
 			dst = uniqueImportDest(destBase, base)
 		}
-		if err := copyPathRecursive(absSrc, dst); err != nil {
+		if err := copyImportRecursive(absSrc, dst); err != nil {
 			return resp, err
 		}
 		resp.ImportedCount++

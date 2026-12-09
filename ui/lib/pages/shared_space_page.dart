@@ -81,11 +81,13 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
         setState(() {
           _entries = const [];
           _selectedRelPath = null;
+          _lastLoadedRevision = -1;
           _loadingEntries = false;
         });
       }
       return;
     }
+    final targetRevision = st.revision.toInt();
     setState(() => _loadingEntries = true);
     try {
       final resp = await state.listSharedSpaceEntries(
@@ -96,10 +98,16 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
       setState(() {
         _entries = resp.entries;
         _loadingEntries = false;
-        _lastLoadedRevision = st.revision.toInt();
+        _lastLoadedRevision = targetRevision;
       });
     } catch (_) {
-      if (mounted) setState(() => _loadingEntries = false);
+      if (mounted) {
+        setState(() {
+          _loadingEntries = false;
+          // 防止 RPC 失败时 build() 死循环重复拉取；等下次 revision 变更或用户手动刷新再重试
+          _lastLoadedRevision = targetRevision;
+        });
+      }
     }
   }
 
@@ -121,10 +129,21 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
   String _shortPath(String path) {
     final home =
         Platform.environment[Platform.isWindows ? 'USERPROFILE' : 'HOME'];
-    if (home != null && home.isNotEmpty && path.startsWith(home)) {
-      return '~${path.substring(home.length)}';
+    if (home != null && home.isNotEmpty) {
+      final matched = Platform.isWindows
+          ? path.toLowerCase().startsWith(home.toLowerCase())
+          : path.startsWith(home);
+      if (matched) {
+        return '~${path.substring(home.length)}';
+      }
     }
     return path;
+  }
+
+  String get _fileManagerName {
+    if (Platform.isMacOS) return '访达';
+    if (Platform.isWindows) return '资源管理器';
+    return '文件管理器';
   }
 
   String _timeText(int unixSec) {
@@ -636,81 +655,80 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                     title: '回收站是空的',
                     description: '同步删除的文件会在这里安全保留，可随时一键还原。',
                   )
-                : GroupBox(
-                    children: [
-                      Expanded(
-                        child: ListView.separated(
-                          itemCount: resp.items.length,
-                          separatorBuilder: (_, _) =>
-                              const ThemedDivider(indent: Insets.lg),
-                          itemBuilder: (_, i) {
-                            final it = resp.items[i];
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: Insets.lg,
-                                vertical: Insets.sm + 2,
+                : Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: ctx.shape.box(
+                      color: ctx.panel(ctx.palette.surface),
+                      border: ctx.palette.border,
+                      radius: ctx.shape.md,
+                    ),
+                    child: ListView.separated(
+                      itemCount: resp.items.length,
+                      separatorBuilder: (_, _) =>
+                          const ThemedDivider(indent: Insets.lg),
+                      itemBuilder: (_, i) {
+                        final it = resp.items[i];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Insets.lg,
+                            vertical: Insets.sm + 2,
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                it.isDir ? AppIcons.folder : AppIcons.doc,
+                                size: 16,
+                                color: ctx.palette.textDim,
                               ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    it.isDir ? AppIcons.folder : AppIcons.doc,
-                                    size: 16,
-                                    color: ctx.palette.textDim,
-                                  ),
-                                  const SizedBox(width: Insets.sm),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          it.relPath,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: ctx.text.labelLarge,
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          '${humanBytes(it.size.toInt())} · '
-                                          '由 ${it.deletedByName.isNotEmpty ? it.deletedByName : "本机"} 删除 · '
-                                          '${_timeText(it.deletedAtUnix.toInt())}',
-                                          style: ctx.text.bodySmall,
-                                        ),
-                                      ],
+                              const SizedBox(width: Insets.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      it.relPath,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: ctx.text.labelLarge,
                                     ),
-                                  ),
-                                  const SizedBox(width: Insets.sm),
-                                  OutlinedButton(
-                                    onPressed: () async {
-                                      await state.restoreSharedSpaceTrash(
-                                        it.id,
-                                      );
-                                      resp = await state.listSharedSpaceTrash();
-                                      setDlg(() {});
-                                      if (mounted) {
-                                        showToast(context, '已还原「${it.name}」');
-                                        await _loadEntries();
-                                      }
-                                    },
-                                    child: const Text('还原'),
-                                  ),
-                                  const SizedBox(width: Insets.xs),
-                                  IconAction(
-                                    tooltip: '彻底删除',
-                                    icon: AppIcons.trash,
-                                    onTap: () async {
-                                      await state.deleteSharedSpaceTrash(it.id);
-                                      resp = await state.listSharedSpaceTrash();
-                                      setDlg(() {});
-                                    },
-                                  ),
-                                ],
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      '${humanBytes(it.size.toInt())} · '
+                                      '由 ${it.deletedByName.isNotEmpty ? it.deletedByName : "本机"} 删除 · '
+                                      '${_timeText(it.deletedAtUnix.toInt())}',
+                                      style: ctx.text.bodySmall,
+                                    ),
+                                  ],
+                                ),
                               ),
-                            );
-                          },
-                        ),
-                      ),
-                    ],
+                              const SizedBox(width: Insets.sm),
+                              OutlinedButton(
+                                onPressed: () async {
+                                  await state.restoreSharedSpaceTrash(it.id);
+                                  resp = await state.listSharedSpaceTrash();
+                                  setDlg(() {});
+                                  if (mounted) {
+                                    showToast(context, '已还原「${it.name}」');
+                                    await _loadEntries();
+                                  }
+                                },
+                                child: const Text('还原'),
+                              ),
+                              const SizedBox(width: Insets.xs),
+                              IconAction(
+                                tooltip: '彻底删除',
+                                icon: AppIcons.trash,
+                                onTap: () async {
+                                  await state.deleteSharedSpaceTrash(it.id);
+                                  resp = await state.listSharedSpaceTrash();
+                                  setDlg(() {});
+                                },
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
                   ),
           ),
           actions: [
@@ -737,43 +755,45 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
           height: 360,
           child: resp.events.isEmpty
               ? EmptyState(icon: AppIcons.clock, title: '暂无同步动态')
-              : GroupBox(
-                  children: [
-                    Expanded(
-                      child: ListView.separated(
-                        itemCount: resp.events.length,
-                        separatorBuilder: (_, _) =>
-                            const ThemedDivider(indent: Insets.lg),
-                        itemBuilder: (_, i) {
-                          final ev = resp.events[i];
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Insets.lg,
-                              vertical: Insets.sm + 2,
+              : Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: ctx.shape.box(
+                    color: ctx.panel(ctx.palette.surface),
+                    border: ctx.palette.border,
+                    radius: ctx.shape.md,
+                  ),
+                  child: ListView.separated(
+                    itemCount: resp.events.length,
+                    separatorBuilder: (_, _) =>
+                        const ThemedDivider(indent: Insets.lg),
+                    itemBuilder: (_, i) {
+                      final ev = resp.events[i];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: Insets.lg,
+                          vertical: Insets.sm + 2,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              ev.relPath.isNotEmpty
+                                  ? '${ev.relPath} · ${ev.message}'
+                                  : ev.message,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: ctx.text.bodyMedium,
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  ev.relPath.isNotEmpty
-                                      ? '${ev.relPath} · ${ev.message}'
-                                      : ev.message,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: ctx.text.bodyMedium,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  _timeText(ev.atUnix.toInt()),
-                                  style: ctx.text.bodySmall,
-                                ),
-                              ],
+                            const SizedBox(height: 2),
+                            Text(
+                              _timeText(ev.atUnix.toInt()),
+                              style: ctx.text.bodySmall,
                             ),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
         ),
         actions: [
@@ -858,7 +878,7 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                     SettingRow(
                       title: '开启共享空间',
                       description:
-                          '其他已配对电脑也打开开关后，拖入窗口或在访达里保存、修改和删除文件都会自动同步。',
+                          '其他已配对电脑也打开开关后，拖入窗口或在$_fileManagerName里保存、修改和删除文件都会自动同步。',
                       child: FilledButton(
                         onPressed: _busy
                             ? null
@@ -918,7 +938,7 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                             _QuietPill(
                               icon: AppIcons.folder,
                               label: _shortPath(st.dir),
-                              tooltip: '在访达中打开共享文件夹',
+                              tooltip: '在$_fileManagerName中打开共享文件夹',
                               onTap: () => openFile(st.dir),
                             ),
                             if (st.peers.isNotEmpty)
@@ -1489,7 +1509,7 @@ class _SharedSpacePageState extends State<SharedSpacePage> {
                         Text(
                           _query.isNotEmpty
                               ? '换个关键词试试，或清空搜索框查看全部文件。'
-                              : '点击这里选择文件，或点击上方路径直接在访达里增删改。',
+                              : '点击这里选择文件，或点击上方路径直接在$_fileManagerName里增删改。',
                           textAlign: TextAlign.center,
                           style: context.text.bodySmall,
                         ),
@@ -1715,6 +1735,42 @@ class _EntryRowState extends State<_EntryRow> {
         message: item.statusDetail,
         child: Text(
           '疑似被杀软拦截',
+          style: context.text.bodySmall?.copyWith(color: p.danger),
+        ),
+      ),
+      'skipped_invalid_name' => Tooltip(
+        message: item.statusDetail.isNotEmpty
+            ? item.statusDetail
+            : '文件名不兼容当前系统，请重命名',
+        child: Text(
+          '文件名不兼容',
+          style: context.text.bodySmall?.copyWith(color: p.warning),
+        ),
+      ),
+      'skipped_too_large' => Tooltip(
+        message: item.statusDetail.isNotEmpty
+            ? item.statusDetail
+            : '超过单文件大小上限，请使用「隔空传送」',
+        child: Text(
+          '超过大小上限',
+          style: context.text.bodySmall?.copyWith(color: p.warning),
+        ),
+      ),
+      'skipped_cloud_placeholder' => Tooltip(
+        message: item.statusDetail.isNotEmpty
+            ? item.statusDetail
+            : '云盘纯云端占位符，已跳过同步',
+        child: Text(
+          '云盘占位符',
+          style: context.text.bodySmall?.copyWith(color: p.textDim),
+        ),
+      ),
+      'permission_denied' => Tooltip(
+        message: item.statusDetail.isNotEmpty
+            ? item.statusDetail
+            : '无权限读写此文件',
+        child: Text(
+          '无权限',
           style: context.text.bodySmall?.copyWith(color: p.danger),
         ),
       ),

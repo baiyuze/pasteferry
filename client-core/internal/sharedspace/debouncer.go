@@ -134,6 +134,23 @@ func (d *debouncer) ClearAVGuard(relPath string) {
 	delete(d.avLanded, relPath)
 }
 
+// Prune 清理已过期的回环抑制表与杀软保护期条目，防止长期运行内存累积。
+func (d *debouncer) Prune() {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	now := time.Now()
+	for k, rec := range d.echo {
+		if now.After(rec.expires) {
+			delete(d.echo, k)
+		}
+	}
+	for k, exp := range d.avLanded {
+		if now.After(exp) {
+			delete(d.avLanded, k)
+		}
+	}
+}
+
 // Push 提交一条路径变更事件。同路径 1 秒内的 Remove+Create 自动归并成一次最终状态检查。
 func (d *debouncer) Push(relPath string) {
 	d.mu.Lock()
@@ -262,7 +279,10 @@ func (d *debouncer) IsHot(relPath string) bool {
 }
 
 // waitFileStable 复检文件大小与 mtime 是否稳定且无独占写锁（防大文件拷贝半成品）。
-func waitFileStable(absPath string, delay time.Duration) (os.FileInfo, bool) {
+func waitFileStable(absPath string, delay time.Duration, lockCheck func(string) bool) (os.FileInfo, bool) {
+	if lockCheck == nil {
+		lockCheck = isFileWriteLocked
+	}
 	fi1, err := os.Lstat(absPath)
 	if err != nil {
 		return nil, false
@@ -270,7 +290,7 @@ func waitFileStable(absPath string, delay time.Duration) (os.FileInfo, bool) {
 	if fi1.IsDir() || fi1.Mode()&os.ModeSymlink != 0 {
 		return fi1, true
 	}
-	if isFileWriteLocked(absPath) {
+	if lockCheck(absPath) {
 		return fi1, false
 	}
 	if delay > 0 {
@@ -283,7 +303,7 @@ func waitFileStable(absPath string, delay time.Duration) (os.FileInfo, bool) {
 	if fi2.Size() != fi1.Size() || fi2.ModTime().UnixNano() != fi1.ModTime().UnixNano() {
 		return fi2, false
 	}
-	if isFileWriteLocked(absPath) {
+	if lockCheck(absPath) {
 		return fi2, false
 	}
 	return fi2, true

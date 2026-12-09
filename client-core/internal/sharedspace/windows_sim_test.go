@@ -590,3 +590,70 @@ func TestImportPathsRejectsSelfChildAndAncestor(t *testing.T) {
 		t.Fatalf("expected external.txt copied cleanly, got %q err=%v", string(b), err)
 	}
 }
+
+// 8. macOS 系统隐藏文件（.DS_Store / .localized / ._* / .AppleDouble 等）既不同步，拖入导入时也不拷贝垃圾文件
+func TestMacOSHiddenJunkFilteredOnSyncAndImport(t *testing.T) {
+	for _, junk := range []string{
+		".DS_Store",
+		"sub/.DS_Store",
+		"sub/.localized",
+		"sub/._photo.jpg",
+		".AppleDouble/meta",
+		".DocumentRevisions-V100/x",
+		".VolumeIcon.icns",
+		".Spotlight-V100/idx",
+		".Trashes/501",
+		".fseventsd/00000001",
+	} {
+		if !ShouldIgnore(junk, false) {
+			t.Fatalf("expected macOS system hidden path %q to be ignored", junk)
+		}
+	}
+	// 开发者主动放的普通隐藏配置文件（如 .env / .gitignore）仍允许同步
+	for _, keep := range []string{".env", ".gitignore", "config/.editorconfig"} {
+		if ShouldIgnore(keep, false) {
+			t.Fatalf("expected user dotfile %q NOT to be ignored", keep)
+		}
+	}
+
+	h := newAdvHarness(t)
+	engA, dirA := h.addNode("devA", "MacA", config.SharedSpaceModeRealtime)
+	engB, dirB := h.addNode("devB", "WinB", config.SharedSpaceModeRealtime)
+	engA.Start()
+	defer engA.Close()
+	engB.Start()
+	defer engB.Close()
+
+	// 准备一个外部文件夹，里面混有 macOS 隐藏垃圾与 node_modules，测试拖入导入是否自动过滤
+	extRoot := t.TempDir()
+	proj := filepath.Join(extRoot, "design-pack")
+	_ = os.MkdirAll(filepath.Join(proj, "node_modules/pkg"), 0o755)
+	_ = os.WriteFile(filepath.Join(proj, ".DS_Store"), []byte("finder-junk"), 0o644)
+	_ = os.WriteFile(filepath.Join(proj, ".localized"), []byte(""), 0o644)
+	_ = os.WriteFile(filepath.Join(proj, "._banner.png"), []byte("appledouble"), 0o644)
+	_ = os.WriteFile(filepath.Join(proj, "node_modules/pkg/index.js"), []byte("huge"), 0o644)
+	_ = os.WriteFile(filepath.Join(proj, "banner.png"), []byte("real-image"), 0o644)
+
+	resp, err := engA.ImportPaths([]string{proj}, "", "overwrite")
+	if err != nil || resp.GetImportedCount() != 1 {
+		t.Fatalf("ImportPaths failed: resp=%+v err=%v", resp, err)
+	}
+	// 导入后的本地共享目录与对端目录都不应出现 .DS_Store / .localized / ._banner.png / node_modules
+	for _, forbidden := range []string{
+		"design-pack/.DS_Store",
+		"design-pack/.localized",
+		"design-pack/._banner.png",
+		"design-pack/node_modules",
+	} {
+		if _, err := os.Lstat(filepath.Join(dirA, forbidden)); !os.IsNotExist(err) {
+			t.Fatalf("imported folder should skip junk %q on local disk", forbidden)
+		}
+	}
+	waitUntil(t, 6*time.Second, "clean banner.png synced to B", func() bool {
+		b, err := os.ReadFile(filepath.Join(dirB, "design-pack/banner.png"))
+		return err == nil && string(b) == "real-image"
+	})
+	if _, err := os.Lstat(filepath.Join(dirB, "design-pack/.DS_Store")); !os.IsNotExist(err) {
+		t.Fatal(".DS_Store must never sync to peer")
+	}
+}
