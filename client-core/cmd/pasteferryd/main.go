@@ -583,7 +583,7 @@ func run(dataDir string, headless bool) error {
 					return peerInfoForShared(d)
 				}
 			}
-			return sharedspace.PeerInfo{ID: deviceID}
+			return sharedspace.PeerInfo{}
 		},
 		PairedPeers: func() []sharedspace.PeerInfo {
 			_, list := peerMgr.Devices()

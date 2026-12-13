@@ -2960,7 +2960,7 @@ func (e *Engine) isPeerAllowed(peerID string) bool {
 	}
 	if e.opts.Peer != nil {
 		p := e.opts.Peer(peerID)
-		if p.ID != "" && !p.Enabled && p.Supported {
+		if p.ID == "" || !p.Supported || !p.Enabled {
 			return false
 		}
 	}
