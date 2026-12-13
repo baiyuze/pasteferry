@@ -2934,6 +2934,12 @@ enum PeerMessage_Payload {
   friendCard,
   avatarRequest,
   avatarData,
+  sharedSpaceHello,
+  sharedSpaceManifest,
+  sharedSpacePullRequest,
+  sharedSpacePullAnswer,
+  sharedSpacePullCancel,
+  sharedSpacePullResult,
   notSet
 }
 
@@ -2955,6 +2961,12 @@ class PeerMessage extends $pb.GeneratedMessage {
     FriendCard? friendCard,
     AvatarRequest? avatarRequest,
     AvatarData? avatarData,
+    SharedSpaceHello? sharedSpaceHello,
+    SharedSpaceManifest? sharedSpaceManifest,
+    SharedSpacePullRequest? sharedSpacePullRequest,
+    SharedSpacePullAnswer? sharedSpacePullAnswer,
+    SharedSpacePullCancel? sharedSpacePullCancel,
+    SharedSpacePullResult? sharedSpacePullResult,
   }) {
     final result = PeerMessage._();
     if (offer != null) result.offer = offer;
@@ -2972,6 +2984,17 @@ class PeerMessage extends $pb.GeneratedMessage {
     if (friendCard != null) result.friendCard = friendCard;
     if (avatarRequest != null) result.avatarRequest = avatarRequest;
     if (avatarData != null) result.avatarData = avatarData;
+    if (sharedSpaceHello != null) result.sharedSpaceHello = sharedSpaceHello;
+    if (sharedSpaceManifest != null)
+      result.sharedSpaceManifest = sharedSpaceManifest;
+    if (sharedSpacePullRequest != null)
+      result.sharedSpacePullRequest = sharedSpacePullRequest;
+    if (sharedSpacePullAnswer != null)
+      result.sharedSpacePullAnswer = sharedSpacePullAnswer;
+    if (sharedSpacePullCancel != null)
+      result.sharedSpacePullCancel = sharedSpacePullCancel;
+    if (sharedSpacePullResult != null)
+      result.sharedSpacePullResult = sharedSpacePullResult;
     return result;
   }
 
@@ -3001,13 +3024,41 @@ class PeerMessage extends $pb.GeneratedMessage {
     13: PeerMessage_Payload.friendCard,
     14: PeerMessage_Payload.avatarRequest,
     15: PeerMessage_Payload.avatarData,
+    16: PeerMessage_Payload.sharedSpaceHello,
+    17: PeerMessage_Payload.sharedSpaceManifest,
+    18: PeerMessage_Payload.sharedSpacePullRequest,
+    19: PeerMessage_Payload.sharedSpacePullAnswer,
+    20: PeerMessage_Payload.sharedSpacePullCancel,
+    21: PeerMessage_Payload.sharedSpacePullResult,
     0: PeerMessage_Payload.notSet
   };
   static final $pb.BuilderInfo _i = $pb.BuilderInfo(
       _omitMessageNames ? '' : 'PeerMessage',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
       createEmptyInstance: PeerMessage.$_createMessage)
-    ..oo(0, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15])
+    ..oo(0, [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21
+    ])
     ..aOM<ClipOffer>(1, _omitFieldNames ? '' : 'offer',
         subBuilder: ClipOffer.$_createMessage)
     ..aOM<PeerFetch>(2, _omitFieldNames ? '' : 'fetch',
@@ -3038,6 +3089,22 @@ class PeerMessage extends $pb.GeneratedMessage {
         subBuilder: AvatarRequest.$_createMessage)
     ..aOM<AvatarData>(15, _omitFieldNames ? '' : 'avatarData',
         subBuilder: AvatarData.$_createMessage)
+    ..aOM<SharedSpaceHello>(16, _omitFieldNames ? '' : 'sharedSpaceHello',
+        subBuilder: SharedSpaceHello.$_createMessage)
+    ..aOM<SharedSpaceManifest>(17, _omitFieldNames ? '' : 'sharedSpaceManifest',
+        subBuilder: SharedSpaceManifest.$_createMessage)
+    ..aOM<SharedSpacePullRequest>(
+        18, _omitFieldNames ? '' : 'sharedSpacePullRequest',
+        subBuilder: SharedSpacePullRequest.$_createMessage)
+    ..aOM<SharedSpacePullAnswer>(
+        19, _omitFieldNames ? '' : 'sharedSpacePullAnswer',
+        subBuilder: SharedSpacePullAnswer.$_createMessage)
+    ..aOM<SharedSpacePullCancel>(
+        20, _omitFieldNames ? '' : 'sharedSpacePullCancel',
+        subBuilder: SharedSpacePullCancel.$_createMessage)
+    ..aOM<SharedSpacePullResult>(
+        21, _omitFieldNames ? '' : 'sharedSpacePullResult',
+        subBuilder: SharedSpacePullResult.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3077,6 +3144,12 @@ class PeerMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(13)
   @$pb.TagNumber(14)
   @$pb.TagNumber(15)
+  @$pb.TagNumber(16)
+  @$pb.TagNumber(17)
+  @$pb.TagNumber(18)
+  @$pb.TagNumber(19)
+  @$pb.TagNumber(20)
+  @$pb.TagNumber(21)
   PeerMessage_Payload whichPayload() =>
       _PeerMessage_PayloadByTag[$_whichOneof(0)]!;
   @$pb.TagNumber(1)
@@ -3094,6 +3167,12 @@ class PeerMessage extends $pb.GeneratedMessage {
   @$pb.TagNumber(13)
   @$pb.TagNumber(14)
   @$pb.TagNumber(15)
+  @$pb.TagNumber(16)
+  @$pb.TagNumber(17)
+  @$pb.TagNumber(18)
+  @$pb.TagNumber(19)
+  @$pb.TagNumber(20)
+  @$pb.TagNumber(21)
   void clearPayload() => $_clearField($_whichOneof(0));
 
   @$pb.TagNumber(1)
@@ -3262,6 +3341,77 @@ class PeerMessage extends $pb.GeneratedMessage {
   void clearAvatarData() => $_clearField(15);
   @$pb.TagNumber(15)
   AvatarData ensureAvatarData() => $_ensure(14);
+
+  /// 共享空间：已配对电脑之间的实时共享文件夹，见 design/shared-space.md
+  @$pb.TagNumber(16)
+  SharedSpaceHello get sharedSpaceHello => $_getN(15);
+  @$pb.TagNumber(16)
+  set sharedSpaceHello(SharedSpaceHello value) => $_setField(16, value);
+  @$pb.TagNumber(16)
+  $core.bool hasSharedSpaceHello() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearSharedSpaceHello() => $_clearField(16);
+  @$pb.TagNumber(16)
+  SharedSpaceHello ensureSharedSpaceHello() => $_ensure(15);
+
+  @$pb.TagNumber(17)
+  SharedSpaceManifest get sharedSpaceManifest => $_getN(16);
+  @$pb.TagNumber(17)
+  set sharedSpaceManifest(SharedSpaceManifest value) => $_setField(17, value);
+  @$pb.TagNumber(17)
+  $core.bool hasSharedSpaceManifest() => $_has(16);
+  @$pb.TagNumber(17)
+  void clearSharedSpaceManifest() => $_clearField(17);
+  @$pb.TagNumber(17)
+  SharedSpaceManifest ensureSharedSpaceManifest() => $_ensure(16);
+
+  @$pb.TagNumber(18)
+  SharedSpacePullRequest get sharedSpacePullRequest => $_getN(17);
+  @$pb.TagNumber(18)
+  set sharedSpacePullRequest(SharedSpacePullRequest value) =>
+      $_setField(18, value);
+  @$pb.TagNumber(18)
+  $core.bool hasSharedSpacePullRequest() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearSharedSpacePullRequest() => $_clearField(18);
+  @$pb.TagNumber(18)
+  SharedSpacePullRequest ensureSharedSpacePullRequest() => $_ensure(17);
+
+  @$pb.TagNumber(19)
+  SharedSpacePullAnswer get sharedSpacePullAnswer => $_getN(18);
+  @$pb.TagNumber(19)
+  set sharedSpacePullAnswer(SharedSpacePullAnswer value) =>
+      $_setField(19, value);
+  @$pb.TagNumber(19)
+  $core.bool hasSharedSpacePullAnswer() => $_has(18);
+  @$pb.TagNumber(19)
+  void clearSharedSpacePullAnswer() => $_clearField(19);
+  @$pb.TagNumber(19)
+  SharedSpacePullAnswer ensureSharedSpacePullAnswer() => $_ensure(18);
+
+  @$pb.TagNumber(20)
+  SharedSpacePullCancel get sharedSpacePullCancel => $_getN(19);
+  @$pb.TagNumber(20)
+  set sharedSpacePullCancel(SharedSpacePullCancel value) =>
+      $_setField(20, value);
+  @$pb.TagNumber(20)
+  $core.bool hasSharedSpacePullCancel() => $_has(19);
+  @$pb.TagNumber(20)
+  void clearSharedSpacePullCancel() => $_clearField(20);
+  @$pb.TagNumber(20)
+  SharedSpacePullCancel ensureSharedSpacePullCancel() => $_ensure(19);
+
+  @$pb.TagNumber(21)
+  SharedSpacePullResult get sharedSpacePullResult => $_getN(20);
+  @$pb.TagNumber(21)
+  set sharedSpacePullResult(SharedSpacePullResult value) =>
+      $_setField(21, value);
+  @$pb.TagNumber(21)
+  $core.bool hasSharedSpacePullResult() => $_has(20);
+  @$pb.TagNumber(21)
+  void clearSharedSpacePullResult() => $_clearField(21);
+  @$pb.TagNumber(21)
+  SharedSpacePullResult ensureSharedSpacePullResult() => $_ensure(20);
 }
 
 /// 好友看到的本机信息。只在加密通道里、发给好友或陌生设备
@@ -5086,6 +5236,874 @@ class SendStreamEnd extends $pb.GeneratedMessage {
       _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SendStreamEnd>(
           SendStreamEnd.$_createMessage);
   static SendStreamEnd? _defaultInstance;
+}
+
+class SharedSpaceHello extends $pb.GeneratedMessage {
+  factory SharedSpaceHello({
+    $core.String? spaceProtocol,
+    $fixnum.Int64? totalEntries,
+    $core.List<$core.int>? rootHash,
+    $core.bool? initialMerge,
+    $fixnum.Int64? maxLocalSeq,
+    $fixnum.Int64? ackPeerSeq,
+    $core.bool? requestFullResync,
+    $fixnum.Int64? sentAtUnix,
+  }) {
+    final result = SharedSpaceHello._();
+    if (spaceProtocol != null) result.spaceProtocol = spaceProtocol;
+    if (totalEntries != null) result.totalEntries = totalEntries;
+    if (rootHash != null) result.rootHash = rootHash;
+    if (initialMerge != null) result.initialMerge = initialMerge;
+    if (maxLocalSeq != null) result.maxLocalSeq = maxLocalSeq;
+    if (ackPeerSeq != null) result.ackPeerSeq = ackPeerSeq;
+    if (requestFullResync != null) result.requestFullResync = requestFullResync;
+    if (sentAtUnix != null) result.sentAtUnix = sentAtUnix;
+    return result;
+  }
+
+  SharedSpaceHello._();
+
+  factory SharedSpaceHello.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpaceHello()..mergeFromBuffer(data, registry);
+  factory SharedSpaceHello.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpaceHello()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SharedSpaceHello',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: SharedSpaceHello.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'spaceProtocol')
+    ..aInt64(2, _omitFieldNames ? '' : 'totalEntries')
+    ..a<$core.List<$core.int>>(
+        3, _omitFieldNames ? '' : 'rootHash', $pb.PbFieldType.OY)
+    ..aOB(4, _omitFieldNames ? '' : 'initialMerge')
+    ..a<$fixnum.Int64>(
+        5, _omitFieldNames ? '' : 'maxLocalSeq', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..a<$fixnum.Int64>(
+        6, _omitFieldNames ? '' : 'ackPeerSeq', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..aOB(7, _omitFieldNames ? '' : 'requestFullResync')
+    ..aInt64(8, _omitFieldNames ? '' : 'sentAtUnix')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpaceHello clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpaceHello copyWith(void Function(SharedSpaceHello) updates) =>
+      super.copyWith((message) => updates(message as SharedSpaceHello))
+          as SharedSpaceHello;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SharedSpaceHello() / SharedSpaceHello.new instead')
+  static SharedSpaceHello create() => SharedSpaceHello._();
+  static $pb.GeneratedMessage $_createMessage() => SharedSpaceHello._();
+  @$core.override
+  SharedSpaceHello createEmptyInstance() => SharedSpaceHello._();
+  @$core.pragma('dart2js:noInline')
+  static SharedSpaceHello getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SharedSpaceHello>(
+          SharedSpaceHello.$_createMessage);
+  static SharedSpaceHello? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get spaceProtocol => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set spaceProtocol($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSpaceProtocol() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSpaceProtocol() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get totalEntries => $_getI64(1);
+  @$pb.TagNumber(2)
+  set totalEntries($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTotalEntries() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTotalEntries() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.List<$core.int> get rootHash => $_getN(2);
+  @$pb.TagNumber(3)
+  set rootHash($core.List<$core.int> value) => $_setBytes(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasRootHash() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearRootHash() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.bool get initialMerge => $_getBF(3);
+  @$pb.TagNumber(4)
+  set initialMerge($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasInitialMerge() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearInitialMerge() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get maxLocalSeq => $_getI64(4);
+  @$pb.TagNumber(5)
+  set maxLocalSeq($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasMaxLocalSeq() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearMaxLocalSeq() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $fixnum.Int64 get ackPeerSeq => $_getI64(5);
+  @$pb.TagNumber(6)
+  set ackPeerSeq($fixnum.Int64 value) => $_setInt64(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasAckPeerSeq() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearAckPeerSeq() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.bool get requestFullResync => $_getBF(6);
+  @$pb.TagNumber(7)
+  set requestFullResync($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasRequestFullResync() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearRequestFullResync() => $_clearField(7);
+
+  @$pb.TagNumber(8)
+  $fixnum.Int64 get sentAtUnix => $_getI64(7);
+  @$pb.TagNumber(8)
+  set sentAtUnix($fixnum.Int64 value) => $_setInt64(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasSentAtUnix() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearSentAtUnix() => $_clearField(8);
+}
+
+class SharedSpaceManifest extends $pb.GeneratedMessage {
+  factory SharedSpaceManifest({
+    $core.bool? isDelta,
+    $core.int? pageIndex,
+    $core.bool? hasMore,
+    $core.Iterable<SharedSpaceEntry>? entries,
+    $fixnum.Int64? throughSeq,
+  }) {
+    final result = SharedSpaceManifest._();
+    if (isDelta != null) result.isDelta = isDelta;
+    if (pageIndex != null) result.pageIndex = pageIndex;
+    if (hasMore != null) result.hasMore = hasMore;
+    if (entries != null) result.entries.addAll(entries);
+    if (throughSeq != null) result.throughSeq = throughSeq;
+    return result;
+  }
+
+  SharedSpaceManifest._();
+
+  factory SharedSpaceManifest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpaceManifest()..mergeFromBuffer(data, registry);
+  factory SharedSpaceManifest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpaceManifest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SharedSpaceManifest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: SharedSpaceManifest.$_createMessage)
+    ..aOB(1, _omitFieldNames ? '' : 'isDelta')
+    ..aI(2, _omitFieldNames ? '' : 'pageIndex', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(3, _omitFieldNames ? '' : 'hasMore')
+    ..pPM<SharedSpaceEntry>(4, _omitFieldNames ? '' : 'entries',
+        subBuilder: SharedSpaceEntry.$_createMessage)
+    ..a<$fixnum.Int64>(
+        5, _omitFieldNames ? '' : 'throughSeq', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpaceManifest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpaceManifest copyWith(void Function(SharedSpaceManifest) updates) =>
+      super.copyWith((message) => updates(message as SharedSpaceManifest))
+          as SharedSpaceManifest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core
+      .Deprecated('Use SharedSpaceManifest() / SharedSpaceManifest.new instead')
+  static SharedSpaceManifest create() => SharedSpaceManifest._();
+  static $pb.GeneratedMessage $_createMessage() => SharedSpaceManifest._();
+  @$core.override
+  SharedSpaceManifest createEmptyInstance() => SharedSpaceManifest._();
+  @$core.pragma('dart2js:noInline')
+  static SharedSpaceManifest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SharedSpaceManifest>(
+          SharedSpaceManifest.$_createMessage);
+  static SharedSpaceManifest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.bool get isDelta => $_getBF(0);
+  @$pb.TagNumber(1)
+  set isDelta($core.bool value) => $_setBool(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasIsDelta() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearIsDelta() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get pageIndex => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set pageIndex($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPageIndex() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPageIndex() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get hasMore => $_getBF(2);
+  @$pb.TagNumber(3)
+  set hasMore($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasHasMore() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearHasMore() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $pb.PbList<SharedSpaceEntry> get entries => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get throughSeq => $_getI64(4);
+  @$pb.TagNumber(5)
+  set throughSeq($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasThroughSeq() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearThroughSeq() => $_clearField(5);
+}
+
+class SharedSpaceEntry extends $pb.GeneratedMessage {
+  factory SharedSpaceEntry({
+    $core.String? relPath,
+    $core.bool? isDir,
+    $fixnum.Int64? size,
+    $fixnum.Int64? mtimeUnix,
+    $core.int? mode,
+    $core.List<$core.int>? sha256,
+    $core.Iterable<$core.MapEntry<$core.String, $fixnum.Int64>>? version,
+    $core.String? lastDeviceId,
+    $fixnum.Int64? lastModUnix,
+    $core.bool? deleted,
+    $fixnum.Int64? deletedAtUnix,
+    $core.String? deletedBy,
+    $fixnum.Int64? seq,
+  }) {
+    final result = SharedSpaceEntry._();
+    if (relPath != null) result.relPath = relPath;
+    if (isDir != null) result.isDir = isDir;
+    if (size != null) result.size = size;
+    if (mtimeUnix != null) result.mtimeUnix = mtimeUnix;
+    if (mode != null) result.mode = mode;
+    if (sha256 != null) result.sha256 = sha256;
+    if (version != null) result.version.addEntries(version);
+    if (lastDeviceId != null) result.lastDeviceId = lastDeviceId;
+    if (lastModUnix != null) result.lastModUnix = lastModUnix;
+    if (deleted != null) result.deleted = deleted;
+    if (deletedAtUnix != null) result.deletedAtUnix = deletedAtUnix;
+    if (deletedBy != null) result.deletedBy = deletedBy;
+    if (seq != null) result.seq = seq;
+    return result;
+  }
+
+  SharedSpaceEntry._();
+
+  factory SharedSpaceEntry.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpaceEntry()..mergeFromBuffer(data, registry);
+  factory SharedSpaceEntry.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpaceEntry()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SharedSpaceEntry',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: SharedSpaceEntry.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'relPath')
+    ..aOB(2, _omitFieldNames ? '' : 'isDir')
+    ..aInt64(3, _omitFieldNames ? '' : 'size')
+    ..aInt64(4, _omitFieldNames ? '' : 'mtimeUnix')
+    ..aI(5, _omitFieldNames ? '' : 'mode', fieldType: $pb.PbFieldType.OU3)
+    ..a<$core.List<$core.int>>(
+        6, _omitFieldNames ? '' : 'sha256', $pb.PbFieldType.OY)
+    ..m<$core.String, $fixnum.Int64>(7, _omitFieldNames ? '' : 'version',
+        entryClassName: 'SharedSpaceEntry.VersionEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OU6,
+        packageName: const $pb.PackageName('pasteferry.v1'))
+    ..aOS(8, _omitFieldNames ? '' : 'lastDeviceId')
+    ..aInt64(9, _omitFieldNames ? '' : 'lastModUnix')
+    ..aOB(10, _omitFieldNames ? '' : 'deleted')
+    ..aInt64(11, _omitFieldNames ? '' : 'deletedAtUnix')
+    ..aOS(12, _omitFieldNames ? '' : 'deletedBy')
+    ..a<$fixnum.Int64>(13, _omitFieldNames ? '' : 'seq', $pb.PbFieldType.OU6,
+        defaultOrMaker: $fixnum.Int64.ZERO)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpaceEntry clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpaceEntry copyWith(void Function(SharedSpaceEntry) updates) =>
+      super.copyWith((message) => updates(message as SharedSpaceEntry))
+          as SharedSpaceEntry;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SharedSpaceEntry() / SharedSpaceEntry.new instead')
+  static SharedSpaceEntry create() => SharedSpaceEntry._();
+  static $pb.GeneratedMessage $_createMessage() => SharedSpaceEntry._();
+  @$core.override
+  SharedSpaceEntry createEmptyInstance() => SharedSpaceEntry._();
+  @$core.pragma('dart2js:noInline')
+  static SharedSpaceEntry getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SharedSpaceEntry>(
+          SharedSpaceEntry.$_createMessage);
+  static SharedSpaceEntry? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get relPath => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set relPath($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasRelPath() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearRelPath() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get isDir => $_getBF(1);
+  @$pb.TagNumber(2)
+  set isDir($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasIsDir() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearIsDir() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get size => $_getI64(2);
+  @$pb.TagNumber(3)
+  set size($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSize() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSize() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get mtimeUnix => $_getI64(3);
+  @$pb.TagNumber(4)
+  set mtimeUnix($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasMtimeUnix() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearMtimeUnix() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.int get mode => $_getIZ(4);
+  @$pb.TagNumber(5)
+  set mode($core.int value) => $_setUnsignedInt32(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasMode() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearMode() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.List<$core.int> get sha256 => $_getN(5);
+  @$pb.TagNumber(6)
+  set sha256($core.List<$core.int> value) => $_setBytes(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasSha256() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearSha256() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $pb.PbMap<$core.String, $fixnum.Int64> get version => $_getMap(6);
+
+  @$pb.TagNumber(8)
+  $core.String get lastDeviceId => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set lastDeviceId($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasLastDeviceId() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearLastDeviceId() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $fixnum.Int64 get lastModUnix => $_getI64(8);
+  @$pb.TagNumber(9)
+  set lastModUnix($fixnum.Int64 value) => $_setInt64(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasLastModUnix() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearLastModUnix() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $core.bool get deleted => $_getBF(9);
+  @$pb.TagNumber(10)
+  set deleted($core.bool value) => $_setBool(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasDeleted() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearDeleted() => $_clearField(10);
+
+  @$pb.TagNumber(11)
+  $fixnum.Int64 get deletedAtUnix => $_getI64(10);
+  @$pb.TagNumber(11)
+  set deletedAtUnix($fixnum.Int64 value) => $_setInt64(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasDeletedAtUnix() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearDeletedAtUnix() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $core.String get deletedBy => $_getSZ(11);
+  @$pb.TagNumber(12)
+  set deletedBy($core.String value) => $_setString(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasDeletedBy() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearDeletedBy() => $_clearField(12);
+
+  @$pb.TagNumber(13)
+  $fixnum.Int64 get seq => $_getI64(12);
+  @$pb.TagNumber(13)
+  set seq($fixnum.Int64 value) => $_setInt64(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasSeq() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearSeq() => $_clearField(13);
+}
+
+class SharedSpacePullRequest extends $pb.GeneratedMessage {
+  factory SharedSpacePullRequest({
+    $core.String? pullId,
+    $core.int? attempt,
+    $core.String? relPath,
+    $core.List<$core.int>? expectedSha256,
+    $fixnum.Int64? offset,
+    $core.String? lanAddr,
+    $core.List<$core.int>? baseSha256,
+  }) {
+    final result = SharedSpacePullRequest._();
+    if (pullId != null) result.pullId = pullId;
+    if (attempt != null) result.attempt = attempt;
+    if (relPath != null) result.relPath = relPath;
+    if (expectedSha256 != null) result.expectedSha256 = expectedSha256;
+    if (offset != null) result.offset = offset;
+    if (lanAddr != null) result.lanAddr = lanAddr;
+    if (baseSha256 != null) result.baseSha256 = baseSha256;
+    return result;
+  }
+
+  SharedSpacePullRequest._();
+
+  factory SharedSpacePullRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpacePullRequest()..mergeFromBuffer(data, registry);
+  factory SharedSpacePullRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpacePullRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SharedSpacePullRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: SharedSpacePullRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'pullId')
+    ..aI(2, _omitFieldNames ? '' : 'attempt', fieldType: $pb.PbFieldType.OU3)
+    ..aOS(3, _omitFieldNames ? '' : 'relPath')
+    ..a<$core.List<$core.int>>(
+        4, _omitFieldNames ? '' : 'expectedSha256', $pb.PbFieldType.OY)
+    ..aInt64(5, _omitFieldNames ? '' : 'offset')
+    ..aOS(6, _omitFieldNames ? '' : 'lanAddr')
+    ..a<$core.List<$core.int>>(
+        7, _omitFieldNames ? '' : 'baseSha256', $pb.PbFieldType.OY)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpacePullRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpacePullRequest copyWith(
+          void Function(SharedSpacePullRequest) updates) =>
+      super.copyWith((message) => updates(message as SharedSpacePullRequest))
+          as SharedSpacePullRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SharedSpacePullRequest() / SharedSpacePullRequest.new instead')
+  static SharedSpacePullRequest create() => SharedSpacePullRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SharedSpacePullRequest._();
+  @$core.override
+  SharedSpacePullRequest createEmptyInstance() => SharedSpacePullRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SharedSpacePullRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SharedSpacePullRequest>(
+          SharedSpacePullRequest.$_createMessage);
+  static SharedSpacePullRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get pullId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set pullId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPullId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPullId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get attempt => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set attempt($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAttempt() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAttempt() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get relPath => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set relPath($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasRelPath() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearRelPath() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.List<$core.int> get expectedSha256 => $_getN(3);
+  @$pb.TagNumber(4)
+  set expectedSha256($core.List<$core.int> value) => $_setBytes(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasExpectedSha256() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearExpectedSha256() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get offset => $_getI64(4);
+  @$pb.TagNumber(5)
+  set offset($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasOffset() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearOffset() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get lanAddr => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set lanAddr($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasLanAddr() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearLanAddr() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.List<$core.int> get baseSha256 => $_getN(6);
+  @$pb.TagNumber(7)
+  set baseSha256($core.List<$core.int> value) => $_setBytes(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasBaseSha256() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearBaseSha256() => $_clearField(7);
+}
+
+class SharedSpacePullAnswer extends $pb.GeneratedMessage {
+  factory SharedSpacePullAnswer({
+    $core.String? pullId,
+    $core.int? attempt,
+    $core.bool? accepted,
+    $core.String? reason,
+    $fixnum.Int64? size,
+    $fixnum.Int64? fromOffset,
+  }) {
+    final result = SharedSpacePullAnswer._();
+    if (pullId != null) result.pullId = pullId;
+    if (attempt != null) result.attempt = attempt;
+    if (accepted != null) result.accepted = accepted;
+    if (reason != null) result.reason = reason;
+    if (size != null) result.size = size;
+    if (fromOffset != null) result.fromOffset = fromOffset;
+    return result;
+  }
+
+  SharedSpacePullAnswer._();
+
+  factory SharedSpacePullAnswer.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpacePullAnswer()..mergeFromBuffer(data, registry);
+  factory SharedSpacePullAnswer.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpacePullAnswer()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SharedSpacePullAnswer',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: SharedSpacePullAnswer.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'pullId')
+    ..aI(2, _omitFieldNames ? '' : 'attempt', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(3, _omitFieldNames ? '' : 'accepted')
+    ..aOS(4, _omitFieldNames ? '' : 'reason')
+    ..aInt64(5, _omitFieldNames ? '' : 'size')
+    ..aInt64(6, _omitFieldNames ? '' : 'fromOffset')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpacePullAnswer clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpacePullAnswer copyWith(
+          void Function(SharedSpacePullAnswer) updates) =>
+      super.copyWith((message) => updates(message as SharedSpacePullAnswer))
+          as SharedSpacePullAnswer;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SharedSpacePullAnswer() / SharedSpacePullAnswer.new instead')
+  static SharedSpacePullAnswer create() => SharedSpacePullAnswer._();
+  static $pb.GeneratedMessage $_createMessage() => SharedSpacePullAnswer._();
+  @$core.override
+  SharedSpacePullAnswer createEmptyInstance() => SharedSpacePullAnswer._();
+  @$core.pragma('dart2js:noInline')
+  static SharedSpacePullAnswer getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SharedSpacePullAnswer>(
+          SharedSpacePullAnswer.$_createMessage);
+  static SharedSpacePullAnswer? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get pullId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set pullId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPullId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPullId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get attempt => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set attempt($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAttempt() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAttempt() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get accepted => $_getBF(2);
+  @$pb.TagNumber(3)
+  set accepted($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAccepted() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearAccepted() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get reason => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set reason($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasReason() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearReason() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get size => $_getI64(4);
+  @$pb.TagNumber(5)
+  set size($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasSize() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearSize() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $fixnum.Int64 get fromOffset => $_getI64(5);
+  @$pb.TagNumber(6)
+  set fromOffset($fixnum.Int64 value) => $_setInt64(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasFromOffset() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearFromOffset() => $_clearField(6);
+}
+
+class SharedSpacePullCancel extends $pb.GeneratedMessage {
+  factory SharedSpacePullCancel({
+    $core.String? pullId,
+    $core.String? reason,
+  }) {
+    final result = SharedSpacePullCancel._();
+    if (pullId != null) result.pullId = pullId;
+    if (reason != null) result.reason = reason;
+    return result;
+  }
+
+  SharedSpacePullCancel._();
+
+  factory SharedSpacePullCancel.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpacePullCancel()..mergeFromBuffer(data, registry);
+  factory SharedSpacePullCancel.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpacePullCancel()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SharedSpacePullCancel',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: SharedSpacePullCancel.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'pullId')
+    ..aOS(2, _omitFieldNames ? '' : 'reason')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpacePullCancel clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpacePullCancel copyWith(
+          void Function(SharedSpacePullCancel) updates) =>
+      super.copyWith((message) => updates(message as SharedSpacePullCancel))
+          as SharedSpacePullCancel;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SharedSpacePullCancel() / SharedSpacePullCancel.new instead')
+  static SharedSpacePullCancel create() => SharedSpacePullCancel._();
+  static $pb.GeneratedMessage $_createMessage() => SharedSpacePullCancel._();
+  @$core.override
+  SharedSpacePullCancel createEmptyInstance() => SharedSpacePullCancel._();
+  @$core.pragma('dart2js:noInline')
+  static SharedSpacePullCancel getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SharedSpacePullCancel>(
+          SharedSpacePullCancel.$_createMessage);
+  static SharedSpacePullCancel? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get pullId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set pullId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPullId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPullId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get reason => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set reason($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasReason() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearReason() => $_clearField(2);
+}
+
+class SharedSpacePullResult extends $pb.GeneratedMessage {
+  factory SharedSpacePullResult({
+    $core.String? pullId,
+    $core.int? attempt,
+    $core.bool? ok,
+    $core.String? error,
+  }) {
+    final result = SharedSpacePullResult._();
+    if (pullId != null) result.pullId = pullId;
+    if (attempt != null) result.attempt = attempt;
+    if (ok != null) result.ok = ok;
+    if (error != null) result.error = error;
+    return result;
+  }
+
+  SharedSpacePullResult._();
+
+  factory SharedSpacePullResult.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpacePullResult()..mergeFromBuffer(data, registry);
+  factory SharedSpacePullResult.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SharedSpacePullResult()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SharedSpacePullResult',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'pasteferry.v1'),
+      createEmptyInstance: SharedSpacePullResult.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'pullId')
+    ..aI(2, _omitFieldNames ? '' : 'attempt', fieldType: $pb.PbFieldType.OU3)
+    ..aOB(3, _omitFieldNames ? '' : 'ok')
+    ..aOS(4, _omitFieldNames ? '' : 'error')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpacePullResult clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SharedSpacePullResult copyWith(
+          void Function(SharedSpacePullResult) updates) =>
+      super.copyWith((message) => updates(message as SharedSpacePullResult))
+          as SharedSpacePullResult;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SharedSpacePullResult() / SharedSpacePullResult.new instead')
+  static SharedSpacePullResult create() => SharedSpacePullResult._();
+  static $pb.GeneratedMessage $_createMessage() => SharedSpacePullResult._();
+  @$core.override
+  SharedSpacePullResult createEmptyInstance() => SharedSpacePullResult._();
+  @$core.pragma('dart2js:noInline')
+  static SharedSpacePullResult getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SharedSpacePullResult>(
+          SharedSpacePullResult.$_createMessage);
+  static SharedSpacePullResult? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get pullId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set pullId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPullId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPullId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get attempt => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set attempt($core.int value) => $_setUnsignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAttempt() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAttempt() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.bool get ok => $_getBF(2);
+  @$pb.TagNumber(3)
+  set ok($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasOk() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearOk() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get error => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set error($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasError() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearError() => $_clearField(4);
 }
 
 const $core.bool _omitFieldNames =

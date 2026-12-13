@@ -69,6 +69,7 @@ require (
 require rsc.io/qr v0.2.0
 
 require (
+	github.com/syncthing/notify v0.0.0-20250528144937-c7027d4f7465 // indirect
 	golang.org/x/mobile v0.0.0-20261011034528-197770444867 // indirect
 	golang.org/x/mod v0.42.0 // indirect
 	golang.org/x/sync v0.24.0 // indirect

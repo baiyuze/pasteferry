@@ -112,6 +112,8 @@ type Deps struct {
 	SubmitFiles func(ctx context.Context, paths []string) (store.Clip, error)
 	// Themes 保存自定义主题与背景图（design/themes.md）；为空时主题相关的调用报 Unimplemented
 	Themes *theme.Store
+	// SharedSpace 是共享空间（design/shared-space.md）；为 nil 时返回 Unimplemented
+	SharedSpace SharedSpace
 }
 
 func (s *Server) GetNotificationStatus(ctx context.Context, _ *pb.Empty) (*pb.NotificationStatus, error) {
@@ -427,6 +429,15 @@ func (s *Server) PreviewFile(_ context.Context, req *pb.PreviewFileRequest) (*pb
 		}
 		resp, err := docpreview.PreviewResolved(tr.Paths, req.GetRelativePath(), req.GetOffset(), int(req.GetLimit()))
 		return resp, mapPreviewErr(err)
+	case *pb.PreviewFileRequest_SharedSpace:
+		if !owner.SharedSpace {
+			return nil, status.Error(codes.InvalidArgument, "缺少共享空间标识")
+		}
+		if s.deps.SharedSpace == nil {
+			return nil, status.Error(codes.Unimplemented, "当前版本不支持共享空间预览")
+		}
+		resp, err := s.deps.SharedSpace.PreviewFile(req.GetRelativePath(), req.GetOffset(), int(req.GetLimit()))
+		return resp, mapPreviewErr(err)
 	default:
 		return nil, status.Error(codes.InvalidArgument, "缺少记录或传输 ID")
 	}
@@ -574,7 +585,11 @@ func (s *Server) ExportDiagnostics(ctx context.Context, req *pb.ExportDiagnostic
 		// 名字取不全只是少换掉几个，报告照样能用
 		in.FileNames, _ = s.deps.Store.FileNames(5000)
 	}
-	return &pb.Diagnostics{Report: diag.Build(in)}, nil
+	report := diag.Build(in)
+	if s.deps.SharedSpace != nil {
+		report += "\n\n[SharedSpace]\n" + s.deps.SharedSpace.DiagSnapshot() + "\n"
+	}
+	return &pb.Diagnostics{Report: report}, nil
 }
 
 func (s *Server) SetVerboseLog(ctx context.Context, req *pb.SetVerboseLogRequest) (*pb.Status, error) {

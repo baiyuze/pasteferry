@@ -2393,6 +2393,12 @@ type PeerMessage struct {
 	//	*PeerMessage_FriendCard
 	//	*PeerMessage_AvatarRequest
 	//	*PeerMessage_AvatarData
+	//	*PeerMessage_SharedSpaceHello
+	//	*PeerMessage_SharedSpaceManifest
+	//	*PeerMessage_SharedSpacePullRequest
+	//	*PeerMessage_SharedSpacePullAnswer
+	//	*PeerMessage_SharedSpacePullCancel
+	//	*PeerMessage_SharedSpacePullResult
 	Payload       isPeerMessage_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2570,6 +2576,60 @@ func (x *PeerMessage) GetAvatarData() *AvatarData {
 	return nil
 }
 
+func (x *PeerMessage) GetSharedSpaceHello() *SharedSpaceHello {
+	if x != nil {
+		if x, ok := x.Payload.(*PeerMessage_SharedSpaceHello); ok {
+			return x.SharedSpaceHello
+		}
+	}
+	return nil
+}
+
+func (x *PeerMessage) GetSharedSpaceManifest() *SharedSpaceManifest {
+	if x != nil {
+		if x, ok := x.Payload.(*PeerMessage_SharedSpaceManifest); ok {
+			return x.SharedSpaceManifest
+		}
+	}
+	return nil
+}
+
+func (x *PeerMessage) GetSharedSpacePullRequest() *SharedSpacePullRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*PeerMessage_SharedSpacePullRequest); ok {
+			return x.SharedSpacePullRequest
+		}
+	}
+	return nil
+}
+
+func (x *PeerMessage) GetSharedSpacePullAnswer() *SharedSpacePullAnswer {
+	if x != nil {
+		if x, ok := x.Payload.(*PeerMessage_SharedSpacePullAnswer); ok {
+			return x.SharedSpacePullAnswer
+		}
+	}
+	return nil
+}
+
+func (x *PeerMessage) GetSharedSpacePullCancel() *SharedSpacePullCancel {
+	if x != nil {
+		if x, ok := x.Payload.(*PeerMessage_SharedSpacePullCancel); ok {
+			return x.SharedSpacePullCancel
+		}
+	}
+	return nil
+}
+
+func (x *PeerMessage) GetSharedSpacePullResult() *SharedSpacePullResult {
+	if x != nil {
+		if x, ok := x.Payload.(*PeerMessage_SharedSpacePullResult); ok {
+			return x.SharedSpacePullResult
+		}
+	}
+	return nil
+}
+
 type isPeerMessage_Payload interface {
 	isPeerMessage_Payload()
 }
@@ -2636,6 +2696,31 @@ type PeerMessage_AvatarData struct {
 	AvatarData *AvatarData `protobuf:"bytes,15,opt,name=avatar_data,json=avatarData,proto3,oneof"`
 }
 
+type PeerMessage_SharedSpaceHello struct {
+	// 共享空间：已配对电脑之间的实时共享文件夹，见 design/shared-space.md
+	SharedSpaceHello *SharedSpaceHello `protobuf:"bytes,16,opt,name=shared_space_hello,json=sharedSpaceHello,proto3,oneof"`
+}
+
+type PeerMessage_SharedSpaceManifest struct {
+	SharedSpaceManifest *SharedSpaceManifest `protobuf:"bytes,17,opt,name=shared_space_manifest,json=sharedSpaceManifest,proto3,oneof"`
+}
+
+type PeerMessage_SharedSpacePullRequest struct {
+	SharedSpacePullRequest *SharedSpacePullRequest `protobuf:"bytes,18,opt,name=shared_space_pull_request,json=sharedSpacePullRequest,proto3,oneof"`
+}
+
+type PeerMessage_SharedSpacePullAnswer struct {
+	SharedSpacePullAnswer *SharedSpacePullAnswer `protobuf:"bytes,19,opt,name=shared_space_pull_answer,json=sharedSpacePullAnswer,proto3,oneof"`
+}
+
+type PeerMessage_SharedSpacePullCancel struct {
+	SharedSpacePullCancel *SharedSpacePullCancel `protobuf:"bytes,20,opt,name=shared_space_pull_cancel,json=sharedSpacePullCancel,proto3,oneof"`
+}
+
+type PeerMessage_SharedSpacePullResult struct {
+	SharedSpacePullResult *SharedSpacePullResult `protobuf:"bytes,21,opt,name=shared_space_pull_result,json=sharedSpacePullResult,proto3,oneof"`
+}
+
 func (*PeerMessage_Offer) isPeerMessage_Payload() {}
 
 func (*PeerMessage_Fetch) isPeerMessage_Payload() {}
@@ -2665,6 +2750,18 @@ func (*PeerMessage_FriendCard) isPeerMessage_Payload() {}
 func (*PeerMessage_AvatarRequest) isPeerMessage_Payload() {}
 
 func (*PeerMessage_AvatarData) isPeerMessage_Payload() {}
+
+func (*PeerMessage_SharedSpaceHello) isPeerMessage_Payload() {}
+
+func (*PeerMessage_SharedSpaceManifest) isPeerMessage_Payload() {}
+
+func (*PeerMessage_SharedSpacePullRequest) isPeerMessage_Payload() {}
+
+func (*PeerMessage_SharedSpacePullAnswer) isPeerMessage_Payload() {}
+
+func (*PeerMessage_SharedSpacePullCancel) isPeerMessage_Payload() {}
+
+func (*PeerMessage_SharedSpacePullResult) isPeerMessage_Payload() {}
 
 // 好友看到的本机信息。只在加密通道里、发给好友或陌生设备
 type FriendCard struct {
@@ -4054,6 +4151,618 @@ func (*SendStreamEnd) Descriptor() ([]byte, []int) {
 	return file_pasteferry_v1_wire_proto_rawDescGZIP(), []int{49}
 }
 
+type SharedSpaceHello struct {
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	SpaceProtocol     string                 `protobuf:"bytes,1,opt,name=space_protocol,json=spaceProtocol,proto3" json:"space_protocol,omitempty"` // "v1"
+	TotalEntries      int64                  `protobuf:"varint,2,opt,name=total_entries,json=totalEntries,proto3" json:"total_entries,omitempty"`
+	RootHash          []byte                 `protobuf:"bytes,3,opt,name=root_hash,json=rootHash,proto3" json:"root_hash,omitempty"`                               // 本地状态根摘要（SHA-256），一致且游标对齐则跳过对账
+	InitialMerge      bool                   `protobuf:"varint,4,opt,name=initial_merge,json=initialMerge,proto3" json:"initial_merge,omitempty"`                  // 本端首次启用或刚换目录，提示对端不做墓碑误删
+	MaxLocalSeq       uint64                 `protobuf:"varint,5,opt,name=max_local_seq,json=maxLocalSeq,proto3" json:"max_local_seq,omitempty"`                   // 本端当前最大 local_seq
+	AckPeerSeq        uint64                 `protobuf:"varint,6,opt,name=ack_peer_seq,json=ackPeerSeq,proto3" json:"ack_peer_seq,omitempty"`                      // 本端上次已完整接收对端的最大 seq
+	RequestFullResync bool                   `protobuf:"varint,7,opt,name=request_full_resync,json=requestFullResync,proto3" json:"request_full_resync,omitempty"` // root_hash 失配时请求全量清单纠偏
+	SentAtUnix        int64                  `protobuf:"varint,8,opt,name=sent_at_unix,json=sentAtUnix,proto3" json:"sent_at_unix,omitempty"`                      // 握手时刻本机 Unix 秒，用于纯局域网估算时钟偏移
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *SharedSpaceHello) Reset() {
+	*x = SharedSpaceHello{}
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SharedSpaceHello) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SharedSpaceHello) ProtoMessage() {}
+
+func (x *SharedSpaceHello) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SharedSpaceHello.ProtoReflect.Descriptor instead.
+func (*SharedSpaceHello) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_wire_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *SharedSpaceHello) GetSpaceProtocol() string {
+	if x != nil {
+		return x.SpaceProtocol
+	}
+	return ""
+}
+
+func (x *SharedSpaceHello) GetTotalEntries() int64 {
+	if x != nil {
+		return x.TotalEntries
+	}
+	return 0
+}
+
+func (x *SharedSpaceHello) GetRootHash() []byte {
+	if x != nil {
+		return x.RootHash
+	}
+	return nil
+}
+
+func (x *SharedSpaceHello) GetInitialMerge() bool {
+	if x != nil {
+		return x.InitialMerge
+	}
+	return false
+}
+
+func (x *SharedSpaceHello) GetMaxLocalSeq() uint64 {
+	if x != nil {
+		return x.MaxLocalSeq
+	}
+	return 0
+}
+
+func (x *SharedSpaceHello) GetAckPeerSeq() uint64 {
+	if x != nil {
+		return x.AckPeerSeq
+	}
+	return 0
+}
+
+func (x *SharedSpaceHello) GetRequestFullResync() bool {
+	if x != nil {
+		return x.RequestFullResync
+	}
+	return false
+}
+
+func (x *SharedSpaceHello) GetSentAtUnix() int64 {
+	if x != nil {
+		return x.SentAtUnix
+	}
+	return 0
+}
+
+type SharedSpaceManifest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsDelta       bool                   `protobuf:"varint,1,opt,name=is_delta,json=isDelta,proto3" json:"is_delta,omitempty"` // false=全量纠偏分片，true=按 seq 增量或实时 Delta
+	PageIndex     uint32                 `protobuf:"varint,2,opt,name=page_index,json=pageIndex,proto3" json:"page_index,omitempty"`
+	HasMore       bool                   `protobuf:"varint,3,opt,name=has_more,json=hasMore,proto3" json:"has_more,omitempty"`
+	Entries       []*SharedSpaceEntry    `protobuf:"bytes,4,rep,name=entries,proto3" json:"entries,omitempty"`
+	ThroughSeq    uint64                 `protobuf:"varint,5,opt,name=through_seq,json=throughSeq,proto3" json:"through_seq,omitempty"` // 本批覆盖到的最大 local_seq
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SharedSpaceManifest) Reset() {
+	*x = SharedSpaceManifest{}
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SharedSpaceManifest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SharedSpaceManifest) ProtoMessage() {}
+
+func (x *SharedSpaceManifest) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SharedSpaceManifest.ProtoReflect.Descriptor instead.
+func (*SharedSpaceManifest) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_wire_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *SharedSpaceManifest) GetIsDelta() bool {
+	if x != nil {
+		return x.IsDelta
+	}
+	return false
+}
+
+func (x *SharedSpaceManifest) GetPageIndex() uint32 {
+	if x != nil {
+		return x.PageIndex
+	}
+	return 0
+}
+
+func (x *SharedSpaceManifest) GetHasMore() bool {
+	if x != nil {
+		return x.HasMore
+	}
+	return false
+}
+
+func (x *SharedSpaceManifest) GetEntries() []*SharedSpaceEntry {
+	if x != nil {
+		return x.Entries
+	}
+	return nil
+}
+
+func (x *SharedSpaceManifest) GetThroughSeq() uint64 {
+	if x != nil {
+		return x.ThroughSeq
+	}
+	return 0
+}
+
+type SharedSpaceEntry struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	RelPath       string                 `protobuf:"bytes,1,opt,name=rel_path,json=relPath,proto3" json:"rel_path,omitempty"`
+	IsDir         bool                   `protobuf:"varint,2,opt,name=is_dir,json=isDir,proto3" json:"is_dir,omitempty"`
+	Size          int64                  `protobuf:"varint,3,opt,name=size,proto3" json:"size,omitempty"`
+	MtimeUnix     int64                  `protobuf:"varint,4,opt,name=mtime_unix,json=mtimeUnix,proto3" json:"mtime_unix,omitempty"`
+	Mode          uint32                 `protobuf:"varint,5,opt,name=mode,proto3" json:"mode,omitempty"` // 仅保留可执行位
+	Sha256        []byte                 `protobuf:"bytes,6,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	Version       map[string]uint64      `protobuf:"bytes,7,rep,name=version,proto3" json:"version,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"` // 紧凑版本向量
+	LastDeviceId  string                 `protobuf:"bytes,8,opt,name=last_device_id,json=lastDeviceId,proto3" json:"last_device_id,omitempty"`
+	LastModUnix   int64                  `protobuf:"varint,9,opt,name=last_mod_unix,json=lastModUnix,proto3" json:"last_mod_unix,omitempty"`
+	Deleted       bool                   `protobuf:"varint,10,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	DeletedAtUnix int64                  `protobuf:"varint,11,opt,name=deleted_at_unix,json=deletedAtUnix,proto3" json:"deleted_at_unix,omitempty"`
+	DeletedBy     string                 `protobuf:"bytes,12,opt,name=deleted_by,json=deletedBy,proto3" json:"deleted_by,omitempty"`
+	Seq           uint64                 `protobuf:"varint,13,opt,name=seq,proto3" json:"seq,omitempty"` // 发送端该条目的 local_seq
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SharedSpaceEntry) Reset() {
+	*x = SharedSpaceEntry{}
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SharedSpaceEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SharedSpaceEntry) ProtoMessage() {}
+
+func (x *SharedSpaceEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SharedSpaceEntry.ProtoReflect.Descriptor instead.
+func (*SharedSpaceEntry) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_wire_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *SharedSpaceEntry) GetRelPath() string {
+	if x != nil {
+		return x.RelPath
+	}
+	return ""
+}
+
+func (x *SharedSpaceEntry) GetIsDir() bool {
+	if x != nil {
+		return x.IsDir
+	}
+	return false
+}
+
+func (x *SharedSpaceEntry) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
+func (x *SharedSpaceEntry) GetMtimeUnix() int64 {
+	if x != nil {
+		return x.MtimeUnix
+	}
+	return 0
+}
+
+func (x *SharedSpaceEntry) GetMode() uint32 {
+	if x != nil {
+		return x.Mode
+	}
+	return 0
+}
+
+func (x *SharedSpaceEntry) GetSha256() []byte {
+	if x != nil {
+		return x.Sha256
+	}
+	return nil
+}
+
+func (x *SharedSpaceEntry) GetVersion() map[string]uint64 {
+	if x != nil {
+		return x.Version
+	}
+	return nil
+}
+
+func (x *SharedSpaceEntry) GetLastDeviceId() string {
+	if x != nil {
+		return x.LastDeviceId
+	}
+	return ""
+}
+
+func (x *SharedSpaceEntry) GetLastModUnix() int64 {
+	if x != nil {
+		return x.LastModUnix
+	}
+	return 0
+}
+
+func (x *SharedSpaceEntry) GetDeleted() bool {
+	if x != nil {
+		return x.Deleted
+	}
+	return false
+}
+
+func (x *SharedSpaceEntry) GetDeletedAtUnix() int64 {
+	if x != nil {
+		return x.DeletedAtUnix
+	}
+	return 0
+}
+
+func (x *SharedSpaceEntry) GetDeletedBy() string {
+	if x != nil {
+		return x.DeletedBy
+	}
+	return ""
+}
+
+func (x *SharedSpaceEntry) GetSeq() uint64 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+type SharedSpacePullRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	PullId         string                 `protobuf:"bytes,1,opt,name=pull_id,json=pullId,proto3" json:"pull_id,omitempty"`
+	Attempt        uint32                 `protobuf:"varint,2,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	RelPath        string                 `protobuf:"bytes,3,opt,name=rel_path,json=relPath,proto3" json:"rel_path,omitempty"`
+	ExpectedSha256 []byte                 `protobuf:"bytes,4,opt,name=expected_sha256,json=expectedSha256,proto3" json:"expected_sha256,omitempty"`
+	Offset         int64                  `protobuf:"varint,5,opt,name=offset,proto3" json:"offset,omitempty"`                          // 断点续传偏移；尾部追加增量时为旧版本大小
+	LanAddr        string                 `protobuf:"bytes,6,opt,name=lan_addr,json=lanAddr,proto3" json:"lan_addr,omitempty"`          // 局域网直连时接收方监听的临时加密 TCP 地址
+	BaseSha256     []byte                 `protobuf:"bytes,7,opt,name=base_sha256,json=baseSha256,proto3" json:"base_sha256,omitempty"` // 非空时请求尾部追加增量：校验前 offset 字节哈希一致才从 offset 续发
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SharedSpacePullRequest) Reset() {
+	*x = SharedSpacePullRequest{}
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SharedSpacePullRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SharedSpacePullRequest) ProtoMessage() {}
+
+func (x *SharedSpacePullRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SharedSpacePullRequest.ProtoReflect.Descriptor instead.
+func (*SharedSpacePullRequest) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_wire_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *SharedSpacePullRequest) GetPullId() string {
+	if x != nil {
+		return x.PullId
+	}
+	return ""
+}
+
+func (x *SharedSpacePullRequest) GetAttempt() uint32 {
+	if x != nil {
+		return x.Attempt
+	}
+	return 0
+}
+
+func (x *SharedSpacePullRequest) GetRelPath() string {
+	if x != nil {
+		return x.RelPath
+	}
+	return ""
+}
+
+func (x *SharedSpacePullRequest) GetExpectedSha256() []byte {
+	if x != nil {
+		return x.ExpectedSha256
+	}
+	return nil
+}
+
+func (x *SharedSpacePullRequest) GetOffset() int64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *SharedSpacePullRequest) GetLanAddr() string {
+	if x != nil {
+		return x.LanAddr
+	}
+	return ""
+}
+
+func (x *SharedSpacePullRequest) GetBaseSha256() []byte {
+	if x != nil {
+		return x.BaseSha256
+	}
+	return nil
+}
+
+type SharedSpacePullAnswer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PullId        string                 `protobuf:"bytes,1,opt,name=pull_id,json=pullId,proto3" json:"pull_id,omitempty"`
+	Attempt       uint32                 `protobuf:"varint,2,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	Accepted      bool                   `protobuf:"varint,3,opt,name=accepted,proto3" json:"accepted,omitempty"`
+	Reason        string                 `protobuf:"bytes,4,opt,name=reason,proto3" json:"reason,omitempty"` // disabled / not_found / hash_changed / busy / read_error
+	Size          int64                  `protobuf:"varint,5,opt,name=size,proto3" json:"size,omitempty"`
+	FromOffset    int64                  `protobuf:"varint,6,opt,name=from_offset,json=fromOffset,proto3" json:"from_offset,omitempty"` // 发送方实际开始发送的偏移（尾部追加校验失败时退回 0）
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SharedSpacePullAnswer) Reset() {
+	*x = SharedSpacePullAnswer{}
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SharedSpacePullAnswer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SharedSpacePullAnswer) ProtoMessage() {}
+
+func (x *SharedSpacePullAnswer) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SharedSpacePullAnswer.ProtoReflect.Descriptor instead.
+func (*SharedSpacePullAnswer) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_wire_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *SharedSpacePullAnswer) GetPullId() string {
+	if x != nil {
+		return x.PullId
+	}
+	return ""
+}
+
+func (x *SharedSpacePullAnswer) GetAttempt() uint32 {
+	if x != nil {
+		return x.Attempt
+	}
+	return 0
+}
+
+func (x *SharedSpacePullAnswer) GetAccepted() bool {
+	if x != nil {
+		return x.Accepted
+	}
+	return false
+}
+
+func (x *SharedSpacePullAnswer) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *SharedSpacePullAnswer) GetSize() int64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
+func (x *SharedSpacePullAnswer) GetFromOffset() int64 {
+	if x != nil {
+		return x.FromOffset
+	}
+	return 0
+}
+
+type SharedSpacePullCancel struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PullId        string                 `protobuf:"bytes,1,opt,name=pull_id,json=pullId,proto3" json:"pull_id,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SharedSpacePullCancel) Reset() {
+	*x = SharedSpacePullCancel{}
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SharedSpacePullCancel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SharedSpacePullCancel) ProtoMessage() {}
+
+func (x *SharedSpacePullCancel) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SharedSpacePullCancel.ProtoReflect.Descriptor instead.
+func (*SharedSpacePullCancel) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_wire_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *SharedSpacePullCancel) GetPullId() string {
+	if x != nil {
+		return x.PullId
+	}
+	return ""
+}
+
+func (x *SharedSpacePullCancel) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type SharedSpacePullResult struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PullId        string                 `protobuf:"bytes,1,opt,name=pull_id,json=pullId,proto3" json:"pull_id,omitempty"`
+	Attempt       uint32                 `protobuf:"varint,2,opt,name=attempt,proto3" json:"attempt,omitempty"`
+	Ok            bool                   `protobuf:"varint,3,opt,name=ok,proto3" json:"ok,omitempty"`
+	Error         string                 `protobuf:"bytes,4,opt,name=error,proto3" json:"error,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SharedSpacePullResult) Reset() {
+	*x = SharedSpacePullResult{}
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SharedSpacePullResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SharedSpacePullResult) ProtoMessage() {}
+
+func (x *SharedSpacePullResult) ProtoReflect() protoreflect.Message {
+	mi := &file_pasteferry_v1_wire_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SharedSpacePullResult.ProtoReflect.Descriptor instead.
+func (*SharedSpacePullResult) Descriptor() ([]byte, []int) {
+	return file_pasteferry_v1_wire_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *SharedSpacePullResult) GetPullId() string {
+	if x != nil {
+		return x.PullId
+	}
+	return ""
+}
+
+func (x *SharedSpacePullResult) GetAttempt() uint32 {
+	if x != nil {
+		return x.Attempt
+	}
+	return 0
+}
+
+func (x *SharedSpacePullResult) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *SharedSpacePullResult) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
 var File_pasteferry_v1_wire_proto protoreflect.FileDescriptor
 
 const file_pasteferry_v1_wire_proto_rawDesc = "" +
@@ -4222,7 +4931,7 @@ const file_pasteferry_v1_wire_proto_rawDesc = "" +
 	"\binstance\x18\x01 \x01(\tR\binstance\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1a\n" +
 	"\bplatform\x18\x03 \x01(\tR\bplatform\x12\x14\n" +
-	"\x05token\x18\x04 \x01(\tR\x05token\"\xf8\x06\n" +
+	"\x05token\x18\x04 \x01(\tR\x05token\"\xaa\v\n" +
 	"\vPeerMessage\x120\n" +
 	"\x05offer\x18\x01 \x01(\v2\x18.pasteferry.v1.ClipOfferH\x00R\x05offer\x120\n" +
 	"\x05fetch\x18\x02 \x01(\v2\x18.pasteferry.v1.PeerFetchH\x00R\x05fetch\x124\n" +
@@ -4245,7 +4954,13 @@ const file_pasteferry_v1_wire_proto_rawDesc = "" +
 	"friendCard\x12E\n" +
 	"\x0eavatar_request\x18\x0e \x01(\v2\x1c.pasteferry.v1.AvatarRequestH\x00R\ravatarRequest\x12<\n" +
 	"\vavatar_data\x18\x0f \x01(\v2\x19.pasteferry.v1.AvatarDataH\x00R\n" +
-	"avatarDataB\t\n" +
+	"avatarData\x12O\n" +
+	"\x12shared_space_hello\x18\x10 \x01(\v2\x1f.pasteferry.v1.SharedSpaceHelloH\x00R\x10sharedSpaceHello\x12X\n" +
+	"\x15shared_space_manifest\x18\x11 \x01(\v2\".pasteferry.v1.SharedSpaceManifestH\x00R\x13sharedSpaceManifest\x12b\n" +
+	"\x19shared_space_pull_request\x18\x12 \x01(\v2%.pasteferry.v1.SharedSpacePullRequestH\x00R\x16sharedSpacePullRequest\x12_\n" +
+	"\x18shared_space_pull_answer\x18\x13 \x01(\v2$.pasteferry.v1.SharedSpacePullAnswerH\x00R\x15sharedSpacePullAnswer\x12_\n" +
+	"\x18shared_space_pull_cancel\x18\x14 \x01(\v2$.pasteferry.v1.SharedSpacePullCancelH\x00R\x15sharedSpacePullCancel\x12_\n" +
+	"\x18shared_space_pull_result\x18\x15 \x01(\v2$.pasteferry.v1.SharedSpacePullResultH\x00R\x15sharedSpacePullResultB\t\n" +
 	"\apayload\"\xd5\x01\n" +
 	"\n" +
 	"FriendCard\x12!\n" +
@@ -4362,7 +5077,71 @@ const file_pasteferry_v1_wire_proto_rawDesc = "" +
 	"linkTarget\"%\n" +
 	"\vSendFileEnd\x12\x16\n" +
 	"\x06sha256\x18\x01 \x01(\fR\x06sha256\"\x0f\n" +
-	"\rSendStreamEnd*V\n" +
+	"\rSendStreamEnd\"\xb8\x02\n" +
+	"\x10SharedSpaceHello\x12%\n" +
+	"\x0espace_protocol\x18\x01 \x01(\tR\rspaceProtocol\x12#\n" +
+	"\rtotal_entries\x18\x02 \x01(\x03R\ftotalEntries\x12\x1b\n" +
+	"\troot_hash\x18\x03 \x01(\fR\brootHash\x12#\n" +
+	"\rinitial_merge\x18\x04 \x01(\bR\finitialMerge\x12\"\n" +
+	"\rmax_local_seq\x18\x05 \x01(\x04R\vmaxLocalSeq\x12 \n" +
+	"\fack_peer_seq\x18\x06 \x01(\x04R\n" +
+	"ackPeerSeq\x12.\n" +
+	"\x13request_full_resync\x18\a \x01(\bR\x11requestFullResync\x12 \n" +
+	"\fsent_at_unix\x18\b \x01(\x03R\n" +
+	"sentAtUnix\"\xc6\x01\n" +
+	"\x13SharedSpaceManifest\x12\x19\n" +
+	"\bis_delta\x18\x01 \x01(\bR\aisDelta\x12\x1d\n" +
+	"\n" +
+	"page_index\x18\x02 \x01(\rR\tpageIndex\x12\x19\n" +
+	"\bhas_more\x18\x03 \x01(\bR\ahasMore\x129\n" +
+	"\aentries\x18\x04 \x03(\v2\x1f.pasteferry.v1.SharedSpaceEntryR\aentries\x12\x1f\n" +
+	"\vthrough_seq\x18\x05 \x01(\x04R\n" +
+	"throughSeq\"\xe4\x03\n" +
+	"\x10SharedSpaceEntry\x12\x19\n" +
+	"\brel_path\x18\x01 \x01(\tR\arelPath\x12\x15\n" +
+	"\x06is_dir\x18\x02 \x01(\bR\x05isDir\x12\x12\n" +
+	"\x04size\x18\x03 \x01(\x03R\x04size\x12\x1d\n" +
+	"\n" +
+	"mtime_unix\x18\x04 \x01(\x03R\tmtimeUnix\x12\x12\n" +
+	"\x04mode\x18\x05 \x01(\rR\x04mode\x12\x16\n" +
+	"\x06sha256\x18\x06 \x01(\fR\x06sha256\x12F\n" +
+	"\aversion\x18\a \x03(\v2,.pasteferry.v1.SharedSpaceEntry.VersionEntryR\aversion\x12$\n" +
+	"\x0elast_device_id\x18\b \x01(\tR\flastDeviceId\x12\"\n" +
+	"\rlast_mod_unix\x18\t \x01(\x03R\vlastModUnix\x12\x18\n" +
+	"\adeleted\x18\n" +
+	" \x01(\bR\adeleted\x12&\n" +
+	"\x0fdeleted_at_unix\x18\v \x01(\x03R\rdeletedAtUnix\x12\x1d\n" +
+	"\n" +
+	"deleted_by\x18\f \x01(\tR\tdeletedBy\x12\x10\n" +
+	"\x03seq\x18\r \x01(\x04R\x03seq\x1a:\n" +
+	"\fVersionEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\"\xe3\x01\n" +
+	"\x16SharedSpacePullRequest\x12\x17\n" +
+	"\apull_id\x18\x01 \x01(\tR\x06pullId\x12\x18\n" +
+	"\aattempt\x18\x02 \x01(\rR\aattempt\x12\x19\n" +
+	"\brel_path\x18\x03 \x01(\tR\arelPath\x12'\n" +
+	"\x0fexpected_sha256\x18\x04 \x01(\fR\x0eexpectedSha256\x12\x16\n" +
+	"\x06offset\x18\x05 \x01(\x03R\x06offset\x12\x19\n" +
+	"\blan_addr\x18\x06 \x01(\tR\alanAddr\x12\x1f\n" +
+	"\vbase_sha256\x18\a \x01(\fR\n" +
+	"baseSha256\"\xb3\x01\n" +
+	"\x15SharedSpacePullAnswer\x12\x17\n" +
+	"\apull_id\x18\x01 \x01(\tR\x06pullId\x12\x18\n" +
+	"\aattempt\x18\x02 \x01(\rR\aattempt\x12\x1a\n" +
+	"\baccepted\x18\x03 \x01(\bR\baccepted\x12\x16\n" +
+	"\x06reason\x18\x04 \x01(\tR\x06reason\x12\x12\n" +
+	"\x04size\x18\x05 \x01(\x03R\x04size\x12\x1f\n" +
+	"\vfrom_offset\x18\x06 \x01(\x03R\n" +
+	"fromOffset\"H\n" +
+	"\x15SharedSpacePullCancel\x12\x17\n" +
+	"\apull_id\x18\x01 \x01(\tR\x06pullId\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"p\n" +
+	"\x15SharedSpacePullResult\x12\x17\n" +
+	"\apull_id\x18\x01 \x01(\tR\x06pullId\x12\x18\n" +
+	"\aattempt\x18\x02 \x01(\rR\aattempt\x12\x0e\n" +
+	"\x02ok\x18\x03 \x01(\bR\x02ok\x12\x14\n" +
+	"\x05error\x18\x04 \x01(\tR\x05error*V\n" +
 	"\vCompression\x12\x1b\n" +
 	"\x17COMPRESSION_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10COMPRESSION_NONE\x10\x01\x12\x14\n" +
@@ -4385,62 +5164,70 @@ func file_pasteferry_v1_wire_proto_rawDescGZIP() []byte {
 }
 
 var file_pasteferry_v1_wire_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_pasteferry_v1_wire_proto_msgTypes = make([]protoimpl.MessageInfo, 50)
+var file_pasteferry_v1_wire_proto_msgTypes = make([]protoimpl.MessageInfo, 58)
 var file_pasteferry_v1_wire_proto_goTypes = []any{
-	(Compression)(0),              // 0: pasteferry.v1.Compression
-	(Packaging)(0),                // 1: pasteferry.v1.Packaging
-	(*Signed)(nil),                // 2: pasteferry.v1.Signed
-	(*SignalMessage)(nil),         // 3: pasteferry.v1.SignalMessage
-	(*PairIntent)(nil),            // 4: pasteferry.v1.PairIntent
-	(*FriendConfirm)(nil),         // 5: pasteferry.v1.FriendConfirm
-	(*StrangerHello)(nil),         // 6: pasteferry.v1.StrangerHello
-	(*RetryDirect)(nil),           // 7: pasteferry.v1.RetryDirect
-	(*SdpOffer)(nil),              // 8: pasteferry.v1.SdpOffer
-	(*SdpAnswer)(nil),             // 9: pasteferry.v1.SdpAnswer
-	(*IceCandidate)(nil),          // 10: pasteferry.v1.IceCandidate
-	(*Ping)(nil),                  // 11: pasteferry.v1.Ping
-	(*ClientHello)(nil),           // 12: pasteferry.v1.ClientHello
-	(*ServerHello)(nil),           // 13: pasteferry.v1.ServerHello
-	(*IceServer)(nil),             // 14: pasteferry.v1.IceServer
-	(*PeerPresence)(nil),          // 15: pasteferry.v1.PeerPresence
-	(*PairingCreateRequest)(nil),  // 16: pasteferry.v1.PairingCreateRequest
-	(*PairingCreateResponse)(nil), // 17: pasteferry.v1.PairingCreateResponse
-	(*PairingRedeemRequest)(nil),  // 18: pasteferry.v1.PairingRedeemRequest
-	(*PairingRedeemResponse)(nil), // 19: pasteferry.v1.PairingRedeemResponse
-	(*PairingRedeemed)(nil),       // 20: pasteferry.v1.PairingRedeemed
-	(*IceConfig)(nil),             // 21: pasteferry.v1.IceConfig
-	(*ServerEnvelope)(nil),        // 22: pasteferry.v1.ServerEnvelope
-	(*ClientEnvelope)(nil),        // 23: pasteferry.v1.ClientEnvelope
-	(*ServerError)(nil),           // 24: pasteferry.v1.ServerError
-	(*LanPacket)(nil),             // 25: pasteferry.v1.LanPacket
-	(*LanHello)(nil),              // 26: pasteferry.v1.LanHello
-	(*LanPairSigned)(nil),         // 27: pasteferry.v1.LanPairSigned
-	(*LanPairInfo)(nil),           // 28: pasteferry.v1.LanPairInfo
-	(*LanPairReject)(nil),         // 29: pasteferry.v1.LanPairReject
-	(*LanNearbyPing)(nil),         // 30: pasteferry.v1.LanNearbyPing
-	(*PeerMessage)(nil),           // 31: pasteferry.v1.PeerMessage
-	(*FriendCard)(nil),            // 32: pasteferry.v1.FriendCard
-	(*FriendRemove)(nil),          // 33: pasteferry.v1.FriendRemove
-	(*AvatarRequest)(nil),         // 34: pasteferry.v1.AvatarRequest
-	(*AvatarData)(nil),            // 35: pasteferry.v1.AvatarData
-	(*PeerFeatures)(nil),          // 36: pasteferry.v1.PeerFeatures
-	(*LinkInfo)(nil),              // 37: pasteferry.v1.LinkInfo
-	(*PeerDisplay)(nil),           // 38: pasteferry.v1.PeerDisplay
-	(*ClipOffer)(nil),             // 39: pasteferry.v1.ClipOffer
-	(*PeerFetch)(nil),             // 40: pasteferry.v1.PeerFetch
-	(*FetchReject)(nil),           // 41: pasteferry.v1.FetchReject
-	(*TransferHeader)(nil),        // 42: pasteferry.v1.TransferHeader
-	(*TransferDone)(nil),          // 43: pasteferry.v1.TransferDone
-	(*SendOffer)(nil),             // 44: pasteferry.v1.SendOffer
-	(*SendAnswer)(nil),            // 45: pasteferry.v1.SendAnswer
-	(*SendCancel)(nil),            // 46: pasteferry.v1.SendCancel
-	(*SendResult)(nil),            // 47: pasteferry.v1.SendResult
-	(*SendFrame)(nil),             // 48: pasteferry.v1.SendFrame
-	(*SendFileStart)(nil),         // 49: pasteferry.v1.SendFileStart
-	(*SendFileEnd)(nil),           // 50: pasteferry.v1.SendFileEnd
-	(*SendStreamEnd)(nil),         // 51: pasteferry.v1.SendStreamEnd
-	(ClipKind)(0),                 // 52: pasteferry.v1.ClipKind
-	(*ClipItem)(nil),              // 53: pasteferry.v1.ClipItem
+	(Compression)(0),               // 0: pasteferry.v1.Compression
+	(Packaging)(0),                 // 1: pasteferry.v1.Packaging
+	(*Signed)(nil),                 // 2: pasteferry.v1.Signed
+	(*SignalMessage)(nil),          // 3: pasteferry.v1.SignalMessage
+	(*PairIntent)(nil),             // 4: pasteferry.v1.PairIntent
+	(*FriendConfirm)(nil),          // 5: pasteferry.v1.FriendConfirm
+	(*StrangerHello)(nil),          // 6: pasteferry.v1.StrangerHello
+	(*RetryDirect)(nil),            // 7: pasteferry.v1.RetryDirect
+	(*SdpOffer)(nil),               // 8: pasteferry.v1.SdpOffer
+	(*SdpAnswer)(nil),              // 9: pasteferry.v1.SdpAnswer
+	(*IceCandidate)(nil),           // 10: pasteferry.v1.IceCandidate
+	(*Ping)(nil),                   // 11: pasteferry.v1.Ping
+	(*ClientHello)(nil),            // 12: pasteferry.v1.ClientHello
+	(*ServerHello)(nil),            // 13: pasteferry.v1.ServerHello
+	(*IceServer)(nil),              // 14: pasteferry.v1.IceServer
+	(*PeerPresence)(nil),           // 15: pasteferry.v1.PeerPresence
+	(*PairingCreateRequest)(nil),   // 16: pasteferry.v1.PairingCreateRequest
+	(*PairingCreateResponse)(nil),  // 17: pasteferry.v1.PairingCreateResponse
+	(*PairingRedeemRequest)(nil),   // 18: pasteferry.v1.PairingRedeemRequest
+	(*PairingRedeemResponse)(nil),  // 19: pasteferry.v1.PairingRedeemResponse
+	(*PairingRedeemed)(nil),        // 20: pasteferry.v1.PairingRedeemed
+	(*IceConfig)(nil),              // 21: pasteferry.v1.IceConfig
+	(*ServerEnvelope)(nil),         // 22: pasteferry.v1.ServerEnvelope
+	(*ClientEnvelope)(nil),         // 23: pasteferry.v1.ClientEnvelope
+	(*ServerError)(nil),            // 24: pasteferry.v1.ServerError
+	(*LanPacket)(nil),              // 25: pasteferry.v1.LanPacket
+	(*LanHello)(nil),               // 26: pasteferry.v1.LanHello
+	(*LanPairSigned)(nil),          // 27: pasteferry.v1.LanPairSigned
+	(*LanPairInfo)(nil),            // 28: pasteferry.v1.LanPairInfo
+	(*LanPairReject)(nil),          // 29: pasteferry.v1.LanPairReject
+	(*LanNearbyPing)(nil),          // 30: pasteferry.v1.LanNearbyPing
+	(*PeerMessage)(nil),            // 31: pasteferry.v1.PeerMessage
+	(*FriendCard)(nil),             // 32: pasteferry.v1.FriendCard
+	(*FriendRemove)(nil),           // 33: pasteferry.v1.FriendRemove
+	(*AvatarRequest)(nil),          // 34: pasteferry.v1.AvatarRequest
+	(*AvatarData)(nil),             // 35: pasteferry.v1.AvatarData
+	(*PeerFeatures)(nil),           // 36: pasteferry.v1.PeerFeatures
+	(*LinkInfo)(nil),               // 37: pasteferry.v1.LinkInfo
+	(*PeerDisplay)(nil),            // 38: pasteferry.v1.PeerDisplay
+	(*ClipOffer)(nil),              // 39: pasteferry.v1.ClipOffer
+	(*PeerFetch)(nil),              // 40: pasteferry.v1.PeerFetch
+	(*FetchReject)(nil),            // 41: pasteferry.v1.FetchReject
+	(*TransferHeader)(nil),         // 42: pasteferry.v1.TransferHeader
+	(*TransferDone)(nil),           // 43: pasteferry.v1.TransferDone
+	(*SendOffer)(nil),              // 44: pasteferry.v1.SendOffer
+	(*SendAnswer)(nil),             // 45: pasteferry.v1.SendAnswer
+	(*SendCancel)(nil),             // 46: pasteferry.v1.SendCancel
+	(*SendResult)(nil),             // 47: pasteferry.v1.SendResult
+	(*SendFrame)(nil),              // 48: pasteferry.v1.SendFrame
+	(*SendFileStart)(nil),          // 49: pasteferry.v1.SendFileStart
+	(*SendFileEnd)(nil),            // 50: pasteferry.v1.SendFileEnd
+	(*SendStreamEnd)(nil),          // 51: pasteferry.v1.SendStreamEnd
+	(*SharedSpaceHello)(nil),       // 52: pasteferry.v1.SharedSpaceHello
+	(*SharedSpaceManifest)(nil),    // 53: pasteferry.v1.SharedSpaceManifest
+	(*SharedSpaceEntry)(nil),       // 54: pasteferry.v1.SharedSpaceEntry
+	(*SharedSpacePullRequest)(nil), // 55: pasteferry.v1.SharedSpacePullRequest
+	(*SharedSpacePullAnswer)(nil),  // 56: pasteferry.v1.SharedSpacePullAnswer
+	(*SharedSpacePullCancel)(nil),  // 57: pasteferry.v1.SharedSpacePullCancel
+	(*SharedSpacePullResult)(nil),  // 58: pasteferry.v1.SharedSpacePullResult
+	nil,                            // 59: pasteferry.v1.SharedSpaceEntry.VersionEntry
+	(ClipKind)(0),                  // 60: pasteferry.v1.ClipKind
+	(*ClipItem)(nil),               // 61: pasteferry.v1.ClipItem
 }
 var file_pasteferry_v1_wire_proto_depIdxs = []int32{
 	8,  // 0: pasteferry.v1.SignalMessage.offer:type_name -> pasteferry.v1.SdpOffer
@@ -4492,19 +5279,27 @@ var file_pasteferry_v1_wire_proto_depIdxs = []int32{
 	32, // 46: pasteferry.v1.PeerMessage.friend_card:type_name -> pasteferry.v1.FriendCard
 	34, // 47: pasteferry.v1.PeerMessage.avatar_request:type_name -> pasteferry.v1.AvatarRequest
 	35, // 48: pasteferry.v1.PeerMessage.avatar_data:type_name -> pasteferry.v1.AvatarData
-	52, // 49: pasteferry.v1.ClipOffer.kind:type_name -> pasteferry.v1.ClipKind
-	53, // 50: pasteferry.v1.ClipOffer.items:type_name -> pasteferry.v1.ClipItem
-	0,  // 51: pasteferry.v1.TransferHeader.compression:type_name -> pasteferry.v1.Compression
-	1,  // 52: pasteferry.v1.TransferHeader.packaging:type_name -> pasteferry.v1.Packaging
-	53, // 53: pasteferry.v1.SendOffer.items:type_name -> pasteferry.v1.ClipItem
-	49, // 54: pasteferry.v1.SendFrame.file:type_name -> pasteferry.v1.SendFileStart
-	50, // 55: pasteferry.v1.SendFrame.file_end:type_name -> pasteferry.v1.SendFileEnd
-	51, // 56: pasteferry.v1.SendFrame.end:type_name -> pasteferry.v1.SendStreamEnd
-	57, // [57:57] is the sub-list for method output_type
-	57, // [57:57] is the sub-list for method input_type
-	57, // [57:57] is the sub-list for extension type_name
-	57, // [57:57] is the sub-list for extension extendee
-	0,  // [0:57] is the sub-list for field type_name
+	52, // 49: pasteferry.v1.PeerMessage.shared_space_hello:type_name -> pasteferry.v1.SharedSpaceHello
+	53, // 50: pasteferry.v1.PeerMessage.shared_space_manifest:type_name -> pasteferry.v1.SharedSpaceManifest
+	55, // 51: pasteferry.v1.PeerMessage.shared_space_pull_request:type_name -> pasteferry.v1.SharedSpacePullRequest
+	56, // 52: pasteferry.v1.PeerMessage.shared_space_pull_answer:type_name -> pasteferry.v1.SharedSpacePullAnswer
+	57, // 53: pasteferry.v1.PeerMessage.shared_space_pull_cancel:type_name -> pasteferry.v1.SharedSpacePullCancel
+	58, // 54: pasteferry.v1.PeerMessage.shared_space_pull_result:type_name -> pasteferry.v1.SharedSpacePullResult
+	60, // 55: pasteferry.v1.ClipOffer.kind:type_name -> pasteferry.v1.ClipKind
+	61, // 56: pasteferry.v1.ClipOffer.items:type_name -> pasteferry.v1.ClipItem
+	0,  // 57: pasteferry.v1.TransferHeader.compression:type_name -> pasteferry.v1.Compression
+	1,  // 58: pasteferry.v1.TransferHeader.packaging:type_name -> pasteferry.v1.Packaging
+	61, // 59: pasteferry.v1.SendOffer.items:type_name -> pasteferry.v1.ClipItem
+	49, // 60: pasteferry.v1.SendFrame.file:type_name -> pasteferry.v1.SendFileStart
+	50, // 61: pasteferry.v1.SendFrame.file_end:type_name -> pasteferry.v1.SendFileEnd
+	51, // 62: pasteferry.v1.SendFrame.end:type_name -> pasteferry.v1.SendStreamEnd
+	54, // 63: pasteferry.v1.SharedSpaceManifest.entries:type_name -> pasteferry.v1.SharedSpaceEntry
+	59, // 64: pasteferry.v1.SharedSpaceEntry.version:type_name -> pasteferry.v1.SharedSpaceEntry.VersionEntry
+	65, // [65:65] is the sub-list for method output_type
+	65, // [65:65] is the sub-list for method input_type
+	65, // [65:65] is the sub-list for extension type_name
+	65, // [65:65] is the sub-list for extension extendee
+	0,  // [0:65] is the sub-list for field type_name
 }
 
 func init() { file_pasteferry_v1_wire_proto_init() }
@@ -4566,6 +5361,12 @@ func file_pasteferry_v1_wire_proto_init() {
 		(*PeerMessage_FriendCard)(nil),
 		(*PeerMessage_AvatarRequest)(nil),
 		(*PeerMessage_AvatarData)(nil),
+		(*PeerMessage_SharedSpaceHello)(nil),
+		(*PeerMessage_SharedSpaceManifest)(nil),
+		(*PeerMessage_SharedSpacePullRequest)(nil),
+		(*PeerMessage_SharedSpacePullAnswer)(nil),
+		(*PeerMessage_SharedSpacePullCancel)(nil),
+		(*PeerMessage_SharedSpacePullResult)(nil),
 	}
 	file_pasteferry_v1_wire_proto_msgTypes[46].OneofWrappers = []any{
 		(*SendFrame_File)(nil),
@@ -4578,7 +5379,7 @@ func file_pasteferry_v1_wire_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_pasteferry_v1_wire_proto_rawDesc), len(file_pasteferry_v1_wire_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   50,
+			NumMessages:   58,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

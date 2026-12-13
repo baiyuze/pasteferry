@@ -24,79 +24,95 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	DaemonService_Subscribe_FullMethodName                     = "/pasteferry.v1.DaemonService/Subscribe"
-	DaemonService_ListHistory_FullMethodName                   = "/pasteferry.v1.DaemonService/ListHistory"
-	DaemonService_DeleteHistory_FullMethodName                 = "/pasteferry.v1.DaemonService/DeleteHistory"
-	DaemonService_Fetch_FullMethodName                         = "/pasteferry.v1.DaemonService/Fetch"
-	DaemonService_ApplyToClipboard_FullMethodName              = "/pasteferry.v1.DaemonService/ApplyToClipboard"
-	DaemonService_GetImagePreview_FullMethodName               = "/pasteferry.v1.DaemonService/GetImagePreview"
-	DaemonService_ListDevices_FullMethodName                   = "/pasteferry.v1.DaemonService/ListDevices"
-	DaemonService_CreatePairingCode_FullMethodName             = "/pasteferry.v1.DaemonService/CreatePairingCode"
-	DaemonService_RedeemPairingCode_FullMethodName             = "/pasteferry.v1.DaemonService/RedeemPairingCode"
-	DaemonService_ConfirmPairing_FullMethodName                = "/pasteferry.v1.DaemonService/ConfirmPairing"
-	DaemonService_Unpair_FullMethodName                        = "/pasteferry.v1.DaemonService/Unpair"
-	DaemonService_Reconnect_FullMethodName                     = "/pasteferry.v1.DaemonService/Reconnect"
-	DaemonService_SetDeviceAddress_FullMethodName              = "/pasteferry.v1.DaemonService/SetDeviceAddress"
-	DaemonService_WatchNearby_FullMethodName                   = "/pasteferry.v1.DaemonService/WatchNearby"
-	DaemonService_PairNearby_FullMethodName                    = "/pasteferry.v1.DaemonService/PairNearby"
-	DaemonService_GetConfig_FullMethodName                     = "/pasteferry.v1.DaemonService/GetConfig"
-	DaemonService_UpdateConfig_FullMethodName                  = "/pasteferry.v1.DaemonService/UpdateConfig"
-	DaemonService_GetStatus_FullMethodName                     = "/pasteferry.v1.DaemonService/GetStatus"
-	DaemonService_RequestClipboardPermission_FullMethodName    = "/pasteferry.v1.DaemonService/RequestClipboardPermission"
-	DaemonService_RequestLocalNetworkPermission_FullMethodName = "/pasteferry.v1.DaemonService/RequestLocalNetworkPermission"
-	DaemonService_GetNotificationStatus_FullMethodName         = "/pasteferry.v1.DaemonService/GetNotificationStatus"
-	DaemonService_RequestNotificationPermission_FullMethodName = "/pasteferry.v1.DaemonService/RequestNotificationPermission"
-	DaemonService_ActivateNotification_FullMethodName          = "/pasteferry.v1.DaemonService/ActivateNotification"
-	DaemonService_GetNetwork_FullMethodName                    = "/pasteferry.v1.DaemonService/GetNetwork"
-	DaemonService_ExportDiagnostics_FullMethodName             = "/pasteferry.v1.DaemonService/ExportDiagnostics"
-	DaemonService_SetVerboseLog_FullMethodName                 = "/pasteferry.v1.DaemonService/SetVerboseLog"
-	DaemonService_CheckForUpdate_FullMethodName                = "/pasteferry.v1.DaemonService/CheckForUpdate"
-	DaemonService_DownloadUpdate_FullMethodName                = "/pasteferry.v1.DaemonService/DownloadUpdate"
-	DaemonService_InstallUpdate_FullMethodName                 = "/pasteferry.v1.DaemonService/InstallUpdate"
-	DaemonService_SetFavorite_FullMethodName                   = "/pasteferry.v1.DaemonService/SetFavorite"
-	DaemonService_GetClipDetail_FullMethodName                 = "/pasteferry.v1.DaemonService/GetClipDetail"
-	DaemonService_PreviewFile_FullMethodName                   = "/pasteferry.v1.DaemonService/PreviewFile"
-	DaemonService_SetAlias_FullMethodName                      = "/pasteferry.v1.DaemonService/SetAlias"
-	DaemonService_QuickPasteSession_FullMethodName             = "/pasteferry.v1.DaemonService/QuickPasteSession"
-	DaemonService_GetQuickPasteStatus_FullMethodName           = "/pasteferry.v1.DaemonService/GetQuickPasteStatus"
-	DaemonService_SendQuickPasteCommand_FullMethodName         = "/pasteferry.v1.DaemonService/SendQuickPasteCommand"
-	DaemonService_SendFiles_FullMethodName                     = "/pasteferry.v1.DaemonService/SendFiles"
-	DaemonService_CancelTransfer_FullMethodName                = "/pasteferry.v1.DaemonService/CancelTransfer"
-	DaemonService_ResumeTransfer_FullMethodName                = "/pasteferry.v1.DaemonService/ResumeTransfer"
-	DaemonService_ListTransfers_FullMethodName                 = "/pasteferry.v1.DaemonService/ListTransfers"
-	DaemonService_DeleteTransfers_FullMethodName               = "/pasteferry.v1.DaemonService/DeleteTransfers"
-	DaemonService_MarkTransfersSeen_FullMethodName             = "/pasteferry.v1.DaemonService/MarkTransfersSeen"
-	DaemonService_CheckReceiveDir_FullMethodName               = "/pasteferry.v1.DaemonService/CheckReceiveDir"
-	DaemonService_AnswerIncoming_FullMethodName                = "/pasteferry.v1.DaemonService/AnswerIncoming"
-	DaemonService_GetProfile_FullMethodName                    = "/pasteferry.v1.DaemonService/GetProfile"
-	DaemonService_SetDisplayName_FullMethodName                = "/pasteferry.v1.DaemonService/SetDisplayName"
-	DaemonService_SetAvatar_FullMethodName                     = "/pasteferry.v1.DaemonService/SetAvatar"
-	DaemonService_ResetAvatar_FullMethodName                   = "/pasteferry.v1.DaemonService/ResetAvatar"
-	DaemonService_GetAvatar_FullMethodName                     = "/pasteferry.v1.DaemonService/GetAvatar"
-	DaemonService_CreateFriendCode_FullMethodName              = "/pasteferry.v1.DaemonService/CreateFriendCode"
-	DaemonService_RedeemFriendCode_FullMethodName              = "/pasteferry.v1.DaemonService/RedeemFriendCode"
-	DaemonService_ConfirmFriend_FullMethodName                 = "/pasteferry.v1.DaemonService/ConfirmFriend"
-	DaemonService_ListFriends_FullMethodName                   = "/pasteferry.v1.DaemonService/ListFriends"
-	DaemonService_RemoveFriend_FullMethodName                  = "/pasteferry.v1.DaemonService/RemoveFriend"
-	DaemonService_SetFriendAutoAccept_FullMethodName           = "/pasteferry.v1.DaemonService/SetFriendAutoAccept"
-	DaemonService_BlockDevice_FullMethodName                   = "/pasteferry.v1.DaemonService/BlockDevice"
-	DaemonService_SubmitText_FullMethodName                    = "/pasteferry.v1.DaemonService/SubmitText"
-	DaemonService_SubmitFiles_FullMethodName                   = "/pasteferry.v1.DaemonService/SubmitFiles"
-	DaemonService_GetWebShare_FullMethodName                   = "/pasteferry.v1.DaemonService/GetWebShare"
-	DaemonService_SetWebShare_FullMethodName                   = "/pasteferry.v1.DaemonService/SetWebShare"
-	DaemonService_NewWebShareInvite_FullMethodName             = "/pasteferry.v1.DaemonService/NewWebShareInvite"
-	DaemonService_CloseWebShareInvite_FullMethodName           = "/pasteferry.v1.DaemonService/CloseWebShareInvite"
-	DaemonService_RemoveWebSession_FullMethodName              = "/pasteferry.v1.DaemonService/RemoveWebSession"
-	DaemonService_PasteFiles_FullMethodName                    = "/pasteferry.v1.DaemonService/PasteFiles"
-	DaemonService_WatchStrangers_FullMethodName                = "/pasteferry.v1.DaemonService/WatchStrangers"
-	DaemonService_ListThemes_FullMethodName                    = "/pasteferry.v1.DaemonService/ListThemes"
-	DaemonService_GetTheme_FullMethodName                      = "/pasteferry.v1.DaemonService/GetTheme"
-	DaemonService_PutTheme_FullMethodName                      = "/pasteferry.v1.DaemonService/PutTheme"
-	DaemonService_DeleteTheme_FullMethodName                   = "/pasteferry.v1.DaemonService/DeleteTheme"
-	DaemonService_ImportBackground_FullMethodName              = "/pasteferry.v1.DaemonService/ImportBackground"
-	DaemonService_GetBackground_FullMethodName                 = "/pasteferry.v1.DaemonService/GetBackground"
-	DaemonService_DeleteBackground_FullMethodName              = "/pasteferry.v1.DaemonService/DeleteBackground"
-	DaemonService_AnalyzeBackground_FullMethodName             = "/pasteferry.v1.DaemonService/AnalyzeBackground"
+	DaemonService_Subscribe_FullMethodName                        = "/pasteferry.v1.DaemonService/Subscribe"
+	DaemonService_ListHistory_FullMethodName                      = "/pasteferry.v1.DaemonService/ListHistory"
+	DaemonService_DeleteHistory_FullMethodName                    = "/pasteferry.v1.DaemonService/DeleteHistory"
+	DaemonService_Fetch_FullMethodName                            = "/pasteferry.v1.DaemonService/Fetch"
+	DaemonService_ApplyToClipboard_FullMethodName                 = "/pasteferry.v1.DaemonService/ApplyToClipboard"
+	DaemonService_GetImagePreview_FullMethodName                  = "/pasteferry.v1.DaemonService/GetImagePreview"
+	DaemonService_ListDevices_FullMethodName                      = "/pasteferry.v1.DaemonService/ListDevices"
+	DaemonService_CreatePairingCode_FullMethodName                = "/pasteferry.v1.DaemonService/CreatePairingCode"
+	DaemonService_RedeemPairingCode_FullMethodName                = "/pasteferry.v1.DaemonService/RedeemPairingCode"
+	DaemonService_ConfirmPairing_FullMethodName                   = "/pasteferry.v1.DaemonService/ConfirmPairing"
+	DaemonService_Unpair_FullMethodName                           = "/pasteferry.v1.DaemonService/Unpair"
+	DaemonService_Reconnect_FullMethodName                        = "/pasteferry.v1.DaemonService/Reconnect"
+	DaemonService_SetDeviceAddress_FullMethodName                 = "/pasteferry.v1.DaemonService/SetDeviceAddress"
+	DaemonService_WatchNearby_FullMethodName                      = "/pasteferry.v1.DaemonService/WatchNearby"
+	DaemonService_PairNearby_FullMethodName                       = "/pasteferry.v1.DaemonService/PairNearby"
+	DaemonService_GetConfig_FullMethodName                        = "/pasteferry.v1.DaemonService/GetConfig"
+	DaemonService_UpdateConfig_FullMethodName                     = "/pasteferry.v1.DaemonService/UpdateConfig"
+	DaemonService_GetStatus_FullMethodName                        = "/pasteferry.v1.DaemonService/GetStatus"
+	DaemonService_RequestClipboardPermission_FullMethodName       = "/pasteferry.v1.DaemonService/RequestClipboardPermission"
+	DaemonService_RequestLocalNetworkPermission_FullMethodName    = "/pasteferry.v1.DaemonService/RequestLocalNetworkPermission"
+	DaemonService_GetNotificationStatus_FullMethodName            = "/pasteferry.v1.DaemonService/GetNotificationStatus"
+	DaemonService_RequestNotificationPermission_FullMethodName    = "/pasteferry.v1.DaemonService/RequestNotificationPermission"
+	DaemonService_ActivateNotification_FullMethodName             = "/pasteferry.v1.DaemonService/ActivateNotification"
+	DaemonService_GetNetwork_FullMethodName                       = "/pasteferry.v1.DaemonService/GetNetwork"
+	DaemonService_ExportDiagnostics_FullMethodName                = "/pasteferry.v1.DaemonService/ExportDiagnostics"
+	DaemonService_SetVerboseLog_FullMethodName                    = "/pasteferry.v1.DaemonService/SetVerboseLog"
+	DaemonService_CheckForUpdate_FullMethodName                   = "/pasteferry.v1.DaemonService/CheckForUpdate"
+	DaemonService_DownloadUpdate_FullMethodName                   = "/pasteferry.v1.DaemonService/DownloadUpdate"
+	DaemonService_InstallUpdate_FullMethodName                    = "/pasteferry.v1.DaemonService/InstallUpdate"
+	DaemonService_SetFavorite_FullMethodName                      = "/pasteferry.v1.DaemonService/SetFavorite"
+	DaemonService_GetClipDetail_FullMethodName                    = "/pasteferry.v1.DaemonService/GetClipDetail"
+	DaemonService_PreviewFile_FullMethodName                      = "/pasteferry.v1.DaemonService/PreviewFile"
+	DaemonService_SetAlias_FullMethodName                         = "/pasteferry.v1.DaemonService/SetAlias"
+	DaemonService_QuickPasteSession_FullMethodName                = "/pasteferry.v1.DaemonService/QuickPasteSession"
+	DaemonService_GetQuickPasteStatus_FullMethodName              = "/pasteferry.v1.DaemonService/GetQuickPasteStatus"
+	DaemonService_SendQuickPasteCommand_FullMethodName            = "/pasteferry.v1.DaemonService/SendQuickPasteCommand"
+	DaemonService_SendFiles_FullMethodName                        = "/pasteferry.v1.DaemonService/SendFiles"
+	DaemonService_CancelTransfer_FullMethodName                   = "/pasteferry.v1.DaemonService/CancelTransfer"
+	DaemonService_ResumeTransfer_FullMethodName                   = "/pasteferry.v1.DaemonService/ResumeTransfer"
+	DaemonService_ListTransfers_FullMethodName                    = "/pasteferry.v1.DaemonService/ListTransfers"
+	DaemonService_DeleteTransfers_FullMethodName                  = "/pasteferry.v1.DaemonService/DeleteTransfers"
+	DaemonService_MarkTransfersSeen_FullMethodName                = "/pasteferry.v1.DaemonService/MarkTransfersSeen"
+	DaemonService_CheckReceiveDir_FullMethodName                  = "/pasteferry.v1.DaemonService/CheckReceiveDir"
+	DaemonService_AnswerIncoming_FullMethodName                   = "/pasteferry.v1.DaemonService/AnswerIncoming"
+	DaemonService_GetProfile_FullMethodName                       = "/pasteferry.v1.DaemonService/GetProfile"
+	DaemonService_SetDisplayName_FullMethodName                   = "/pasteferry.v1.DaemonService/SetDisplayName"
+	DaemonService_SetAvatar_FullMethodName                        = "/pasteferry.v1.DaemonService/SetAvatar"
+	DaemonService_ResetAvatar_FullMethodName                      = "/pasteferry.v1.DaemonService/ResetAvatar"
+	DaemonService_GetAvatar_FullMethodName                        = "/pasteferry.v1.DaemonService/GetAvatar"
+	DaemonService_CreateFriendCode_FullMethodName                 = "/pasteferry.v1.DaemonService/CreateFriendCode"
+	DaemonService_RedeemFriendCode_FullMethodName                 = "/pasteferry.v1.DaemonService/RedeemFriendCode"
+	DaemonService_ConfirmFriend_FullMethodName                    = "/pasteferry.v1.DaemonService/ConfirmFriend"
+	DaemonService_ListFriends_FullMethodName                      = "/pasteferry.v1.DaemonService/ListFriends"
+	DaemonService_RemoveFriend_FullMethodName                     = "/pasteferry.v1.DaemonService/RemoveFriend"
+	DaemonService_SetFriendAutoAccept_FullMethodName              = "/pasteferry.v1.DaemonService/SetFriendAutoAccept"
+	DaemonService_BlockDevice_FullMethodName                      = "/pasteferry.v1.DaemonService/BlockDevice"
+	DaemonService_SubmitText_FullMethodName                       = "/pasteferry.v1.DaemonService/SubmitText"
+	DaemonService_SubmitFiles_FullMethodName                      = "/pasteferry.v1.DaemonService/SubmitFiles"
+	DaemonService_GetWebShare_FullMethodName                      = "/pasteferry.v1.DaemonService/GetWebShare"
+	DaemonService_SetWebShare_FullMethodName                      = "/pasteferry.v1.DaemonService/SetWebShare"
+	DaemonService_NewWebShareInvite_FullMethodName                = "/pasteferry.v1.DaemonService/NewWebShareInvite"
+	DaemonService_CloseWebShareInvite_FullMethodName              = "/pasteferry.v1.DaemonService/CloseWebShareInvite"
+	DaemonService_RemoveWebSession_FullMethodName                 = "/pasteferry.v1.DaemonService/RemoveWebSession"
+	DaemonService_PasteFiles_FullMethodName                       = "/pasteferry.v1.DaemonService/PasteFiles"
+	DaemonService_WatchStrangers_FullMethodName                   = "/pasteferry.v1.DaemonService/WatchStrangers"
+	DaemonService_ListThemes_FullMethodName                       = "/pasteferry.v1.DaemonService/ListThemes"
+	DaemonService_GetTheme_FullMethodName                         = "/pasteferry.v1.DaemonService/GetTheme"
+	DaemonService_PutTheme_FullMethodName                         = "/pasteferry.v1.DaemonService/PutTheme"
+	DaemonService_DeleteTheme_FullMethodName                      = "/pasteferry.v1.DaemonService/DeleteTheme"
+	DaemonService_ImportBackground_FullMethodName                 = "/pasteferry.v1.DaemonService/ImportBackground"
+	DaemonService_GetBackground_FullMethodName                    = "/pasteferry.v1.DaemonService/GetBackground"
+	DaemonService_DeleteBackground_FullMethodName                 = "/pasteferry.v1.DaemonService/DeleteBackground"
+	DaemonService_AnalyzeBackground_FullMethodName                = "/pasteferry.v1.DaemonService/AnalyzeBackground"
+	DaemonService_GetSharedSpaceStatus_FullMethodName             = "/pasteferry.v1.DaemonService/GetSharedSpaceStatus"
+	DaemonService_ValidateSharedSpaceDir_FullMethodName           = "/pasteferry.v1.DaemonService/ValidateSharedSpaceDir"
+	DaemonService_UpdateSharedSpaceConfig_FullMethodName          = "/pasteferry.v1.DaemonService/UpdateSharedSpaceConfig"
+	DaemonService_ListSharedSpaceEntries_FullMethodName           = "/pasteferry.v1.DaemonService/ListSharedSpaceEntries"
+	DaemonService_ImportToSharedSpace_FullMethodName              = "/pasteferry.v1.DaemonService/ImportToSharedSpace"
+	DaemonService_CreateSharedSpaceFolder_FullMethodName          = "/pasteferry.v1.DaemonService/CreateSharedSpaceFolder"
+	DaemonService_DeleteSharedSpaceEntry_FullMethodName           = "/pasteferry.v1.DaemonService/DeleteSharedSpaceEntry"
+	DaemonService_TriggerSharedSpaceSync_FullMethodName           = "/pasteferry.v1.DaemonService/TriggerSharedSpaceSync"
+	DaemonService_ForceDownloadSharedSpaceEntry_FullMethodName    = "/pasteferry.v1.DaemonService/ForceDownloadSharedSpaceEntry"
+	DaemonService_ListSharedSpaceTrash_FullMethodName             = "/pasteferry.v1.DaemonService/ListSharedSpaceTrash"
+	DaemonService_RestoreSharedSpaceTrash_FullMethodName          = "/pasteferry.v1.DaemonService/RestoreSharedSpaceTrash"
+	DaemonService_DeleteSharedSpaceTrash_FullMethodName           = "/pasteferry.v1.DaemonService/DeleteSharedSpaceTrash"
+	DaemonService_EmptySharedSpaceTrash_FullMethodName            = "/pasteferry.v1.DaemonService/EmptySharedSpaceTrash"
+	DaemonService_ListSharedSpaceEvents_FullMethodName            = "/pasteferry.v1.DaemonService/ListSharedSpaceEvents"
+	DaemonService_ResolveSharedSpaceConflict_FullMethodName       = "/pasteferry.v1.DaemonService/ResolveSharedSpaceConflict"
+	DaemonService_ConfirmSharedSpaceCircuitBreaker_FullMethodName = "/pasteferry.v1.DaemonService/ConfirmSharedSpaceCircuitBreaker"
 )
 
 // DaemonServiceClient is the client API for DaemonService service.
@@ -245,6 +261,23 @@ type DaemonServiceClient interface {
 	DeleteBackground(ctx context.Context, in *BackgroundRef, opts ...grpc.CallOption) (*Empty, error)
 	// 已导入的背景图的分析结果（亮度、主色、建议的遮罩浓度），与 ImportBackground 返回的相同
 	AnalyzeBackground(ctx context.Context, in *BackgroundRef, opts ...grpc.CallOption) (*BackgroundInfo, error)
+	// ── 共享空间（design/shared-space.md）──
+	GetSharedSpaceStatus(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SharedSpaceStatus, error)
+	ValidateSharedSpaceDir(ctx context.Context, in *ValidateSharedSpaceDirRequest, opts ...grpc.CallOption) (*ValidateSharedSpaceDirResponse, error)
+	UpdateSharedSpaceConfig(ctx context.Context, in *UpdateSharedSpaceConfigRequest, opts ...grpc.CallOption) (*SharedSpaceStatus, error)
+	ListSharedSpaceEntries(ctx context.Context, in *ListSharedSpaceEntriesRequest, opts ...grpc.CallOption) (*ListSharedSpaceEntriesResponse, error)
+	ImportToSharedSpace(ctx context.Context, in *ImportToSharedSpaceRequest, opts ...grpc.CallOption) (*ImportToSharedSpaceResponse, error)
+	CreateSharedSpaceFolder(ctx context.Context, in *CreateSharedSpaceFolderRequest, opts ...grpc.CallOption) (*Empty, error)
+	DeleteSharedSpaceEntry(ctx context.Context, in *DeleteSharedSpaceEntryRequest, opts ...grpc.CallOption) (*Empty, error)
+	TriggerSharedSpaceSync(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SharedSpaceStatus, error)
+	ForceDownloadSharedSpaceEntry(ctx context.Context, in *ForceDownloadSharedSpaceEntryRequest, opts ...grpc.CallOption) (*Empty, error)
+	ListSharedSpaceTrash(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*ListSharedSpaceTrashResponse, error)
+	RestoreSharedSpaceTrash(ctx context.Context, in *SharedSpaceTrashRef, opts ...grpc.CallOption) (*Empty, error)
+	DeleteSharedSpaceTrash(ctx context.Context, in *SharedSpaceTrashRef, opts ...grpc.CallOption) (*Empty, error)
+	EmptySharedSpaceTrash(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Empty, error)
+	ListSharedSpaceEvents(ctx context.Context, in *ListSharedSpaceEventsRequest, opts ...grpc.CallOption) (*ListSharedSpaceEventsResponse, error)
+	ResolveSharedSpaceConflict(ctx context.Context, in *ResolveSharedSpaceConflictRequest, opts ...grpc.CallOption) (*Empty, error)
+	ConfirmSharedSpaceCircuitBreaker(ctx context.Context, in *ConfirmSharedSpaceCircuitBreakerRequest, opts ...grpc.CallOption) (*SharedSpaceStatus, error)
 }
 
 type daemonServiceClient struct {
@@ -1024,6 +1057,166 @@ func (c *daemonServiceClient) AnalyzeBackground(ctx context.Context, in *Backgro
 	return out, nil
 }
 
+func (c *daemonServiceClient) GetSharedSpaceStatus(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SharedSpaceStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SharedSpaceStatus)
+	err := c.cc.Invoke(ctx, DaemonService_GetSharedSpaceStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) ValidateSharedSpaceDir(ctx context.Context, in *ValidateSharedSpaceDirRequest, opts ...grpc.CallOption) (*ValidateSharedSpaceDirResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ValidateSharedSpaceDirResponse)
+	err := c.cc.Invoke(ctx, DaemonService_ValidateSharedSpaceDir_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) UpdateSharedSpaceConfig(ctx context.Context, in *UpdateSharedSpaceConfigRequest, opts ...grpc.CallOption) (*SharedSpaceStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SharedSpaceStatus)
+	err := c.cc.Invoke(ctx, DaemonService_UpdateSharedSpaceConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) ListSharedSpaceEntries(ctx context.Context, in *ListSharedSpaceEntriesRequest, opts ...grpc.CallOption) (*ListSharedSpaceEntriesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSharedSpaceEntriesResponse)
+	err := c.cc.Invoke(ctx, DaemonService_ListSharedSpaceEntries_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) ImportToSharedSpace(ctx context.Context, in *ImportToSharedSpaceRequest, opts ...grpc.CallOption) (*ImportToSharedSpaceResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ImportToSharedSpaceResponse)
+	err := c.cc.Invoke(ctx, DaemonService_ImportToSharedSpace_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) CreateSharedSpaceFolder(ctx context.Context, in *CreateSharedSpaceFolderRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, DaemonService_CreateSharedSpaceFolder_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) DeleteSharedSpaceEntry(ctx context.Context, in *DeleteSharedSpaceEntryRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, DaemonService_DeleteSharedSpaceEntry_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) TriggerSharedSpaceSync(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*SharedSpaceStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SharedSpaceStatus)
+	err := c.cc.Invoke(ctx, DaemonService_TriggerSharedSpaceSync_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) ForceDownloadSharedSpaceEntry(ctx context.Context, in *ForceDownloadSharedSpaceEntryRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, DaemonService_ForceDownloadSharedSpaceEntry_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) ListSharedSpaceTrash(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*ListSharedSpaceTrashResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSharedSpaceTrashResponse)
+	err := c.cc.Invoke(ctx, DaemonService_ListSharedSpaceTrash_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) RestoreSharedSpaceTrash(ctx context.Context, in *SharedSpaceTrashRef, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, DaemonService_RestoreSharedSpaceTrash_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) DeleteSharedSpaceTrash(ctx context.Context, in *SharedSpaceTrashRef, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, DaemonService_DeleteSharedSpaceTrash_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) EmptySharedSpaceTrash(ctx context.Context, in *Empty, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, DaemonService_EmptySharedSpaceTrash_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) ListSharedSpaceEvents(ctx context.Context, in *ListSharedSpaceEventsRequest, opts ...grpc.CallOption) (*ListSharedSpaceEventsResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListSharedSpaceEventsResponse)
+	err := c.cc.Invoke(ctx, DaemonService_ListSharedSpaceEvents_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) ResolveSharedSpaceConflict(ctx context.Context, in *ResolveSharedSpaceConflictRequest, opts ...grpc.CallOption) (*Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(Empty)
+	err := c.cc.Invoke(ctx, DaemonService_ResolveSharedSpaceConflict_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *daemonServiceClient) ConfirmSharedSpaceCircuitBreaker(ctx context.Context, in *ConfirmSharedSpaceCircuitBreakerRequest, opts ...grpc.CallOption) (*SharedSpaceStatus, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SharedSpaceStatus)
+	err := c.cc.Invoke(ctx, DaemonService_ConfirmSharedSpaceCircuitBreaker_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DaemonServiceServer is the server API for DaemonService service.
 // All implementations must embed UnimplementedDaemonServiceServer
 // for forward compatibility.
@@ -1170,6 +1363,23 @@ type DaemonServiceServer interface {
 	DeleteBackground(context.Context, *BackgroundRef) (*Empty, error)
 	// 已导入的背景图的分析结果（亮度、主色、建议的遮罩浓度），与 ImportBackground 返回的相同
 	AnalyzeBackground(context.Context, *BackgroundRef) (*BackgroundInfo, error)
+	// ── 共享空间（design/shared-space.md）──
+	GetSharedSpaceStatus(context.Context, *Empty) (*SharedSpaceStatus, error)
+	ValidateSharedSpaceDir(context.Context, *ValidateSharedSpaceDirRequest) (*ValidateSharedSpaceDirResponse, error)
+	UpdateSharedSpaceConfig(context.Context, *UpdateSharedSpaceConfigRequest) (*SharedSpaceStatus, error)
+	ListSharedSpaceEntries(context.Context, *ListSharedSpaceEntriesRequest) (*ListSharedSpaceEntriesResponse, error)
+	ImportToSharedSpace(context.Context, *ImportToSharedSpaceRequest) (*ImportToSharedSpaceResponse, error)
+	CreateSharedSpaceFolder(context.Context, *CreateSharedSpaceFolderRequest) (*Empty, error)
+	DeleteSharedSpaceEntry(context.Context, *DeleteSharedSpaceEntryRequest) (*Empty, error)
+	TriggerSharedSpaceSync(context.Context, *Empty) (*SharedSpaceStatus, error)
+	ForceDownloadSharedSpaceEntry(context.Context, *ForceDownloadSharedSpaceEntryRequest) (*Empty, error)
+	ListSharedSpaceTrash(context.Context, *Empty) (*ListSharedSpaceTrashResponse, error)
+	RestoreSharedSpaceTrash(context.Context, *SharedSpaceTrashRef) (*Empty, error)
+	DeleteSharedSpaceTrash(context.Context, *SharedSpaceTrashRef) (*Empty, error)
+	EmptySharedSpaceTrash(context.Context, *Empty) (*Empty, error)
+	ListSharedSpaceEvents(context.Context, *ListSharedSpaceEventsRequest) (*ListSharedSpaceEventsResponse, error)
+	ResolveSharedSpaceConflict(context.Context, *ResolveSharedSpaceConflictRequest) (*Empty, error)
+	ConfirmSharedSpaceCircuitBreaker(context.Context, *ConfirmSharedSpaceCircuitBreakerRequest) (*SharedSpaceStatus, error)
 	mustEmbedUnimplementedDaemonServiceServer()
 }
 
@@ -1398,6 +1608,54 @@ func (UnimplementedDaemonServiceServer) DeleteBackground(context.Context, *Backg
 }
 func (UnimplementedDaemonServiceServer) AnalyzeBackground(context.Context, *BackgroundRef) (*BackgroundInfo, error) {
 	return nil, status.Error(codes.Unimplemented, "method AnalyzeBackground not implemented")
+}
+func (UnimplementedDaemonServiceServer) GetSharedSpaceStatus(context.Context, *Empty) (*SharedSpaceStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSharedSpaceStatus not implemented")
+}
+func (UnimplementedDaemonServiceServer) ValidateSharedSpaceDir(context.Context, *ValidateSharedSpaceDirRequest) (*ValidateSharedSpaceDirResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateSharedSpaceDir not implemented")
+}
+func (UnimplementedDaemonServiceServer) UpdateSharedSpaceConfig(context.Context, *UpdateSharedSpaceConfigRequest) (*SharedSpaceStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateSharedSpaceConfig not implemented")
+}
+func (UnimplementedDaemonServiceServer) ListSharedSpaceEntries(context.Context, *ListSharedSpaceEntriesRequest) (*ListSharedSpaceEntriesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSharedSpaceEntries not implemented")
+}
+func (UnimplementedDaemonServiceServer) ImportToSharedSpace(context.Context, *ImportToSharedSpaceRequest) (*ImportToSharedSpaceResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ImportToSharedSpace not implemented")
+}
+func (UnimplementedDaemonServiceServer) CreateSharedSpaceFolder(context.Context, *CreateSharedSpaceFolderRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateSharedSpaceFolder not implemented")
+}
+func (UnimplementedDaemonServiceServer) DeleteSharedSpaceEntry(context.Context, *DeleteSharedSpaceEntryRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteSharedSpaceEntry not implemented")
+}
+func (UnimplementedDaemonServiceServer) TriggerSharedSpaceSync(context.Context, *Empty) (*SharedSpaceStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method TriggerSharedSpaceSync not implemented")
+}
+func (UnimplementedDaemonServiceServer) ForceDownloadSharedSpaceEntry(context.Context, *ForceDownloadSharedSpaceEntryRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method ForceDownloadSharedSpaceEntry not implemented")
+}
+func (UnimplementedDaemonServiceServer) ListSharedSpaceTrash(context.Context, *Empty) (*ListSharedSpaceTrashResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSharedSpaceTrash not implemented")
+}
+func (UnimplementedDaemonServiceServer) RestoreSharedSpaceTrash(context.Context, *SharedSpaceTrashRef) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method RestoreSharedSpaceTrash not implemented")
+}
+func (UnimplementedDaemonServiceServer) DeleteSharedSpaceTrash(context.Context, *SharedSpaceTrashRef) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteSharedSpaceTrash not implemented")
+}
+func (UnimplementedDaemonServiceServer) EmptySharedSpaceTrash(context.Context, *Empty) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method EmptySharedSpaceTrash not implemented")
+}
+func (UnimplementedDaemonServiceServer) ListSharedSpaceEvents(context.Context, *ListSharedSpaceEventsRequest) (*ListSharedSpaceEventsResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListSharedSpaceEvents not implemented")
+}
+func (UnimplementedDaemonServiceServer) ResolveSharedSpaceConflict(context.Context, *ResolveSharedSpaceConflictRequest) (*Empty, error) {
+	return nil, status.Error(codes.Unimplemented, "method ResolveSharedSpaceConflict not implemented")
+}
+func (UnimplementedDaemonServiceServer) ConfirmSharedSpaceCircuitBreaker(context.Context, *ConfirmSharedSpaceCircuitBreakerRequest) (*SharedSpaceStatus, error) {
+	return nil, status.Error(codes.Unimplemented, "method ConfirmSharedSpaceCircuitBreaker not implemented")
 }
 func (UnimplementedDaemonServiceServer) mustEmbedUnimplementedDaemonServiceServer() {}
 func (UnimplementedDaemonServiceServer) testEmbeddedByValue()                       {}
@@ -2695,6 +2953,294 @@ func _DaemonService_AnalyzeBackground_Handler(srv interface{}, ctx context.Conte
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DaemonService_GetSharedSpaceStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).GetSharedSpaceStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_GetSharedSpaceStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).GetSharedSpaceStatus(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_ValidateSharedSpaceDir_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateSharedSpaceDirRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).ValidateSharedSpaceDir(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_ValidateSharedSpaceDir_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).ValidateSharedSpaceDir(ctx, req.(*ValidateSharedSpaceDirRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_UpdateSharedSpaceConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateSharedSpaceConfigRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).UpdateSharedSpaceConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_UpdateSharedSpaceConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).UpdateSharedSpaceConfig(ctx, req.(*UpdateSharedSpaceConfigRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_ListSharedSpaceEntries_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSharedSpaceEntriesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).ListSharedSpaceEntries(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_ListSharedSpaceEntries_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).ListSharedSpaceEntries(ctx, req.(*ListSharedSpaceEntriesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_ImportToSharedSpace_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ImportToSharedSpaceRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).ImportToSharedSpace(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_ImportToSharedSpace_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).ImportToSharedSpace(ctx, req.(*ImportToSharedSpaceRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_CreateSharedSpaceFolder_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateSharedSpaceFolderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).CreateSharedSpaceFolder(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_CreateSharedSpaceFolder_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).CreateSharedSpaceFolder(ctx, req.(*CreateSharedSpaceFolderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_DeleteSharedSpaceEntry_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteSharedSpaceEntryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).DeleteSharedSpaceEntry(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_DeleteSharedSpaceEntry_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).DeleteSharedSpaceEntry(ctx, req.(*DeleteSharedSpaceEntryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_TriggerSharedSpaceSync_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).TriggerSharedSpaceSync(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_TriggerSharedSpaceSync_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).TriggerSharedSpaceSync(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_ForceDownloadSharedSpaceEntry_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ForceDownloadSharedSpaceEntryRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).ForceDownloadSharedSpaceEntry(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_ForceDownloadSharedSpaceEntry_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).ForceDownloadSharedSpaceEntry(ctx, req.(*ForceDownloadSharedSpaceEntryRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_ListSharedSpaceTrash_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).ListSharedSpaceTrash(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_ListSharedSpaceTrash_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).ListSharedSpaceTrash(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_RestoreSharedSpaceTrash_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SharedSpaceTrashRef)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).RestoreSharedSpaceTrash(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_RestoreSharedSpaceTrash_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).RestoreSharedSpaceTrash(ctx, req.(*SharedSpaceTrashRef))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_DeleteSharedSpaceTrash_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SharedSpaceTrashRef)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).DeleteSharedSpaceTrash(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_DeleteSharedSpaceTrash_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).DeleteSharedSpaceTrash(ctx, req.(*SharedSpaceTrashRef))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_EmptySharedSpaceTrash_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Empty)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).EmptySharedSpaceTrash(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_EmptySharedSpaceTrash_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).EmptySharedSpaceTrash(ctx, req.(*Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_ListSharedSpaceEvents_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListSharedSpaceEventsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).ListSharedSpaceEvents(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_ListSharedSpaceEvents_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).ListSharedSpaceEvents(ctx, req.(*ListSharedSpaceEventsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_ResolveSharedSpaceConflict_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ResolveSharedSpaceConflictRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).ResolveSharedSpaceConflict(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_ResolveSharedSpaceConflict_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).ResolveSharedSpaceConflict(ctx, req.(*ResolveSharedSpaceConflictRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DaemonService_ConfirmSharedSpaceCircuitBreaker_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ConfirmSharedSpaceCircuitBreakerRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DaemonServiceServer).ConfirmSharedSpaceCircuitBreaker(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DaemonService_ConfirmSharedSpaceCircuitBreaker_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DaemonServiceServer).ConfirmSharedSpaceCircuitBreaker(ctx, req.(*ConfirmSharedSpaceCircuitBreakerRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // DaemonService_ServiceDesc is the grpc.ServiceDesc for DaemonService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -2973,6 +3519,70 @@ var DaemonService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AnalyzeBackground",
 			Handler:    _DaemonService_AnalyzeBackground_Handler,
+		},
+		{
+			MethodName: "GetSharedSpaceStatus",
+			Handler:    _DaemonService_GetSharedSpaceStatus_Handler,
+		},
+		{
+			MethodName: "ValidateSharedSpaceDir",
+			Handler:    _DaemonService_ValidateSharedSpaceDir_Handler,
+		},
+		{
+			MethodName: "UpdateSharedSpaceConfig",
+			Handler:    _DaemonService_UpdateSharedSpaceConfig_Handler,
+		},
+		{
+			MethodName: "ListSharedSpaceEntries",
+			Handler:    _DaemonService_ListSharedSpaceEntries_Handler,
+		},
+		{
+			MethodName: "ImportToSharedSpace",
+			Handler:    _DaemonService_ImportToSharedSpace_Handler,
+		},
+		{
+			MethodName: "CreateSharedSpaceFolder",
+			Handler:    _DaemonService_CreateSharedSpaceFolder_Handler,
+		},
+		{
+			MethodName: "DeleteSharedSpaceEntry",
+			Handler:    _DaemonService_DeleteSharedSpaceEntry_Handler,
+		},
+		{
+			MethodName: "TriggerSharedSpaceSync",
+			Handler:    _DaemonService_TriggerSharedSpaceSync_Handler,
+		},
+		{
+			MethodName: "ForceDownloadSharedSpaceEntry",
+			Handler:    _DaemonService_ForceDownloadSharedSpaceEntry_Handler,
+		},
+		{
+			MethodName: "ListSharedSpaceTrash",
+			Handler:    _DaemonService_ListSharedSpaceTrash_Handler,
+		},
+		{
+			MethodName: "RestoreSharedSpaceTrash",
+			Handler:    _DaemonService_RestoreSharedSpaceTrash_Handler,
+		},
+		{
+			MethodName: "DeleteSharedSpaceTrash",
+			Handler:    _DaemonService_DeleteSharedSpaceTrash_Handler,
+		},
+		{
+			MethodName: "EmptySharedSpaceTrash",
+			Handler:    _DaemonService_EmptySharedSpaceTrash_Handler,
+		},
+		{
+			MethodName: "ListSharedSpaceEvents",
+			Handler:    _DaemonService_ListSharedSpaceEvents_Handler,
+		},
+		{
+			MethodName: "ResolveSharedSpaceConflict",
+			Handler:    _DaemonService_ResolveSharedSpaceConflict_Handler,
+		},
+		{
+			MethodName: "ConfirmSharedSpaceCircuitBreaker",
+			Handler:    _DaemonService_ConfirmSharedSpaceCircuitBreaker_Handler,
 		},
 	},
 	Streams: []grpc.StreamDesc{
