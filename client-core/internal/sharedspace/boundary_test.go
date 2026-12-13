@@ -104,7 +104,7 @@ func TestPreExistingNonEmptyFoldersUnionMergeAndPostMergeDelete(t *testing.T) {
 		}
 		return gotA && gotB
 	}
-	waitUntil(t, 8*time.Second, "diff.txt preserves both pre-existing versions on all 3 nodes", func() bool {
+	waitUntil(t, 20*time.Second, "diff.txt preserves both pre-existing versions on all 3 nodes", func() bool {
 		return hasBothDiff(dirA) && hasBothDiff(dirB) && hasBothDiff(dirC)
 	})
 

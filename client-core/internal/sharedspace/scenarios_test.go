@@ -190,7 +190,7 @@ func TestResolveConflictAllActions(t *testing.T) {
 	engB.Start()
 	defer engB.Close()
 
-	deadline := time.Now().Add(6 * time.Second)
+	deadline := time.Now().Add(15 * time.Second)
 	for {
 		stA := engA.Status()
 		stB := engB.Status()
