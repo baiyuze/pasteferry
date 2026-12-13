@@ -1,5 +1,21 @@
 # 更新记录 / Changelog
 
+## 2.17.0 — 2026-12-14
+
+Adds Shared Space so you can keep a chosen local folder automatically synced across your paired Mac, Windows, and Linux computers.
+
+### Changes
+
+- **Shared Space**: Enable Shared Space from the left sidebar to keep a chosen local folder in sync across your paired Mac, Windows, and Linux computers. Files added, edited, moved, or deleted in that folder—or dragged into Shared Space—sync automatically in real time, on a schedule, or manually, with built-in preview and keyboard navigation.
+- **Trash and conflict protection**: Files deleted from another computer move to the Shared Space trash instead of being permanently removed, unexpectedly large deletions pause for confirmation before syncing, and simultaneous edits keep a conflict copy so no work is overwritten.
+
+### Upgrade notes
+
+- **Mac, Windows and Linux apps**: Update on every computer you want to use Shared Space with. Paired computers on earlier versions continue syncing clipboard and file transfers normally and show as needing an update in Shared Space. Updating keeps your pairings, history and settings.
+- **Android**: Optional.
+- **Server**: No update needed.
+- The existing clipboard and file transfer protocol is unchanged; Shared Space adds opt-in folder sync between paired computers running 2.17.0 or later.
+
 ## 2.16.4 — 2026-12-10
 
 Adds an opt-in Beta update channel so you can try preview builds directly from the update dialog or Settings and switch back to Stable at any time.

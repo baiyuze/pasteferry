@@ -56,11 +56,11 @@ COPY = {
     # ── 首页 ──
     # {version} 由官网 VERSION 生成；每次发版同步更新功能摘要。
     "badge": (
-        '{version}：内联多格式预览、按天归类与 Linux 无桌面 CLI →',
-        '{version}：內嵌多格式預覽、按天歸類與 Linux 無桌面 CLI →',
-        '{version}：內嵌多格式預覽、按日歸類同 Linux 無桌面 CLI →',
-        '{version}: Inline content preview, day-grouped history and headless Linux CLI →',
-        '{version}：インラインプレビュー、日別履歴、Linux CLI を追加 →',
+        '{version}：新增共享空间，跨电脑实时同步文件夹 →',
+        '{version}：新增共享空間，跨電腦即時同步資料夾 →',
+        '{version}：新增共享空間，跨電腦即時同步資料夾 →',
+        '{version}: Shared Space for real-time folder sync across paired computers →',
+        '{version}：ペアリング済みパソコン間でフォルダを自動同期する「共有スペース」を追加 →',
     ),
     # 首页手机区块（2.7）
     "home_phone_h2": ("手机也能用了。", "手機也能用了。", "手機也能用了。", "Your phone joins in.", "スマホでも使える。"),

@@ -8,6 +8,99 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.17.0": {
+        "ar": {
+            "changes": [
+                "المساحة المشتركة: فعّل «المساحة المشتركة» من الشريط الجانبي لمزامنة مجلد محلي تلقائيًا بين أجهزة Mac وWindows وLinux المقترنة بالوقت الفعلي أو وفق جدول أو يدويًا، مع معاينة مدمجة وتنقل بلوحة المفاتيح.",
+                "حماية سلة المهملات والتعارضات: تُنقل الملفات المحذوفة من جهاز آخر إلى سلة مهملات المساحة المشتركة بدلًا من حذفها نهائيًا، وتتوقف عمليات الحذف الكبيرة غير المتوقعة لطلب التأكيد، وتحفظ التعديلات المتزامنة نسخة تعارض لتجنب فقدان العمل.",
+            ],
+            "fixes": [],
+        },
+        "de": {
+            "changes": [
+                "Gemeinsamer Bereich: Aktiviere den Gemeinsamen Bereich in der Seitenleiste, um einen lokalen Ordner automatisch in Echtzeit, zeitgesteuert oder manuell zwischen gekoppelten Mac-, Windows- und Linux-Computern zu synchronisieren – inklusive integrierter Vorschau und Tastaturnavigation.",
+                "Papierkorb- und Konfliktschutz: Auf anderen Computern gelöschte Dateien landen im Papierkorb des Gemeinsamen Bereichs statt endgültig gelöscht zu werden, ungewöhnlich große Löschungen pausieren zur Bestätigung, und gleichzeitige Änderungen legen eine Konfliktkopie an.",
+            ],
+            "fixes": [],
+        },
+        "es": {
+            "changes": [
+                "Espacio compartido: activa Espacio compartido en la barra lateral para sincronizar automáticamente una carpeta local entre tus ordenadores Mac, Windows y Linux emparejados en tiempo real, de forma programada o manual, con vista previa integrada y navegación por teclado.",
+                "Papelera y protección contra conflictos: los archivos eliminados desde otro ordenador pasan a la papelera de Espacio compartido en lugar de borrarse definitivamente, las eliminaciones masivas inesperadas se pausan para pedir confirmación y las ediciones simultáneas conservan una copia de conflicto.",
+            ],
+            "fixes": [],
+        },
+        "fr": {
+            "changes": [
+                "Espace partagé : activez l’Espace partagé dans la barre latérale pour synchroniser automatiquement un dossier local entre vos ordinateurs Mac, Windows et Linux associés en temps réel, de manière planifiée ou manuelle, avec aperçu intégré et navigation au clavier.",
+                "Corbeille et protection contre les conflits : les fichiers supprimés depuis un autre ordinateur sont déplacés dans la corbeille de l’Espace partagé plutôt que supprimés définitivement, les suppressions massives inattendues demandent confirmation et les modifications simultanées conservent une copie de conflit.",
+            ],
+            "fixes": [],
+        },
+        "id": {
+            "changes": [
+                "Ruang Bersama: aktifkan Ruang Bersama di bilah samping untuk menyinkronkan folder lokal secara otomatis antar komputer Mac, Windows, dan Linux yang dipasangkan secara real time, terjadwal, atau manual, lengkap dengan pratinjau bawaan dan navigasi keyboard.",
+                "Perlindungan sampah dan konflik: file yang dihapus dari komputer lain dipindahkan ke tempat sampah Ruang Bersama alih-alih dihapus permanen, penghapusan massal tak terduga dijeda untuk konfirmasi, dan pengeditan bersamaan menyimpan salinan konflik.",
+            ],
+            "fixes": [],
+        },
+        "it": {
+            "changes": [
+                "Spazio condiviso: attiva Spazio condiviso dalla barra laterale per sincronizzare automaticamente una cartella locale tra i computer Mac, Windows e Linux associati in tempo reale, a intervalli o manualmente, con anteprima integrata e navigazione da tastiera.",
+                "Cestino e protezione dai conflitti: i file eliminati da un altro computer finiscono nel cestino dello Spazio condiviso invece di essere rimossi definitivamente, le eliminazioni massive impreviste chiedono conferma e le modifiche simultanee mantengono una copia di conflitto.",
+            ],
+            "fixes": [],
+        },
+        "ko": {
+            "changes": [
+                "공유 공간: 왼쪽 사이드바에서 공유 공간을 켜면 선택한 로컬 폴더가 페어링된 Mac, Windows, Linux 컴퓨터 간에 실시간, 주기적 또는 수동으로 자동 동기화되며 내장 미리보기와 키보드 탐색을 지원합니다.",
+                "휴지통 및 충돌 보호: 다른 컴퓨터에서 삭제한 파일은 영구 삭제되지 않고 공유 공간 휴지통으로 이동하며, 예상치 못한 대량 삭제는 동기화 전에 확인을 요청하고 동시 편집 시 충돌 복사본을 자동 보관합니다.",
+            ],
+            "fixes": [],
+        },
+        "pl": {
+            "changes": [
+                "Wspólna przestrzeń: włącz Wspólną przestrzeń w pasku bocznym, aby automatycznie synchronizować wybrany folder lokalny między sparowanymi komputerami Mac, Windows i Linux w czasie rzeczywistym, według harmonogramu lub ręcznie, z wbudowanym podglądem i obsługą klawiatury.",
+                "Kosz i ochrona przed konfliktami: pliki usunięte na innym komputerze trafiają do kosza Wspólnej przestrzeni zamiast zniknąć na stałe, nieoczekiwane masowe usunięcia wymagają potwierdzenia, a równoczesne edycje zapisują kopię konfliktu.",
+            ],
+            "fixes": [],
+        },
+        "pt-BR": {
+            "changes": [
+                "Espaço compartilhado: ative o Espaço compartilhado na barra lateral para sincronizar automaticamente uma pasta local entre computadores Mac, Windows e Linux pareados em tempo real, de forma agendada ou manual, com visualização integrada e navegação pelo teclado.",
+                "Lixeira e proteção contra conflitos: arquivos excluídos em outro computador vão para a lixeira do Espaço compartilhado em vez de serem apagados definitivamente, exclusões em massa inesperadas pausam para confirmação e edições simultâneas mantêm uma cópia de conflito.",
+            ],
+            "fixes": [],
+        },
+        "ru": {
+            "changes": [
+                "Общее пространство: включите «Общее пространство» в боковой панели, чтобы автоматически синхронизировать выбранную локальную папку между связанными компьютерами Mac, Windows и Linux в реальном времени, по расписанию или вручную, со встроенным предпросмотром и навигацией с клавиатуры.",
+                "Корзина и защита от конфликтов: файлы, удалённые на другом компьютере, перемещаются в корзину Общего пространства вместо безвозвратного удаления, неожиданное массовое удаление приостанавливается до подтверждения, а одновременное редактирование сохраняет конфликтную копию.",
+            ],
+            "fixes": [],
+        },
+        "tr": {
+            "changes": [
+                "Paylaşılan Alan: Eşleştirilmiş Mac, Windows ve Linux bilgisayarlarınız arasında seçtiğiniz yerel bir klasörü gerçek zamanlı, zamanlanmış veya manuel olarak otomatik senkronize etmek için kenar çubuğundan Paylaşılan Alan’ı açın; dahili önizleme ve klavye gezintisi dahildir.",
+                "Çöp kutusu ve çakışma koruması: Başka bir bilgisayardan silinen dosyalar kalıcı olarak silinmek yerine Paylaşılan Alan çöp kutusuna taşınır, beklenmedik toplu silmeler onay için duraklatılır ve eşzamanlı düzenlemelerde çakışma kopyası korunur.",
+            ],
+            "fixes": [],
+        },
+        "uk": {
+            "changes": [
+                "Спільний простір: увімкніть «Спільний простір» на бічній панелі, щоб автоматично синхронізувати вибрану локальну теку між пов’язаними комп’ютерами Mac, Windows і Linux у реальному часі, за розкладом або вручну, із вбудованим попереднім переглядом і навігацією з клавіатури.",
+                "Кошик і захист від конфліктів: файли, видалені на іншому комп’ютері, переміщуються до кошика Спільного простору замість безповоротного видалення, неочікуване масове видалення зупиняється для підтвердження, а одночасне редагування зберігає конфліктну копію.",
+            ],
+            "fixes": [],
+        },
+        "vi": {
+            "changes": [
+                "Không gian dùng chung: bật Không gian dùng chung ở thanh bên để tự động đồng bộ thư mục cục bộ giữa các máy Mac, Windows và Linux đã ghép nối theo thời gian thực, định kỳ hoặc thủ công, kèm xem trước tích hợp và điều hướng bằng bàn phím.",
+                "Thùng rác và chống xung đột: tệp bị xóa từ máy khác được chuyển vào thùng rác Không gian dùng chung thay vì xóa vĩnh viễn, các đợt xóa hàng loạt bất thường sẽ tạm dừng để xác nhận và chỉnh sửa đồng thời sẽ giữ lại bản sao xung đột.",
+            ],
+            "fixes": [],
+        },
+    },
     "2.16.4": {
         "ar": {
             "changes": [

@@ -14,6 +14,19 @@
 MAX_RELEASES = 10
 
 RELEASES = [
+{'version': '2.17.0',
+ 'date': '2026-12-14',
+ 'changes': [('Shared Space: Enable Shared Space from the left sidebar to keep a chosen local folder in sync across your paired Mac, Windows, and Linux computers. Files added, edited, moved, or deleted in that folder—or dragged into Shared Space—sync automatically in real time, on a schedule, or manually, with built-in preview and keyboard navigation.',
+              '共享空间：在左侧打开「共享空间」并开启开关，即可把指定的本地文件夹在已配对的 Mac、Windows 和 Linux 电脑之间自动同步。直接往文件夹或页面里拖入、修改、移动或删除文件都会同步，支持实时、定时或手动同步，以及内置预览与键盘导航。',
+              '共有スペース：左サイドバーの「共有スペース」をオンにすると、選んだローカルフォルダをペアリング済みの Mac・Windows・Linux 間で自動同期できます。フォルダや画面への追加・編集・移動・削除をリアルタイム、定期、または手動で同期でき、内蔵プレビューやキーボード操作にも対応しました。',
+              '共享空間：在左側開啟「共享空間」並打開開關，即可將指定的本機資料夾在已配對的 Mac、Windows 與 Linux 電腦間自動同步。直接拖入、修改、移動或刪除檔案都會同步，支援即時、定時或手動同步，並提供內建預覽與鍵盤導覽。',
+              '共享空間：喺左側打開「共享空間」並開啟開關，就可以將指定嘅本機資料夾喺已配對嘅 Mac、Windows 同 Linux 電腦之間自動同步。直接拖入、修改、移動或刪除檔案都會同步，支援即時、定時或手動同步，並提供內置預覽同鍵盤導覽。'),
+             ('Trash and conflict protection: Files deleted from another computer move to the Shared Space trash instead of being permanently removed, unexpectedly large deletions pause for confirmation before syncing, and simultaneous edits keep a conflict copy so no work is overwritten.',
+              '回收站与冲突保护：其他电脑删除的文件会先移入共享空间回收站（可随时恢复），检测到异常大量删除时会暂停并提示确认，双端同时修改同一文件会自动保留冲突副本，避免覆盖丢失。',
+              'ゴミ箱と競合保護：別のパソコンから削除されたファイルは完全削除せず共有スペースのゴミ箱へ移動し、想定外の大量削除は同期前に確認を求めます。同時編集時は競合コピーを自動保存して上書きを防ぎます。',
+              '回收站與衝突保護：其他電腦刪除的檔案會先移入共享空間回收站（可隨時還原），偵測到異常大量刪除時會暫停並提示確認，雙端同時修改同一檔案會自動保留衝突副本，避免覆蓋遺失。',
+              '回收站同衝突保護：其他電腦刪除嘅檔案會先移入共享空間回收站（可隨時還原），偵測到異常大量刪除時會暫停並提示確認，雙端同時修改同一個檔案會自動保留衝突副本，避免覆蓋遺失。')],
+ 'fixes': []},
 {'version': '2.16.4',
  'date': '2026-12-10',
  'changes': [('Opt-in Beta update channel: When a Beta build is available, you can switch between Stable and Beta directly inside the update dialog, or toggle Receive beta updates in Settings. You can switch back to Stable at any time while keeping your pairings, history and settings.',
