@@ -1,75 +1,189 @@
 {
   "schema": 1,
-  "latest": "2.16.4",
-  "date": "2026-12-10",
+  "latest": "2.17.0",
+  "date": "2026-12-14",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.16.4/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.17.0/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.16.4/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.17.0/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 31033252,
-      "sha256": "be9e5021c8cd50e03f9d91aac50c1e3c425af611c92c0b040875df57c6366854"
+      "size": 31483835,
+      "sha256": "e208d88dc0ec7e9e36038715f7c00ab243742ce129af1836a6c4d514f17db0eb"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 33324708,
-      "sha256": "e40de25ad302782f851fb67a280b48df06f728589dffe280cecfb906ffdb0d3d"
+      "size": 33806880,
+      "sha256": "d31abff894e241a787f7ec77c1eb15e00d81ba509cb7892ba4d8f0efdc9dea34"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 61139567,
-      "sha256": "5e32f61f294293cd823270338b090faf0f40052d3f0df013e9463bb52b102ed9"
+      "size": 62083926,
+      "sha256": "6372a6abc1055f30f294fe4ef2359225dbac3c303b0761f4f319d21ee3a20f8a"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 28597809,
-      "sha256": "7f86416221e5e688fd8c63fa142a86d729f477e253fd300739fe9620f1dde129"
+      "size": 28934617,
+      "sha256": "fd3103931a36e23360a218f7eec3fb7a55f2bb351fa33fa216bfebb43ff475b3"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 37152227,
-      "sha256": "b21957a7a8a945b4362ac1c269affd4f0634fbf172117b935b8d2fd635ed02ee"
+      "size": 37632814,
+      "sha256": "a136543401e4afa31ebc1b9cb3172c99143095fdf733c094ad9b8249d55099e3"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 28255612,
-      "sha256": "c433230557e96534ff9db4087409556edea9cea5b68ad028ede1927fdc3ca0d0"
+      "size": 28632132,
+      "sha256": "8eeac05c472f962f7b9008a4ed7f7932b858f0aac8890bce2f84729ac11979ee"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 26503794,
-      "sha256": "d979176ece5c50985d6e6c5ecc12b90cedeb9b0f6f31817b4379d4fdcb18bf4f"
+      "size": 26844388,
+      "sha256": "0547a457fd743d38d8654ae196ecf19665fa9e1accc2a014ebca8adc1b4b8402"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 34683430,
-      "sha256": "c87b88c309ed440030c651858a181cbba5d841a060f77e6c8e1d3dd7bde7ad65"
+      "size": 35161574,
+      "sha256": "281cd166029054bdd91728231ae00721d99f53e226aadc730c9d6625179f5d7a"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 32756722,
-      "sha256": "45ace101bf4345a6e7092753a6c4b80c68e2fcb39b302708520a6c1d3b4038b3"
+      "size": 33193516,
+      "sha256": "28e5aa8608ccf76c2c2c41ea2af655e18dcb19546178f23032c941b62a62064f"
     },
     "linux-amd64-cli": {
       "name": "pasteferry-cli-linux-amd64.tar.gz",
-      "size": 18417203,
-      "sha256": "84cdec3ecb6ddc770a6b16bde7848860fbb5b7c5344ac97e192992a631bdf16a"
+      "size": 18824632,
+      "sha256": "18e72a6297b13cfa65f3e1657bee5543d9945f0b19276ee853f558df8ff975af"
     },
     "linux-arm64-cli": {
       "name": "pasteferry-cli-linux-arm64.tar.gz",
-      "size": 16937444,
-      "sha256": "a231f1f12a85cd93cd7282ef46c912b58af33ea248d8542f415adad504aa7a3a"
+      "size": 17307591,
+      "sha256": "e2a36e853ab3a9ba4afcf8c361895514d4f5ed9511262158ae974f6499864c72"
     }
   },
   "releases": [
+    {
+      "version": "2.17.0",
+      "date": "2026-12-14",
+      "notes": {
+        "en": {
+          "changes": [
+            "Shared Space: Enable Shared Space from the left sidebar to keep a chosen local folder in sync across your paired Mac, Windows, and Linux computers. Files added, edited, moved, or deleted in that folder—or dragged into Shared Space—sync automatically in real time, on a schedule, or manually, with built-in preview and keyboard navigation.",
+            "Trash and conflict protection: Files deleted from another computer move to the Shared Space trash instead of being permanently removed, unexpectedly large deletions pause for confirmation before syncing, and simultaneous edits keep a conflict copy so no work is overwritten."
+          ]
+        },
+        "zh-Hans": {
+          "changes": [
+            "共享空间：在左侧打开「共享空间」并开启开关，即可把指定的本地文件夹在已配对的 Mac、Windows 和 Linux 电脑之间自动同步。直接往文件夹或页面里拖入、修改、移动或删除文件都会同步，支持实时、定时或手动同步，以及内置预览与键盘导航。",
+            "回收站与冲突保护：其他电脑删除的文件会先移入共享空间回收站（可随时恢复），检测到异常大量删除时会暂停并提示确认，双端同时修改同一文件会自动保留冲突副本，避免覆盖丢失。"
+          ]
+        },
+        "ja": {
+          "changes": [
+            "共有スペース：左サイドバーの「共有スペース」をオンにすると、選んだローカルフォルダをペアリング済みの Mac・Windows・Linux 間で自動同期できます。フォルダや画面への追加・編集・移動・削除をリアルタイム、定期、または手動で同期でき、内蔵プレビューやキーボード操作にも対応しました。",
+            "ゴミ箱と競合保護：別のパソコンから削除されたファイルは完全削除せず共有スペースのゴミ箱へ移動し、想定外の大量削除は同期前に確認を求めます。同時編集時は競合コピーを自動保存して上書きを防ぎます。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "changes": [
+            "共享空間：在左側開啟「共享空間」並打開開關，即可將指定的本機資料夾在已配對的 Mac、Windows 與 Linux 電腦間自動同步。直接拖入、修改、移動或刪除檔案都會同步，支援即時、定時或手動同步，並提供內建預覽與鍵盤導覽。",
+            "回收站與衝突保護：其他電腦刪除的檔案會先移入共享空間回收站（可隨時還原），偵測到異常大量刪除時會暫停並提示確認，雙端同時修改同一檔案會自動保留衝突副本，避免覆蓋遺失。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "changes": [
+            "共享空間：喺左側打開「共享空間」並開啟開關，就可以將指定嘅本機資料夾喺已配對嘅 Mac、Windows 同 Linux 電腦之間自動同步。直接拖入、修改、移動或刪除檔案都會同步，支援即時、定時或手動同步，並提供內置預覽同鍵盤導覽。",
+            "回收站同衝突保護：其他電腦刪除嘅檔案會先移入共享空間回收站（可隨時還原），偵測到異常大量刪除時會暫停並提示確認，雙端同時修改同一個檔案會自動保留衝突副本，避免覆蓋遺失。"
+          ]
+        },
+        "ar": {
+          "changes": [
+            "المساحة المشتركة: فعّل «المساحة المشتركة» من الشريط الجانبي لمزامنة مجلد محلي تلقائيًا بين أجهزة Mac وWindows وLinux المقترنة بالوقت الفعلي أو وفق جدول أو يدويًا، مع معاينة مدمجة وتنقل بلوحة المفاتيح.",
+            "حماية سلة المهملات والتعارضات: تُنقل الملفات المحذوفة من جهاز آخر إلى سلة مهملات المساحة المشتركة بدلًا من حذفها نهائيًا، وتتوقف عمليات الحذف الكبيرة غير المتوقعة لطلب التأكيد، وتحفظ التعديلات المتزامنة نسخة تعارض لتجنب فقدان العمل."
+          ]
+        },
+        "de": {
+          "changes": [
+            "Gemeinsamer Bereich: Aktiviere den Gemeinsamen Bereich in der Seitenleiste, um einen lokalen Ordner automatisch in Echtzeit, zeitgesteuert oder manuell zwischen gekoppelten Mac-, Windows- und Linux-Computern zu synchronisieren – inklusive integrierter Vorschau und Tastaturnavigation.",
+            "Papierkorb- und Konfliktschutz: Auf anderen Computern gelöschte Dateien landen im Papierkorb des Gemeinsamen Bereichs statt endgültig gelöscht zu werden, ungewöhnlich große Löschungen pausieren zur Bestätigung, und gleichzeitige Änderungen legen eine Konfliktkopie an."
+          ]
+        },
+        "es": {
+          "changes": [
+            "Espacio compartido: activa Espacio compartido en la barra lateral para sincronizar automáticamente una carpeta local entre tus ordenadores Mac, Windows y Linux emparejados en tiempo real, de forma programada o manual, con vista previa integrada y navegación por teclado.",
+            "Papelera y protección contra conflictos: los archivos eliminados desde otro ordenador pasan a la papelera de Espacio compartido en lugar de borrarse definitivamente, las eliminaciones masivas inesperadas se pausan para pedir confirmación y las ediciones simultáneas conservan una copia de conflicto."
+          ]
+        },
+        "fr": {
+          "changes": [
+            "Espace partagé : activez l’Espace partagé dans la barre latérale pour synchroniser automatiquement un dossier local entre vos ordinateurs Mac, Windows et Linux associés en temps réel, de manière planifiée ou manuelle, avec aperçu intégré et navigation au clavier.",
+            "Corbeille et protection contre les conflits : les fichiers supprimés depuis un autre ordinateur sont déplacés dans la corbeille de l’Espace partagé plutôt que supprimés définitivement, les suppressions massives inattendues demandent confirmation et les modifications simultanées conservent une copie de conflit."
+          ]
+        },
+        "id": {
+          "changes": [
+            "Ruang Bersama: aktifkan Ruang Bersama di bilah samping untuk menyinkronkan folder lokal secara otomatis antar komputer Mac, Windows, dan Linux yang dipasangkan secara real time, terjadwal, atau manual, lengkap dengan pratinjau bawaan dan navigasi keyboard.",
+            "Perlindungan sampah dan konflik: file yang dihapus dari komputer lain dipindahkan ke tempat sampah Ruang Bersama alih-alih dihapus permanen, penghapusan massal tak terduga dijeda untuk konfirmasi, dan pengeditan bersamaan menyimpan salinan konflik."
+          ]
+        },
+        "it": {
+          "changes": [
+            "Spazio condiviso: attiva Spazio condiviso dalla barra laterale per sincronizzare automaticamente una cartella locale tra i computer Mac, Windows e Linux associati in tempo reale, a intervalli o manualmente, con anteprima integrata e navigazione da tastiera.",
+            "Cestino e protezione dai conflitti: i file eliminati da un altro computer finiscono nel cestino dello Spazio condiviso invece di essere rimossi definitivamente, le eliminazioni massive impreviste chiedono conferma e le modifiche simultanee mantengono una copia di conflitto."
+          ]
+        },
+        "ko": {
+          "changes": [
+            "공유 공간: 왼쪽 사이드바에서 공유 공간을 켜면 선택한 로컬 폴더가 페어링된 Mac, Windows, Linux 컴퓨터 간에 실시간, 주기적 또는 수동으로 자동 동기화되며 내장 미리보기와 키보드 탐색을 지원합니다.",
+            "휴지통 및 충돌 보호: 다른 컴퓨터에서 삭제한 파일은 영구 삭제되지 않고 공유 공간 휴지통으로 이동하며, 예상치 못한 대량 삭제는 동기화 전에 확인을 요청하고 동시 편집 시 충돌 복사본을 자동 보관합니다."
+          ]
+        },
+        "pl": {
+          "changes": [
+            "Wspólna przestrzeń: włącz Wspólną przestrzeń w pasku bocznym, aby automatycznie synchronizować wybrany folder lokalny między sparowanymi komputerami Mac, Windows i Linux w czasie rzeczywistym, według harmonogramu lub ręcznie, z wbudowanym podglądem i obsługą klawiatury.",
+            "Kosz i ochrona przed konfliktami: pliki usunięte na innym komputerze trafiają do kosza Wspólnej przestrzeni zamiast zniknąć na stałe, nieoczekiwane masowe usunięcia wymagają potwierdzenia, a równoczesne edycje zapisują kopię konfliktu."
+          ]
+        },
+        "pt-BR": {
+          "changes": [
+            "Espaço compartilhado: ative o Espaço compartilhado na barra lateral para sincronizar automaticamente uma pasta local entre computadores Mac, Windows e Linux pareados em tempo real, de forma agendada ou manual, com visualização integrada e navegação pelo teclado.",
+            "Lixeira e proteção contra conflitos: arquivos excluídos em outro computador vão para a lixeira do Espaço compartilhado em vez de serem apagados definitivamente, exclusões em massa inesperadas pausam para confirmação e edições simultâneas mantêm uma cópia de conflito."
+          ]
+        },
+        "ru": {
+          "changes": [
+            "Общее пространство: включите «Общее пространство» в боковой панели, чтобы автоматически синхронизировать выбранную локальную папку между связанными компьютерами Mac, Windows и Linux в реальном времени, по расписанию или вручную, со встроенным предпросмотром и навигацией с клавиатуры.",
+            "Корзина и защита от конфликтов: файлы, удалённые на другом компьютере, перемещаются в корзину Общего пространства вместо безвозвратного удаления, неожиданное массовое удаление приостанавливается до подтверждения, а одновременное редактирование сохраняет конфликтную копию."
+          ]
+        },
+        "tr": {
+          "changes": [
+            "Paylaşılan Alan: Eşleştirilmiş Mac, Windows ve Linux bilgisayarlarınız arasında seçtiğiniz yerel bir klasörü gerçek zamanlı, zamanlanmış veya manuel olarak otomatik senkronize etmek için kenar çubuğundan Paylaşılan Alan’ı açın; dahili önizleme ve klavye gezintisi dahildir.",
+            "Çöp kutusu ve çakışma koruması: Başka bir bilgisayardan silinen dosyalar kalıcı olarak silinmek yerine Paylaşılan Alan çöp kutusuna taşınır, beklenmedik toplu silmeler onay için duraklatılır ve eşzamanlı düzenlemelerde çakışma kopyası korunur."
+          ]
+        },
+        "uk": {
+          "changes": [
+            "Спільний простір: увімкніть «Спільний простір» на бічній панелі, щоб автоматично синхронізувати вибрану локальну теку між пов’язаними комп’ютерами Mac, Windows і Linux у реальному часі, за розкладом або вручну, із вбудованим попереднім переглядом і навігацією з клавіатури.",
+            "Кошик і захист від конфліктів: файли, видалені на іншому комп’ютері, переміщуються до кошика Спільного простору замість безповоротного видалення, неочікуване масове видалення зупиняється для підтвердження, а одночасне редагування зберігає конфліктну копію."
+          ]
+        },
+        "vi": {
+          "changes": [
+            "Không gian dùng chung: bật Không gian dùng chung ở thanh bên để tự động đồng bộ thư mục cục bộ giữa các máy Mac, Windows và Linux đã ghép nối theo thời gian thực, định kỳ hoặc thủ công, kèm xem trước tích hợp và điều hướng bằng bàn phím.",
+            "Thùng rác và chống xung đột: tệp bị xóa từ máy khác được chuyển vào thùng rác Không gian dùng chung thay vì xóa vĩnh viễn, các đợt xóa hàng loạt bất thường sẽ tạm dừng để xác nhận và chỉnh sửa đồng thời sẽ giữ lại bản sao xung đột."
+          ]
+        }
+      }
+    },
     {
       "version": "2.16.4",
       "date": "2026-12-10",
@@ -1074,102 +1188,6 @@
           "fixes": [
             "Nếu cả hai thiết bị đã bật dịch vụ chính thức mà không kết nối trực tiếp được, PasteFerry sẽ tự động thử kết nối chúng qua dịch vụ này.",
             "Trên máy tính, màn hình Gửi tệp và Bạn bè hiển thị “Đang kết nối…” nếu thiết bị kia đang trực tuyến và hai thiết bị chưa kết nối với nhau."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.14.1",
-      "date": "2026-11-26",
-      "notes": {
-        "en": {
-          "changes": [
-            "Service controls: The Service page stays in the desktop sidebar while the official service is off. Enable it from the page header or the centered button; the existing control in Settings remains available."
-          ]
-        },
-        "zh-Hans": {
-          "changes": [
-            "服务开关：即使官方服务未开启，桌面版左侧也会显示“服务”页面。可在页面右上角或中央按钮开启，设置里的原有开关仍可使用。"
-          ]
-        },
-        "ja": {
-          "changes": [
-            "サービスの切り替え：公式サービスがオフでも、デスクトップ版のサイドバーにサービスページを表示します。ページ右上のスイッチか中央のボタンから有効にでき、設定内の従来のスイッチも使えます。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "changes": [
-            "服務開關：即使官方服務尚未啟用，桌面版側邊欄仍會顯示「服務」頁面。可從頁面右上方或中央按鈕啟用，設定中的原有開關也能使用。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "changes": [
-            "服務開關：即使官方服務尚未啟用，桌面版側邊欄仍會顯示「服務」頁面。可在頁面右上角或中央按鈕啟用，設定內原有的開關亦可使用。"
-          ]
-        },
-        "ar": {
-          "changes": [
-            "عناصر تحكم الخدمة: تظهر صفحة الخدمة دائمًا في الشريط الجانبي لسطح المكتب حتى عندما تكون الخدمة الرسمية متوقفة. يمكن تفعيلها من مفتاح أعلى الصفحة أو الزر في وسطها، ويظل مفتاح الإعدادات متاحًا."
-          ]
-        },
-        "de": {
-          "changes": [
-            "Dienststeuerung: Die Dienstseite bleibt in der Seitenleiste sichtbar, auch wenn der offizielle Dienst ausgeschaltet ist. Er lässt sich oben auf der Seite oder über die Schaltfläche in der Mitte aktivieren; der Schalter in den Einstellungen bleibt verfügbar."
-          ]
-        },
-        "es": {
-          "changes": [
-            "Controles del servicio: la página Servicio permanece en la barra lateral aunque el servicio oficial esté desactivado. Actívalo con el interruptor superior o el botón central; el control de Ajustes sigue disponible."
-          ]
-        },
-        "fr": {
-          "changes": [
-            "Commandes du service : la page Service reste dans la barre latérale même lorsque le service officiel est désactivé. Activez-le avec l’interrupteur en haut de la page ou le bouton central ; le réglage existant reste disponible."
-          ]
-        },
-        "id": {
-          "changes": [
-            "Kontrol layanan: Halaman Layanan tetap ada di bilah samping desktop saat layanan resmi nonaktif. Aktifkan lewat sakelar di bagian atas halaman atau tombol di tengah; kontrol di Pengaturan tetap tersedia."
-          ]
-        },
-        "it": {
-          "changes": [
-            "Controlli del servizio: la pagina Servizio resta nella barra laterale anche quando il servizio ufficiale è disattivato. Attivalo con l’interruttore in alto o il pulsante al centro; il controllo nelle Impostazioni resta disponibile."
-          ]
-        },
-        "ko": {
-          "changes": [
-            "서비스 제어: 공식 서비스가 꺼져 있어도 데스크톱 사이드바에 서비스 페이지가 표시됩니다. 페이지 상단 스위치나 가운데 버튼으로 켤 수 있으며 설정의 기존 스위치도 계속 사용할 수 있습니다."
-          ]
-        },
-        "pl": {
-          "changes": [
-            "Sterowanie usługą: strona Usługa pozostaje w pasku bocznym, gdy oficjalna usługa jest wyłączona. Można ją włączyć przełącznikiem u góry strony lub przyciskiem pośrodku; przełącznik w Ustawieniach nadal działa."
-          ]
-        },
-        "pt-BR": {
-          "changes": [
-            "Controles do serviço: a página Serviço permanece na barra lateral mesmo quando o serviço oficial está desativado. Ative-o pela chave no topo da página ou pelo botão central; o controle em Configurações continua disponível."
-          ]
-        },
-        "ru": {
-          "changes": [
-            "Управление службой: страница службы остаётся на боковой панели, даже когда официальная служба выключена. Включить её можно переключателем вверху страницы или кнопкой в центре; настройка в параметрах также доступна."
-          ]
-        },
-        "tr": {
-          "changes": [
-            "Hizmet kontrolleri: Resmî hizmet kapalıyken de Hizmet sayfası masaüstü kenar çubuğunda görünür. Sayfanın üstündeki anahtar veya ortadaki düğmeyle açılabilir; Ayarlar'daki mevcut anahtar da kullanılabilir."
-          ]
-        },
-        "uk": {
-          "changes": [
-            "Керування службою: сторінка служби залишається на бічній панелі, навіть коли офіційну службу вимкнено. Її можна ввімкнути перемикачем угорі сторінки або кнопкою посередині; налаштування в параметрах також доступне."
-          ]
-        },
-        "vi": {
-          "changes": [
-            "Điều khiển dịch vụ: Trang Dịch vụ luôn có trong thanh bên trên máy tính ngay cả khi dịch vụ chính thức đang tắt. Bật từ công tắc ở đầu trang hoặc nút ở giữa; công tắc trong Cài đặt vẫn dùng được."
           ]
         }
       }
