@@ -1,7 +1,7 @@
-go 1.26.11
+go 1.26.12
 
 use (
+	./client-core
 	./proto
 	./server
-	./client-core
 )
