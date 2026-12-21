@@ -893,6 +893,13 @@ func (e *Engine) landPulledFileEx(root, peerID string, rem *RemoteEntry, staging
 		_ = os.Chtimes(stagingPath, mt, mt)
 	}
 
+	// 目标位置已有一个没入库（或库里只剩删除记录）、内容又不同的文件：用户刚放进来或扫描还没扫到。
+	// 先另存为冲突副本再覆盖，绝不悄悄丢掉
+	if !e.preserveUnindexedBeforeLanding(root, peerID, rem, dstAbs) {
+		e.enqueueLockedRetry(rem.RelPath, peerID)
+		return
+	}
+
 	clearReadOnlyIfNeeded(dstAbs)
 	if err := movePath(stagingPath, dstAbs); err != nil {
 		e.enqueueLockedRetry(rem.RelPath, peerID)
@@ -937,6 +944,55 @@ func (e *Engine) landPulledFileEx(root, peerID string, rem *RemoteEntry, staging
 	}
 	e.broadcastLocalDelta([]*LocalEntry{entry}, excludePeer)
 	e.notifyStatusChanged()
+}
+
+// preserveUnindexedBeforeLanding 在落盘覆盖 dstAbs 前保住本机还没入库的内容：
+// 目标是没入库（或只剩删除记录）的普通文件、且内容不是 rem 那份时，另存为冲突副本并入库广播。
+// 返回 false 表示没能保住（复制失败），调用方不要覆盖。
+func (e *Engine) preserveUnindexedBeforeLanding(root, peerID string, rem *RemoteEntry, dstAbs string) bool {
+	fi, ok := regularFileExactCase(dstAbs)
+	if !ok {
+		return true
+	}
+	if local, err := e.store.GetLocal(rem.RelPath); err == nil && !local.Deleted {
+		return true // 已入库的内容由对账负责比较
+	}
+	sum, err := hashFile(dstAbs)
+	if err != nil {
+		return false
+	}
+	if bytes.Equal(sum, rem.SHA256) {
+		return true
+	}
+	confRel, confAbs := uniqueConflictDest(root, ConflictRelPath(rem.RelPath, e.opts.LoadConfig().DeviceName, fi.ModTime()), sum)
+	if err := copyFileVerified(dstAbs, confAbs, sum, 0o644); err != nil {
+		return false
+	}
+	cfi, err := os.Lstat(confAbs)
+	if err != nil {
+		return false
+	}
+	e.deb.Suppress(confRel, cfi.Size(), cfi.ModTime().UnixNano())
+	conf := &LocalEntry{
+		RelPath:      confRel,
+		ParentDir:    ParentDir(confRel),
+		FoldPath:     FoldPath(confRel),
+		Kind:         "file",
+		Size:         cfi.Size(),
+		MTimeUnix:    fi.ModTime().Unix(),
+		LocalMTimeNS: cfi.ModTime().UnixNano(),
+		SHA256:       sum,
+		Version:      VersionVector{e.opts.DeviceID: 1},
+		LastDeviceID: e.opts.DeviceID,
+		LastModUnix:  time.Now().Unix(),
+		LocalStatus:  StatusNormal,
+	}
+	if err := e.store.UpsertLocal(conf); err != nil {
+		return false
+	}
+	e.recordConflict(rem.RelPath, confRel, "edit_edit", peerID)
+	e.broadcastLocalDelta([]*LocalEntry{conf}, "")
+	return true
 }
 
 func (e *Engine) handlePullAnswer(ans *pb.SharedSpacePullAnswer) {

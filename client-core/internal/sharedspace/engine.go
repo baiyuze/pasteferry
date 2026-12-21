@@ -1651,6 +1651,13 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, remoteMap
 	}
 
 	local, err := e.store.GetLocal(rem.RelPath)
+	if errors.Is(err, ErrNotFound) && !rem.Deleted && rem.Kind == "file" {
+		// 库里没有、磁盘上却已有同名文件：首次合并时本机的扫描还没扫到它，或用户刚放进来。
+		// 以前当成本地没有，直接拉对端版本覆盖，本机这份就丢了。先入库，再按两边并发修改处理
+		if fresh := e.indexIfUnindexed(root, rem.RelPath, cfg); fresh != nil {
+			local, err = fresh, nil
+		}
+	}
 	if errors.Is(err, ErrNotFound) {
 		if rem.Deleted {
 			// 本地本来就没有，记录墓碑以便后续版本因果连续（Union Merge 期间不做删除操作）
@@ -1745,6 +1752,48 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, remoteMap
 	case VersionConcurrent:
 		e.resolveConcurrent(root, peerID, local, rem, clockOffset, allowRelay)
 	}
+}
+
+// indexIfUnindexed 把磁盘上已有、库里还没有的普通文件 rel 入库并广播，返回入库后的记录；
+// 没有这样的文件时返回 nil。
+func (e *Engine) indexIfUnindexed(root, rel string, cfg config.Config) *LocalEntry {
+	abs, err := SafeJoin(root, rel)
+	if err != nil {
+		return nil
+	}
+	fi, ok := regularFileExactCase(abs)
+	if !ok {
+		return nil
+	}
+	if changed := e.indexSingleEntry(root, rel, abs, fi, cfg); len(changed) > 0 {
+		e.broadcastLocalDelta(changed, "")
+	}
+	// 并发的扫描也可能刚把它入库，一律从库里读回最新记录
+	fresh, err := e.store.GetLocal(rel)
+	if err != nil || fresh.Deleted {
+		return nil
+	}
+	return fresh
+}
+
+// regularFileExactCase 报告 abs 处是否有一个名字大小写完全一致的普通文件。
+// macOS、Windows 不区分大小写，只看 Lstat 会把 Spec.txt 当成 spec.txt；大小写不同的情况另有冲突处理。
+func regularFileExactCase(abs string) (os.FileInfo, bool) {
+	fi, err := os.Lstat(abs)
+	if err != nil || !fi.Mode().IsRegular() {
+		return nil, false
+	}
+	entries, err := os.ReadDir(filepath.Dir(abs))
+	if err != nil {
+		return nil, false
+	}
+	base := filepath.Base(abs)
+	for _, en := range entries {
+		if en.Name() == base {
+			return fi, true
+		}
+	}
+	return nil, false
 }
 
 func (e *Engine) applyRemoteDir(root string, rem *RemoteEntry) {
