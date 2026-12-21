@@ -2,12 +2,13 @@
 
 ## 2.17.1 — 2026-12-21
 
-Fixes connections getting stuck at Connecting… on computers that stay on for long, and cuts relay traffic.
+Fixes connections getting stuck at Connecting… on computers that stay on for long, cuts relay traffic, and fixes a rare Shared Space data loss.
 
 ### Fixes
 
 - Fixed connections getting stuck at Connecting… on computers that stay on for more than 12 hours, such as servers.
 - Uses much less network traffic while connected through the relay.
+- Fixed a rare case where editing the same Shared Space file on two computers at once could lose one computer’s changes.
 
 ### Upgrade notes
 

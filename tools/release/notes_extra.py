@@ -14,6 +14,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'إصلاح توقف الاتصال عند «جارٍ الاتصال…» على أجهزة الكمبيوتر التي تبقى قيد التشغيل أكثر من 12 ساعة، مثل الخوادم.',
                 'استهلاك أقل بكثير لبيانات الشبكة أثناء الاتصال عبر الترحيل.',
+                'إصلاح حالة نادرة كان فيها تعديل الملف نفسه في المساحة المشتركة على جهازين في الوقت نفسه قد يُفقد تعديلات أحدهما.',
             ],
         },
         "de": {
@@ -21,6 +22,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Behoben: Auf Computern, die länger als 12 Stunden laufen, etwa Servern, blieben Verbindungen bei „Verbinden…“ hängen.',
                 'Deutlich weniger Datenverkehr bei Verbindungen über das Relay.',
+                'Behoben: In seltenen Fällen gingen die Änderungen eines Computers verloren, wenn dieselbe Datei im Gemeinsamen Bereich auf zwei Computern gleichzeitig bearbeitet wurde.',
             ],
         },
         "es": {
@@ -28,6 +30,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Corregido: en ordenadores encendidos más de 12 horas, como servidores, las conexiones se quedaban en «Conectando…».',
                 'Mucho menos tráfico de red al conectarse mediante retransmisión.',
+                'Corregido un caso poco frecuente en el que editar el mismo archivo de Espacio compartido en dos ordenadores a la vez podía perder los cambios de uno de ellos.',
             ],
         },
         "fr": {
@@ -35,6 +38,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Corrigé : sur les ordinateurs allumés plus de 12 heures, comme les serveurs, les connexions restaient bloquées sur « Connexion… ».',
                 'Beaucoup moins de trafic réseau lors d’une connexion via le relais.',
+                'Corrigé : dans de rares cas, modifier le même fichier de l’Espace partagé sur deux ordinateurs à la fois pouvait faire perdre les modifications de l’un d’eux.',
             ],
         },
         "id": {
@@ -42,6 +46,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Memperbaiki koneksi yang tertahan di "Menghubungkan…" pada komputer yang menyala lebih dari 12 jam, seperti server.',
                 'Penggunaan data jauh lebih sedikit saat terhubung melalui relai.',
+                'Memperbaiki kasus langka ketika mengedit file yang sama di Ruang Bersama pada dua komputer sekaligus bisa menghilangkan perubahan salah satunya.',
             ],
         },
         "it": {
@@ -49,6 +54,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Risolto: sui computer accesi da più di 12 ore, come i server, le connessioni restavano su «Connessione…».',
                 'Molto meno traffico di rete durante le connessioni tramite inoltro.',
+                'Risolto un raro caso in cui modificare lo stesso file dello Spazio condiviso su due computer contemporaneamente poteva far perdere le modifiche di uno dei due.',
             ],
         },
         "ko": {
@@ -56,6 +62,7 @@ EXTRA_NOTES = {
             "fixes": [
                 '서버처럼 12시간 넘게 켜 둔 컴퓨터에서 연결이 "연결 중…"에 멈추는 문제를 수정했습니다.',
                 '중계로 연결할 때 네트워크 사용량이 크게 줄었습니다.',
+                '두 컴퓨터에서 공유 공간의 같은 파일을 동시에 수정하면 드물게 한쪽의 변경 내용이 사라지던 문제를 수정했습니다.',
             ],
         },
         "pl": {
@@ -63,6 +70,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Naprawiono: na komputerach działających dłużej niż 12 godzin, np. serwerach, połączenia zawieszały się na „Łączenie…”.',
                 'Znacznie mniejsze zużycie danych przy połączeniu przez przekaźnik.',
+                'Naprawiono rzadki przypadek, w którym jednoczesna edycja tego samego pliku we Wspólnej przestrzeni na dwóch komputerach mogła spowodować utratę zmian z jednego z nich.',
             ],
         },
         "pt-BR": {
@@ -70,6 +78,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Corrigido: em computadores ligados por mais de 12 horas, como servidores, as conexões ficavam em "Conectando…".',
                 'Muito menos tráfego de rede ao conectar por retransmissão.',
+                'Corrigido um caso raro em que editar o mesmo arquivo do Espaço compartilhado em dois computadores ao mesmo tempo podia perder as alterações de um deles.',
             ],
         },
         "ru": {
@@ -77,6 +86,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Исправлено: на компьютерах, работающих дольше 12 часов, например на серверах, соединения зависали в состоянии «Подключение…».',
                 'Гораздо меньше сетевого трафика при соединении через ретрансляцию.',
+                'Исправлен редкий случай, когда одновременное изменение одного и того же файла в Общем пространстве на двух компьютерах могло привести к потере изменений одного из них.',
             ],
         },
         "tr": {
@@ -84,6 +94,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Sunucular gibi 12 saatten uzun süre açık kalan bilgisayarlarda bağlantıların "Bağlanıyor…" durumunda kalması düzeltildi.',
                 'Aktarma üzerinden bağlıyken çok daha az ağ trafiği kullanılıyor.',
+                "Paylaşılan Alan'daki aynı dosya iki bilgisayarda aynı anda düzenlendiğinde nadiren birinin değişikliklerinin kaybolabilmesi düzeltildi.",
             ],
         },
         "uk": {
@@ -91,6 +102,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Виправлено: на комп’ютерах, що працюють довше 12 годин, наприклад на серверах, з’єднання зависали в стані «Підключення…».',
                 'Значно менше мережевого трафіку під час з’єднання через ретрансляцію.',
+                'Виправлено рідкісний випадок, коли одночасне редагування того самого файлу в Спільному просторі на двох комп’ютерах могло призвести до втрати змін одного з них.',
             ],
         },
         "vi": {
@@ -98,6 +110,7 @@ EXTRA_NOTES = {
             "fixes": [
                 'Đã sửa lỗi kết nối bị kẹt ở "Đang kết nối…" trên máy tính bật liên tục hơn 12 giờ, như máy chủ.',
                 'Giảm đáng kể lưu lượng mạng khi kết nối qua chuyển tiếp.',
+                'Đã sửa trường hợp hiếm gặp khi sửa cùng một tệp trong Không gian dùng chung trên hai máy tính cùng lúc có thể làm mất thay đổi của một máy.',
             ],
         },
     },
