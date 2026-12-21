@@ -67,6 +67,9 @@ type Client struct {
 	urlVersion    uint64
 	// urlChanged 在地址变化（或 Redial）时唤醒正在等待的 Run，立即连接
 	urlChanged chan struct{}
+	// clockOffset 是服务器时钟减本机时钟，握手时从 ServerHello 得出。
+	// 服务器下发的到期时间按服务器的钟算，本机时钟不准（虚拟机休眠后常差几天）也要能换算
+	clockOffset time.Duration
 }
 
 type Options struct {
@@ -146,6 +149,32 @@ func (c *Client) URL() string {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	return c.url
+}
+
+// Reconnect 断开当前连接并马上重连，例如在 TURN 凭证到期前换一份新的（凭证只在连接认证后下发）。
+// 没连着时什么也不做：正在进行的重连本身就会拿到新凭证。
+func (c *Client) Reconnect(reason string) {
+	c.mu.Lock()
+	conn, cancel := c.conn, c.cancelSession
+	c.mu.Unlock()
+	if conn == nil {
+		return
+	}
+	if cancel != nil {
+		cancel()
+	}
+	conn.Close(websocket.StatusNormalClosure, reason)
+	select {
+	case c.urlChanged <- struct{}{}:
+	default:
+	}
+}
+
+// ClockOffset 是服务器时钟减本机时钟（最近一次握手时测得）。
+func (c *Client) ClockOffset() time.Duration {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return c.clockOffset
 }
 
 func (c *Client) Connected() bool {
@@ -274,6 +303,11 @@ func (c *Client) handshake(ctx context.Context, conn *websocket.Conn) error {
 	hello := env.GetHello()
 	if hello == nil {
 		return errors.New("服务器首条消息不是 ServerHello")
+	}
+	if t := hello.GetServerTimeUnix(); t > 0 {
+		c.mu.Lock()
+		c.clockOffset = time.Unix(t, 0).Sub(time.Now())
+		c.mu.Unlock()
 	}
 
 	name, platform, paired := c.deviceInfo()

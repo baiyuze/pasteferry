@@ -105,6 +105,8 @@ type Manager struct {
 	known map[string]store.Device // 已配对设备
 	// serverOnline 是信令服务器报告的在线状态；局域网的在线状态在 lan 里
 	serverOnline map[string]bool
+	// iceRefreshAt 是该重连信令、换一份新 TURN 凭证的时刻（墙上时间），见 iceRefreshAt
+	iceRefreshAt time.Time
 	conn         map[string]p2p.ConnState // P2P 连接状态（直连/中转）
 	// features 是对端在 PeerFeatures 里声明的功能，见 wire.proto。没收到过的设备没有条目。
 	// 启动时从数据库读回上次的声明，所以重启后不必等连上就知道对方支持什么
@@ -391,10 +393,8 @@ func NewManager(opts Options) (*Manager, error) {
 			OnPairingCreated:  m.handlePairingCreated,
 			OnPairingRedeemed: m.handlePairingRedeemed,
 			OnPairingResult:   m.handlePairingResult,
-			OnIceConfig: func(servers []*pb.IceServer) {
-				m.p2p.SetICEServers(servers)
-			},
-			OnServerError: m.handleServerError,
+			OnIceConfig:       m.setICEServers,
+			OnServerError:     m.handleServerError,
 		},
 	})
 	return m, nil
@@ -449,6 +449,7 @@ func (m *Manager) reconnectLoop(ctx context.Context) {
 			m.sendNotices()
 		case <-t.C:
 			m.connectPending(ctx)
+			m.refreshICEIfDue(time.Now())
 		case <-features.C:
 			// 功能声明不能只发一次：早到或切换连接时丢失后也能自行恢复。
 			m.BroadcastFeatures()
@@ -777,6 +778,10 @@ func (m *Manager) deviceInfo() (name, platform string, paired []string) {
 
 func (m *Manager) handleConnected() {
 	m.log.Info("信令已连接", "url", m.client.URL())
+	// 这次连接的凭证随后单独下发；服务器不再下发时也不能拿上一份的到期时间去重连
+	m.mu.Lock()
+	m.iceRefreshAt = time.Time{}
+	m.mu.Unlock()
 	// 网络恢复后马上刷新官方额度；没开官方服务时网关客户端会忽略
 	m.gateway.RefreshUsage()
 	m.notifyAll()
