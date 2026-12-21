@@ -1087,6 +1087,18 @@ func (e *Engine) isPathPulling(relPath string) bool {
 	return e.activePullsByPath[relPath] != ""
 }
 
+// isPathQueued 报告拉取队列里是否有这个路径。
+func (e *Engine) isPathQueued(relPath string) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	for i := range e.pullQueue {
+		if e.pullQueue[i].entry.RelPath == relPath {
+			return true
+		}
+	}
+	return false
+}
+
 func (e *Engine) HandleMessage(peerID string, msg *pb.PeerMessage) bool {
 	if e.ctx.Err() != nil {
 		return false
@@ -1757,6 +1769,10 @@ func (e *Engine) reconcileEntry(root, peerID string, rem *RemoteEntry, remoteMap
 // indexIfUnindexed 把磁盘上已有、库里还没有的普通文件 rel 入库并广播，返回入库后的记录；
 // 没有这样的文件时返回 nil。
 func (e *Engine) indexIfUnindexed(root, rel string, cfg config.Config) *LocalEntry {
+	// 正在拉取或排队拉取这个路径：磁盘上的文件是本机自己刚落下、还没登记完的，不是用户的未入库文件
+	if e.isPathPulling(rel) || e.isPathQueued(rel) {
+		return nil
+	}
 	abs, err := SafeJoin(root, rel)
 	if err != nil {
 		return nil

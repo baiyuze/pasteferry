@@ -893,7 +893,7 @@ func (e *Engine) landPulledFileEx(root, peerID string, rem *RemoteEntry, staging
 		_ = os.Chtimes(stagingPath, mt, mt)
 	}
 
-	// 目标位置已有一个没入库（或库里只剩删除记录）、内容又不同的文件：用户刚放进来或扫描还没扫到。
+	// 目标位置已有一个库里完全没有记录、内容又不同的文件：用户刚放进来或扫描还没扫到。
 	// 先另存为冲突副本再覆盖，绝不悄悄丢掉
 	if !e.preserveUnindexedBeforeLanding(root, peerID, rem, dstAbs) {
 		e.enqueueLockedRetry(rem.RelPath, peerID)
@@ -947,15 +947,16 @@ func (e *Engine) landPulledFileEx(root, peerID string, rem *RemoteEntry, staging
 }
 
 // preserveUnindexedBeforeLanding 在落盘覆盖 dstAbs 前保住本机还没入库的内容：
-// 目标是没入库（或只剩删除记录）的普通文件、且内容不是 rem 那份时，另存为冲突副本并入库广播。
+// 目标是库里完全没有记录的普通文件、且内容不是 rem 那份时，另存为冲突副本并入库广播。
+// 只剩删除记录的不算：删除、回收站等流程里文件和记录本来就会短暂不一致。
 // 返回 false 表示没能保住（复制失败），调用方不要覆盖。
 func (e *Engine) preserveUnindexedBeforeLanding(root, peerID string, rem *RemoteEntry, dstAbs string) bool {
 	fi, ok := regularFileExactCase(dstAbs)
 	if !ok {
 		return true
 	}
-	if local, err := e.store.GetLocal(rem.RelPath); err == nil && !local.Deleted {
-		return true // 已入库的内容由对账负责比较
+	if _, err := e.store.GetLocal(rem.RelPath); !errors.Is(err, ErrNotFound) {
+		return true // 库里有记录（含删除记录）的由对账负责比较
 	}
 	sum, err := hashFile(dstAbs)
 	if err != nil {
