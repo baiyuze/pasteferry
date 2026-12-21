@@ -2,18 +2,18 @@
 
 ## 2.17.1 — 2026-12-21
 
-Keeps connections through the official service working on computers that stay online for long periods, and cuts the network traffic used while connected through the relay.
+Fixes connections getting stuck at Connecting… on computers that stay on for long, and cuts relay traffic.
 
 ### Fixes
 
-- On a computer that stayed online for more than about 12 hours, such as a server or an always-on desktop, connections through the official service could drop and then stay at Connecting… until PasteFerry was restarted. PasteFerry now renews its relay access in time, so these connections keep working without a restart.
-- While two devices were connected through the relay, PasteFerry kept retrying a direct connection every 30 seconds, which could use a lot of network traffic where a direct connection isn’t possible. It now retries less and less often, and tries again sooner after your network changes.
+- Fixed connections getting stuck at Connecting… on computers that stay on for more than 12 hours, such as servers.
+- Uses much less network traffic while connected through the relay.
 
 ### Upgrade notes
 
-- **Mac, Windows and Linux apps**: Recommended for everyone who uses the official service, especially on computers that stay on for days, such as servers. Update every device. Updating keeps your pairings, history and settings.
-- **Android**: Recommended if you use the official service to connect devices on different networks.
-- **Server**: Recommended for self-hosted servers, so connections through the relay are no longer interrupted every 12 hours. The official service has already been updated.
+- **Mac, Windows and Linux apps**: Recommended. Update every device, especially computers that stay on for days. Your pairings, history and settings are kept.
+- **Android**: Recommended if you connect across networks through the official service.
+- **Server**: Recommended for self-hosted servers. The official service is already updated.
 - The device-to-device protocol is unchanged.
 
 ## 2.17.0 — 2026-12-14
