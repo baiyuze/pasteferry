@@ -1,75 +1,207 @@
 {
   "schema": 1,
-  "latest": "2.17.0",
-  "date": "2026-12-14",
+  "latest": "2.17.1",
+  "date": "2026-12-21",
   "mirrors": [
     {
       "source": "gitee",
-      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.17.0/"
+      "base": "https://gitee.com/baiyuze/pasteferry/releases/download/v2.17.1/"
     },
     {
       "source": "github",
-      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.17.0/"
+      "base": "https://github.com/baiyuze/pasteferry/releases/download/v2.17.1/"
     }
   ],
   "assets": {
     "mac-arm64": {
       "name": "PasteFerry-mac-apple-silicon.dmg",
-      "size": 31483835,
-      "sha256": "e208d88dc0ec7e9e36038715f7c00ab243742ce129af1836a6c4d514f17db0eb"
+      "size": 31484461,
+      "sha256": "915a4132701c9def267c37eaa6064200665ce99d539d12045e12ab48face5b1b"
     },
     "mac-x64": {
       "name": "PasteFerry-mac-intel.dmg",
-      "size": 33806880,
-      "sha256": "d31abff894e241a787f7ec77c1eb15e00d81ba509cb7892ba4d8f0efdc9dea34"
+      "size": 33820030,
+      "sha256": "1406eb57f3ef2275a4fdfb01ada78252aff158f41dc86c3d2c847ef3c9562dac"
     },
     "mac-universal": {
       "name": "PasteFerry.dmg",
-      "size": 62083926,
-      "sha256": "6372a6abc1055f30f294fe4ef2359225dbac3c303b0761f4f319d21ee3a20f8a"
+      "size": 62097585,
+      "sha256": "73a854f38b1166ea7beae7bd75bce9914a475de5a3bd6b0b797cb6c7ff5c7dac"
     },
     "windows-setup": {
       "name": "PasteFerry-Setup.exe",
-      "size": 28934617,
-      "sha256": "fd3103931a36e23360a218f7eec3fb7a55f2bb351fa33fa216bfebb43ff475b3"
+      "size": 28937290,
+      "sha256": "ef15c430da634f6786ee184a61aa34041703690a9ec7fa7ca69de3632a7885b2"
     },
     "windows-portable": {
       "name": "PasteFerry-windows-x64.zip",
-      "size": 37632814,
-      "sha256": "a136543401e4afa31ebc1b9cb3172c99143095fdf733c094ad9b8249d55099e3"
+      "size": 37639533,
+      "sha256": "a5f627eeb8eba34eaee925f30913819ec1005a9f2b3bfc91f3ce73a2e4ce499f"
     },
     "linux-amd64-deb": {
       "name": "PasteFerry-linux-amd64.deb",
-      "size": 28632132,
-      "sha256": "8eeac05c472f962f7b9008a4ed7f7932b858f0aac8890bce2f84729ac11979ee"
+      "size": 28634642,
+      "sha256": "630f15115b2bd0a3f8059389de5f749c3d34b85dc8157b3eba10e89faff33372"
     },
     "linux-arm64-deb": {
       "name": "PasteFerry-linux-arm64.deb",
-      "size": 26844388,
-      "sha256": "0547a457fd743d38d8654ae196ecf19665fa9e1accc2a014ebca8adc1b4b8402"
+      "size": 26852790,
+      "sha256": "774e9d46ba1420c37e70898db3df9a7d5bf9a92e2e038ea3126173a46a64ec82"
     },
     "linux-amd64-tar": {
       "name": "PasteFerry-linux-amd64.tar.gz",
-      "size": 35161574,
-      "sha256": "281cd166029054bdd91728231ae00721d99f53e226aadc730c9d6625179f5d7a"
+      "size": 35165496,
+      "sha256": "c09dea5b8c7981aae212968276ca0d0d63ba8730c78a200abca4780cba974da7"
     },
     "linux-arm64-tar": {
       "name": "PasteFerry-linux-arm64.tar.gz",
-      "size": 33193516,
-      "sha256": "28e5aa8608ccf76c2c2c41ea2af655e18dcb19546178f23032c941b62a62064f"
+      "size": 33204564,
+      "sha256": "0209e210a8c9c2bd5acff8fb0537292f7705678017f99eaa1a18e77684ef46cd"
     },
     "linux-amd64-cli": {
       "name": "pasteferry-cli-linux-amd64.tar.gz",
-      "size": 18824632,
-      "sha256": "18e72a6297b13cfa65f3e1657bee5543d9945f0b19276ee853f558df8ff975af"
+      "size": 18832036,
+      "sha256": "33af532da2925aadf8ba348cf9ce384fec56471096d9ac5768a017859f245b6c"
     },
     "linux-arm64-cli": {
       "name": "pasteferry-cli-linux-arm64.tar.gz",
-      "size": 17307591,
-      "sha256": "e2a36e853ab3a9ba4afcf8c361895514d4f5ed9511262158ae974f6499864c72"
+      "size": 17314068,
+      "sha256": "9f032bc105c56d25b50151af315b16552deac172de6ca6e4fed551a692c90ca4"
     }
   },
   "releases": [
+    {
+      "version": "2.17.1",
+      "date": "2026-12-21",
+      "notes": {
+        "en": {
+          "fixes": [
+            "Fixed connections getting stuck at Connecting… on computers that stay on for more than 12 hours, such as servers.",
+            "Uses much less network traffic while connected through the relay.",
+            "Fixed rare cases where Shared Space could overwrite one computer’s version of a file instead of keeping both."
+          ]
+        },
+        "zh-Hans": {
+          "fixes": [
+            "修复电脑长时间开机（超过 12 小时，例如服务器）后，连接一直卡在「正在连接…」的问题。",
+            "通过中转连接时，后台流量大幅减少。",
+            "修复共享空间偶尔会用一台电脑的文件覆盖另一台的版本、而不是两份都保留的问题。"
+          ]
+        },
+        "ja": {
+          "fixes": [
+            "サーバーなど、12 時間以上つけたままのパソコンで接続が「接続中…」のまま止まる問題を修正しました。",
+            "中継で接続しているときの通信量を大幅に減らしました。",
+            "共有スペースで、まれに片方のパソコンのファイルがもう一方の版で上書きされ、両方が残らない問題を修正しました。"
+          ]
+        },
+        "zh-Hant-TW": {
+          "fixes": [
+            "修正電腦長時間開機（超過 12 小時，例如伺服器）後，連線一直卡在「正在連線…」的問題。",
+            "透過中繼連線時，背景流量大幅減少。",
+            "修正共享空間偶爾會用一台電腦的檔案覆蓋另一台的版本、而不是兩份都保留的問題。"
+          ]
+        },
+        "zh-Hant-HK": {
+          "fixes": [
+            "修正電腦長時間開機（超過 12 小時，例如伺服器）之後，連線一直卡喺「正在連線…」嘅問題。",
+            "經中轉連線時，背景流量大幅減少。",
+            "修正共享空間間中會用一部電腦嘅檔案覆蓋另一部嘅版本、而唔係兩份都保留嘅問題。"
+          ]
+        },
+        "ar": {
+          "fixes": [
+            "إصلاح توقف الاتصال عند «جارٍ الاتصال…» على أجهزة الكمبيوتر التي تبقى قيد التشغيل أكثر من 12 ساعة، مثل الخوادم.",
+            "استهلاك أقل بكثير لبيانات الشبكة أثناء الاتصال عبر الترحيل.",
+            "إصلاح حالات نادرة كانت فيها المساحة المشتركة تستبدل نسخة ملف على أحد الجهازين بنسخة الجهاز الآخر بدلًا من الاحتفاظ بالنسختين."
+          ]
+        },
+        "de": {
+          "fixes": [
+            "Behoben: Auf Computern, die länger als 12 Stunden laufen, etwa Servern, blieben Verbindungen bei „Verbinden…“ hängen.",
+            "Deutlich weniger Datenverkehr bei Verbindungen über das Relay.",
+            "Behoben: In seltenen Fällen überschrieb der Gemeinsame Bereich die Version einer Datei auf einem Computer, statt beide Versionen zu behalten."
+          ]
+        },
+        "es": {
+          "fixes": [
+            "Corregido: en ordenadores encendidos más de 12 horas, como servidores, las conexiones se quedaban en «Conectando…».",
+            "Mucho menos tráfico de red al conectarse mediante retransmisión.",
+            "Corregidos casos poco frecuentes en los que Espacio compartido sobrescribía la versión de un archivo de un ordenador en lugar de conservar ambas."
+          ]
+        },
+        "fr": {
+          "fixes": [
+            "Corrigé : sur les ordinateurs allumés plus de 12 heures, comme les serveurs, les connexions restaient bloquées sur « Connexion… ».",
+            "Beaucoup moins de trafic réseau lors d’une connexion via le relais.",
+            "Corrigé : dans de rares cas, l’Espace partagé écrasait la version d’un fichier d’un ordinateur au lieu de conserver les deux."
+          ]
+        },
+        "id": {
+          "fixes": [
+            "Memperbaiki koneksi yang tertahan di \"Menghubungkan…\" pada komputer yang menyala lebih dari 12 jam, seperti server.",
+            "Penggunaan data jauh lebih sedikit saat terhubung melalui relai.",
+            "Memperbaiki kasus langka ketika Ruang Bersama menimpa versi file di salah satu komputer alih-alih menyimpan keduanya."
+          ]
+        },
+        "it": {
+          "fixes": [
+            "Risolto: sui computer accesi da più di 12 ore, come i server, le connessioni restavano su «Connessione…».",
+            "Molto meno traffico di rete durante le connessioni tramite inoltro.",
+            "Risolti rari casi in cui lo Spazio condiviso sovrascriveva la versione di un file di un computer invece di conservarle entrambe."
+          ]
+        },
+        "ko": {
+          "fixes": [
+            "서버처럼 12시간 넘게 켜 둔 컴퓨터에서 연결이 \"연결 중…\"에 멈추는 문제를 수정했습니다.",
+            "중계로 연결할 때 네트워크 사용량이 크게 줄었습니다.",
+            "공유 공간에서 드물게 한 컴퓨터의 파일 버전을 두 버전 모두 보관하지 않고 덮어쓰던 문제를 수정했습니다."
+          ]
+        },
+        "pl": {
+          "fixes": [
+            "Naprawiono: na komputerach działających dłużej niż 12 godzin, np. serwerach, połączenia zawieszały się na „Łączenie…”.",
+            "Znacznie mniejsze zużycie danych przy połączeniu przez przekaźnik.",
+            "Naprawiono rzadkie przypadki, w których Wspólna przestrzeń nadpisywała wersję pliku z jednego komputera zamiast zachować obie."
+          ]
+        },
+        "pt-BR": {
+          "fixes": [
+            "Corrigido: em computadores ligados por mais de 12 horas, como servidores, as conexões ficavam em \"Conectando…\".",
+            "Muito menos tráfego de rede ao conectar por retransmissão.",
+            "Corrigidos casos raros em que o Espaço compartilhado sobrescrevia a versão de um arquivo de um computador em vez de manter as duas."
+          ]
+        },
+        "ru": {
+          "fixes": [
+            "Исправлено: на компьютерах, работающих дольше 12 часов, например на серверах, соединения зависали в состоянии «Подключение…».",
+            "Гораздо меньше сетевого трафика при соединении через ретрансляцию.",
+            "Исправлены редкие случаи, когда Общее пространство перезаписывало версию файла на одном из компьютеров вместо того, чтобы сохранить обе."
+          ]
+        },
+        "tr": {
+          "fixes": [
+            "Sunucular gibi 12 saatten uzun süre açık kalan bilgisayarlarda bağlantıların \"Bağlanıyor…\" durumunda kalması düzeltildi.",
+            "Aktarma üzerinden bağlıyken çok daha az ağ trafiği kullanılıyor.",
+            "Paylaşılan Alan'ın nadiren bir bilgisayardaki dosya sürümünü iki sürümü de saklamak yerine üzerine yazması düzeltildi."
+          ]
+        },
+        "uk": {
+          "fixes": [
+            "Виправлено: на комп’ютерах, що працюють довше 12 годин, наприклад на серверах, з’єднання зависали в стані «Підключення…».",
+            "Значно менше мережевого трафіку під час з’єднання через ретрансляцію.",
+            "Виправлено рідкісні випадки, коли Спільний простір перезаписував версію файлу на одному з комп’ютерів замість того, щоб зберегти обидві."
+          ]
+        },
+        "vi": {
+          "fixes": [
+            "Đã sửa lỗi kết nối bị kẹt ở \"Đang kết nối…\" trên máy tính bật liên tục hơn 12 giờ, như máy chủ.",
+            "Giảm đáng kể lưu lượng mạng khi kết nối qua chuyển tiếp.",
+            "Đã sửa các trường hợp hiếm gặp khi Không gian dùng chung ghi đè phiên bản tệp của một máy thay vì giữ cả hai."
+          ]
+        }
+      }
+    },
     {
       "version": "2.17.0",
       "date": "2026-12-14",
@@ -1074,120 +1206,6 @@
             "Nếu không đọc được nội dung đã sao chép, Lịch sử không còn thêm mục trống và các thiết bị khác cũng không nhận mục trống. Trên Linux, nếu không đọc được văn bản có định dạng, văn bản thuần sẽ được đồng bộ.",
             "Trên Linux, khi đóng ứng dụng bạn đã sao chép, cùng nội dung đó không còn được thêm lại vào Lịch sử hay gửi lại tới các thiết bị khác.",
             "Nội dung nhận từ thiết bị khác không còn bị gửi ngược lại khi trình quản lý bộ nhớ tạm, công cụ máy tính từ xa hoặc hệ thống đặt lại nó vào bộ nhớ tạm. Cùng một mục không còn xuất hiện lặp lại trên cả hai thiết bị và tệp không bị truyền hai lần."
-          ]
-        }
-      }
-    },
-    {
-      "version": "2.14.2",
-      "date": "2026-11-30",
-      "notes": {
-        "en": {
-          "fixes": [
-            "If both devices have the official service on and cannot connect directly, PasteFerry now automatically tries to connect them through the service.",
-            "On your computer, Send Files and Friends show “Connecting…” if the other device is online and the two devices haven’t connected yet."
-          ]
-        },
-        "zh-Hans": {
-          "fixes": [
-            "两台设备都开启官方服务时，如果无法直接连上，隔空贴会自动尝试通过官方服务连接。",
-            "好友在线但两台设备还没连上时，电脑版的「隔空传送」和「好友」会显示「正在连接…」。"
-          ]
-        },
-        "ja": {
-          "fixes": [
-            "両方の端末で公式サービスを有効にしていて、直接つながらないときは、公式サービス経由で自動的に接続を試みます。",
-            "相手がオンラインで、まだ端末同士がつながっていないときは、パソコン版のファイル送信画面と友達画面に「接続中」と表示します。"
-          ]
-        },
-        "zh-Hant-TW": {
-          "fixes": [
-            "兩台裝置都開啟官方服務時，如果無法直連，隔空貼會自動嘗試透過官方服務連線。",
-            "好友在線上、兩台裝置還沒連上時，電腦版的「隔空傳送」和「好友」會顯示「正在連線…」。"
-          ]
-        },
-        "zh-Hant-HK": {
-          "fixes": [
-            "兩部裝置都開啟官方服務時，如果無法直連，隔空貼會自動嘗試經官方服務連線。",
-            "好友在線、兩部裝置仍未連上時，電腦版的「隔空傳送」和「好友」會顯示「正在連線…」。"
-          ]
-        },
-        "ar": {
-          "fixes": [
-            "إذا كانت الخدمة الرسمية مفعّلة على الجهازين وتعذّر الاتصال المباشر، يحاول PasteFerry تلقائيًا توصيلهما عبر الخدمة.",
-            "على الكمبيوتر، يظهر «جارٍ الاتصال» في صفحتي إرسال الملفات والأصدقاء إذا كان الجهاز الآخر متصلًا بالإنترنت ولم يتصل الجهازان بعد."
-          ]
-        },
-        "de": {
-          "fixes": [
-            "Ist der offizielle Dienst auf beiden Geräten aktiviert und klappt die direkte Verbindung nicht, versucht PasteFerry automatisch, die Geräte über den Dienst zu verbinden.",
-            "Auf dem Computer steht unter „Dateien senden“ und „Freunde“ jetzt „Verbindung wird hergestellt“, wenn das andere Gerät online ist und die Geräte noch nicht verbunden sind."
-          ]
-        },
-        "es": {
-          "fixes": [
-            "Si el servicio oficial está activado en ambos dispositivos y no se pueden conectar directamente, PasteFerry intenta conectarlos automáticamente a través del servicio.",
-            "En el ordenador, Enviar archivos y Amigos muestran «Conectando…» si el otro dispositivo está en línea y los dos aún no se han conectado."
-          ]
-        },
-        "fr": {
-          "fixes": [
-            "Si le service officiel est activé sur les deux appareils et qu’ils ne parviennent pas à se connecter directement, PasteFerry essaie automatiquement de les relier via ce service.",
-            "Sur ordinateur, les écrans d’envoi de fichiers et d’amis affichent « Connexion en cours » si l’autre appareil est en ligne et que les deux appareils ne sont pas encore connectés."
-          ]
-        },
-        "id": {
-          "fixes": [
-            "Jika layanan resmi aktif di kedua perangkat dan keduanya tidak bisa terhubung langsung, PasteFerry otomatis mencoba menghubungkannya lewat layanan resmi.",
-            "Di komputer, halaman Kirim File dan Teman menampilkan “Menghubungkan” jika perangkat lain online dan kedua perangkat belum terhubung."
-          ]
-        },
-        "it": {
-          "fixes": [
-            "Se il servizio ufficiale è attivo su entrambi i dispositivi e la connessione diretta non riesce, PasteFerry prova automaticamente a collegarli tramite il servizio.",
-            "Sul computer, le schermate Invia file e Amici mostrano «Connessione in corso» se l’altro dispositivo è online e i due dispositivi non si sono ancora collegati."
-          ]
-        },
-        "ko": {
-          "fixes": [
-            "두 기기에서 공식 서비스를 켜 둔 상태로 직접 연결이 안 되면, PasteFerry가 공식 서비스를 통해 자동으로 연결을 시도합니다.",
-            "상대 기기가 온라인이지만 두 기기가 아직 연결되지 않았다면, 컴퓨터의 파일 보내기와 친구 화면에 ‘연결 중’으로 표시됩니다."
-          ]
-        },
-        "pl": {
-          "fixes": [
-            "Jeśli oficjalna usługa jest włączona na obu urządzeniach, a połączenie bezpośrednie się nie uda, PasteFerry automatycznie spróbuje połączyć je przez tę usługę.",
-            "Na komputerze w widokach wysyłania plików i znajomych pojawia się „Łączenie…”, jeśli drugie urządzenie jest online, a oba urządzenia jeszcze się nie połączyły."
-          ]
-        },
-        "pt-BR": {
-          "fixes": [
-            "Se o serviço oficial estiver ativado nos dois dispositivos e eles não conseguirem se conectar diretamente, o PasteFerry tenta conectá-los automaticamente pelo serviço.",
-            "No computador, as telas Enviar arquivos e Amigos mostram “Conectando…” se o outro dispositivo estiver online e os dois ainda não estiverem conectados."
-          ]
-        },
-        "ru": {
-          "fixes": [
-            "Если на обоих устройствах включён официальный сервис и напрямую подключиться не удалось, PasteFerry автоматически попробует соединить их через этот сервис.",
-            "На компьютере в окне отправки файлов и в списке друзей появится «Подключение…», если другое устройство в сети, а соединение между устройствами ещё не установлено."
-          ]
-        },
-        "tr": {
-          "fixes": [
-            "Resmî hizmet iki cihazda da açıksa ve cihazlar doğrudan bağlanamazsa PasteFerry onları hizmet üzerinden otomatik olarak bağlamayı dener.",
-            "Karşı cihaz çevrimiçiyse ve iki cihaz henüz bağlanmadıysa bilgisayardaki Dosya Gönder ve Arkadaşlar ekranlarında “Bağlanıyor…” yazar."
-          ]
-        },
-        "uk": {
-          "fixes": [
-            "Якщо на обох пристроях увімкнено офіційну службу, а підключитися напряму не вдалося, PasteFerry автоматично спробує з’єднати їх через цю службу.",
-            "На комп’ютері у вікні надсилання файлів і в списку друзів з’явиться «Підключення…», якщо інший пристрій онлайн, а пристрої ще не з’єдналися."
-          ]
-        },
-        "vi": {
-          "fixes": [
-            "Nếu cả hai thiết bị đã bật dịch vụ chính thức mà không kết nối trực tiếp được, PasteFerry sẽ tự động thử kết nối chúng qua dịch vụ này.",
-            "Trên máy tính, màn hình Gửi tệp và Bạn bè hiển thị “Đang kết nối…” nếu thiết bị kia đang trực tuyến và hai thiết bị chưa kết nối với nhau."
           ]
         }
       }
