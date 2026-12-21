@@ -1877,8 +1877,10 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 	// 2. 文件 vs 目录：目录保留原名，文件另存冲突副本，同时合并目录版本向量避免重复触发冲突
 	if local.Kind != rem.Kind {
 		if local.Kind == "file" {
-			if !e.renameLocalToConflict(root, local, peerID, "file_dir") {
-				e.enqueueLockedRetry(local.RelPath, peerID)
+			if ok, stale := e.renameLocalToConflict(root, local, peerID, "file_dir"); !ok {
+				if !stale {
+					e.enqueueLockedRetry(local.RelPath, peerID)
+				}
 				return
 			}
 			remDir := *rem
@@ -1926,8 +1928,10 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 
 	if remoteWinsOriginal {
 		// 本地让出原名给对端，本地内容先另存为冲突副本（若因 Windows 共享占用暂不可改名，先拷贝备份再覆盖，绝不静默丢数据）
-		if !e.renameLocalToConflict(root, local, peerID, "edit_edit") {
-			e.enqueueLockedRetry(local.RelPath, peerID)
+		if ok, stale := e.renameLocalToConflict(root, local, peerID, "edit_edit"); !ok {
+			if !stale {
+				e.enqueueLockedRetry(local.RelPath, peerID)
+			}
 			return
 		}
 		merged := MergeVersions(local.Version, rem.Version)
@@ -1959,10 +1963,14 @@ func (e *Engine) resolveConcurrent(root, peerID string, local *LocalEntry, rem *
 	}
 }
 
-func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, kind string) bool {
+// renameLocalToConflict 把本地版本另存为冲突副本。ok 为 false 时 stale 区分原因：
+// stale 表示磁盘上的文件已不是 local 记录的那份内容（同一文件的另一轮对账刚落下了对端版本，
+// 或用户刚改过还没入库），这一轮的判断已过时，放弃即可，下一轮按最新状态重新对账；
+// 否则是文件暂时被占用，调用方稍后重试。
+func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, kind string) (ok, stale bool) {
 	srcAbs, err := SafeJoin(root, local.RelPath)
 	if err != nil {
-		return false
+		return false, false
 	}
 	ts := time.Now()
 	if local.LastModUnix > 0 {
@@ -1971,21 +1979,30 @@ func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, k
 	confRel := ConflictRelPath(local.RelPath, e.opts.LoadConfig().DeviceName, ts)
 	dstAbs, err := SafeJoin(root, confRel)
 	if err != nil {
-		return false
+		return false, false
 	}
 	// 先原子拷贝生成冲突副本再落库广播，绝不在入库前移走源文件：
 	// 1) 杜绝并发拉取窗口内对端读不到原文件报 not_found/sha256_mismatch；
 	// 2) 杜绝 Windows NTFS 上源文件正被出站流读取时 MoveFileEx 报共享占用；
 	// 3) 若为 file_dir（需在原路径建同名目录），在副本安全入库后再移除原文件；edit_edit 则由后续 landPulledFile 原子替换。
+	// 两轮对账同一秒处理同一文件时副本同名：只复用内容相同的副本，内容不同就另取名字，绝不覆盖
 	if local.Kind == "file" {
-		if err := copyFileAtomic(srcAbs, dstAbs, 0o644); err != nil {
+		confRel, dstAbs = uniqueConflictDest(root, confRel, local.SHA256)
+	}
+	if local.Kind == "file" {
+		// 只把与 local 记录同一份内容的文件存成副本：以前直接复制磁盘上的现状，
+		// 过时的那一轮会把刚落下的对端版本当成本地版本，覆盖掉正确的副本，本地的修改就丢了
+		if err := copyFileVerified(srcAbs, dstAbs, local.SHA256, 0o644); err != nil {
+			if errors.Is(err, errStaleContent) {
+				return false, true
+			}
 			if err := movePath(srcAbs, dstAbs); err != nil {
-				return false
+				return false, false
 			}
 		}
 	} else {
 		if err := movePath(srcAbs, dstAbs); err != nil {
-			return false
+			return false, false
 		}
 	}
 	fi, _ := os.Lstat(dstAbs)
@@ -2017,7 +2034,7 @@ func (e *Engine) renameLocalToConflict(root string, local *LocalEntry, peerID, k
 	}
 	e.recordConflict(local.RelPath, confRel, kind, peerID)
 	e.broadcastLocalDelta([]*LocalEntry{confEntry}, "")
-	return true
+	return true, false
 }
 
 func (e *Engine) recordConflict(origRel, conflictRel, kind, peerID string) {

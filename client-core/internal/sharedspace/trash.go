@@ -1,8 +1,11 @@
 package sharedspace
 
 import (
+	"bytes"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
@@ -292,6 +295,77 @@ func copyFileAtomic(src, dst string, perm os.FileMode) error {
 		return err
 	}
 	return nil
+}
+
+// errStaleContent 表示磁盘上的文件已不是预期的那份内容。
+var errStaleContent = errors.New("文件内容已变")
+
+// copyFileVerified 与 copyFileAtomic 相同，但只有复制出的内容哈希等于 want 时才落到 dst；
+// 对不上返回 errStaleContent，dst 保持原样。want 为空时不核对。
+func copyFileVerified(src, dst string, want []byte, perm os.FileMode) error {
+	if len(want) == 0 {
+		return copyFileAtomic(src, dst, perm)
+	}
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+
+	tmp := filepath.Join(filepath.Dir(dst), TempFilePrefix+newRandomID())
+	out, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, perm)
+	if err != nil {
+		return err
+	}
+	h := sha256.New()
+	_, copyErr := io.Copy(io.MultiWriter(out, h), in)
+	closeErr := out.Close()
+	if copyErr == nil {
+		copyErr = closeErr
+	}
+	if copyErr == nil && !bytes.Equal(h.Sum(nil), want) {
+		copyErr = errStaleContent
+	}
+	if copyErr != nil {
+		_ = os.Remove(tmp)
+		return copyErr
+	}
+	clearReadOnlyIfNeeded(dst)
+	if err := retryFileOp(func() error { return os.Rename(tmp, dst) }); err != nil {
+		_ = os.Remove(tmp)
+		return err
+	}
+	return nil
+}
+
+// uniqueConflictDest 返回冲突副本实际要写的位置：目标不存在或已是同一份内容（want）时用原名，
+// 已被另一份内容占用时在名字后加序号，免得覆盖别的副本。
+func uniqueConflictDest(root, confRel string, want []byte) (string, string) {
+	ext := path.Ext(confRel)
+	stem := strings.TrimSuffix(confRel, ext)
+	rel := confRel
+	for n := 2; ; n++ {
+		abs, err := SafeJoin(root, rel)
+		if err != nil {
+			return rel, abs
+		}
+		fi, err := os.Lstat(abs)
+		if err != nil {
+			return rel, abs // 还没有这个文件
+		}
+		if !fi.IsDir() && len(want) > 0 {
+			if sum, hErr := hashFile(abs); hErr == nil && bytes.Equal(sum, want) {
+				return rel, abs // 已是同一份内容
+			}
+		}
+		if n > 1000 {
+			return rel, abs
+		}
+		rel = fmt.Sprintf("%s-%d%s", stem, n, ext)
+	}
 }
 
 func newRandomID() string {
