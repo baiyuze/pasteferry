@@ -487,8 +487,23 @@ func (m *Manager) stopAllOfficial() {
 		m.stopOfficial(id)
 	}
 }
+
+// officialDirectRetryDelays 是经官方中转时，每次重新尝试直连之前要等的时间；用完后按最后一项重复。
+//
+// 一次尝试要对几十个预测地址各发几十个检查，实测一次几千个包。打不通的一对设备以前每 30 秒
+// 试一次，一台设备一天能发出上 GB 的检查包。换了中转连接、本机网络变化时从头开始。
+var officialDirectRetryDelays = []time.Duration{30 * time.Second, time.Minute, 2 * time.Minute,
+	5 * time.Minute, 15 * time.Minute, 30 * time.Minute}
+
+// directRetry 记着经某条官方中转时重试直连的进度。
+type directRetry struct {
+	relay *officialAttempt // 换了中转连接就从头开始
+	tries int
+	next  time.Time
+}
+
 func (m *Manager) officialRetryLoop() {
-	t := time.NewTicker(30 * time.Second)
+	t := time.NewTicker(10 * time.Second)
 	defer t.Stop()
 	for {
 		select {
@@ -498,19 +513,51 @@ func (m *Manager) officialRetryLoop() {
 			if !m.officialEnabled() {
 				continue
 			}
-			m.mu.RLock()
-			ps := map[string]*Peer{}
-			for id, a := range m.relays {
-				if a.peer != nil && a.peer.State() == StateRelay && !a.peer.busy() && m.selfID < id {
-					ps[id] = m.peers[id]
-				}
-			}
-			m.mu.RUnlock()
-			for _, p := range ps {
-				if p != nil && p.State() != StateDirect {
-					_ = p.Connect(context.Background())
-				}
+			for _, p := range m.officialRetryDue(time.Now()) {
+				_ = p.Connect(context.Background())
 			}
 		}
 	}
+}
+
+// officialRetryDue 挑出经官方中转、到了该重试直连时间的连接，并记下下一次的时间。
+// 只有发起方（device_id 小的一方）重试；正在传东西时不打扰。
+func (m *Manager) officialRetryDue(now time.Time) []*Peer {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	for id, r := range m.directRetry {
+		if m.relays[id] != r.relay {
+			delete(m.directRetry, id)
+		}
+	}
+	var due []*Peer
+	for id, a := range m.relays {
+		if a.peer == nil || a.peer.State() != StateRelay || a.peer.busy() || m.selfID >= id {
+			continue
+		}
+		p := m.peers[id]
+		if p == nil || p.State() == StateDirect {
+			continue
+		}
+		r := m.directRetry[id]
+		if r == nil {
+			// 刚换到这条中转：直连才失败过，先等第一段间隔
+			m.directRetry[id] = &directRetry{relay: a, tries: 1, next: now.Add(officialDirectRetryDelays[0])}
+			continue
+		}
+		if now.Before(r.next) {
+			continue
+		}
+		r.next = now.Add(officialDirectRetryDelays[min(r.tries, len(officialDirectRetryDelays)-1)])
+		r.tries++
+		due = append(due, p)
+	}
+	return due
+}
+
+// resetDirectRetry 让经官方中转的连接从头计时、较快地再试直连（本机网络变化后，换了线路可能就打得通了）。
+func (m *Manager) resetDirectRetry() {
+	m.mu.Lock()
+	clear(m.directRetry)
+	m.mu.Unlock()
 }

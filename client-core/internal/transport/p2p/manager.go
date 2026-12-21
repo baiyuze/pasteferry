@@ -26,6 +26,7 @@ type Manager struct {
 	relays         map[string]*officialAttempt
 	capable        map[string]bool
 	fallbackTimers map[string]*time.Timer
+	directRetry    map[string]*directRetry
 	selfID         string
 	log            *slog.Logger
 
@@ -105,6 +106,7 @@ func NewManager(opts ManagerOptions) *Manager {
 	m := &Manager{
 		gateway: opts.Gateway, official: opts.Official, officialOnline: opts.OfficialOnline,
 		relays: make(map[string]*officialAttempt), capable: make(map[string]bool), fallbackTimers: make(map[string]*time.Timer),
+		directRetry:  make(map[string]*directRetry),
 		selfID:       opts.SelfID,
 		log:          log,
 		sendSignal:   opts.SendSignal,
@@ -257,6 +259,7 @@ func (m *Manager) egressLoop() {
 				m.log.Info("网络已变化，重新探测出口")
 				m.triggerProbe()
 				m.kickPortMap()
+				m.resetDirectRetry()
 			}
 		}
 	}
