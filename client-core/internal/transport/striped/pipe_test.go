@@ -160,7 +160,12 @@ func TestAdaptiveConnectionLimitAndRollback(t *testing.T) {
 			defer r.Close()
 			var opens atomic.Int32
 			// 新连接从建立到开始传数据的时间也落在第一个观察窗口里：窗口太短时，CI 这类高负载机器上
-			// 测不出 1.2 倍的提速，只加一条就停了。窗口放宽到 500 毫秒，并给加满 4 条留够数据
+			// 测不出 1.2 倍的提速，只加一条就停了。会提速的情形把窗口放宽到 500 毫秒，并给加满 4 条留够数据；
+			// 回退的情形保持 200 毫秒，否则 Windows 上那条慢连接要拖过超时
+			observe := 200 * time.Millisecond
+			if gain {
+				observe = 500 * time.Millisecond
+			}
 			s := NewSender(ctx, &delayedConn{Conn: a, perBlock: 15 * time.Millisecond}, func(context.Context) (io.ReadWriteCloser, error) {
 				opens.Add(1)
 				x, y := net.Pipe()
@@ -171,7 +176,7 @@ func TestAdaptiveConnectionLimitAndRollback(t *testing.T) {
 					return &delayedConn{Conn: x, perBlock: 15 * time.Millisecond}, nil
 				}
 				return &delayedConn{Conn: x, perBlock: 200 * time.Millisecond}, nil
-			}, func() int64 { return 1 << 30 }, Policy{Observe: 500 * time.Millisecond, SlowBytesPerSecond: 1e12, MinRemaining: time.Nanosecond, Cooldown: time.Hour})
+			}, func() int64 { return 1 << 30 }, Policy{Observe: observe, SlowBytesPerSecond: 1e12, MinRemaining: time.Nanosecond, Cooldown: time.Hour})
 			defer s.Close()
 			size := 12 << 20
 			if gain {
