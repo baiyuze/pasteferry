@@ -13,6 +13,7 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/pion/turn/v4"
@@ -26,6 +27,15 @@ type Server struct {
 	port     int
 	ttl      time.Duration
 	log      *slog.Logger
+
+	mu sync.Mutex
+	// allocs 是已建立的中转：来源地址 → 建立时用的用户名，见 authenticate
+	allocs map[string]*allocation
+}
+
+type allocation struct {
+	username string
+	renewed  bool // 已经用过期凭证续过期（只记一次日志）
 }
 
 type Options struct {
@@ -77,6 +87,7 @@ func New(opts Options) (*Server, error) {
 		port:     opts.Port,
 		ttl:      opts.CredentialTTL,
 		log:      log,
+		allocs:   make(map[string]*allocation),
 	}
 
 	ts, err := turn.NewServer(turn.ServerConfig{
@@ -84,11 +95,25 @@ func New(opts Options) (*Server, error) {
 		// 凭证是 HMAC 派生的，无需维护用户表：
 		// username = "<过期时间戳>:<device_id>"，password = HMAC-SHA1(username, secret)
 		AuthHandler: func(username, realm string, srcAddr net.Addr) ([]byte, bool) {
-			key, ok := s.verify(username, realm)
+			key, ok := s.authenticate(username, realm, srcAddr)
 			if !ok {
 				log.Debug("TURN 认证失败", "username", username, "from", srcAddr)
 			}
 			return key, ok
+		},
+		EventHandler: turn.EventHandler{
+			OnAllocationCreated: func(src, _ net.Addr, _, username, _ string, _ net.Addr, _ int) {
+				s.mu.Lock()
+				s.allocs[src.String()] = &allocation{username: username}
+				s.mu.Unlock()
+			},
+			OnAllocationDeleted: func(src, _ net.Addr, _, username, _ string) {
+				s.mu.Lock()
+				if a := s.allocs[src.String()]; a != nil && a.username == username {
+					delete(s.allocs, src.String())
+				}
+				s.mu.Unlock()
+			},
 		},
 		PacketConnConfigs: []turn.PacketConnConfig{{
 			PacketConn: udpConn,
@@ -145,15 +170,25 @@ func (s *Server) Issue(deviceID string) Credential {
 	}
 }
 
-// verify 校验凭证并返回 TURN 所需的鉴权 key。
-func (s *Server) verify(username, realm string) ([]byte, bool) {
-	parts := strings.SplitN(username, ":", 2)
-	if len(parts) != 2 {
+// authenticate 校验凭证并返回 TURN 所需的鉴权 key。
+//
+// 过期的凭证不能再申请新的中转地址，但已经用它建立的中转可以继续续期。中转建立后，
+// 续期（Refresh）、给对端开权限（CreatePermission）、绑定通道（ChannelBind）都要鉴权，
+// 而客户端一直用建立时的那份凭证。以前凭证一过期这些请求全被拒，中转几分钟后就断，
+// 一直连着的设备每 12 小时断一次。现在像会话续期一样：同一个来源地址、用建立时那份凭证的
+// 请求照常放行；换个地址或换份凭证不行，凭证被别人拿去也开不了新的中转。
+// 签名照常由 TURN 按返回的 key 校验，伪造的用户名过不了。
+func (s *Server) authenticate(username, realm string, src net.Addr) ([]byte, bool) {
+	head, device, ok := strings.Cut(username, ":")
+	if !ok {
 		return nil, false
 	}
-	exp, err := strconv.ParseInt(parts[0], 10, 64)
-	if err != nil || time.Now().After(time.Unix(exp, 0)) {
-		return nil, false // 格式错误或已过期
+	exp, err := strconv.ParseInt(head, 10, 64)
+	if err != nil {
+		return nil, false
+	}
+	if time.Now().After(time.Unix(exp, 0)) && !s.renewing(src, username, device) {
+		return nil, false
 	}
 
 	mac := hmac.New(sha1.New, s.secret)
@@ -161,4 +196,23 @@ func (s *Server) verify(username, realm string) ([]byte, bool) {
 	password := base64.StdEncoding.EncodeToString(mac.Sum(nil))
 
 	return turn.GenerateAuthKey(username, realm, password), true
+}
+
+// renewing 报告这是不是在为已建立的中转续期：这个来源地址正有一个用同一份凭证建立的中转。
+func (s *Server) renewing(src net.Addr, username, device string) bool {
+	if src == nil {
+		return false
+	}
+	s.mu.Lock()
+	a := s.allocs[src.String()]
+	ok := a != nil && a.username == username
+	first := ok && !a.renewed
+	if first {
+		a.renewed = true
+	}
+	s.mu.Unlock()
+	if first {
+		s.log.Info("凭证已过期，为已建立的中转续期", "device", device, "from", src)
+	}
+	return ok
 }
