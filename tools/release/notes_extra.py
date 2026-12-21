@@ -8,6 +8,99 @@ Older releases without these translations continue to fall back to English.
 EXTRA_LANGS = ["ar", "de", "es", "fr", "id", "it", "ko", "pl", "pt-BR", "ru", "tr", "uk", "vi"]
 
 EXTRA_NOTES = {
+    "2.17.1": {
+        "ar": {
+            "changes": [],
+            "fixes": [
+                'على جهاز كمبيوتر يبقى متصلًا لأكثر من 12 ساعة تقريبًا، مثل خادم أو جهاز مكتبي يعمل دائمًا، قد ينقطع الاتصال عبر الخدمة الرسمية ويبقى عند «جارٍ الاتصال…» حتى تتم إعادة تشغيل PasteFerry. يجدد PasteFerry الآن وصوله إلى الترحيل في الوقت المناسب، فتبقى هذه الاتصالات تعمل دون إعادة تشغيل.',
+                'أثناء اتصال جهازين عبر الترحيل، كان PasteFerry يعيد محاولة الاتصال المباشر كل 30 ثانية، مما قد يستهلك كثيرًا من بيانات الشبكة حيث يتعذر الاتصال المباشر. أصبح يعيد المحاولة بوتيرة أقل تدريجيًا، ويحاول مجددًا بسرعة أكبر بعد تغيّر شبكتك.',
+            ],
+        },
+        "de": {
+            "changes": [],
+            "fixes": [
+                'Auf Computern, die länger als etwa 12 Stunden online blieben, etwa Server oder dauerhaft laufende Desktops, konnten Verbindungen über den offiziellen Dienst abbrechen und danach auf „Verbinden…“ hängen bleiben, bis PasteFerry neu gestartet wurde. PasteFerry erneuert den Relay-Zugang jetzt rechtzeitig, sodass diese Verbindungen ohne Neustart bestehen bleiben.',
+                'Während zwei Geräte über das Relay verbunden waren, versuchte PasteFerry alle 30 Sekunden erneut eine direkte Verbindung, was in Netzen ohne mögliche Direktverbindung viel Datenvolumen verbrauchen konnte. Die Versuche werden jetzt immer seltener, und nach einem Netzwerkwechsel wird schneller erneut versucht.',
+            ],
+        },
+        "es": {
+            "changes": [],
+            "fixes": [
+                'En ordenadores que permanecían en línea más de unas 12 horas, como servidores o equipos de escritorio siempre encendidos, las conexiones a través del servicio oficial podían cortarse y quedarse en «Conectando…» hasta reiniciar PasteFerry. Ahora PasteFerry renueva a tiempo su acceso a la retransmisión, así que estas conexiones siguen funcionando sin reiniciar.',
+                'Mientras dos dispositivos estaban conectados mediante retransmisión, PasteFerry reintentaba la conexión directa cada 30 segundos, lo que podía consumir muchos datos en redes donde no es posible conectar directamente. Ahora los reintentos son cada vez menos frecuentes y vuelve a intentarlo antes cuando cambia tu red.',
+            ],
+        },
+        "fr": {
+            "changes": [],
+            "fixes": [
+                'Sur un ordinateur resté en ligne plus d’environ 12 heures, comme un serveur ou un poste toujours allumé, les connexions via le service officiel pouvaient se couper puis rester sur « Connexion… » jusqu’au redémarrage de PasteFerry. PasteFerry renouvelle désormais à temps son accès au relais, et ces connexions restent actives sans redémarrage.',
+                'Lorsque deux appareils étaient connectés via le relais, PasteFerry retentait une connexion directe toutes les 30 secondes, ce qui pouvait consommer beaucoup de données sur les réseaux où une connexion directe est impossible. Les nouvelles tentatives sont maintenant de plus en plus espacées et reprennent plus tôt après un changement de réseau.',
+            ],
+        },
+        "id": {
+            "changes": [],
+            "fixes": [
+                'Di komputer yang tetap online lebih dari sekitar 12 jam, seperti server atau desktop yang selalu menyala, koneksi melalui layanan resmi bisa terputus lalu tertahan di "Menghubungkan…" sampai PasteFerry dimulai ulang. Kini PasteFerry memperbarui akses relai tepat waktu sehingga koneksi tetap berjalan tanpa perlu memulai ulang.',
+                'Saat dua perangkat terhubung melalui relai, PasteFerry mencoba ulang koneksi langsung setiap 30 detik, yang bisa memakan banyak kuota data di jaringan yang tidak memungkinkan koneksi langsung. Kini percobaan ulang makin jarang, dan dicoba lagi lebih cepat setelah jaringan Anda berubah.',
+            ],
+        },
+        "it": {
+            "changes": [],
+            "fixes": [
+                'Sui computer rimasti online per più di circa 12 ore, come server o desktop sempre accesi, le connessioni tramite il servizio ufficiale potevano interrompersi e restare su «Connessione…» fino al riavvio di PasteFerry. Ora PasteFerry rinnova in tempo l’accesso all’inoltro, quindi queste connessioni continuano a funzionare senza riavvio.',
+                'Mentre due dispositivi erano collegati tramite inoltro, PasteFerry ritentava la connessione diretta ogni 30 secondi, consumando molto traffico sulle reti in cui la connessione diretta non è possibile. Ora i tentativi diventano sempre meno frequenti e riprendono prima quando cambia la rete.',
+            ],
+        },
+        "ko": {
+            "changes": [],
+            "fixes": [
+                '서버나 항상 켜 두는 데스크톱처럼 약 12시간 넘게 온라인 상태인 컴퓨터에서 공식 서비스를 통한 연결이 끊긴 뒤 PasteFerry를 다시 시작할 때까지 "연결 중…"에 머무를 수 있었습니다. 이제 PasteFerry가 중계 이용 권한을 제때 갱신하므로 다시 시작하지 않아도 연결이 유지됩니다.',
+                '두 기기가 중계로 연결되어 있는 동안 PasteFerry가 30초마다 직접 연결을 다시 시도해, 직접 연결이 불가능한 네트워크에서 많은 데이터를 사용할 수 있었습니다. 이제 재시도 간격이 점점 늘어나며, 네트워크가 바뀌면 더 빨리 다시 시도합니다.',
+            ],
+        },
+        "pl": {
+            "changes": [],
+            "fixes": [
+                'Na komputerach pozostających online dłużej niż około 12 godzin, takich jak serwery lub stale włączone komputery stacjonarne, połączenia przez oficjalną usługę mogły się zerwać i pozostać w stanie „Łączenie…” aż do ponownego uruchomienia PasteFerry. Teraz PasteFerry w porę odnawia dostęp do przekaźnika, więc te połączenia działają bez restartu.',
+                'Gdy dwa urządzenia były połączone przez przekaźnik, PasteFerry co 30 sekund ponawiał próbę połączenia bezpośredniego, co w sieciach bez takiej możliwości mogło zużywać dużo danych. Teraz kolejne próby są coraz rzadsze, a po zmianie sieci następują szybciej.',
+            ],
+        },
+        "pt-BR": {
+            "changes": [],
+            "fixes": [
+                'Em computadores que ficavam online por mais de cerca de 12 horas, como servidores ou desktops sempre ligados, as conexões pelo serviço oficial podiam cair e ficar em "Conectando…" até o PasteFerry ser reiniciado. Agora o PasteFerry renova a tempo o acesso à retransmissão, e essas conexões continuam funcionando sem reiniciar.',
+                'Enquanto dois dispositivos estavam conectados por retransmissão, o PasteFerry tentava de novo a conexão direta a cada 30 segundos, o que podia consumir muitos dados em redes onde a conexão direta não é possível. Agora as novas tentativas ficam cada vez mais espaçadas e voltam a acontecer mais cedo quando sua rede muda.',
+            ],
+        },
+        "ru": {
+            "changes": [],
+            "fixes": [
+                'На компьютерах, которые оставались в сети дольше примерно 12 часов, например на серверах или постоянно включённых ПК, соединения через официальный сервис могли обрываться и зависать в состоянии «Подключение…» до перезапуска PasteFerry. Теперь PasteFerry вовремя обновляет доступ к ретрансляции, и эти соединения продолжают работать без перезапуска.',
+                'Пока два устройства были соединены через ретрансляцию, PasteFerry каждые 30 секунд повторял попытку прямого соединения, что могло расходовать много трафика в сетях, где прямое соединение невозможно. Теперь попытки становятся всё реже, а после смены сети повторяются быстрее.',
+            ],
+        },
+        "tr": {
+            "changes": [],
+            "fixes": [
+                'Sunucu veya sürekli açık masaüstü gibi yaklaşık 12 saatten uzun süre çevrim içi kalan bilgisayarlarda, resmi hizmet üzerinden kurulan bağlantılar kopup PasteFerry yeniden başlatılana kadar "Bağlanıyor…" durumunda kalabiliyordu. PasteFerry artık aktarma erişimini zamanında yeniliyor; bu bağlantılar yeniden başlatma gerekmeden çalışmaya devam ediyor.',
+                'İki cihaz aktarma üzerinden bağlıyken PasteFerry her 30 saniyede bir doğrudan bağlantıyı yeniden deniyordu; bu, doğrudan bağlantının mümkün olmadığı ağlarda çok veri harcayabiliyordu. Artık denemeler giderek seyrekleşiyor ve ağınız değiştiğinde daha erken yeniden deneniyor.',
+            ],
+        },
+        "uk": {
+            "changes": [],
+            "fixes": [
+                'На комп’ютерах, які залишалися в мережі довше ніж приблизно 12 годин, наприклад на серверах або постійно ввімкнених ПК, з’єднання через офіційний сервіс могли обриватися й зависати в стані «Підключення…» до перезапуску PasteFerry. Тепер PasteFerry вчасно оновлює доступ до ретрансляції, і ці з’єднання працюють без перезапуску.',
+                'Поки два пристрої були з’єднані через ретрансляцію, PasteFerry кожні 30 секунд повторював спробу прямого з’єднання, що могло витрачати багато трафіку в мережах, де пряме з’єднання неможливе. Тепер спроби стають дедалі рідшими, а після зміни мережі повторюються швидше.',
+            ],
+        },
+        "vi": {
+            "changes": [],
+            "fixes": [
+                'Trên máy tính trực tuyến liên tục hơn khoảng 12 giờ, như máy chủ hoặc máy để bàn luôn bật, kết nối qua dịch vụ chính thức có thể bị ngắt rồi kẹt ở "Đang kết nối…" cho đến khi khởi động lại PasteFerry. Giờ đây PasteFerry gia hạn quyền chuyển tiếp kịp thời, nên các kết nối này vẫn hoạt động mà không cần khởi động lại.',
+                'Khi hai thiết bị kết nối qua chuyển tiếp, PasteFerry thử lại kết nối trực tiếp mỗi 30 giây, có thể tốn nhiều dữ liệu trên mạng không thể kết nối trực tiếp. Giờ đây số lần thử lại thưa dần, và sẽ thử lại sớm hơn khi mạng của bạn thay đổi.',
+            ],
+        },
+    },
     "2.17.0": {
         "ar": {
             "changes": [
